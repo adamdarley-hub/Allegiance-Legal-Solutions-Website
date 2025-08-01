@@ -680,7 +680,7 @@ const JobCreate = () => {
                             }}
                           />
                           <div className="flex-1">
-                            <Label htmlFor="mailing" className="font-medium">Mailing (+$15)</Label>
+                            <Label htmlFor="mailing" className="font-medium">Mailing</Label>
                             <p className="text-sm text-slate-600">
                               Ensure due diligence by adding mailing to your serve job.
                             </p>
