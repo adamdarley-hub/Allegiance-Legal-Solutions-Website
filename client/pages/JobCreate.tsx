@@ -729,10 +729,10 @@ const JobCreate = () => {
             address: party.address
           },
           addresses: [{
-            address1: party.address,
-            city: '', // Parse from address
-            state: '', // Parse from address
-            postal_code: '' // Parse from address
+            address1: party.address.split(',')[0]?.trim() || party.address,
+            city: party.address.split(',')[1]?.trim() || '',
+            state: party.address.split(',')[2]?.trim()?.split(' ')[0] || '',
+            postal_code: party.address.split(',')[2]?.trim()?.split(' ')[1] || ''
           }],
           job_type_id: 1, // Standard service
           priority: serviceDetails.serviceSpeed === 'rush' ? 'rush' : 'routine',
