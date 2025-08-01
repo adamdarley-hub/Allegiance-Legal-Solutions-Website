@@ -277,101 +277,130 @@ const AdminJobs = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Job ID</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead>Recipient</TableHead>
-                  <TableHead>Server</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {mockAdminJobs.map((job) => (
-                  <TableRow key={job.id} className="hover:bg-slate-50">
-                    <TableCell className="font-medium">
-                      <div>
-                        <p>{job.id}</p>
-                        <p className="text-xs text-slate-500">{job.clientJobNumber}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <p className="font-medium">{job.clientName}</p>
-                      <p className="text-xs text-slate-500">{job.serviceType}</p>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={getStatusColor(job.status)}>
-                        {job.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={getPriorityColor(job.priority)}>
-                        {job.priority}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{job.recipient}</p>
-                        <div className="flex items-center text-xs text-slate-500">
-                          <MapPin className="mr-1 h-3 w-3" />
-                          {job.address.split(',')[0]}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center">
-                        <User className="mr-2 h-4 w-4 text-slate-400" />
-                        {job.server}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        <div className="flex items-center">
-                          <Calendar className="mr-1 h-3 w-3" />
-                          {job.dueDate}
-                        </div>
-                        {new Date(job.dueDate) < new Date() && job.status !== 'Served' && (
-                          <div className="text-red-600 text-xs">Overdue</div>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-medium">${job.amount.toFixed(2)}</span>
-                    </TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
-                            <Eye className="mr-2 h-4 w-4" />
-                            View Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit Job
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <User className="mr-2 h-4 w-4" />
-                            Reassign Server
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+          {loadingJobs ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+              <span>Loading jobs...</span>
+            </div>
+          ) : filteredJobs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-8">
+              <AlertCircle className="h-8 w-8 text-slate-400 mb-2" />
+              <h3 className="text-lg font-medium text-slate-900 mb-1">No jobs found</h3>
+              <p className="text-sm text-slate-500 mb-4">
+                {jobs.length === 0
+                  ? 'No jobs have been loaded from ServeManager API yet.'
+                  : 'No jobs match your current filters.'}
+              </p>
+              {jobs.length === 0 && (
+                <Button onClick={handleRefresh}>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Load Jobs
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Job ID</TableHead>
+                    <TableHead>Client</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Priority</TableHead>
+                    <TableHead>Recipient</TableHead>
+                    <TableHead>Server</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {filteredJobs.map((job) => (
+                    <TableRow key={job.id} className="hover:bg-slate-50">
+                      <TableCell className="font-medium">
+                        <div>
+                          <p>{job.id}</p>
+                          <p className="text-xs text-slate-500">{job.clientJobNumber}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <p className="font-medium">{job.client.name}</p>
+                        <p className="text-xs text-slate-500">{job.serviceType}</p>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getStatusColor(job.status)}>
+                          {formatStatus(job.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={getPriorityColor(job.priority)}>
+                          {formatPriority(job.priority)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{job.recipient.name}</p>
+                          <div className="flex items-center text-xs text-slate-500">
+                            <MapPin className="mr-1 h-3 w-3" />
+                            {job.recipient.address.split(',')[0]}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center">
+                          <User className="mr-2 h-4 w-4 text-slate-400" />
+                          {job.server?.name || 'Unassigned'}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {job.dueDate ? (
+                            <div>
+                              <div className="flex items-center">
+                                <Calendar className="mr-1 h-3 w-3" />
+                                {new Date(job.dueDate).toLocaleDateString()}
+                              </div>
+                              {new Date(job.dueDate) < new Date() && !['served', 'completed'].includes(job.status) && (
+                                <div className="text-red-600 text-xs">Overdue</div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400">No due date</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="font-medium">${job.amount.toFixed(2)}</span>
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                              <Eye className="mr-2 h-4 w-4" />
+                              View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit Job
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <User className="mr-2 h-4 w-4" />
+                              Reassign Server
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
