@@ -475,11 +475,94 @@ const JobDetails = () => {
               <CardDescription>Signed affidavits and service documentation</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8">
-                <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <p className="text-sm text-slate-600">Affidavit details will be loaded from ServeManager API</p>
-                <p className="text-xs text-slate-500">This section will show only signed affidavits with PDF preview</p>
-              </div>
+              {jobDetails?.signedAffidavits?.length > 0 ? (
+                <div className="space-y-6">
+                  {jobDetails.signedAffidavits.map((affidavit: any) => (
+                    <div key={affidavit.id} className="border rounded-lg p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <h3 className="text-lg font-semibold">{affidavit.title}</h3>
+                          <p className="text-sm text-slate-500">
+                            Created: {new Date(affidavit.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Badge className="bg-green-100 text-green-800">
+                            Signed
+                          </Badge>
+                          {affidavit.document_type && (
+                            <Badge variant="outline">
+                              {affidavit.document_type}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Job Number</label>
+                          <p className="text-sm">{affidavit.servemanager_job_number}</p>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Document Type</label>
+                          <p className="text-sm capitalize">{affidavit.document_type || 'Affidavit'}</p>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Status</label>
+                          <p className="text-sm">
+                            {affidavit.signed ? 'Signed' : 'Unsigned'}
+                          </p>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Last Updated</label>
+                          <p className="text-sm">{new Date(affidavit.updated_at).toLocaleDateString()}</p>
+                        </div>
+                      </div>
+
+                      {/* Visibility and Sharing */}
+                      {(affidavit.visibility?.length > 0 || affidavit.emailed_to?.length > 0) && (
+                        <div className="mb-4">
+                          <h4 className="font-medium mb-2">Sharing & Visibility</h4>
+                          <div className="space-y-1">
+                            {affidavit.visibility?.length > 0 && (
+                              <p className="text-sm">
+                                <span className="font-medium">Visible to:</span> {affidavit.visibility.join(', ')}
+                              </p>
+                            )}
+                            {affidavit.emailed_to?.length > 0 && (
+                              <p className="text-sm">
+                                <span className="font-medium">Emailed to:</span> {affidavit.emailed_to.join(', ')}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Actions */}
+                      <div className="flex items-center space-x-2">
+                        {affidavit.pdf_download_url && (
+                          <Button variant="outline" size="sm" asChild>
+                            <a href={affidavit.pdf_download_url} target="_blank" rel="noopener noreferrer">
+                              <Download className="h-4 w-4 mr-2" />
+                              Download PDF
+                            </a>
+                          </Button>
+                        )}
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4 mr-2" />
+                          Preview PDF
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                  <p className="text-sm text-slate-600">No signed affidavits</p>
+                  <p className="text-xs text-slate-500">Signed affidavits will appear here once completed</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
