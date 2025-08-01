@@ -81,7 +81,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
   // Auto-refresh data when user or connection changes
   useEffect(() => {
-    if (isConnected && user && !connectionError) {
+    if (user && !connectionError) {
+      // Only try to refresh if we don't have a known connection error
       if (user.role === 'admin') {
         // Admin can see all data
         refreshJobs();
@@ -94,7 +95,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         refreshInvoices();
       }
     }
-  }, [isConnected, user, connectionError]);
+  }, [user]);
 
   const connectApi = async (apiKey: string, baseUrl?: string): Promise<boolean> => {
     try {
