@@ -1,21 +1,21 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
 import { Input } from '../../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from '../../components/ui/table';
-import { 
-  Search, 
-  Filter, 
-  Eye, 
+import {
+  Search,
+  Filter,
+  Eye,
   Edit,
   Plus,
   Download,
@@ -23,7 +23,9 @@ import {
   Calendar,
   User,
   MapPin,
-  Clock
+  Clock,
+  RefreshCw,
+  AlertCircle
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -31,47 +33,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu';
+import { useApi } from '../../contexts/ApiContext';
+import { toast } from 'sonner';
 
-// Mock admin jobs data - in real app this would come from ServeManager API
-const mockAdminJobs = [
-  {
-    id: 'SRV-2024-001',
-    clientJobNumber: 'LAW-456',
-    clientName: 'Smith & Associates',
-    status: 'In Progress',
-    priority: 'High',
-    recipient: 'John Doe',
-    address: '123 Main St, Anytown, ST 12345',
-    server: 'Mike Johnson',
-    assignedDate: '2024-01-05',
-    dueDate: '2024-01-15',
-    serviceType: 'Summons & Complaint',
-    attempts: 2,
-    lastAttempt: '2024-01-08',
-    amount: 125.00
-  },
-  {
-    id: 'SRV-2024-002',
-    clientJobNumber: 'LAW-457',
-    clientName: 'Johnson Law Group',
-    status: 'Served',
-    priority: 'Medium',
-    recipient: 'Jane Smith',
-    address: '456 Oak Ave, Somewhere, ST 67890',
-    server: 'Sarah Davis',
-    assignedDate: '2024-01-02',
-    dueDate: '2024-01-10',
-    serviceType: 'Subpoena',
-    attempts: 1,
-    lastAttempt: '2024-01-09',
-    amount: 85.00
-  },
-  // ... more mock data would go here
-];
-
-const statusOptions = ['All', 'In Progress', 'Served', 'Not Served', 'Archived', 'Assigned', 'Unassigned'];
-const priorityOptions = ['All', 'High', 'Medium', 'Low'];
-const serverOptions = ['All', 'Mike Johnson', 'Sarah Davis', 'Tom Wilson', 'Lisa Chen'];
+const statusOptions = ['All', 'in_progress', 'served', 'not_served', 'pending', 'assigned', 'completed'];
+const priorityOptions = ['All', 'high', 'medium', 'low'];
+const serviceTypeOptions = ['All', 'Summons & Complaint', 'Subpoena', 'Service', 'Notice'];
 
 const AdminJobs = () => {
   const [searchTerm, setSearchTerm] = useState('');
