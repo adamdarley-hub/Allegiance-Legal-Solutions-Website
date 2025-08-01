@@ -36,16 +36,34 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
 
   if (!response.ok) {
     let errorMessage = `ServeManager API Error: ${response.status} ${response.statusText}`;
+    let errorBody = '';
     try {
-      const errorBody = await response.text();
+      errorBody = await response.text();
       console.error('ServeManager API Error Details:', {
         status: response.status,
         statusText: response.statusText,
         url: url,
+        requestMethod: config.method || 'GET',
+        requestHeaders: config.headers,
         errorBody: errorBody
       });
-      if (errorBody) {
-        errorMessage += ` - ${errorBody}`;
+
+      // Try to parse error body as JSON for better error details
+      try {
+        const errorJson = JSON.parse(errorBody);
+        console.error('Parsed error JSON:', errorJson);
+        if (errorJson.errors) {
+          errorMessage += ` - Errors: ${JSON.stringify(errorJson.errors)}`;
+        } else if (errorJson.message) {
+          errorMessage += ` - ${errorJson.message}`;
+        } else {
+          errorMessage += ` - ${errorBody}`;
+        }
+      } catch (jsonParseError) {
+        // Not JSON, use raw text
+        if (errorBody) {
+          errorMessage += ` - ${errorBody}`;
+        }
       }
     } catch (parseError) {
       console.error('Failed to parse error response:', parseError);
