@@ -18,7 +18,8 @@ import {
   downloadDocument,
   getAccount,
   getEmployees,
-  getCompanies
+  getCompanies,
+  createCompany
 } from "./routes/servemanager";
 import {
   getCustomer,
