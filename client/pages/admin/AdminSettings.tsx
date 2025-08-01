@@ -126,7 +126,7 @@ const AdminSettings = () => {
       return;
     }
 
-    toast.loading(demoMode ? 'Testing demo mode...' : 'Testing ServeManager API connection...');
+    toast.loading(isDemoMode ? 'Testing demo mode...' : 'Testing ServeManager API connection...');
 
     try {
       const response = await fetch('/api/servemanager/test-connection', {
@@ -135,9 +135,9 @@ const AdminSettings = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          apiKey: demoMode ? 'demo' : serveManagerApiKey,
+          apiKey: isDemoMode ? 'demo' : serveManagerApiKey,
           baseUrl: 'https://www.servemanager.com/api',
-          demoMode
+          demoMode: isDemoMode
         }),
       });
 
