@@ -63,8 +63,8 @@ interface CompanyData {
 
 const Profile = () => {
   const { user } = useAuth();
-  const [accountData, setAccountData] = useState<AccountData | null>(null);
-  const [employeeData, setEmployeeData] = useState<EmployeeData | null>(null);
+  const [companyData, setCompanyData] = useState<CompanyData | null>(null);
+  const [currentContact, setCurrentContact] = useState<CompanyData['contacts'][0] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
