@@ -203,19 +203,69 @@ const JobCreate = () => {
     }
 
     try {
-      // Mock Google Places API - replace with actual implementation
-      const mockSuggestions = [
-        `${query} Street, Los Angeles, CA 90210`,
-        `${query} Avenue, Beverly Hills, CA 90212`,
-        `${query} Boulevard, Hollywood, CA 90028`,
-        `${query} Drive, Santa Monica, CA 90401`,
-        `${query} Road, Pasadena, CA 91101`
-      ].filter(suggestion =>
-        suggestion.toLowerCase().includes(query.toLowerCase())
-      );
+      // Extract any numbers from the beginning of the query
+      const numbers = query.match(/^\d+/)?.[0] || '';
+      const restOfQuery = query.replace(/^\d+\s*/, '').trim();
 
-      setAddressSuggestions(mockSuggestions);
-      setShowSuggestions(true);
+      // Mock Google Places API - replace with actual implementation
+      const streetTypes = ['Street', 'Avenue', 'Boulevard', 'Drive', 'Road', 'Lane', 'Court', 'Circle'];
+      const cities = [
+        { name: 'Los Angeles', state: 'CA', zip: '90210' },
+        { name: 'Beverly Hills', state: 'CA', zip: '90212' },
+        { name: 'Hollywood', state: 'CA', zip: '90028' },
+        { name: 'Santa Monica', state: 'CA', zip: '90401' },
+        { name: 'Pasadena', state: 'CA', zip: '91101' },
+        { name: 'West Hollywood', state: 'CA', zip: '90069' },
+        { name: 'Manhattan Beach', state: 'CA', zip: '90266' }
+      ];
+
+      const mockSuggestions: string[] = [];
+
+      // If query starts with numbers, provide specific address suggestions
+      if (numbers) {
+        streetTypes.forEach(type => {
+          cities.forEach(city => {
+            if (restOfQuery) {
+              // Suggest streets that match the partial name
+              if (type.toLowerCase().includes(restOfQuery.toLowerCase()) ||
+                  restOfQuery.toLowerCase().includes(type.toLowerCase().substring(0, 3))) {
+                mockSuggestions.push(`${numbers} ${restOfQuery} ${type}, ${city.name}, ${city.state} ${city.zip}`);
+              }
+            } else {
+              // Just number provided, suggest various street types
+              if (mockSuggestions.length < 5) {
+                mockSuggestions.push(`${numbers} Main ${type}, ${city.name}, ${city.state} ${city.zip}`);
+              }
+            }
+          });
+        });
+      } else {
+        // No numbers, suggest street names
+        const streetNames = ['Main', 'Oak', 'Pine', 'Maple', 'Cedar', 'Elm', 'Park', 'First', 'Second', 'Third'];
+        streetNames.forEach(streetName => {
+          if (streetName.toLowerCase().includes(restOfQuery.toLowerCase()) || !restOfQuery) {
+            cities.forEach((city, cityIndex) => {
+              if (mockSuggestions.length < 6) {
+                const streetType = streetTypes[cityIndex % streetTypes.length];
+                mockSuggestions.push(`${streetName} ${streetType}, ${city.name}, ${city.state} ${city.zip}`);
+              }
+            });
+          }
+        });
+      }
+
+      // Limit to 5 suggestions and ensure they're relevant
+      const filteredSuggestions = mockSuggestions
+        .filter(suggestion =>
+          suggestion.toLowerCase().includes(query.toLowerCase().split(' ')[0]) ||
+          query.toLowerCase().split(' ').some(word =>
+            word.length > 2 && suggestion.toLowerCase().includes(word)
+          )
+        )
+        .slice(0, 5);
+
+      setAddressSuggestions(filteredSuggestions);
+      setShowSuggestions(filteredSuggestions.length > 0);
     } catch (error) {
       console.error('Failed to fetch address suggestions:', error);
     }
