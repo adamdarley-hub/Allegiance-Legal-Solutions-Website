@@ -225,56 +225,90 @@ const Profile = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" defaultValue={user.name.split(' ')[0] || ''} />
+                <Input id="firstName" defaultValue={employeeData?.first_name || user.name.split(' ')[0] || ''} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" defaultValue={user.name.split(' ').slice(1).join(' ') || ''} />
+                <Input id="lastName" defaultValue={employeeData?.last_name || user.name.split(' ').slice(1).join(' ') || ''} />
               </div>
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
-              <Input id="email" type="email" defaultValue={user.email} />
+              <Input id="email" type="email" defaultValue={displayEmail} />
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
-              <Input id="phone" type="tel" placeholder="(555) 123-4567" />
+              <Input id="phone" type="tel" defaultValue={displayPhone} placeholder="(555) 123-4567" />
             </div>
-            
+
+            {employeeData?.license_number && (
+              <div className="space-y-2">
+                <Label htmlFor="license">License Number</Label>
+                <Input id="license" defaultValue={employeeData.license_number} readOnly className="bg-slate-50" />
+              </div>
+            )}
+
             <Separator />
-            
+
             <div className="space-y-4">
               <h3 className="font-medium flex items-center">
                 <Building className="h-4 w-4 mr-2" />
                 Company Information
               </h3>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="company">Company Name</Label>
-                <Input id="company" defaultValue={user.company} />
+                <Input id="company" defaultValue={accountData?.company_name || user.company} />
               </div>
-              
+
+              <div className="space-y-2">
+                <Label htmlFor="companyEmail">Company Email</Label>
+                <Input id="companyEmail" type="email" defaultValue={accountData?.email || ''} />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="website">Website</Label>
+                <Input id="website" defaultValue={accountData?.website || ''} placeholder="www.example.com" />
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="address">Address</Label>
-                <Input id="address" placeholder="123 Main St, Suite 100" />
+                <Input
+                  id="address"
+                  defaultValue={primaryAddress ? `${primaryAddress.address1}${primaryAddress.address2 ? ', ' + primaryAddress.address2 : ''}` : ''}
+                  placeholder="123 Main St, Suite 100"
+                />
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="city">City</Label>
-                  <Input id="city" placeholder="Anytown" />
+                  <Input id="city" defaultValue={primaryAddress?.city || ''} placeholder="Anytown" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="state">State</Label>
-                  <Input id="state" placeholder="ST" />
+                  <Input id="state" defaultValue={primaryAddress?.state || ''} placeholder="ST" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="zip">ZIP Code</Label>
-                  <Input id="zip" placeholder="12345" />
+                  <Input id="zip" defaultValue={primaryAddress?.postal_code || ''} placeholder="12345" />
                 </div>
               </div>
+
+              {accountData && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="monthlyQuota">Monthly Jobs Quota</Label>
+                    <Input id="monthlyQuota" defaultValue={accountData.monthly_jobs_quota.toString()} readOnly className="bg-slate-50" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="currentJobs">Current Month Jobs</Label>
+                    <Input id="currentJobs" defaultValue={accountData.month_job_count.toString()} readOnly className="bg-slate-50" />
+                  </div>
+                </div>
+              )}
             </div>
             
             <div className="flex justify-end">
