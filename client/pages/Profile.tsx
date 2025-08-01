@@ -126,8 +126,8 @@ const Profile = () => {
 
   const primaryAddress = accountData?.addresses?.find(addr => addr.primary) || accountData?.addresses?.[0];
   const displayName = employeeData ? `${employeeData.first_name} ${employeeData.last_name}` : user.name;
-  const displayEmail = employeeData?.email || user.email;
-  const displayPhone = employeeData?.phone || accountData?.phone || '';
+  const displayEmail = user.email; // Always use the logged-in user's email
+  const displayPhone = employeeData?.phone || ''; // Only use employee phone if found, don't fall back to account
 
   if (loading) {
     return (
