@@ -1073,12 +1073,13 @@ export const createJob: RequestHandler = async (req, res) => {
         console.log('Enhanced job data with JSON API format:', JSON.stringify(enhancedJobData, null, 2));
 
         try {
+          console.log('Attempting job creation with JSON API format...');
           const data = await serveManagerRequest('/jobs', {
             method: 'POST',
             body: JSON.stringify(enhancedJobData),
           });
 
-          console.log('SUCCESS: Job created with JSON API format!');
+          console.log('SUCCESS: Job created with JSON API format!', data);
           return res.json({
             success: true,
             job: data,
@@ -1086,6 +1087,11 @@ export const createJob: RequestHandler = async (req, res) => {
           });
         } catch (jsonApiError) {
           console.log('JSON API format failed, trying flat format...', jsonApiError);
+          console.log('JSON API error details:', {
+            message: jsonApiError instanceof Error ? jsonApiError.message : 'Unknown error',
+            serveManagerError: (jsonApiError as any).serveManagerError,
+            status: (jsonApiError as any).status
+          });
 
           // Fallback to flat format
           const flatJobData = {
