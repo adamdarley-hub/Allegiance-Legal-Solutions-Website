@@ -253,13 +253,13 @@ const AdminJobs = () => {
               </SelectContent>
             </Select>
             
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => {
                 setSearchTerm('');
                 setStatusFilter('All');
                 setPriorityFilter('All');
-                setServerFilter('All');
+                setServiceTypeFilter('All');
               }}
             >
               Clear
