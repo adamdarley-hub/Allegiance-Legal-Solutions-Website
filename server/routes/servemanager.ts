@@ -349,9 +349,14 @@ export const getJobs: RequestHandler = async (req, res) => {
     console.log(`Finished fetching jobs. Total jobs collected: ${allJobs.length}`);;
 
     // Transform ServeManager data to our format
-    const transformedJobs = allJobs.map(job => {
+    const transformedJobs = allJobs.map((job, index) => {
       // Determine status: archived jobs should be treated as completed
       let status = (job.job_status || 'unknown').toLowerCase().replace(/\s+/g, '_');
+
+      // Log some job statuses for debugging (first 10 jobs)
+      if (index < 10) {
+        console.log(`Job ${index}: original_status="${job.job_status}", archived_at="${job.archived_at}", transformed_status="${status}"`);
+      }
 
       // If job is archived, treat it as completed regardless of job_status
       if (job.archived_at) {
