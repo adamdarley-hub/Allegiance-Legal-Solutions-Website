@@ -36,8 +36,8 @@ const AdminSettings = () => {
 
   // Connection Status
   const [connectionStatus, setConnectionStatus] = useState({
-    stripe: 'unknown',
-    serveManager: 'unknown'
+    stripe: 'unknown' as 'unknown' | 'connected' | 'pending' | 'error',
+    serveManager: 'unknown' as 'unknown' | 'connected' | 'pending' | 'error'
   });
 
   // System Settings State
