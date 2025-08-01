@@ -238,8 +238,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     } catch (error) {
       console.error('Failed to refresh clients:', error);
-      // Fall back to mock data if API fails
-      setClients(getMockClients());
+      // Don't fallback to mock data - show the error
+      setClients([]);
+      toast.error('Failed to load clients. Please check your ServeManager API configuration.');
     } finally {
       setLoadingClients(false);
     }
