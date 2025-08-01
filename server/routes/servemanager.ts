@@ -1089,7 +1089,7 @@ export const createJob: RequestHandler = async (req, res) => {
           return res.json({
             success: true,
             job: jobResult,
-            message: `Job created successfully! Created new client company: ${clientData.data.attributes.name}`
+            message: `Job created successfully! Created new client company: ${clientData.data.name}`
           });
 
         } catch (companyCreationError) {
