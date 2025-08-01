@@ -242,13 +242,13 @@ const AdminJobs = () => {
               </SelectContent>
             </Select>
             
-            <Select value={serverFilter} onValueChange={setServerFilter}>
+            <Select value={serviceTypeFilter} onValueChange={setServiceTypeFilter}>
               <SelectTrigger>
-                <SelectValue placeholder="Server" />
+                <SelectValue placeholder="Service Type" />
               </SelectTrigger>
               <SelectContent>
-                {serverOptions.map(server => (
-                  <SelectItem key={server} value={server}>{server}</SelectItem>
+                {serviceTypeOptions.map(serviceType => (
+                  <SelectItem key={serviceType} value={serviceType}>{serviceType}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
