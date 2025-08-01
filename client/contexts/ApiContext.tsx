@@ -277,12 +277,23 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     setLoadingServers(true);
     try {
       const response = await fetch('/api/servemanager/servers');
-      const data = await response.json();
 
-      if (response.ok && data.servers) {
+      if (!response.ok) {
+        let errorMessage = 'Failed to fetch servers';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch (jsonError) {
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      if (data.servers) {
         setServers(data.servers);
       } else {
-        throw new Error(data.error || 'Failed to fetch servers');
+        throw new Error(data.error || 'No servers data received');
       }
     } catch (error) {
       console.error('Failed to refresh servers:', error);
