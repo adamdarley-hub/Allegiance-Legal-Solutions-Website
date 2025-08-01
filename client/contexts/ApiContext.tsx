@@ -216,13 +216,21 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   };
 
   const refreshInvoices = async (): Promise<void> => {
-    if (!api) return;
-    
     setLoadingInvoices(true);
     try {
-      const params = user?.role === 'client' ? { clientId: user.id } : undefined;
-      const response = await api.getInvoices(params);
-      setInvoices(response.invoices);
+      const params = new URLSearchParams();
+      if (user?.role === 'client') {
+        params.append('clientId', user.id);
+      }
+
+      const response = await fetch(`/api/servemanager/invoices?${params.toString()}`);
+      const data = await response.json();
+
+      if (response.ok && data.invoices) {
+        setInvoices(data.invoices);
+      } else {
+        throw new Error(data.error || 'Failed to fetch invoices');
+      }
     } catch (error) {
       console.error('Failed to refresh invoices:', error);
       // Fall back to mock data if API fails
