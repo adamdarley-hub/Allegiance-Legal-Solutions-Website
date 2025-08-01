@@ -203,7 +203,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       const params = new URLSearchParams();
       if (user?.role === 'client') {
-        params.append('clientId', user.id);
+        params.append('clientEmail', user.email);
       }
       // Fetch all jobs, not just the first 100
       params.append('fetchAll', 'true');
