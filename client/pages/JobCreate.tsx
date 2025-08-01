@@ -755,8 +755,8 @@ const JobCreate = () => {
           mailing_required: serviceDetails.additionalServices.mailing,
           witness_fee_required: serviceDetails.additionalServices.witnessFee,
           efile_return: serviceDetails.additionalServices.eFileReturn,
-          // Documents shared across all jobs
-          documents: serviceDetails.documents
+          // Note: Documents will be handled separately via file upload API
+          document_count: serviceDetails.documents.length
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
