@@ -314,12 +314,23 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
 
       const response = await fetch(`/api/servemanager/invoices?${params.toString()}`);
-      const data = await response.json();
 
-      if (response.ok && data.invoices) {
+      if (!response.ok) {
+        let errorMessage = 'Failed to fetch invoices';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch (jsonError) {
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      if (data.invoices) {
         setInvoices(data.invoices);
       } else {
-        throw new Error(data.error || 'Failed to fetch invoices');
+        throw new Error(data.error || 'No invoices data received');
       }
     } catch (error) {
       console.error('Failed to refresh invoices:', error);
