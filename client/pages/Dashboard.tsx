@@ -81,6 +81,19 @@ const mockInvoiceAlerts = [
 ];
 
 const Dashboard = () => {
+  const { jobs, invoices, loadingJobs, loadingInvoices } = useApi();
+
+  // Calculate stats from real data
+  const stats = {
+    total: jobs.length,
+    inProgress: jobs.filter(job => job.status === 'in_progress').length,
+    served: jobs.filter(job => job.status === 'served').length,
+    archived: jobs.filter(job => job.status === 'archived').length,
+  };
+
+  const recentJobs = jobs.slice(0, 3); // Show first 3 jobs
+  const pendingInvoices = invoices.filter(inv => inv.status === 'sent' || inv.status === 'overdue').slice(0, 2);
+
   return (
     <div className="space-y-6">
       {/* Stats Cards */}
