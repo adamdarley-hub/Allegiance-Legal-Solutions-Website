@@ -37,6 +37,8 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
   if (!response.ok) {
     let errorMessage = `ServeManager API Error: ${response.status} ${response.statusText}`;
     let errorBody = '';
+    let errorDetails = null;
+
     try {
       errorBody = await response.text();
       console.error('ServeManager API Error Details:', {
@@ -51,45 +53,52 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
       // Try to parse error body as JSON for better error details
       try {
         const errorJson = JSON.parse(errorBody);
-        console.error('Parsed error JSON:', errorJson);
+        console.error('Parsed error JSON:', JSON.stringify(errorJson, null, 2));
+        errorDetails = errorJson;
 
         // Handle different ServeManager error formats
         if (errorJson.errors && Array.isArray(errorJson.errors)) {
-          const errorDetails = errorJson.errors.map(err => {
+          const errorDetailsText = errorJson.errors.map(err => {
             if (err.detail) return err.detail;
             if (err.title) return err.title;
+            if (err.source && err.source.pointer) return `${err.source.pointer}: ${err.detail || err.title}`;
             return JSON.stringify(err);
           }).join(', ');
-          errorMessage += ` - ${errorDetails}`;
-        } else if (errorJson.error) {
-          errorMessage += ` - ${errorJson.error}`;
-        } else if (errorJson.message) {
-          errorMessage += ` - ${errorJson.message}`;
-        } else {
-          errorMessage += ` - ${errorBody}`;
-        }
+          errorMessage = `ServeManager validation errors: ${errorDetailsText}`;
 
-        // Log specific validation errors if available
-        if (errorJson.errors) {
+          // Log specific validation errors if available
           errorJson.errors.forEach((err, index) => {
-            console.error(`Error ${index + 1}:`, {
+            console.error(`Validation Error ${index + 1}:`, {
               status: err.status,
               title: err.title,
               detail: err.detail,
-              source: err.source
+              source: err.source,
+              pointer: err.source?.pointer
             });
           });
+        } else if (errorJson.error) {
+          errorMessage = `ServeManager error: ${errorJson.error}`;
+        } else if (errorJson.message) {
+          errorMessage = `ServeManager error: ${errorJson.message}`;
+        } else {
+          errorMessage = `ServeManager error: ${errorBody || 'Unknown error'}`;
         }
       } catch (jsonParseError) {
         // Not JSON, use raw text
+        console.error('Error response is not JSON:', jsonParseError);
         if (errorBody) {
-          errorMessage += ` - ${errorBody}`;
+          errorMessage = `ServeManager error: ${errorBody}`;
         }
       }
     } catch (parseError) {
       console.error('Failed to parse error response:', parseError);
+      errorMessage = `ServeManager API Error: ${response.status} ${response.statusText} (could not read response body)`;
     }
-    throw new Error(errorMessage);
+
+    const error = new Error(errorMessage);
+    (error as any).serveManagerError = errorDetails;
+    (error as any).status = response.status;
+    throw error;
   }
 
   return await response.json();
@@ -1025,38 +1034,95 @@ export const createJob: RequestHandler = async (req, res) => {
         console.log('Found companies in account, using first company for job creation...');
 
         const firstCompany = companiesData.data[0];
-        // Remove client_contact_attributes from job data (only used for company creation)
-        const {client_contact_attributes, ...jobDataWithoutContact} = jobData;
-        // Use absolute minimal structure that matches ServeManager's expectations
+        console.log('Using company:', JSON.stringify(firstCompany, null, 2));
+
+        // Remove client_contact_attributes and job_type_id, use minimal valid structure
+        const {client_contact_attributes, job_type_id, ...jobDataWithoutContact} = jobData;
+
+        // Fix the due date - make it reasonable (7 days from now)
+        const currentDate = new Date();
+        const dueDate = new Date(currentDate);
+        dueDate.setDate(currentDate.getDate() + 7);
+        const formattedDueDate = dueDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+
         const enhancedJobData = {
-          type: "job",
-          client_company_id: firstCompany.id,
-          recipient_attributes: {
-            name: jobDataWithoutContact.recipient_attributes?.name || "Unknown Recipient"
-          },
-          addresses_attributes: [
-            {
-              address1: jobDataWithoutContact.addresses_attributes?.[0]?.address1 || "Unknown Address",
-              city: jobDataWithoutContact.addresses_attributes?.[0]?.city || "Unknown City",
-              state: jobDataWithoutContact.addresses_attributes?.[0]?.state || "TX",
-              postal_code: jobDataWithoutContact.addresses_attributes?.[0]?.postal_code || "00000"
+          data: {
+            type: "job",
+            attributes: {
+              client_company_id: firstCompany.id,
+              client_job_number: jobDataWithoutContact.client_job_number,
+              due_date: formattedDueDate,
+              service_instructions: jobDataWithoutContact.service_instructions || "Standard service during business hours",
+              rush: jobDataWithoutContact.rush || false,
+              recipient_attributes: {
+                name: jobDataWithoutContact.recipient_attributes?.name
+              },
+              addresses_attributes: [
+                {
+                  address1: jobDataWithoutContact.addresses_attributes?.[0]?.address1,
+                  city: jobDataWithoutContact.addresses_attributes?.[0]?.city,
+                  state: jobDataWithoutContact.addresses_attributes?.[0]?.state,
+                  postal_code: jobDataWithoutContact.addresses_attributes?.[0]?.postal_code,
+                  primary: true
+                }
+              ]
             }
-          ]
+          }
         };
 
-        console.log('Enhanced job data with company IDs:', JSON.stringify(enhancedJobData, null, 2));
+        console.log('Enhanced job data with JSON API format:', JSON.stringify(enhancedJobData, null, 2));
 
-        const data = await serveManagerRequest('/jobs', {
-          method: 'POST',
-          body: JSON.stringify(enhancedJobData),
-        });
+        try {
+          const data = await serveManagerRequest('/jobs', {
+            method: 'POST',
+            body: JSON.stringify(enhancedJobData),
+          });
 
-        console.log('SUCCESS: Job created with company IDs!');
-        return res.json({
-          success: true,
-          job: data,
-          message: 'Job created successfully in ServeManager'
-        });
+          console.log('SUCCESS: Job created with JSON API format!');
+          return res.json({
+            success: true,
+            job: data,
+            message: 'Job created successfully in ServeManager'
+          });
+        } catch (jsonApiError) {
+          console.log('JSON API format failed, trying flat format...', jsonApiError);
+
+          // Fallback to flat format
+          const flatJobData = {
+            type: "job",
+            client_company_id: firstCompany.id,
+            client_job_number: jobDataWithoutContact.client_job_number,
+            due_date: formattedDueDate,
+            service_instructions: jobDataWithoutContact.service_instructions || "Standard service during business hours",
+            rush: jobDataWithoutContact.rush || false,
+            recipient_attributes: {
+              name: jobDataWithoutContact.recipient_attributes?.name
+            },
+            addresses_attributes: [
+              {
+                address1: jobDataWithoutContact.addresses_attributes?.[0]?.address1,
+                city: jobDataWithoutContact.addresses_attributes?.[0]?.city,
+                state: jobDataWithoutContact.addresses_attributes?.[0]?.state,
+                postal_code: jobDataWithoutContact.addresses_attributes?.[0]?.postal_code,
+                primary: true
+              }
+            ]
+          };
+
+          console.log('Trying flat format:', JSON.stringify(flatJobData, null, 2));
+
+          const data = await serveManagerRequest('/jobs', {
+            method: 'POST',
+            body: JSON.stringify(flatJobData),
+          });
+
+          console.log('SUCCESS: Job created with flat format!');
+          return res.json({
+            success: true,
+            job: data,
+            message: 'Job created successfully in ServeManager'
+          });
+        }
       } else {
         console.log('No companies found in account. Creating client company automatically...');
 
