@@ -42,6 +42,31 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
 }
 
 // Test ServeManager API connection
+// Simple API key validation
+export const validateApiKey: RequestHandler = async (req, res) => {
+  try {
+    const { apiKey } = req.body;
+
+    if (!apiKey) {
+      return res.json({ success: false, error: 'API key is required' });
+    }
+
+    // Basic format validation
+    if (apiKey.length < 10) {
+      return res.json({ success: false, error: 'API key appears to be too short' });
+    }
+
+    // Check if it contains only valid characters (letters, numbers, some special chars)
+    if (!/^[a-zA-Z0-9\-_\.]+$/.test(apiKey)) {
+      return res.json({ success: false, error: 'API key contains invalid characters' });
+    }
+
+    res.json({ success: true, message: 'API key format appears valid' });
+  } catch (error) {
+    res.json({ success: false, error: 'Failed to validate API key' });
+  }
+};
+
 export const testServeManagerConnection: RequestHandler = async (req, res) => {
   try {
     const { apiKey, baseUrl, demoMode } = req.body;
