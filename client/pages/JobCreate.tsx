@@ -790,11 +790,18 @@ const JobCreate = () => {
 
         console.log('Address parsing result:', {
           original: party.address,
+          addressParts,
           streetAddress,
           cityPart,
           state,
           zipCode,
-          stateZipPart
+          stateZipPart,
+          finalJobData: {
+            address1: streetAddress,
+            city: cityPart || "Unknown",
+            state: state || "TX",
+            postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701"
+          }
         });
 
         // Simplified ServeManager job data - testing minimal structure
