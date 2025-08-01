@@ -811,7 +811,16 @@ const JobCreate = () => {
               county: "", // Will be populated by ServeManager
               primary: true
             }
-          ]
+          ],
+          // Include court case information if available from document analysis
+          ...(serviceDetails.documentAnalysis?.processingComplete && {
+            court_case_attributes: {
+              case_number: serviceDetails.documentAnalysis.caseInfo.caseNumber,
+              court_name: serviceDetails.documentAnalysis.caseInfo.court,
+              plaintiff: serviceDetails.documentAnalysis.extractedData.partyName || '',
+              defendant: party.name
+            }
+          })
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
