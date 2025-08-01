@@ -104,16 +104,24 @@ const Invoices = () => {
     try {
       const selectedInvoicesList = allInvoices.filter(inv => selectedInvoices.has(inv.id));
       const totalAmount = selectedInvoicesList.reduce((sum, inv) => sum + parseFloat(inv.balance_due), 0);
-      
-      // TODO: Implement Stripe payment integration
-      // This would typically:
-      // 1. Create/retrieve customer payment methods
-      // 2. Create payment intent for the total amount
-      // 3. Process payment through Stripe
-      // 4. Update all invoice statuses in ServeManager
-      
-      toast.success(`Bulk payment processing for ${selectedInvoices.size} invoices ($${totalAmount.toFixed(2)})`);
-      setSelectedInvoices(new Set());
+
+      // Use first invoice's client info for customer data
+      const firstInvoice = selectedInvoicesList[0];
+      const customerEmail = firstInvoice.clientEmail || 'customer@example.com';
+      const customerName = firstInvoice.clientName || 'Customer';
+
+      const result = await stripeService.payInvoices(selectedInvoicesList, customerEmail, customerName);
+
+      if (result.success) {
+        toast.success(`Bulk payment successful for ${selectedInvoices.size} invoices`);
+        setSelectedInvoices(new Set());
+        // Refresh invoices
+        fetchAllInvoices();
+      } else if (result.requires_action) {
+        toast.info('Payment requires additional authentication. Please set up a payment method.');
+      } else {
+        toast.error(result.error || 'Bulk payment failed');
+      }
     } catch (error) {
       console.error('Bulk payment failed:', error);
       toast.error('Bulk payment failed. Please try again.');
@@ -125,8 +133,20 @@ const Invoices = () => {
   const handleSinglePayment = async (invoice: any) => {
     setPaymentLoading(true);
     try {
-      // TODO: Implement Stripe payment integration
-      toast.success(`Payment processing for Invoice #${invoice.id} ($${invoice.balance_due})`);
+      const customerEmail = invoice.clientEmail || 'customer@example.com';
+      const customerName = invoice.clientName || 'Customer';
+
+      const result = await stripeService.payInvoice(invoice, customerEmail, customerName);
+
+      if (result.success) {
+        toast.success(`Payment successful for Invoice #${invoice.id}`);
+        // Refresh invoices
+        fetchAllInvoices();
+      } else if (result.requires_action) {
+        toast.info('Payment requires additional authentication. Please set up a payment method.');
+      } else {
+        toast.error(result.error || 'Payment failed');
+      }
     } catch (error) {
       console.error('Payment failed:', error);
       toast.error('Payment failed. Please try again.');
