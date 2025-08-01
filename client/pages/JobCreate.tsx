@@ -766,13 +766,23 @@ const JobCreate = () => {
 
         if (!response.ok) {
           let errorMessage = `Failed to create job for ${party.name}`;
+          let errorDetails = '';
           try {
             const errorResult = await response.json();
             errorMessage = errorResult.error || errorMessage;
+            errorDetails = JSON.stringify(errorResult, null, 2);
           } catch {
             // If we can't parse error response, use status text
             errorMessage = `${errorMessage}: ${response.status} ${response.statusText}`;
+            errorDetails = await response.text().catch(() => 'No response body');
           }
+          console.error('Job creation failed with details:', {
+            status: response.status,
+            statusText: response.statusText,
+            errorMessage,
+            errorDetails,
+            jobData
+          });
           throw new Error(errorMessage);
         }
 
