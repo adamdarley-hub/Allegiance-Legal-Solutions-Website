@@ -804,26 +804,18 @@ const JobCreate = () => {
           }
         });
 
-        // ServeManager API format - FLAT structure with minimal required fields only
+        // ServeManager API format - absolute minimal structure
         const jobData = {
           type: "job",
-          client_job_number: `WEB-${Date.now()}-${index + 1}`,
-          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-          rush: serviceDetails.serviceSpeed === 'rush',
-          service_instructions: party.specialHandling || 'Standard process service',
           recipient_attributes: {
             name: party.name
-            // Removed empty fields that might cause validation issues
           },
           addresses_attributes: [
             {
-              label: "Service Address",
               address1: streetAddress,
               city: cityPart || "Unknown",
               state: state || "TX",
-              postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
-              primary: true
-              // Removed empty fields
+              postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701"
             }
           ]
         };
