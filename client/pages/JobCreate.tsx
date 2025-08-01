@@ -868,6 +868,15 @@ const JobCreate = () => {
             errorDetails: typeof errorDetails === 'string' ? errorDetails : JSON.stringify(errorDetails, null, 2),
             jobDataSent: JSON.stringify(jobData, null, 2)
           });
+
+          // Also log in a format that won't show [object Object]
+          console.error('Error details (formatted):', JSON.stringify({
+            status: response.status,
+            statusText: response.statusText,
+            errorMessage,
+            errorDetails,
+            jobDataSent: jobData
+          }, null, 2));
           throw new Error(errorMessage);
         }
 
