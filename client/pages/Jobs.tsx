@@ -222,99 +222,127 @@ const Jobs = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead 
-                    className="cursor-pointer select-none"
-                    onClick={() => handleSort('clientJobNumber')}
-                  >
-                    <div className="flex items-center">
-                      Job Number
-                      <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </div>
-                  </TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead 
-                    className="cursor-pointer select-none"
-                    onClick={() => handleSort('recipient')}
-                  >
-                    <div className="flex items-center">
-                      <User className="mr-2 h-4 w-4" />
-                      Recipient
-                    </div>
-                  </TableHead>
-                  <TableHead>Service Type</TableHead>
-                  <TableHead 
-                    className="cursor-pointer select-none"
-                    onClick={() => handleSort('dueDate')}
-                  >
-                    <div className="flex items-center">
-                      <Calendar className="mr-2 h-4 w-4" />
-                      Due Date
-                    </div>
-                  </TableHead>
-                  <TableHead>Attempts</TableHead>
-                  <TableHead>Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredJobs.map((job) => (
-                  <TableRow key={job.id} className="hover:bg-slate-50">
-                    <TableCell className="font-medium">
-                      {job.clientJobNumber}
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={getStatusColor(job.status)}>
-                        {job.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={getPriorityColor(job.priority)}>
-                        {job.priority}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{job.recipient}</p>
-                        <div className="flex items-center text-xs text-slate-500">
-                          <MapPin className="mr-1 h-3 w-3" />
-                          {job.address.split(',')[0]}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm">{job.serviceType}</TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {job.dueDate}
-                        {new Date(job.dueDate) < new Date() && job.status !== 'Served' && (
-                          <div className="text-red-600 text-xs">Overdue</div>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm">{job.attempts}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link to={`/jobs/${job.id}`}>
-                          <Eye className="h-4 w-4" />
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          
-          {filteredJobs.length === 0 && (
-            <div className="text-center py-8 text-slate-500">
-              <Search className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-              <p>No jobs found matching your criteria</p>
+          {loadingJobs ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="h-5 w-5 animate-spin mr-2" />
+              <span className="text-sm text-slate-600">Loading jobs...</span>
             </div>
+          ) : (
+            <>
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead
+                        className="cursor-pointer select-none"
+                        onClick={() => handleSort('clientJobNumber')}
+                      >
+                        <div className="flex items-center">
+                          Job Number
+                          <ArrowUpDown className="ml-2 h-4 w-4" />
+                        </div>
+                      </TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Priority</TableHead>
+                      <TableHead
+                        className="cursor-pointer select-none"
+                        onClick={() => handleSort('recipient')}
+                      >
+                        <div className="flex items-center">
+                          <User className="mr-2 h-4 w-4" />
+                          Recipient
+                        </div>
+                      </TableHead>
+                      <TableHead>Service Type</TableHead>
+                      <TableHead
+                        className="cursor-pointer select-none"
+                        onClick={() => handleSort('dueDate')}
+                      >
+                        <div className="flex items-center">
+                          <Calendar className="mr-2 h-4 w-4" />
+                          Due Date
+                        </div>
+                      </TableHead>
+                      <TableHead>Attempts</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredJobs.map((job) => (
+                      <TableRow
+                        key={job.id}
+                        className="hover:bg-slate-50 cursor-pointer"
+                        onClick={() => handleJobClick(job.id)}
+                      >
+                        <TableCell className="font-medium">
+                          {job.clientJobNumber}
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={getStatusColor(job.status)}>
+                            {formatStatus(job.status)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={getPriorityColor(job.priority)}>
+                            {formatPriority(job.priority)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{job.recipient.name}</p>
+                            <div className="flex items-center text-xs text-slate-500">
+                              <MapPin className="mr-1 h-3 w-3" />
+                              {job.recipient.address.split(',')[0]}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm">{job.serviceType}</TableCell>
+                        <TableCell>
+                          <div className="text-sm">
+                            {job.dueDate ? new Date(job.dueDate).toLocaleDateString() : 'No due date'}
+                            {job.dueDate && new Date(job.dueDate) < new Date() && !['served', 'completed'].includes(job.status) && (
+                              <div className="text-red-600 text-xs">Overdue</div>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <span className="text-sm">{job.attemptCount}</span>
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleJobClick(job.id);
+                            }}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {filteredJobs.length === 0 && !loadingJobs && (
+                <div className="text-center py-8 text-slate-500">
+                  {jobs.length === 0 ? (
+                    <>
+                      <Briefcase className="h-12 w-12 mx-auto mb-2 text-slate-300" />
+                      <p>No jobs found</p>
+                      <p className="text-xs text-slate-400">Jobs will appear here when loaded from ServeManager</p>
+                    </>
+                  ) : (
+                    <>
+                      <Search className="h-12 w-12 mx-auto mb-2 text-slate-300" />
+                      <p>No jobs found matching your criteria</p>
+                    </>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
