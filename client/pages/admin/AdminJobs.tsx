@@ -46,6 +46,7 @@ const AdminJobs = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
   const [serviceTypeFilter, setServiceTypeFilter] = useState('All');
+  const [viewMode, setViewMode] = useState<'active' | 'completed'>('active');
 
   // Filter and search jobs
   const filteredJobs = useMemo(() => {
