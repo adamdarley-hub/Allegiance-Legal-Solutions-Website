@@ -431,6 +431,12 @@ export const getJobs: RequestHandler = async (req, res) => {
     let filteredJobs = transformedJobs;
     if (clientEmail) {
       console.log(`Filtering jobs for client email: ${clientEmail}`);
+      console.log(`Total jobs before filtering: ${transformedJobs.length}`);
+
+      // Debug: Let's see what email addresses we have in the first few jobs
+      allJobs.slice(0, 5).forEach((job, index) => {
+        console.log(`Job ${index}: client_contact.email = ${job.client_contact?.email}, client_company.name = ${job.client_company?.name}`);
+      });
 
       // Filter jobs by matching client contact email
       filteredJobs = transformedJobs.filter(job => {
@@ -442,11 +448,18 @@ export const getJobs: RequestHandler = async (req, res) => {
             console.log(`Job ${job.id} matches client email: ${jobData.client_contact.email}`);
           }
           return matches;
+        } else {
+          // Debug: Log jobs without client contact email
+          if (jobData && (!jobData.client_contact || !jobData.client_contact.email)) {
+            console.log(`Job ${job.id} has no client_contact.email. client_contact:`, jobData.client_contact);
+          }
         }
         return false;
       });
 
       console.log(`Filtered ${filteredJobs.length} jobs from ${transformedJobs.length} total jobs for client: ${clientEmail}`);
+    } else {
+      console.log('No clientEmail provided - returning all jobs');
     }
 
     res.json({
