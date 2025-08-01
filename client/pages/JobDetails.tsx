@@ -5,12 +5,12 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import { 
-  ArrowLeft, 
-  User, 
-  MapPin, 
-  Calendar, 
-  FileText, 
+import {
+  ArrowLeft,
+  User,
+  MapPin,
+  Calendar,
+  FileText,
   DollarSign,
   Download,
   Eye,
@@ -22,7 +22,9 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
-  Check
+  Check,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { toast } from 'sonner';
