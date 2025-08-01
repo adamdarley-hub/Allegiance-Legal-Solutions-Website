@@ -324,16 +324,17 @@ const Profile = () => {
                 </div>
               </div>
 
-              {accountData && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="monthlyQuota">Monthly Jobs Quota</Label>
-                    <Input id="monthlyQuota" defaultValue={accountData.monthly_jobs_quota.toString()} readOnly className="bg-slate-50" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="currentJobs">Current Month Jobs</Label>
-                    <Input id="currentJobs" defaultValue={accountData.month_job_count.toString()} readOnly className="bg-slate-50" />
-                  </div>
+              {primaryAddress?.county && (
+                <div className="space-y-2">
+                  <Label htmlFor="county">County</Label>
+                  <Input id="county" defaultValue={primaryAddress.county} readOnly className="bg-slate-50" />
+                </div>
+              )}
+
+              {companyData?.private_note && (
+                <div className="space-y-2">
+                  <Label htmlFor="notes">Company Notes</Label>
+                  <Input id="notes" defaultValue={companyData.private_note} readOnly className="bg-slate-50" />
                 </div>
               )}
             </div>
