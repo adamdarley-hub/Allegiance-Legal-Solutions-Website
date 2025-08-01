@@ -444,18 +444,34 @@ export const getJobs: RequestHandler = async (req, res) => {
       filteredJobs = transformedJobs.filter(job => {
         // Check if job has client contact information
         const jobData = allJobs.find(originalJob => originalJob.id.toString() === job.id);
-        if (jobData?.client_contact?.email) {
-          const matches = jobData.client_contact.email.toLowerCase() === (clientEmail as string).toLowerCase();
-          if (matches) {
-            console.log(`Job ${job.id} matches client email: ${jobData.client_contact.email}`);
-          }
-          return matches;
-        } else {
-          // Debug: Log jobs without client contact email
-          if (jobData && (!jobData.client_contact || !jobData.client_contact.email)) {
-            console.log(`Job ${job.id} has no client_contact.email. client_contact:`, jobData.client_contact);
+
+        // Check multiple possible email fields
+        const emailsToCheck = [
+          jobData?.client_contact?.email,
+          jobData?.client_company?.email,
+          jobData?.client?.email,
+          jobData?.contact_email
+        ].filter(Boolean);
+
+        for (const email of emailsToCheck) {
+          if (email && email.toLowerCase() === (clientEmail as string).toLowerCase()) {
+            console.log(`Job ${job.id} matches client email: ${email} (field found)`);
+            return true;
           }
         }
+
+        // Also check if the client email domain matches the company name
+        const clientDomain = (clientEmail as string).split('@')[1];
+        const companyName = jobData?.client_company?.name?.toLowerCase();
+        if (clientDomain && companyName) {
+          // Simple heuristic: check if domain (without .com etc) is contained in company name
+          const domainBase = clientDomain.replace(/\.(com|org|net|edu|gov)$/, '');
+          if (companyName.includes(domainBase.toLowerCase()) || domainBase.toLowerCase().includes(companyName.replace(/[^a-z]/g, ''))) {
+            console.log(`Job ${job.id} matches client by domain/company: ${companyName} <-> ${clientDomain}`);
+            return true;
+          }
+        }
+
         return false;
       });
 
