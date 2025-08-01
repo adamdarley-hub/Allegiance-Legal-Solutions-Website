@@ -415,6 +415,9 @@ const JobCreate = () => {
 
     // Debounce the API call by 300ms
     const timeout = setTimeout(async () => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2000);
+
       try {
         // Primary API: Nominatim (OpenStreetMap) - reliable and free
         const encodedQuery = encodeURIComponent(query);
@@ -422,9 +425,11 @@ const JobCreate = () => {
           `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`,
           {
             headers: { 'User-Agent': 'ServeManager Address Autocomplete' },
-            signal: AbortSignal.timeout(2000) // Faster 2s timeout
+            signal: controller.signal
           }
         );
+
+        clearTimeout(timeoutId);
 
         if (nominatimResponse.ok) {
           const data = await nominatimResponse.json();
