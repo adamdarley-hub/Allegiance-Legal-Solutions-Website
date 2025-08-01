@@ -923,15 +923,27 @@ export const createJob: RequestHandler = async (req, res) => {
 
     const jobData = req.body;
 
-    // Validate required fields for ServeManager
-    if (!jobData.recipient?.name || !jobData.addresses?.[0]?.address1) {
+    // Extract data from JSON API format
+    const attributes = jobData.data?.attributes || jobData;
+
+    // Validate required fields for ServeManager - check both formats
+    const recipientName = attributes.recipient?.name || jobData.recipient?.name;
+    const address = attributes.address || jobData.addresses?.[0];
+
+    if (!recipientName || (!address?.street && !address?.address1)) {
+      console.log('Validation failed:', {
+        recipientName,
+        address,
+        hasDataAttributes: !!jobData.data?.attributes,
+        fullStructure: JSON.stringify(jobData, null, 2)
+      });
       return res.status(400).json({
         success: false,
         error: 'Missing required fields: recipient.name and address are required'
       });
     }
 
-    console.log(`Creating job for recipient: ${jobData.data?.attributes?.recipient?.name || 'Unknown'}`);
+    console.log(`Creating job for recipient: ${recipientName}`);
     console.log(`API Key exists: ${!!apiConfig.serveManagerApiKey}`);
     console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
     console.log('Full job payload being sent to ServeManager:', JSON.stringify(jobData, null, 2));
