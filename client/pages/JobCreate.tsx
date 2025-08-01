@@ -762,9 +762,21 @@ const JobCreate = () => {
           body: JSON.stringify(jobData)
         });
 
+        if (!response.ok) {
+          let errorMessage = `Failed to create job for ${party.name}`;
+          try {
+            const errorResult = await response.json();
+            errorMessage = errorResult.error || errorMessage;
+          } catch {
+            // If we can't parse error response, use status text
+            errorMessage = `${errorMessage}: ${response.status} ${response.statusText}`;
+          }
+          throw new Error(errorMessage);
+        }
+
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
+        if (!result.success) {
           throw new Error(result.error || `Failed to create job for ${party.name}`);
         }
 
