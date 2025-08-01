@@ -29,7 +29,7 @@ interface PricingZone {
   id: string;
   name: string;
   description: string;
-  counties: string[];
+  zipCodes: string[];
   baseFee: number;
   rushFee: number;
   skiptraceFee: number;
@@ -75,7 +75,7 @@ const AdminPricing = () => {
           id: '1',
           name: 'Urban Metro',
           description: 'Major metropolitan areas',
-          counties: ['Los Angeles', 'Orange', 'San Francisco', 'San Diego'],
+          zipCodes: ['90210', '90028', '90069', '94102', '94114', '78701', '78704', '10001', '10019', '60601'],
           baseFee: 95.00,
           rushFee: 50.00,
           skiptraceFee: 25.00,
@@ -86,8 +86,8 @@ const AdminPricing = () => {
         {
           id: '2',
           name: 'Rural Areas',
-          description: 'Remote and rural counties',
-          counties: ['Imperial', 'Mono', 'Alpine', 'Mariposa'],
+          description: 'Remote and rural areas',
+          zipCodes: ['78758', '78738', '78620', '78645', '93514', '96150', '99301'],
           baseFee: 125.00,
           rushFee: 75.00,
           skiptraceFee: 35.00,
@@ -264,10 +264,10 @@ const AdminPricing = () => {
             <div>
               <CardTitle className="flex items-center">
                 <MapPin className="h-5 w-5 mr-2" />
-                Geographic Pricing Zones
+                ZIP Code Pricing Zones
               </CardTitle>
               <CardDescription>
-                Configure different pricing for specific geographic areas
+                Configure different pricing for specific ZIP codes
               </CardDescription>
             </div>
             <Button 
@@ -275,7 +275,7 @@ const AdminPricing = () => {
                 id: '',
                 name: '',
                 description: '',
-                counties: [],
+                zipCodes: [],
                 baseFee: defaultPricing.baseService,
                 rushFee: defaultPricing.rushService,
                 skiptraceFee: defaultPricing.skiptracing,
@@ -294,14 +294,14 @@ const AdminPricing = () => {
             <div className="text-center py-8 text-slate-500">
               <MapPin className="h-12 w-12 mx-auto mb-4 text-slate-300" />
               <p>No pricing zones configured</p>
-              <p className="text-sm">Create zones to set different pricing for geographic areas</p>
+              <p className="text-sm">Create zones to set different pricing for specific ZIP codes</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Zone Name</TableHead>
-                  <TableHead>Counties</TableHead>
+                  <TableHead>ZIP Codes</TableHead>
                   <TableHead>Base Fee</TableHead>
                   <TableHead>Rush Fee</TableHead>
                   <TableHead>Additional Services</TableHead>
@@ -319,14 +319,14 @@ const AdminPricing = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
-                        {zone.counties.slice(0, 3).map((county) => (
-                          <Badge key={county} variant="outline" className="text-xs">
-                            {county}
+                        {zone.zipCodes.slice(0, 5).map((zipCode) => (
+                          <Badge key={zipCode} variant="outline" className="text-xs">
+                            {zipCode}
                           </Badge>
                         ))}
-                        {zone.counties.length > 3 && (
+                        {zone.zipCodes.length > 5 && (
                           <Badge variant="outline" className="text-xs">
-                            +{zone.counties.length - 3}
+                            +{zone.zipCodes.length - 5}
                           </Badge>
                         )}
                       </div>
@@ -389,13 +389,14 @@ const AdminPricing = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="counties">Counties (comma-separated)</Label>
+                <Label htmlFor="zipCodes">ZIP Codes (comma-separated)</Label>
                 <Textarea
-                  id="counties"
-                  value={editingZone.counties.join(', ')}
-                  onChange={(e) => setEditingZone(prev => prev ? { 
-                    ...prev, 
-                    counties: e.target.value.split(',').map(c => c.trim()).filter(c => c) 
+                  id="zipCodes"
+                  placeholder="Enter ZIP codes separated by commas (e.g., 90210, 78701, 10001)"
+                  value={editingZone.zipCodes.join(', ')}
+                  onChange={(e) => setEditingZone(prev => prev ? {
+                    ...prev,
+                    zipCodes: e.target.value.split(',').map(c => c.trim()).filter(c => c && /^\d{5}$/.test(c))
                   } : null)}
                 />
               </div>
