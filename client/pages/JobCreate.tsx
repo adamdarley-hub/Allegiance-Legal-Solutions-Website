@@ -791,7 +791,7 @@ const JobCreate = () => {
           job_status: 'New',
           recipient_attributes: {
             name: party.name,
-            description: party.physicalDescription || ''
+            description: party.physicalDescription || 'No description provided'
           },
           client_contact_attributes: {
             first_name: contactInfo.firstName,
@@ -807,20 +807,20 @@ const JobCreate = () => {
               address2: "",
               city: cityPart,
               state: state,
-              postal_code: zipCode,
+              postal_code: zipCode || "00000", // Provide default ZIP if missing
               county: "", // Will be populated by ServeManager
               primary: true
             }
-          ],
-          // Include court case information if available from document analysis
-          ...(serviceDetails.documentAnalysis?.processingComplete && {
-            court_case_attributes: {
-              case_number: serviceDetails.documentAnalysis.caseInfo.caseNumber,
-              court_name: serviceDetails.documentAnalysis.caseInfo.court,
-              plaintiff: serviceDetails.documentAnalysis.extractedData.partyName || '',
-              defendant: party.name
-            }
-          })
+          ]
+          // Temporarily remove court case attributes to test if they're causing the 500 error
+          // ...(serviceDetails.documentAnalysis?.processingComplete && {
+          //   court_case_attributes: {
+          //     case_number: serviceDetails.documentAnalysis.caseInfo.caseNumber,
+          //     court_name: serviceDetails.documentAnalysis.caseInfo.court,
+          //     plaintiff: serviceDetails.documentAnalysis.extractedData.partyName || '',
+          //     defendant: party.name
+          //   }
+          // })
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
