@@ -995,14 +995,7 @@ const JobCreate = () => {
                       </div>
                     </div>
 
-                    <Button 
-                      onClick={() => setServiceDetails(prev => ({ ...prev, partyToServe: { ...prev.partyToServe } }))}
-                      variant="outline" 
-                      className="w-full"
-                    >
-                      <Plus className="h-4 w-4 mr-2" />
-                      Add Another Party
-                    </Button>
+
                   </div>
                 )}
 
