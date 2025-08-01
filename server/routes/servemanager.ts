@@ -476,30 +476,47 @@ export const getClients: RequestHandler = async (req, res) => {
     // Extract unique clients from job data
     const clientMap = new Map();
 
-    allJobs.forEach(job => {
-      if (job.client_company && job.client_company.id) {
-        const clientId = job.client_company.id.toString();
-        if (!clientMap.has(clientId)) {
-          clientMap.set(clientId, {
-            id: clientId,
-            name: job.client_company.name || 'Unknown Client',
-            contactName: job.client_contact?.first_name && job.client_contact?.last_name
-              ? `${job.client_contact.first_name} ${job.client_contact.last_name}`
-              : 'Unknown Contact',
-            email: job.client_contact?.email || '',
-            phone: job.client_contact?.phone || '',
-            address: '', // Not available in job data
-            status: 'active', // Default status
-            paymentMethods: [], // Not available in job data
-            createdAt: job.created_at,
-            updatedAt: job.updated_at
-          });
+    try {
+      allJobs.forEach((job, index) => {
+        try {
+          if (job.client_company && job.client_company.id) {
+            const clientId = job.client_company.id.toString();
+            if (!clientMap.has(clientId)) {
+              clientMap.set(clientId, {
+                id: clientId,
+                name: job.client_company.name || 'Unknown Client',
+                contactName: job.client_contact?.first_name && job.client_contact?.last_name
+                  ? `${job.client_contact.first_name} ${job.client_contact.last_name}`
+                  : 'Unknown Contact',
+                email: job.client_contact?.email || '',
+                phone: job.client_contact?.phone || '',
+                address: '', // Not available in job data
+                status: 'active', // Default status
+                paymentMethods: [], // Not available in job data
+                createdAt: job.created_at,
+                updatedAt: job.updated_at
+              });
+              console.log(`Added client: ${job.client_company.name} (ID: ${clientId})`);
+            }
+          } else {
+            console.log(`Job ${index} has no client_company data:`, {
+              hasClientCompany: !!job.client_company,
+              clientCompanyId: job.client_company?.id,
+              jobId: job.id
+            });
+          }
+        } catch (jobProcessError) {
+          console.error(`Error processing job ${index}:`, jobProcessError);
+          console.error('Job data:', JSON.stringify(job, null, 2));
         }
-      }
-    });
+      });
 
-    const clients = Array.from(clientMap.values());
-    console.log(`Found ${clients.length} unique clients`);
+      const clients = Array.from(clientMap.values());
+      console.log(`Found ${clients.length} unique clients`);
+    } catch (extractionError) {
+      console.error('Error during client extraction:', extractionError);
+      throw extractionError;
+    }
 
     res.json({
       success: true,
