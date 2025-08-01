@@ -411,7 +411,7 @@ const JobDetails = () => {
                                   {photo.upload?.links?.download_url && (
                                     <div className="group relative">
                                       <img
-                                        src={photo.upload.links.download_url}
+                                        src={getProxyDownloadUrl(photo.upload.links.download_url)}
                                         alt={photo.title || 'Attempt photo'}
                                         className="w-full h-32 object-cover"
                                         onError={(e) => {
