@@ -311,7 +311,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
-        throw new Error('ServeManager API key not configured. Please configure your API key in Admin Settings.');
+        console.warn('ServeManager API key not configured - skipping client refresh');
+        setClients([]);
+        return;
       }
 
       const response = await fetch('/api/servemanager/clients');
