@@ -708,6 +708,16 @@ const JobCreate = () => {
         }
       }
 
+      // Test API connection first
+      console.log('Testing ServeManager API connection before job creation...');
+      const configResponse = await fetch('/api/servemanager/config');
+      const configData = await configResponse.json();
+
+      if (!configData.success || !configData.config.hasServeManagerKey) {
+        toast.error('ServeManager API key not configured. Please configure your API key in Admin Settings.');
+        return;
+      }
+
       // Create separate jobs for each party sequentially to avoid body stream conflicts
       const results = [];
       for (let index = 0; index < parties.length; index++) {
