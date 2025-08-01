@@ -10,28 +10,69 @@ import { toast } from 'sonner';
 import { Scale } from 'lucide-react';
 
 const Login = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // Login state
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  // Registration state
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regConfirmPassword, setRegConfirmPassword] = useState('');
+  const [regName, setRegName] = useState('');
+  const [regCompany, setRegCompany] = useState('');
+
   const { user, login, isLoading } = useAuth();
 
   if (user) {
     return <Navigate to="/dashboard" replace />;
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!email || !password) {
+
+    if (!loginEmail || !loginPassword) {
       toast.error('Please fill in all fields');
       return;
     }
 
-    const success = await login(email, password);
+    const success = await login(loginEmail, loginPassword);
     if (success) {
       toast.success('Welcome back!');
     } else {
       toast.error('Login failed. Please try again.');
     }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!regEmail || !regPassword || !regConfirmPassword || !regName || !regCompany) {
+      toast.error('Please fill in all fields');
+      return;
+    }
+
+    if (regPassword !== regConfirmPassword) {
+      toast.error('Passwords do not match');
+      return;
+    }
+
+    if (regPassword.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return;
+    }
+
+    // Simulate registration process
+    toast.success('Account created successfully! Please sign in.');
+
+    // Clear registration form and switch to login tab
+    setRegEmail('');
+    setRegPassword('');
+    setRegConfirmPassword('');
+    setRegName('');
+    setRegCompany('');
+
+    // Pre-fill login form
+    setLoginEmail(regEmail);
   };
 
   return (
@@ -44,45 +85,131 @@ const Login = () => {
               <span className="text-2xl font-bold text-slate-900">ServeManager</span>
             </div>
           </div>
-          <CardTitle className="text-2xl">Welcome Back</CardTitle>
+          <CardTitle className="text-2xl">Client Portal</CardTitle>
           <CardDescription>
-            Sign in to your client portal to track your service jobs
+            Access your process service tracking dashboard
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <Button 
-              type="submit" 
-              className="w-full" 
-              disabled={isLoading}
-            >
-              {isLoading ? 'Signing In...' : 'Sign In'}
-            </Button>
-          </form>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Sign In</TabsTrigger>
+              <TabsTrigger value="register">Create Account</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="login" className="space-y-4 mt-6">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="login-email">Email</Label>
+                  <Input
+                    id="login-email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="login-password">Password</Label>
+                  <Input
+                    id="login-password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Signing In...' : 'Sign In'}
+                </Button>
+              </form>
+
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800 font-medium">Demo Access</p>
+                <p className="text-xs text-blue-700 mt-1">
+                  Use any email and password to access the demo dashboard
+                </p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="register" className="space-y-4 mt-6">
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-name">Full Name</Label>
+                    <Input
+                      id="reg-name"
+                      type="text"
+                      placeholder="John Smith"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-company">Company</Label>
+                    <Input
+                      id="reg-company"
+                      type="text"
+                      placeholder="Law Firm Name"
+                      value={regCompany}
+                      onChange={(e) => setRegCompany(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="reg-email">Email</Label>
+                  <Input
+                    id="reg-email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="reg-password">Password</Label>
+                  <Input
+                    id="reg-password"
+                    type="password"
+                    placeholder="Minimum 6 characters"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="reg-confirm-password">Confirm Password</Label>
+                  <Input
+                    id="reg-confirm-password"
+                    type="password"
+                    placeholder="Confirm your password"
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isLoading}
+                >
+                  Create Account
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+
           <div className="mt-6 text-center text-sm text-slate-600">
-            Need help accessing your account?{' '}
+            Need help with your account?{' '}
             <a href="#" className="text-blue-600 hover:underline">
               Contact Support
             </a>
