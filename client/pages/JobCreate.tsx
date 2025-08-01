@@ -1138,29 +1138,71 @@ const JobCreate = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
-                    <span>Subtotal</span>
+                    <span>Process Service</span>
                     <span>${pricing.subtotal.toFixed(2)}</span>
                   </div>
-                  {pricing.rushDelivery > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span>Rush Delivery</span>
-                      <span>${pricing.rushDelivery.toFixed(2)}</span>
+
+                  {serviceDetails.serviceSpeed === 'rush' && (
+                    <div className="flex justify-between text-sm text-orange-600">
+                      <span>Rush Service</span>
+                      <span>+${pricing.rushDelivery.toFixed(2)}</span>
                     </div>
                   )}
-                  {pricing.additionalServices > 0 && (
+
+                  {serviceDetails.additionalServices.skiptracing && (
                     <div className="flex justify-between text-sm">
-                      <span>Additional Services</span>
-                      <span>${pricing.additionalServices.toFixed(2)}</span>
+                      <span>Skiptracing</span>
+                      <span>+$25.00</span>
+                    </div>
+                  )}
+
+                  {serviceDetails.additionalServices.mailing && (
+                    <div className="flex justify-between text-sm">
+                      <span>
+                        Mailing ({serviceDetails.additionalServices.mailingOptions?.method === 'certified' ? 'Certified' : 'First Class'})
+                      </span>
+                      <span>+${serviceDetails.additionalServices.mailingOptions?.method === 'certified' ? '25.00' : '5.00'}</span>
+                    </div>
+                  )}
+
+                  {serviceDetails.additionalServices.witnessFee && (
+                    <div className="flex justify-between text-sm">
+                      <span>Witness Fee</span>
+                      <span>+${(serviceDetails.additionalServices.witnessOptions?.amount || 100).toFixed(2)}</span>
+                    </div>
+                  )}
+
+                  {serviceDetails.additionalServices.eFileReturn && (
+                    <div className="flex justify-between text-sm">
+                      <span>eFile Return</span>
+                      <span>+$10.00</span>
                     </div>
                   )}
                 </div>
+
                 <Separator />
-                <div className="flex justify-between font-medium">
+
+                <div className="flex justify-between font-medium text-lg">
                   <span>Total:</span>
-                  <span>${pricing.total.toFixed(2)}</span>
+                  <span className="text-blue-600">${pricing.total.toFixed(2)}</span>
                 </div>
+
+                {serviceDetails.documents.length > 0 && (
+                  <div className="pt-2 border-t">
+                    <p className="text-xs text-green-600 mb-2">✓ {serviceDetails.documents.length} document(s) uploaded</p>
+                  </div>
+                )}
+
+                {serviceDetails.documentAnalysis?.processingComplete && (
+                  <div className="pt-2">
+                    <p className="text-xs text-blue-600">🤖 AI Analysis Complete</p>
+                    <p className="text-xs text-slate-500">Case info auto-extracted</p>
+                  </div>
+                )}
+
                 <p className="text-xs text-slate-500">
-                  Rates may vary in certain geographical or rural locations or for other types of cases.
+                  Rates may vary in certain geographical or rural locations.
+                  AI document analysis helps ensure accurate case setup.
                 </p>
               </CardContent>
             </Card>
