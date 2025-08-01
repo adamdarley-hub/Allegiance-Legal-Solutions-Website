@@ -318,7 +318,7 @@ export const getJobs: RequestHandler = async (req, res) => {
     const maxPages = 100; // Safety limit
 
     // Fetch all pages if requested, otherwise just first page
-    console.log('Starting to fetch jobs from ServeManager...');
+    console.log(`Starting to fetch jobs from ServeManager... (fetchAll: ${fetchAll})`);
     while (hasMorePages && (fetchAll === 'true' || page === 1)) {
       const pageParams = new URLSearchParams(params);
       pageParams.append('page', page.toString());
@@ -326,15 +326,20 @@ export const getJobs: RequestHandler = async (req, res) => {
       console.log(`Fetching page ${page} with params:`, pageParams.toString());
 
       const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
-      console.log('ServeManager response structure:', Object.keys(response));
 
       // ServeManager returns jobs directly in response.data array
       const pageJobs = response.data || [];
-      console.log(`Page ${page} returned ${pageJobs.length} jobs`);
+      console.log(`Page ${page} returned ${pageJobs.length} jobs (total so far: ${allJobs.length + pageJobs.length})`);
       allJobs.push(...pageJobs);
 
       // Check if there are more pages - if we got the max per page, there might be more
-      hasMorePages = pageJobs.length === 100 && fetchAll === 'true';
+      if (fetchAll === 'true') {
+        hasMorePages = pageJobs.length === 100; // Continue if we got a full page
+        console.log(`Page ${page} complete. hasMorePages: ${hasMorePages} (got ${pageJobs.length} jobs)`);
+      } else {
+        hasMorePages = false; // Only fetch first page if fetchAll is not true
+      }
+
       page++;
 
       if (page > maxPages) {
@@ -342,6 +347,8 @@ export const getJobs: RequestHandler = async (req, res) => {
         break;
       }
     }
+
+    console.log(`Finished fetching jobs. Total jobs collected: ${allJobs.length}`);;
 
     // Transform ServeManager data to our format
     const transformedJobs = allJobs.map(job => ({
