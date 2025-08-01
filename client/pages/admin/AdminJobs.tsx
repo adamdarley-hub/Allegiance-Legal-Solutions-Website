@@ -51,6 +51,10 @@ const AdminJobs = () => {
   // Filter and search jobs
   const filteredJobs = useMemo(() => {
     return jobs.filter(job => {
+      // First filter by view mode (active vs completed)
+      const isCompleted = job.status === 'completed' || job.isArchived;
+      const matchesViewMode = viewMode === 'active' ? !isCompleted : isCompleted;
+
       const matchesSearch = !searchTerm ||
         job.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
         job.clientJobNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -61,9 +65,9 @@ const AdminJobs = () => {
       const matchesPriority = priorityFilter === 'All' || job.priority === priorityFilter;
       const matchesServiceType = serviceTypeFilter === 'All' || job.serviceType === serviceTypeFilter;
 
-      return matchesSearch && matchesStatus && matchesPriority && matchesServiceType;
+      return matchesViewMode && matchesSearch && matchesStatus && matchesPriority && matchesServiceType;
     });
-  }, [jobs, searchTerm, statusFilter, priorityFilter, serviceTypeFilter]);
+  }, [jobs, searchTerm, statusFilter, priorityFilter, serviceTypeFilter, viewMode]);
 
   // Calculate stats from real data
   const stats = useMemo(() => {
