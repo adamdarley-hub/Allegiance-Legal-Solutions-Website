@@ -363,7 +363,11 @@ const AdminJobs = () => {
                 </TableHeader>
                 <TableBody>
                   {filteredJobs.map((job) => (
-                    <TableRow key={job.id} className="hover:bg-slate-50">
+                    <TableRow
+                      key={job.id}
+                      className="hover:bg-slate-50 cursor-pointer"
+                      onClick={() => handleJobClick(job.id)}
+                    >
                       <TableCell className="font-medium">
                         <div>
                           <p>{job.id}</p>
