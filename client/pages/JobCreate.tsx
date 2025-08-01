@@ -715,23 +715,117 @@ const JobCreate = () => {
                       </div>
 
                       {/* Mailing */}
-                      <div className="flex items-start space-x-3 p-4 border rounded-lg">
-                        <Checkbox
-                          id="mailing"
-                          checked={serviceDetails.additionalServices.mailing}
-                          onCheckedChange={(checked) => 
-                            setServiceDetails(prev => ({
-                              ...prev,
-                              additionalServices: { ...prev.additionalServices, mailing: !!checked }
-                            }))
-                          }
-                        />
-                        <div className="flex-1">
-                          <Label htmlFor="mailing" className="font-medium">Mailing (+$15)</Label>
-                          <p className="text-sm text-slate-600">
-                            Ensure due diligence by adding mailing to your serve job.
-                          </p>
+                      <div className="border rounded-lg">
+                        <div className="flex items-start space-x-3 p-4">
+                          <Checkbox
+                            id="mailing"
+                            checked={serviceDetails.additionalServices.mailing}
+                            onCheckedChange={(checked) => {
+                              setServiceDetails(prev => ({
+                                ...prev,
+                                additionalServices: { ...prev.additionalServices, mailing: !!checked }
+                              }));
+                              if (checked) {
+                                setExpandedServices(prev => ({ ...prev, mailing: true }));
+                              }
+                            }}
+                          />
+                          <div className="flex-1">
+                            <Label htmlFor="mailing" className="font-medium">Mailing (+$15)</Label>
+                            <p className="text-sm text-slate-600">
+                              Ensure due diligence by adding mailing to your serve job.
+                            </p>
+                          </div>
                         </div>
+
+                        {serviceDetails.additionalServices.mailing && expandedServices.mailing && (
+                          <div className="px-4 pb-4 border-t bg-slate-50">
+                            <div className="pt-4 space-y-4">
+                              <div>
+                                <Label className="text-sm font-medium mb-3 block">When should we mail the documents?</Label>
+                                <RadioGroup
+                                  value={serviceDetails.additionalServices.mailingOptions?.timing}
+                                  onValueChange={(value: 'successful' | 'unsuccessful' | 'always') =>
+                                    setServiceDetails(prev => ({
+                                      ...prev,
+                                      additionalServices: {
+                                        ...prev.additionalServices,
+                                        mailingOptions: {
+                                          ...prev.additionalServices.mailingOptions!,
+                                          timing: value
+                                        }
+                                      }
+                                    }))
+                                  }
+                                  className="space-y-2"
+                                >
+                                  <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="successful" id="mail_successful" />
+                                    <Label htmlFor="mail_successful" className="text-sm">Mail on successful serve</Label>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="unsuccessful" id="mail_unsuccessful" />
+                                    <Label htmlFor="mail_unsuccessful" className="text-sm">Mail on unsuccessful serve</Label>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="always" id="mail_always" />
+                                    <Label htmlFor="mail_always" className="text-sm">Always mail regardless of result</Label>
+                                  </div>
+                                </RadioGroup>
+                              </div>
+
+                              <div className="space-y-3">
+                                <div className="flex items-center space-x-2 p-3 border rounded">
+                                  <RadioGroupItem
+                                    value="first_class"
+                                    id="first_class"
+                                    checked={serviceDetails.additionalServices.mailingOptions?.method === 'first_class'}
+                                    onClick={() =>
+                                      setServiceDetails(prev => ({
+                                        ...prev,
+                                        additionalServices: {
+                                          ...prev.additionalServices,
+                                          mailingOptions: {
+                                            ...prev.additionalServices.mailingOptions!,
+                                            method: 'first_class'
+                                          }
+                                        }
+                                      }))
+                                    }
+                                  />
+                                  <div className="flex-1">
+                                    <Label htmlFor="first_class" className="font-medium">First Class $5</Label>
+                                    <p className="text-xs text-slate-600">This economical solution provides consistent delivery of key documents within an estimated 1 to 3 days</p>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center space-x-2 p-3 border rounded">
+                                  <RadioGroupItem
+                                    value="certified"
+                                    id="certified"
+                                    checked={serviceDetails.additionalServices.mailingOptions?.method === 'certified'}
+                                    onClick={() =>
+                                      setServiceDetails(prev => ({
+                                        ...prev,
+                                        additionalServices: {
+                                          ...prev.additionalServices,
+                                          mailingOptions: {
+                                            ...prev.additionalServices.mailingOptions!,
+                                            method: 'certified'
+                                          }
+                                        }
+                                      }))
+                                    }
+                                  />
+                                  <div className="flex-1">
+                                    <Label htmlFor="certified" className="font-medium">Certified $25</Label>
+                                    <p className="text-xs text-slate-600">For maximum delivery assurance, certified mail is used to require the recipient's signature, deliver secure handling, and provide detailed tracking and proof of delivery.</p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Witness Fee */}
