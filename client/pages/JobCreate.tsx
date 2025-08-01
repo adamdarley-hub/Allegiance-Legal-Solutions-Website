@@ -412,6 +412,32 @@ const JobCreate = () => {
     ));
   };
 
+  const updatePartyServiceOption = (index: number, optionPath: string, value: any) => {
+    setParties(prev => prev.map((party, i) => {
+      if (i === index) {
+        const updatedParty = { ...party };
+        // Handle nested paths like 'mailingOptions.timing' or 'witnessOptions.amount'
+        if (optionPath.includes('.')) {
+          const [parent, child] = optionPath.split('.');
+          updatedParty.serviceOptions = {
+            ...updatedParty.serviceOptions,
+            [parent]: {
+              ...updatedParty.serviceOptions[parent as keyof typeof updatedParty.serviceOptions],
+              [child]: value
+            }
+          };
+        } else {
+          updatedParty.serviceOptions = {
+            ...updatedParty.serviceOptions,
+            [optionPath]: value
+          };
+        }
+        return updatedParty;
+      }
+      return party;
+    }));
+  };
+
   const removeParty = (index: number) => {
     if (parties.length > 1) {
       setParties(prev => prev.filter((_, i) => i !== index));
