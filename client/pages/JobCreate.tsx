@@ -772,8 +772,8 @@ const JobCreate = () => {
             status: response.status,
             statusText: response.statusText,
             errorMessage,
-            errorDetails,
-            jobData
+            errorDetails: typeof errorDetails === 'string' ? errorDetails : JSON.stringify(errorDetails, null, 2),
+            jobDataSent: JSON.stringify(jobData, null, 2)
           });
           throw new Error(errorMessage);
         }
