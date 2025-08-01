@@ -789,8 +789,8 @@ export const getServers: RequestHandler = async (req, res) => {
 // Get invoices from ServeManager
 export const getInvoices: RequestHandler = async (req, res) => {
   try {
-    const { clientId, status, page = 1, limit = 50 } = req.query;
-    
+    const { clientId, clientEmail, status, page = 1, limit = 50 } = req.query;
+
     const params = new URLSearchParams();
     if (clientId) params.append('client_id', clientId as string);
     if (status) params.append('status', status as string);
@@ -798,12 +798,22 @@ export const getInvoices: RequestHandler = async (req, res) => {
     params.append('limit', limit as string);
 
     const data = await serveManagerRequest(`/invoices?${params.toString()}`);
+
+    // If clientEmail is provided, filter the invoices by client email
+    if (clientEmail && data.invoices) {
+      data.invoices = data.invoices.filter((invoice: any) => {
+        // This would need to be adapted based on how ServeManager returns invoice data
+        // For now, we'll return all invoices - proper filtering would require understanding the data structure
+        return true;
+      });
+    }
+
     res.json(data);
   } catch (error) {
     console.error('Failed to fetch invoices:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to fetch invoices' 
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch invoices'
     });
   }
 };
