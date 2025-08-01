@@ -505,7 +505,7 @@ const JobDetails = () => {
                               {attempt.photos.map((photo: any) => (
                                 <div key={photo.id} className="border rounded-lg overflow-hidden">
                                   {photo.upload?.links?.download_url && (
-                                    <div className="group relative">
+                                    <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
                                       <img
                                         src={getProxyDownloadUrl(photo.upload.links.download_url)}
                                         alt={photo.title || 'Attempt photo'}
@@ -520,12 +520,9 @@ const JobDetails = () => {
                                           variant="secondary"
                                           size="sm"
                                           className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                          asChild
                                         >
-                                          <a href={getProxyDownloadUrl(photo.upload.links.download_url)} target="_blank" rel="noopener noreferrer">
-                                            <Eye className="h-4 w-4 mr-1" />
-                                            View
-                                          </a>
+                                          <Eye className="h-4 w-4 mr-1" />
+                                          View
                                         </Button>
                                       </div>
                                     </div>
