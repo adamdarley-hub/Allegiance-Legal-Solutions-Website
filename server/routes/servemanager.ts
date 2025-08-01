@@ -916,14 +916,17 @@ export const createJob: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log(`Creating job for recipient: ${jobData.recipient.name}`);
+    console.log(`Creating job for recipient: ${jobData.data?.attributes?.recipient?.name || 'Unknown'}`);
     console.log(`API Key exists: ${!!apiConfig.serveManagerApiKey}`);
     console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
+    console.log('Full job payload being sent to ServeManager:', JSON.stringify(jobData, null, 2));
 
     const data = await serveManagerRequest('/jobs', {
       method: 'POST',
       body: JSON.stringify(jobData),
     });
+
+    console.log('ServeManager response:', JSON.stringify(data, null, 2));
 
     console.log('Job created successfully, response:', data);
 
