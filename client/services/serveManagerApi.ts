@@ -10,7 +10,7 @@ interface ApiConfig {
 interface Job {
   id: string;
   clientJobNumber: string;
-  status: 'pending' | 'assigned' | 'in_progress' | 'served' | 'not_served' | 'archived';
+  status: 'pending' | 'assigned' | 'in_progress' | 'served' | 'not_served' | 'completed' | 'archived';
   priority: 'low' | 'medium' | 'high';
   serviceType: string;
   recipient: {
@@ -29,6 +29,7 @@ interface Job {
     name: string;
   };
   documents: Document[];
+  isArchived?: boolean;
   attempts: ServiceAttempt[];
   invoices: Invoice[];
   createdAt: string;
