@@ -461,45 +461,6 @@ const JobDetails = () => {
                               </div>
                             </div>
 
-                            {/* Always show photos in collapsed view */}
-                            {attempt.photos && attempt.photos.length > 0 && (
-                              <div className="mb-4">
-                                <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                  {attempt.photos.map((photo: any) => (
-                                    <div key={photo.id} className="border rounded-lg overflow-hidden">
-                                      {photo.upload?.links?.download_url && (
-                                        <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
-                                          <img
-                                            src={getProxyDownloadUrl(photo.upload.links.download_url)}
-                                            alt={photo.title || 'Attempt photo'}
-                                            className="w-full h-24 object-cover"
-                                            onError={(e) => {
-                                              // Fallback if image fails to load
-                                              (e.target as HTMLImageElement).style.display = 'none';
-                                            }}
-                                          />
-                                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
-                                            <Button
-                                              variant="secondary"
-                                              size="sm"
-                                              className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                            >
-                                              <Eye className="h-4 w-4 mr-1" />
-                                              View
-                                            </Button>
-                                          </div>
-                                        </div>
-                                      )}
-                                      <div className="p-2">
-                                        <p className="text-xs font-medium truncate">{photo.title}</p>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-
                             {/* Expandable detailed content */}
                             {isExpanded && (
                               <div className="space-y-4 border-t pt-4">
@@ -529,46 +490,90 @@ const JobDetails = () => {
                                   )}
                                 </div>
 
-                                {/* Recipient Description for successful serves */}
-                                {attempt.success && attempt.served_to && (
+                                {/* Recipient Description for successful serves - check multiple possible field structures */}
+                                {attempt.success && (
                                   <div>
                                     <label className="text-sm font-medium text-slate-700">Recipient Description</label>
                                     <div className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">
-                                      {attempt.served_to.name && (
-                                        <div><strong>Name:</strong> {attempt.served_to.name}</div>
+                                      {/* Check served_to field first */}
+                                      {attempt.served_to && (
+                                        <>
+                                          {attempt.served_to.name && (
+                                            <div><strong>Name:</strong> {attempt.served_to.name}</div>
+                                          )}
+                                          {attempt.served_to.description && (
+                                            <div><strong>Description:</strong> {attempt.served_to.description}</div>
+                                          )}
+                                          {attempt.served_to.relationship && (
+                                            <div><strong>Relationship:</strong> {attempt.served_to.relationship}</div>
+                                          )}
+                                          {attempt.served_to.age && (
+                                            <div><strong>Age:</strong> {attempt.served_to.age}</div>
+                                          )}
+                                          {attempt.served_to.gender && (
+                                            <div><strong>Gender:</strong> {attempt.served_to.gender}</div>
+                                          )}
+                                          {attempt.served_to.race && (
+                                            <div><strong>Race:</strong> {attempt.served_to.race}</div>
+                                          )}
+                                          {attempt.served_to.height && (
+                                            <div><strong>Height:</strong> {attempt.served_to.height}</div>
+                                          )}
+                                          {attempt.served_to.weight && (
+                                            <div><strong>Weight:</strong> {attempt.served_to.weight}</div>
+                                          )}
+                                          {attempt.served_to.hair && (
+                                            <div><strong>Hair:</strong> {attempt.served_to.hair}</div>
+                                          )}
+                                          {attempt.served_to.eyes && (
+                                            <div><strong>Eyes:</strong> {attempt.served_to.eyes}</div>
+                                          )}
+                                          {attempt.served_to.complexion && (
+                                            <div><strong>Complexion:</strong> {attempt.served_to.complexion}</div>
+                                          )}
+                                          {attempt.served_to.identifying_marks && (
+                                            <div><strong>Identifying Marks:</strong> {attempt.served_to.identifying_marks}</div>
+                                          )}
+                                        </>
                                       )}
-                                      {attempt.served_to.description && (
-                                        <div><strong>Description:</strong> {attempt.served_to.description}</div>
+
+                                      {/* Check recipient_description field */}
+                                      {attempt.recipient_description && (
+                                        <div><strong>Description:</strong> {attempt.recipient_description}</div>
                                       )}
-                                      {attempt.served_to.relationship && (
-                                        <div><strong>Relationship:</strong> {attempt.served_to.relationship}</div>
+
+                                      {/* Check individual fields directly on attempt */}
+                                      {attempt.recipient_name && (
+                                        <div><strong>Name:</strong> {attempt.recipient_name}</div>
                                       )}
-                                      {attempt.served_to.age && (
-                                        <div><strong>Age:</strong> {attempt.served_to.age}</div>
+                                      {attempt.recipient_age && (
+                                        <div><strong>Age:</strong> {attempt.recipient_age}</div>
                                       )}
-                                      {attempt.served_to.gender && (
-                                        <div><strong>Gender:</strong> {attempt.served_to.gender}</div>
+                                      {attempt.recipient_gender && (
+                                        <div><strong>Gender:</strong> {attempt.recipient_gender}</div>
                                       )}
-                                      {attempt.served_to.race && (
-                                        <div><strong>Race:</strong> {attempt.served_to.race}</div>
+                                      {attempt.recipient_race && (
+                                        <div><strong>Race:</strong> {attempt.recipient_race}</div>
                                       )}
-                                      {attempt.served_to.height && (
-                                        <div><strong>Height:</strong> {attempt.served_to.height}</div>
+                                      {attempt.recipient_height && (
+                                        <div><strong>Height:</strong> {attempt.recipient_height}</div>
                                       )}
-                                      {attempt.served_to.weight && (
-                                        <div><strong>Weight:</strong> {attempt.served_to.weight}</div>
+                                      {attempt.recipient_weight && (
+                                        <div><strong>Weight:</strong> {attempt.recipient_weight}</div>
                                       )}
-                                      {attempt.served_to.hair && (
-                                        <div><strong>Hair:</strong> {attempt.served_to.hair}</div>
+                                      {attempt.recipient_hair && (
+                                        <div><strong>Hair:</strong> {attempt.recipient_hair}</div>
                                       )}
-                                      {attempt.served_to.eyes && (
-                                        <div><strong>Eyes:</strong> {attempt.served_to.eyes}</div>
+                                      {attempt.recipient_eyes && (
+                                        <div><strong>Eyes:</strong> {attempt.recipient_eyes}</div>
                                       )}
-                                      {attempt.served_to.complexion && (
-                                        <div><strong>Complexion:</strong> {attempt.served_to.complexion}</div>
+                                      {attempt.relationship && (
+                                        <div><strong>Relationship:</strong> {attempt.relationship}</div>
                                       )}
-                                      {attempt.served_to.identifying_marks && (
-                                        <div><strong>Identifying Marks:</strong> {attempt.served_to.identifying_marks}</div>
+
+                                      {/* If no specific recipient data is found, show a message */}
+                                      {!attempt.served_to && !attempt.recipient_description && !attempt.recipient_name && (
+                                        <div className="text-slate-500 italic">No recipient description available</div>
                                       )}
                                     </div>
                                   </div>
@@ -579,6 +584,45 @@ const JobDetails = () => {
                                   <div>
                                     <label className="text-sm font-medium text-slate-700">Attempt Details</label>
                                     <p className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">{attempt.description}</p>
+                                  </div>
+                                )}
+
+                                {/* Attempt Photos - only in expanded view */}
+                                {attempt.photos && attempt.photos.length > 0 && (
+                                  <div>
+                                    <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                      {attempt.photos.map((photo: any) => (
+                                        <div key={photo.id} className="border rounded-lg overflow-hidden">
+                                          {photo.upload?.links?.download_url && (
+                                            <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
+                                              <img
+                                                src={getProxyDownloadUrl(photo.upload.links.download_url)}
+                                                alt={photo.title || 'Attempt photo'}
+                                                className="w-full h-24 object-cover"
+                                                onError={(e) => {
+                                                  // Fallback if image fails to load
+                                                  (e.target as HTMLImageElement).style.display = 'none';
+                                                }}
+                                              />
+                                              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
+                                                <Button
+                                                  variant="secondary"
+                                                  size="sm"
+                                                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                                >
+                                                  <Eye className="h-4 w-4 mr-1" />
+                                                  View
+                                                </Button>
+                                              </div>
+                                            </div>
+                                          )}
+                                          <div className="p-2">
+                                            <p className="text-xs font-medium truncate">{photo.title}</p>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
                                   </div>
                                 )}
 
