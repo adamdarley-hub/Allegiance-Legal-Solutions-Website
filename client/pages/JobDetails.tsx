@@ -638,12 +638,20 @@ const JobDetails = () => {
               </CardHeader>
               <CardContent>
                 {jobDetails?.miscAttachments?.filter((attachment: any) => {
-                  // Filter out mobile app photos/attachments that are already shown in attempts
-                  return !attachment.mobile_app_attempt;
+                  // Filter out mobile attempt photos that are already shown in attempts
+                  const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                                               attachment.mobile_app_attempt ||
+                                               attachment.title?.toLowerCase().includes('attempt photo');
+                  return !isMobileAttemptPhoto;
                 }).length > 0 ? (
                   <div className="space-y-4">
                     {jobDetails.miscAttachments
-                      .filter((attachment: any) => !attachment.mobile_app_attempt)
+                      .filter((attachment: any) => {
+                        const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                                                     attachment.mobile_app_attempt ||
+                                                     attachment.title?.toLowerCase().includes('attempt photo');
+                        return !isMobileAttemptPhoto;
+                      })
                       .map((attachment: any) => (
                       <div key={attachment.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex items-center space-x-3">
