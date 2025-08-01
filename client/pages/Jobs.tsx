@@ -263,8 +263,14 @@ const Jobs = () => {
                         className="hover:bg-slate-50 cursor-pointer"
                         onClick={() => handleJobClick(job.id)}
                       >
-                        <TableCell className="font-medium">
-                          {job.clientJobNumber}
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{job.recipient.name}</p>
+                            <div className="flex items-center text-xs text-slate-500">
+                              <MapPin className="mr-1 h-3 w-3" />
+                              {job.recipient.address.split(',')[0]}
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <Badge className={getStatusColor(job.status)}>
@@ -276,16 +282,16 @@ const Jobs = () => {
                             {formatPriority(job.priority)}
                           </Badge>
                         </TableCell>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium">{job.recipient.name}</p>
-                            <div className="flex items-center text-xs text-slate-500">
-                              <MapPin className="mr-1 h-3 w-3" />
-                              {job.recipient.address.split(',')[0]}
-                            </div>
-                          </div>
+                        <TableCell className="text-sm">
+                          {job.courtCase ? (
+                            <>
+                              {job.courtCase.plaintiff}
+                              {job.courtCase.defendant ? ` vs ${job.courtCase.defendant}` : ''}
+                            </>
+                          ) : (
+                            <span className="text-slate-400">No case info</span>
+                          )}
                         </TableCell>
-                        <TableCell className="text-sm">{job.serviceType}</TableCell>
                         <TableCell>
                           <div className="text-sm">
                             {job.dueDate ? new Date(job.dueDate).toLocaleDateString() : 'No due date'}
