@@ -1,7 +1,9 @@
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
 import { Avatar, AvatarFallback } from '../../components/ui/avatar';
+import { Input } from '../../components/ui/input';
 import { 
   User, 
   MapPin, 
@@ -15,7 +17,10 @@ import {
   Edit,
   MoreHorizontal,
   TrendingUp,
-  Briefcase
+  Briefcase,
+  RefreshCw,
+  Search,
+  AlertCircle
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -23,106 +28,45 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../components/ui/dropdown-menu';
-
-// Mock server data
-const mockServers = [
-  {
-    id: 'server-1',
-    name: 'Mike Johnson',
-    email: 'mike@servemanager.com',
-    phone: '(555) 987-6543',
-    location: 'Downtown District',
-    coverage: ['Downtown', 'Midtown', 'Financial District'],
-    status: 'Active',
-    activeJobs: 8,
-    completedJobs: 245,
-    completionRate: 94,
-    avgCompletionTime: 2.8,
-    rating: 4.9,
-    joinDate: '2023-03-15',
-    lastActive: '2024-01-10 15:30',
-    earnings: 18450.00
-  },
-  {
-    id: 'server-2',
-    name: 'Sarah Davis',
-    email: 'sarah@servemanager.com',
-    phone: '(555) 876-5432',
-    location: 'Westside Area',
-    coverage: ['Westside', 'Riverside', 'Hillcrest'],
-    status: 'Active',
-    activeJobs: 6,
-    completedJobs: 189,
-    completionRate: 97,
-    avgCompletionTime: 2.3,
-    rating: 4.8,
-    joinDate: '2023-05-22',
-    lastActive: '2024-01-10 14:45',
-    earnings: 14250.00
-  },
-  {
-    id: 'server-3',
-    name: 'Tom Wilson',
-    email: 'tom@servemanager.com',
-    phone: '(555) 765-4321',
-    location: 'Eastside Region',
-    coverage: ['Eastside', 'Industrial', 'Airport'],
-    status: 'Active',
-    activeJobs: 5,
-    completedJobs: 156,
-    completionRate: 89,
-    avgCompletionTime: 3.5,
-    rating: 4.6,
-    joinDate: '2023-07-10',
-    lastActive: '2024-01-10 16:20',
-    earnings: 11780.00
-  },
-  {
-    id: 'server-4',
-    name: 'Lisa Chen',
-    email: 'lisa@servemanager.com',
-    phone: '(555) 654-3210',
-    location: 'Northside Zone',
-    coverage: ['Northside', 'University', 'Suburbs'],
-    status: 'Active',
-    activeJobs: 4,
-    completedJobs: 134,
-    completionRate: 92,
-    avgCompletionTime: 2.9,
-    rating: 4.7,
-    joinDate: '2023-08-18',
-    lastActive: '2024-01-10 13:15',
-    earnings: 10120.00
-  },
-  {
-    id: 'server-5',
-    name: 'Mark Roberts',
-    email: 'mark@servemanager.com',
-    phone: '(555) 543-2109',
-    location: 'Southside District',
-    coverage: ['Southside', 'Commercial', 'Harbor'],
-    status: 'Offline',
-    activeJobs: 0,
-    completedJobs: 98,
-    completionRate: 87,
-    avgCompletionTime: 3.8,
-    rating: 4.4,
-    joinDate: '2023-09-25',
-    lastActive: '2024-01-08 11:30',
-    earnings: 7380.00
-  }
-];
+import { useApi } from '../../contexts/ApiContext';
+import { toast } from 'sonner';
 
 const AdminServers = () => {
+  const { servers, loadingServers, refreshServers } = useApi();
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Filter servers based on search
+  const filteredServers = useMemo(() => {
+    return servers.filter(server => 
+      server.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.location.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [servers, searchTerm]);
+
+  // Calculate stats from real data
+  const stats = useMemo(() => {
+    const total = servers.length;
+    const active = servers.filter(server => server.status === 'active').length;
+    const avgCompletion = servers.length > 0 
+      ? Math.round(servers.reduce((sum, server) => sum + server.completionRate, 0) / servers.length)
+      : 0;
+    const avgEarnings = servers.length > 0
+      ? servers.reduce((sum, server) => sum + server.earnings, 0) / servers.length
+      : 0;
+
+    return { total, active, avgCompletion, avgEarnings };
+  }, [servers]);
+
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Active':
+    switch (status.toLowerCase()) {
+      case 'active':
         return 'bg-green-100 text-green-800';
-      case 'Offline':
+      case 'inactive':
         return 'bg-gray-100 text-gray-800';
-      case 'Busy':
+      case 'busy':
         return 'bg-yellow-100 text-yellow-800';
-      case 'Suspended':
+      case 'suspended':
         return 'bg-red-100 text-red-800';
       default:
         return 'bg-gray-100 text-gray-800';
@@ -136,6 +80,22 @@ const AdminServers = () => {
     return 'text-red-600';
   };
 
+  const handleRefresh = async () => {
+    const toastId = toast.loading('Refreshing servers...');
+    try {
+      await refreshServers();
+      toast.dismiss(toastId);
+      toast.success('Servers refreshed successfully');
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error('Failed to refresh servers');
+    }
+  };
+
+  const formatStatus = (status: string) => {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -144,10 +104,29 @@ const AdminServers = () => {
           <h1 className="text-2xl font-bold text-slate-900">Process Servers</h1>
           <p className="text-slate-600">Manage your network of process servers</p>
         </div>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Server
-        </Button>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={handleRefresh} disabled={loadingServers}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loadingServers ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Button>
+            <Plus className="h-4 w-4 mr-2" />
+            Add Server
+          </Button>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="flex items-center space-x-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+          <Input
+            placeholder="Search servers..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
       </div>
 
       {/* Stats */}
@@ -157,7 +136,7 @@ const AdminServers = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Total Servers</p>
-                <p className="text-2xl font-bold">8</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
               </div>
               <User className="h-8 w-8 text-slate-400" />
             </div>
@@ -168,7 +147,7 @@ const AdminServers = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Active Now</p>
-                <p className="text-2xl font-bold text-green-600">6</p>
+                <p className="text-2xl font-bold text-green-600">{stats.active}</p>
               </div>
               <Activity className="h-8 w-8 text-green-400" />
             </div>
@@ -179,7 +158,7 @@ const AdminServers = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Avg Completion</p>
-                <p className="text-2xl font-bold">91%</p>
+                <p className="text-2xl font-bold">{stats.avgCompletion}%</p>
               </div>
               <CheckCircle className="h-8 w-8 text-slate-400" />
             </div>
@@ -189,8 +168,8 @@ const AdminServers = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Avg Time</p>
-                <p className="text-2xl font-bold">2.9d</p>
+                <p className="text-sm text-slate-600">Avg Earnings</p>
+                <p className="text-2xl font-bold">${Math.round(stats.avgEarnings).toLocaleString()}</p>
               </div>
               <Clock className="h-8 w-8 text-slate-400" />
             </div>
@@ -198,188 +177,222 @@ const AdminServers = () => {
         </Card>
       </div>
 
-      {/* Server Cards */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {mockServers.map((server) => (
-          <Card key={server.id} className="hover:shadow-md transition-shadow">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-12 w-12">
-                    <AvatarFallback className="bg-blue-100 text-blue-700">
-                      {server.name.split(' ').map(n => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <CardTitle className="text-lg">{server.name}</CardTitle>
-                    <div className="flex items-center space-x-2">
-                      <Badge className={getStatusColor(server.status)}>
-                        {server.status}
-                      </Badge>
-                      <span className={`text-sm font-medium ${getRatingColor(server.rating)}`}>
-                        ★ {server.rating}
-                      </span>
+      {/* Content */}
+      {loadingServers ? (
+        <div className="flex items-center justify-center py-8">
+          <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+          <span>Loading servers...</span>
+        </div>
+      ) : filteredServers.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-8">
+          <AlertCircle className="h-8 w-8 text-slate-400 mb-2" />
+          <h3 className="text-lg font-medium text-slate-900 mb-1">No servers found</h3>
+          <p className="text-sm text-slate-500 mb-4">
+            {servers.length === 0 
+              ? 'No servers have been loaded from ServeManager API yet.'
+              : 'No servers match your current search.'}
+          </p>
+          {servers.length === 0 && (
+            <Button onClick={handleRefresh}>
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Load Servers
+            </Button>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Server Cards */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            {filteredServers.map((server) => (
+              <Card key={server.id} className="hover:shadow-md transition-shadow">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="h-12 w-12">
+                        <AvatarFallback className="bg-blue-100 text-blue-700">
+                          {server.name.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <CardTitle className="text-lg">{server.name}</CardTitle>
+                        <div className="flex items-center space-x-2">
+                          <Badge className={getStatusColor(server.status)}>
+                            {formatStatus(server.status)}
+                          </Badge>
+                          <span className={`text-sm font-medium ${getRatingColor(server.rating)}`}>
+                            ★ {server.rating}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit Server
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Mail className="mr-2 h-4 w-4" />
+                          Send Message
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Calendar className="mr-2 h-4 w-4" />
+                          View Schedule
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Contact Info */}
+                    <div className="space-y-2">
+                      <div className="flex items-center text-sm text-slate-600">
+                        <Mail className="mr-2 h-4 w-4" />
+                        {server.email}
+                      </div>
+                      <div className="flex items-center text-sm text-slate-600">
+                        <Phone className="mr-2 h-4 w-4" />
+                        {server.phone}
+                      </div>
+                      <div className="flex items-center text-sm text-slate-600">
+                        <MapPin className="mr-2 h-4 w-4" />
+                        {server.location}
+                      </div>
+                    </div>
+
+                    {/* Coverage Areas */}
+                    {server.coverageAreas && server.coverageAreas.length > 0 && (
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 mb-2">Coverage Areas</p>
+                        <div className="flex flex-wrap gap-1">
+                          {server.coverageAreas.map((area, index) => (
+                            <Badge key={index} variant="outline" className="text-xs">
+                              {area}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Performance Stats */}
+                    <div className="grid grid-cols-2 gap-4 pt-3 border-t">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-slate-600">Active Jobs</span>
+                          <span className="font-semibold text-blue-600">{server.activeJobs}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-slate-600">Total Jobs</span>
+                          <span className="font-semibold">{server.totalJobs}</span>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-slate-600">Success Rate</span>
+                          <span className="font-semibold text-green-600">{server.completionRate}%</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-slate-600">Rating</span>
+                          <span className={`font-semibold ${getRatingColor(server.rating)}`}>
+                            ★ {server.rating}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Earnings */}
+                    <div className="pt-3 border-t">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-slate-600">Total Earnings</span>
+                        <span className="font-semibold text-lg">${server.earnings.toLocaleString()}</span>
+                      </div>
+                    </div>
+
+                    {/* Activity */}
+                    <div className="pt-3 border-t text-xs text-slate-500">
+                      {server.createdAt && (
+                        <p>Joined: {new Date(server.createdAt).toLocaleDateString()}</p>
+                      )}
+                      {server.lastActiveAt && (
+                        <p>Last Active: {new Date(server.lastActiveAt).toLocaleDateString()}</p>
+                      )}
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div className="flex space-x-2 pt-3">
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <Briefcase className="h-4 w-4 mr-2" />
+                        Assign Job
+                      </Button>
+                      <Button size="sm" variant="outline" className="flex-1">
+                        <TrendingUp className="h-4 w-4 mr-2" />
+                        View Stats
+                      </Button>
                     </div>
                   </div>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
-                      <Edit className="mr-2 h-4 w-4" />
-                      Edit Server
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Mail className="mr-2 h-4 w-4" />
-                      Send Message
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Calendar className="mr-2 h-4 w-4" />
-                      View Schedule
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Performance Overview */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Server Performance Overview</CardTitle>
+              <CardDescription>
+                Comparative performance metrics across all servers
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {/* Contact Info */}
-                <div className="space-y-2">
-                  <div className="flex items-center text-sm text-slate-600">
-                    <Mail className="mr-2 h-4 w-4" />
-                    {server.email}
-                  </div>
-                  <div className="flex items-center text-sm text-slate-600">
-                    <Phone className="mr-2 h-4 w-4" />
-                    {server.phone}
-                  </div>
-                  <div className="flex items-center text-sm text-slate-600">
-                    <MapPin className="mr-2 h-4 w-4" />
-                    {server.location}
-                  </div>
-                </div>
-
-                {/* Coverage Areas */}
-                <div>
-                  <p className="text-sm font-medium text-slate-700 mb-2">Coverage Areas</p>
-                  <div className="flex flex-wrap gap-1">
-                    {server.coverage.map((area, index) => (
-                      <Badge key={index} variant="outline" className="text-xs">
-                        {area}
+                {filteredServers.map((server) => (
+                  <div key={server.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="bg-blue-100 text-blue-700 text-sm">
+                          {server.name.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium">{server.name}</p>
+                        <p className="text-sm text-slate-600">{server.location}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-6 text-sm">
+                      <div className="text-center">
+                        <p className="font-medium">{server.activeJobs}</p>
+                        <p className="text-slate-500">Active</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="font-medium">{server.completionRate}%</p>
+                        <p className="text-slate-500">Success</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="font-medium">{server.totalJobs}</p>
+                        <p className="text-slate-500">Total</p>
+                      </div>
+                      <div className="text-center">
+                        <p className={`font-medium ${getRatingColor(server.rating)}`}>★ {server.rating}</p>
+                        <p className="text-slate-500">Rating</p>
+                      </div>
+                      <Badge className={getStatusColor(server.status)}>
+                        {formatStatus(server.status)}
                       </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Performance Stats */}
-                <div className="grid grid-cols-2 gap-4 pt-3 border-t">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-600">Active Jobs</span>
-                      <span className="font-semibold text-blue-600">{server.activeJobs}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-600">Completed</span>
-                      <span className="font-semibold">{server.completedJobs}</span>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-600">Success Rate</span>
-                      <span className="font-semibold text-green-600">{server.completionRate}%</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-600">Avg Time</span>
-                      <span className="font-semibold">{server.avgCompletionTime}d</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Earnings */}
-                <div className="pt-3 border-t">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-slate-600">Total Earnings</span>
-                    <span className="font-semibold text-lg">${server.earnings.toLocaleString()}</span>
-                  </div>
-                </div>
-
-                {/* Activity */}
-                <div className="pt-3 border-t text-xs text-slate-500">
-                  <p>Joined: {new Date(server.joinDate).toLocaleDateString()}</p>
-                  <p>Last Active: {server.lastActive}</p>
-                </div>
-
-                {/* Quick Actions */}
-                <div className="flex space-x-2 pt-3">
-                  <Button size="sm" variant="outline" className="flex-1">
-                    <Briefcase className="h-4 w-4 mr-2" />
-                    Assign Job
-                  </Button>
-                  <Button size="sm" variant="outline" className="flex-1">
-                    <TrendingUp className="h-4 w-4 mr-2" />
-                    View Stats
-                  </Button>
-                </div>
+                ))}
               </div>
             </CardContent>
           </Card>
-        ))}
-      </div>
-
-      {/* Performance Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Server Performance Overview</CardTitle>
-          <CardDescription>
-            Comparative performance metrics across all servers
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {mockServers.map((server) => (
-              <div key={server.id} className="flex items-center justify-between p-3 border rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-blue-100 text-blue-700 text-sm">
-                      {server.name.split(' ').map(n => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-medium">{server.name}</p>
-                    <p className="text-sm text-slate-600">{server.location}</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center space-x-6 text-sm">
-                  <div className="text-center">
-                    <p className="font-medium">{server.activeJobs}</p>
-                    <p className="text-slate-500">Active</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="font-medium">{server.completionRate}%</p>
-                    <p className="text-slate-500">Success</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="font-medium">{server.avgCompletionTime}d</p>
-                    <p className="text-slate-500">Avg Time</p>
-                  </div>
-                  <div className="text-center">
-                    <p className={`font-medium ${getRatingColor(server.rating)}`}>★ {server.rating}</p>
-                    <p className="text-slate-500">Rating</p>
-                  </div>
-                  <Badge className={getStatusColor(server.status)}>
-                    {server.status}
-                  </Badge>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+        </>
+      )}
     </div>
   );
 };
