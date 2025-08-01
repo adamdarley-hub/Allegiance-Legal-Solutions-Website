@@ -730,11 +730,13 @@ const JobCreate = () => {
               due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(), // Full ISO 8601 format
               rush: serviceDetails.serviceSpeed === 'rush',
               service_instructions: party.specialHandling || 'Standard process service',
-              recipient: {
+              require_server_acceptance: false,
+              notify_server: false,
+              recipient_attributes: {
                 name: party.name,
                 description: party.physicalDescription || ''
               },
-              addresses: [{
+              addresses_attributes: [{
                 label: "Service Address",
                 address1: streetAddress,
                 city: cityPart,
