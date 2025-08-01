@@ -52,12 +52,33 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
       try {
         const errorJson = JSON.parse(errorBody);
         console.error('Parsed error JSON:', errorJson);
-        if (errorJson.errors) {
-          errorMessage += ` - Errors: ${JSON.stringify(errorJson.errors)}`;
+
+        // Handle different ServeManager error formats
+        if (errorJson.errors && Array.isArray(errorJson.errors)) {
+          const errorDetails = errorJson.errors.map(err => {
+            if (err.detail) return err.detail;
+            if (err.title) return err.title;
+            return JSON.stringify(err);
+          }).join(', ');
+          errorMessage += ` - ${errorDetails}`;
+        } else if (errorJson.error) {
+          errorMessage += ` - ${errorJson.error}`;
         } else if (errorJson.message) {
           errorMessage += ` - ${errorJson.message}`;
         } else {
           errorMessage += ` - ${errorBody}`;
+        }
+
+        // Log specific validation errors if available
+        if (errorJson.errors) {
+          errorJson.errors.forEach((err, index) => {
+            console.error(`Error ${index + 1}:`, {
+              status: err.status,
+              title: err.title,
+              detail: err.detail,
+              source: err.source
+            });
+          });
         }
       } catch (jsonParseError) {
         // Not JSON, use raw text
