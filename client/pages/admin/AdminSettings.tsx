@@ -34,6 +34,12 @@ const AdminSettings = () => {
   const [showStripeSecret, setShowStripeSecret] = useState(false);
   const [showServeManagerKey, setShowServeManagerKey] = useState(false);
 
+  // Connection Status
+  const [connectionStatus, setConnectionStatus] = useState({
+    stripe: 'unknown',
+    serveManager: 'unknown'
+  });
+
   // System Settings State
   const [companyName, setCompanyName] = useState('ServeManager Solutions');
   const [supportEmail, setSupportEmail] = useState('support@servemanager.com');
