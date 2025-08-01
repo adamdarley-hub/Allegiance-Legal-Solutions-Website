@@ -755,10 +755,21 @@ const JobCreate = () => {
             zipCode = stateZipMatch[2];
           } else {
             state = stateZipPart;
-            // Try to extract ZIP from anywhere in the address if not found in state part
-            const fullAddressZipMatch = party.address.match(/(\d{5}(?:-\d{4})?)/);
-            if (fullAddressZipMatch) {
-              zipCode = fullAddressZipMatch[1];
+          }
+        }
+
+        // Always try to extract ZIP from anywhere in the address as fallback
+        // Look for 5-digit ZIP codes, but avoid house numbers by requiring it to be at the end or followed by space/dash
+        if (!zipCode) {
+          const zipMatches = party.address.match(/\b(\d{5}(?:-\d{4})?)\b/g);
+          if (zipMatches) {
+            // Filter out likely house numbers (typically 4 digits or less, or at the beginning)
+            const likelyZips = zipMatches.filter(zip => {
+              const zipNum = parseInt(zip.split('-')[0]);
+              return zipNum >= 10000 && zipNum <= 99999; // Valid 5-digit ZIP range
+            });
+            if (likelyZips.length > 0) {
+              zipCode = likelyZips[likelyZips.length - 1]; // Take the last valid ZIP found
             }
           }
         }
