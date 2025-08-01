@@ -35,7 +35,22 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
   const response = await fetch(url, config);
 
   if (!response.ok) {
-    throw new Error(`ServeManager API Error: ${response.status} ${response.statusText}`);
+    let errorMessage = `ServeManager API Error: ${response.status} ${response.statusText}`;
+    try {
+      const errorBody = await response.text();
+      console.error('ServeManager API Error Details:', {
+        status: response.status,
+        statusText: response.statusText,
+        url: url,
+        errorBody: errorBody
+      });
+      if (errorBody) {
+        errorMessage += ` - ${errorBody}`;
+      }
+    } catch (parseError) {
+      console.error('Failed to parse error response:', parseError);
+    }
+    throw new Error(errorMessage);
   }
 
   return await response.json();
