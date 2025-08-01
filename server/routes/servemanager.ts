@@ -296,13 +296,9 @@ export const getJobs: RequestHandler = async (req, res) => {
 
     const { clientId, status, fetchAll = 'false' } = req.query;
 
-    // Build ServeManager specific query parameters
+    // Build ServeManager specific query parameters - NO FILTERS to get everything
     const params = new URLSearchParams();
-    // Explicitly request both active and archived jobs
-    params.append('filter[archive_state][]', 'active');
-    params.append('filter[archive_state][]', 'archived');
     params.append('per_page', '100'); // ServeManager's maximum
-    params.append('include', 'attempts'); // Include attempt data
 
     // Add status filter if provided
     if (status && status !== 'all') {
