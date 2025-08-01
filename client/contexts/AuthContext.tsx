@@ -5,6 +5,8 @@ interface User {
   email: string;
   name: string;
   company: string;
+  role: 'admin' | 'client';
+  permissions: string[];
 }
 
 interface AuthContextType {
