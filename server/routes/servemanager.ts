@@ -511,6 +511,8 @@ export const getClients: RequestHandler = async (req, res) => {
 // Get servers (employees) from ServeManager
 export const getServers: RequestHandler = async (req, res) => {
   try {
+    console.log('getServers called...');
+
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
       return res.status(400).json({
@@ -519,36 +521,106 @@ export const getServers: RequestHandler = async (req, res) => {
       });
     }
 
-    // Use ServeManager's employees endpoint
-    const response = await serveManagerRequest('/employees');
+    try {
+      // Try ServeManager's employees endpoint first
+      console.log('Trying /employees endpoint...');
+      const response = await serveManagerRequest('/employees');
 
-    // Transform ServeManager employee data to our server format
-    const employees = response.data?.data || [];
-    const transformedServers = employees.map((employee: any) => ({
-      id: employee.id,
-      name: employee.name || 'Unknown',
-      email: employee.email || '',
-      phone: employee.phone || '',
-      status: employee.active ? 'active' : 'inactive',
-      location: employee.territory || 'Unassigned',
-      coverageAreas: employee.territory ? [employee.territory] : [],
-      skills: employee.specialties || [],
-      rating: 4.5, // Default rating since not provided by API
-      completionRate: 90, // Default rate since not provided by API
-      activeJobs: 0, // Would need separate call to calculate
-      totalJobs: 0, // Would need separate call to calculate
-      earnings: 0, // Would need separate call to calculate
-      createdAt: employee.created_at,
-      lastActiveAt: employee.updated_at
-    }));
+      // Transform ServeManager employee data to our server format
+      const employees = response.data?.data || response.data || [];
+      console.log(`Found ${employees.length} employees from /employees endpoint`);
 
-    res.json({
-      success: true,
-      servers: transformedServers,
-      total: transformedServers.length,
-      mode: 'live',
-      source: 'servemanager'
-    });
+      const transformedServers = employees.map((employee: any) => ({
+        id: employee.id,
+        name: employee.name || `${employee.first_name || ''} ${employee.last_name || ''}`.trim() || 'Unknown',
+        email: employee.email || '',
+        phone: employee.phone || '',
+        status: employee.active ? 'active' : 'inactive',
+        location: employee.territory || 'Unassigned',
+        coverageAreas: employee.territory ? [employee.territory] : [],
+        skills: employee.specialties || [],
+        rating: 4.5, // Default rating since not provided by API
+        completionRate: 90, // Default rate since not provided by API
+        activeJobs: 0, // Would need separate call to calculate
+        totalJobs: 0, // Would need separate call to calculate
+        earnings: 0, // Would need separate call to calculate
+        createdAt: employee.created_at,
+        lastActiveAt: employee.updated_at
+      }));
+
+      res.json({
+        success: true,
+        servers: transformedServers,
+        total: transformedServers.length,
+        mode: 'live',
+        source: 'servemanager'
+      });
+
+    } catch (employeesError) {
+      console.log('Employees endpoint failed, extracting servers from job data...', employeesError);
+
+      // Fallback: Extract servers from job data if employees endpoint fails
+      const params = new URLSearchParams();
+      params.append('per_page', '100');
+
+      let allJobs: any[] = [];
+      let page = 1;
+      let hasMorePages = true;
+      const maxPages = 100;
+
+      // Fetch all jobs to get server data
+      while (hasMorePages && page <= maxPages) {
+        const pageParams = new URLSearchParams(params);
+        pageParams.append('page', page.toString());
+
+        const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
+        const pageJobs = response.data || [];
+        allJobs.push(...pageJobs);
+
+        hasMorePages = pageJobs.length === 100;
+        page++;
+      }
+
+      // Extract unique servers from job data
+      const serverMap = new Map();
+
+      allJobs.forEach(job => {
+        if (job.employee_process_server && job.employee_process_server.id) {
+          const serverId = job.employee_process_server.id.toString();
+          if (!serverMap.has(serverId)) {
+            const server = job.employee_process_server;
+            serverMap.set(serverId, {
+              id: serverId,
+              name: `${server.first_name || ''} ${server.last_name || ''}`.trim() || 'Unknown',
+              email: server.email || '',
+              phone: server.phone || '',
+              status: 'active', // Default status
+              location: server.time_zone || 'Unknown',
+              coverageAreas: [],
+              skills: [],
+              rating: 4.5,
+              completionRate: 90,
+              activeJobs: 0,
+              totalJobs: 0,
+              earnings: 0,
+              createdAt: server.created_at,
+              lastActiveAt: server.updated_at
+            });
+          }
+        }
+      });
+
+      const servers = Array.from(serverMap.values());
+      console.log(`Found ${servers.length} unique servers from job data`);
+
+      res.json({
+        success: true,
+        servers: servers,
+        total: servers.length,
+        mode: 'live',
+        source: 'servemanager'
+      });
+    }
 
   } catch (error) {
     console.error('Failed to fetch servers from ServeManager:', error);
