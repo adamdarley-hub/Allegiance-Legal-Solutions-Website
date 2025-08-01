@@ -48,10 +48,17 @@ const JobDetails = () => {
       const response = await fetch(`/api/servemanager/jobs/${id}`);
       if (response.ok) {
         const data = await response.json();
-        setJobDetails(data);
+        if (data.success) {
+          setJobDetails(data.job);
+          console.log('Job details loaded:', data.job);
+        }
+      } else {
+        const errorData = await response.json();
+        toast.error(errorData.error || 'Failed to load job details');
       }
     } catch (error) {
       console.error('Failed to fetch job details:', error);
+      toast.error('Failed to load job details');
     } finally {
       setLoading(false);
     }
