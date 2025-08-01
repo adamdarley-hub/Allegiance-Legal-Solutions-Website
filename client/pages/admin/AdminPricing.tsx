@@ -455,6 +455,41 @@ const AdminPricing = () => {
                 />
               </div>
               <div>
+                <Label htmlFor="parentZone">Parent Zone (optional)</Label>
+                <select
+                  id="parentZone"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  value={editingZone.parentZoneId || ''}
+                  onChange={(e) => setEditingZone(prev => prev ? {
+                    ...prev,
+                    parentZoneId: e.target.value || undefined
+                  } : null)}
+                >
+                  <option value="">No parent (top-level zone)</option>
+                  {pricingZones
+                    .filter(zone => !zone.parentZoneId && zone.id !== editingZone.id)
+                    .map(zone => (
+                      <option key={zone.id} value={zone.id}>
+                        {zone.name}
+                      </option>
+                    ))
+                  }
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="stateCode">State Code (optional)</Label>
+                <Input
+                  id="stateCode"
+                  placeholder="e.g., CA, TX, NY"
+                  maxLength={2}
+                  value={editingZone.stateCode || ''}
+                  onChange={(e) => setEditingZone(prev => prev ? {
+                    ...prev,
+                    stateCode: e.target.value.toUpperCase() || undefined
+                  } : null)}
+                />
+              </div>
+              <div>
                 <Label htmlFor="zipCodes">ZIP Codes (comma-separated)</Label>
                 <Textarea
                   id="zipCodes"
