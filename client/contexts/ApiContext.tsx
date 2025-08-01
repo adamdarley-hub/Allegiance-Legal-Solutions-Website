@@ -287,8 +287,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     } catch (error) {
       console.error('Failed to refresh invoices:', error);
-      // Fall back to mock data if API fails
-      setInvoices(getMockInvoices());
+      // Don't fallback to mock data - show the error
+      setInvoices([]);
+      toast.error('Failed to load invoices. Please check your ServeManager API configuration.');
     } finally {
       setLoadingInvoices(false);
     }
