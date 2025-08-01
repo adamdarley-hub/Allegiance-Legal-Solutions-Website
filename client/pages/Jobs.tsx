@@ -28,7 +28,7 @@ import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
 
 const statusOptions = ['all', 'pending', 'in_progress', 'assigned', 'served', 'completed', 'not_served'];
-const priorityOptions = ['all', 'high', 'medium', 'low'];
+const priorityOptions = ['all', 'rush', 'routine'];
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -49,11 +49,9 @@ const getStatusColor = (status: string) => {
 
 const getPriorityColor = (priority: string) => {
   switch (priority) {
-    case 'high':
+    case 'rush':
       return 'bg-red-100 text-red-800';
-    case 'medium':
-      return 'bg-yellow-100 text-yellow-800';
-    case 'low':
+    case 'routine':
       return 'bg-green-100 text-green-800';
     default:
       return 'bg-gray-100 text-gray-800';
