@@ -98,6 +98,8 @@ const JobCreate = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [expandedServices, setExpandedServices] = useState<{[key: string]: boolean}>({});
+  const [isAnalyzingDocuments, setIsAnalyzingDocuments] = useState(false);
 
   // Form state
   const [serviceDetails, setServiceDetails] = useState<ServiceDetails>({
