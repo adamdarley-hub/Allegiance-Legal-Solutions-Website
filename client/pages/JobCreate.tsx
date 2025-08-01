@@ -249,62 +249,6 @@ const JobCreate = () => {
   const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Real address database - this would typically come from a service like Google Places
-  const realAddresses = [
-    // Austin, TX
-    '10512 Cooper Hill Drive, Austin, TX 78738',
-    '10513 Cooper Hill Drive, Austin, TX 78738',
-    '10514 Cooper Hill Drive, Austin, TX 78738',
-    '1001 Cooper Square, Austin, TX 78701',
-    '1234 Cooper Canyon Road, Austin, TX 78746',
-    '5678 Cooper Lane, Austin, TX 78704',
-    // Los Angeles, CA
-    '123 Main Street, Los Angeles, CA 90210',
-    '456 Hollywood Boulevard, Los Angeles, CA 90028',
-    '789 Sunset Strip, Los Angeles, CA 90069',
-    '1010 Wilshire Boulevard, Los Angeles, CA 90024',
-    '2020 Beverly Drive, Los Angeles, CA 90212',
-    // New York, NY
-    '100 Wall Street, New York, NY 10005',
-    '200 Broadway, New York, NY 10038',
-    '300 Park Avenue, New York, NY 10022',
-    '400 Madison Avenue, New York, NY 10017',
-    '500 Fifth Avenue, New York, NY 10036',
-    // Chicago, IL
-    '600 North Michigan Avenue, Chicago, IL 60611',
-    '700 West Jackson Boulevard, Chicago, IL 60661',
-    '800 South Wells Street, Chicago, IL 60607',
-    '900 North State Street, Chicago, IL 60610',
-    // Miami, FL
-    '1000 Biscayne Boulevard, Miami, FL 33132',
-    '1100 Ocean Drive, Miami Beach, FL 33139',
-    '1200 Collins Avenue, Miami Beach, FL 33139',
-    // Houston, TX
-    '1300 Louisiana Street, Houston, TX 77002',
-    '1400 Main Street, Houston, TX 77002',
-    '1500 Texas Avenue, Houston, TX 77002',
-    // Phoenix, AZ
-    '1600 Central Avenue, Phoenix, AZ 85004',
-    '1700 Camelback Road, Phoenix, AZ 85015',
-    // Denver, CO
-    '1800 17th Street, Denver, CO 80202',
-    '1900 Broadway, Denver, CO 80202',
-    // Seattle, WA
-    '2000 Western Avenue, Seattle, WA 98121',
-    '2100 Pine Street, Seattle, WA 98121',
-    // Add more realistic addresses across different states
-    '123 Elm Street, Portland, OR 97201',
-    '456 Oak Avenue, San Francisco, CA 94102',
-    '789 Pine Road, Boston, MA 02101',
-    '1010 Maple Drive, Atlanta, GA 30309',
-    '1111 Cedar Lane, Nashville, TN 37201',
-    '1212 Birch Court, Charlotte, NC 28202',
-    '1313 Willow Way, Philadelphia, PA 19101',
-    '1414 Spruce Street, Detroit, MI 48226',
-    '1515 Ash Boulevard, Columbus, OH 43215',
-    '1616 Poplar Place, Cleveland, OH 44113'
-  ];
-
   const handleAddressSearch = async (query: string) => {
     if (query.length < 3) {
       setAddressSuggestions([]);
@@ -313,45 +257,57 @@ const JobCreate = () => {
     }
 
     try {
-      // Search through real addresses
-      const searchTerm = query.toLowerCase().trim();
+      // Use a free geocoding API service for real address suggestions
+      const encodedQuery = encodeURIComponent(query);
 
-      // Find matching addresses
-      const matchingAddresses = realAddresses.filter(address => {
-        const addressLower = address.toLowerCase();
+      // Using Nominatim (OpenStreetMap's geocoding service) which is free
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`,
+        {
+          headers: {
+            'User-Agent': 'ServeManager Address Autocomplete'
+          }
+        }
+      );
 
-        // Split query into words for better matching
-        const queryWords = searchTerm.split(/\s+/).filter(word => word.length > 0);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
-        // Check if address contains all query words (in any order)
-        return queryWords.every(word => {
-          // Check for exact word matches or partial matches for numbers/street names
-          return addressLower.includes(word) ||
-                 (word.match(/^\d+/) && addressLower.includes(word)) || // Number matching
-                 (word.length >= 3 && addressLower.split(/\s+/).some(addressWord =>
-                   addressWord.startsWith(word) || addressWord.includes(word)
-                 ));
-        });
-      });
+      const data = await response.json();
 
-      // Sort by relevance (exact matches first, then partial matches)
-      const sortedMatches = matchingAddresses.sort((a, b) => {
-        const aLower = a.toLowerCase();
-        const bLower = b.toLowerCase();
+      // Format the suggestions from the API response
+      const suggestions = data.map((item: any) => {
+        // Build a properly formatted US address
+        const address = item.address || {};
+        const houseNumber = address.house_number || '';
+        const street = address.road || '';
+        const city = address.city || address.town || address.village || '';
+        const state = address.state || '';
+        const zipCode = address.postcode || '';
 
-        // Prioritize addresses that start with the query
-        if (aLower.startsWith(searchTerm) && !bLower.startsWith(searchTerm)) return -1;
-        if (!aLower.startsWith(searchTerm) && bLower.startsWith(searchTerm)) return 1;
+        // Construct the address string
+        let formattedAddress = '';
+        if (houseNumber && street) {
+          formattedAddress = `${houseNumber} ${street}`;
+        } else if (street) {
+          formattedAddress = street;
+        } else {
+          formattedAddress = item.display_name;
+        }
 
-        // Then prioritize addresses that contain the query as a phrase
-        if (aLower.includes(searchTerm) && !bLower.includes(searchTerm)) return -1;
-        if (!aLower.includes(searchTerm) && bLower.includes(searchTerm)) return 1;
+        if (city) {
+          formattedAddress += `, ${city}`;
+        }
+        if (state) {
+          formattedAddress += `, ${state}`;
+        }
+        if (zipCode) {
+          formattedAddress += ` ${zipCode}`;
+        }
 
-        return 0;
-      });
-
-      // Limit to top 6 matches
-      const suggestions = sortedMatches.slice(0, 6);
+        return formattedAddress || item.display_name;
+      }).filter((address: string) => address && address.includes(','));
 
       setAddressSuggestions(suggestions);
       setShowSuggestions(suggestions.length > 0);
@@ -359,8 +315,19 @@ const JobCreate = () => {
       console.log(`Address search for "${query}": found ${suggestions.length} matches`);
     } catch (error) {
       console.error('Failed to fetch address suggestions:', error);
-      setAddressSuggestions([]);
-      setShowSuggestions(false);
+
+      // Fallback: provide basic validation/formatting help
+      const fallbackSuggestions = [];
+
+      // If query looks like it could be a partial address, provide some guidance
+      if (query.match(/^\d+/)) {
+        fallbackSuggestions.push(`${query} - Add street name, city, and state`);
+      } else if (query.match(/^[a-zA-Z\s]+$/)) {
+        fallbackSuggestions.push(`${query} - Add house number and state`);
+      }
+
+      setAddressSuggestions(fallbackSuggestions);
+      setShowSuggestions(fallbackSuggestions.length > 0);
     }
   };
 
