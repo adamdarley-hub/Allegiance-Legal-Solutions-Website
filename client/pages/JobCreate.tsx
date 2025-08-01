@@ -110,12 +110,50 @@ const JobCreate = () => {
     address: string;
     specialHandling: string;
     physicalDescription: string;
+    serviceOptions: {
+      speed: 'standard' | 'rush';
+      skiptracing: boolean;
+      mailing: boolean;
+      mailingOptions: {
+        timing: 'successful' | 'unsuccessful' | 'always';
+        method: 'first_class' | 'certified';
+      };
+      witnessFee: boolean;
+      witnessOptions: {
+        amount: number;
+        description: string;
+      };
+      eFileReturn: boolean;
+      digitalServices: {
+        doorHangerNotice: boolean;
+        emailDigitalService: boolean;
+      };
+    };
   }>>([{
     id: '1',
     name: '',
     address: '',
     specialHandling: '',
-    physicalDescription: ''
+    physicalDescription: '',
+    serviceOptions: {
+      speed: 'standard',
+      skiptracing: false,
+      mailing: false,
+      mailingOptions: {
+        timing: 'successful',
+        method: 'first_class'
+      },
+      witnessFee: false,
+      witnessOptions: {
+        amount: 0,
+        description: ''
+      },
+      eFileReturn: false,
+      digitalServices: {
+        doorHangerNotice: false,
+        emailDigitalService: false
+      }
+    }
   }]);
   const [activePartyIndex, setActivePartyIndex] = useState(0);
 
