@@ -274,12 +274,17 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
       // Show appropriate error message only if not already handled
       const errorMessage = error instanceof Error ? error.message : 'Failed to load jobs';
-      if (errorMessage.includes('API key not configured')) {
+      if (errorMessage.includes('API key not configured') || errorMessage.includes('Failed to fetch')) {
         setIsConnected(false);
-        setConnectionError(errorMessage);
+        setConnectionError(errorMessage.includes('API key not configured')
+          ? errorMessage
+          : 'Unable to connect to ServeManager API. Please check your configuration.');
         // Don't show toast error if it's just API config issue - UI will show the alert
       } else {
-        toast.error('Failed to load jobs. Please check your ServeManager API configuration.');
+        // Only show toast error for unexpected errors, not connection issues
+        if (!errorMessage.includes('fetch')) {
+          toast.error('Failed to load jobs. Please check your ServeManager API configuration.');
+        }
       }
     } finally {
       setLoadingJobs(false);
