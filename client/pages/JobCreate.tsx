@@ -230,6 +230,34 @@ const JobCreate = () => {
     setAddressSuggestions([]);
   };
 
+  // Party management functions
+  const addParty = () => {
+    const newParty = {
+      id: Date.now().toString(),
+      name: '',
+      address: '',
+      specialHandling: '',
+      physicalDescription: ''
+    };
+    setParties(prev => [...prev, newParty]);
+    setActivePartyIndex(parties.length);
+  };
+
+  const updateParty = (index: number, field: string, value: string) => {
+    setParties(prev => prev.map((party, i) =>
+      i === index ? { ...party, [field]: value } : party
+    ));
+  };
+
+  const removeParty = (index: number) => {
+    if (parties.length > 1) {
+      setParties(prev => prev.filter((_, i) => i !== index));
+      if (activePartyIndex >= parties.length - 1) {
+        setActivePartyIndex(Math.max(0, activePartyIndex - 1));
+      }
+    }
+  };
+
   // AI Document Analysis
   const analyzeDocument = async (file: File) => {
     setIsAnalyzingDocuments(true);
