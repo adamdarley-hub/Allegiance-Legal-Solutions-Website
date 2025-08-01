@@ -24,7 +24,8 @@ import {
   Briefcase,
   RefreshCw,
   AlertCircle,
-  Settings
+  Settings,
+  Plus
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
