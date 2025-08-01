@@ -286,7 +286,7 @@ const JobDetails = () => {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Priority</label>
-                  <Badge variant="outline">{job.priority === 'medium' ? 'routine' : job.priority}</Badge>
+                  <Badge variant="outline">{job.priority}</Badge>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">Attempts</label>
