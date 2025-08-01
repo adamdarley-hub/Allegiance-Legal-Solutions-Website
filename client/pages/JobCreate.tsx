@@ -177,35 +177,43 @@ const JobCreate = () => {
     setPricing({ subtotal, rushDelivery, additionalServices, total });
   };
 
-  // Address verification with Google Maps API
-  const verifyAddress = async (address: string) => {
-    try {
-      // Mock Google Maps API call - replace with actual implementation
-      const mockVerification: AddressVerification = {
-        original: address,
-        suggested: `${address} (Verified)`,
-        verified: true,
-        components: {
-          street: address.split(',')[0] || '',
-          city: 'Los Angeles',
-          state: 'CA',
-          zipCode: '90210',
-          country: 'US'
-        }
-      };
+  // Address autocomplete functionality
+  const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
-      setServiceDetails(prev => ({
-        ...prev,
-        partyToServe: {
-          ...prev.partyToServe,
-          addressVerification: mockVerification
-        }
-      }));
-
-      toast.success('Address verified successfully');
-    } catch (error) {
-      toast.error('Failed to verify address');
+  const handleAddressSearch = async (query: string) => {
+    if (query.length < 3) {
+      setAddressSuggestions([]);
+      setShowSuggestions(false);
+      return;
     }
+
+    try {
+      // Mock Google Places API - replace with actual implementation
+      const mockSuggestions = [
+        `${query} Street, Los Angeles, CA 90210`,
+        `${query} Avenue, Beverly Hills, CA 90212`,
+        `${query} Boulevard, Hollywood, CA 90028`,
+        `${query} Drive, Santa Monica, CA 90401`,
+        `${query} Road, Pasadena, CA 91101`
+      ].filter(suggestion =>
+        suggestion.toLowerCase().includes(query.toLowerCase())
+      );
+
+      setAddressSuggestions(mockSuggestions);
+      setShowSuggestions(true);
+    } catch (error) {
+      console.error('Failed to fetch address suggestions:', error);
+    }
+  };
+
+  const selectAddress = (address: string) => {
+    setServiceDetails(prev => ({
+      ...prev,
+      partyToServe: { ...prev.partyToServe, address }
+    }));
+    setShowSuggestions(false);
+    setAddressSuggestions([]);
   };
 
   // AI Document Analysis
