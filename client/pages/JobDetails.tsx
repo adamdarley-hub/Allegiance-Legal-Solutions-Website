@@ -638,11 +638,16 @@ const JobDetails = () => {
               </CardHeader>
               <CardContent>
                 {jobDetails?.miscAttachments?.filter((attachment: any) => {
-                  // Filter out mobile attempt photos that are already shown in attempts
+                  // Filter out mobile attempt photos and affidavits (they have their own tabs)
                   const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
                                                attachment.mobile_app_attempt ||
                                                attachment.title?.toLowerCase().includes('attempt photo');
-                  return !isMobileAttemptPhoto;
+
+                  const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
+                                      attachment.title?.toLowerCase().includes('affidavit') ||
+                                      attachment.document_type?.toLowerCase().includes('affidavit');
+
+                  return !isMobileAttemptPhoto && !isAffidavit;
                 }).length > 0 ? (
                   <div className="space-y-4">
                     {jobDetails.miscAttachments
@@ -650,7 +655,12 @@ const JobDetails = () => {
                         const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
                                                      attachment.mobile_app_attempt ||
                                                      attachment.title?.toLowerCase().includes('attempt photo');
-                        return !isMobileAttemptPhoto;
+
+                        const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
+                                            attachment.title?.toLowerCase().includes('affidavit') ||
+                                            attachment.document_type?.toLowerCase().includes('affidavit');
+
+                        return !isMobileAttemptPhoto && !isAffidavit;
                       })
                       .map((attachment: any) => (
                       <div key={attachment.id} className="flex items-center justify-between p-4 border rounded-lg">
