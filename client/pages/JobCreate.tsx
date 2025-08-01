@@ -260,15 +260,21 @@ const JobCreate = () => {
       // Use a free geocoding API service for real address suggestions
       const encodedQuery = encodeURIComponent(query);
 
-      // Using Nominatim (OpenStreetMap's geocoding service) which is free
+      // Using Nominatim (OpenStreetMap's geocoding service) - US addresses only
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`,
+        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&bounded=1&q=${encodedQuery}`,
         {
           headers: {
             'User-Agent': 'ServeManager Address Autocomplete'
-          }
+          },
+          signal: controller.signal
         }
       );
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -276,54 +282,64 @@ const JobCreate = () => {
 
       const data = await response.json();
 
-      // Format the suggestions from the API response
-      const suggestions = data.map((item: any) => {
-        // Build a properly formatted US address
-        const address = item.address || {};
-        const houseNumber = address.house_number || '';
-        const street = address.road || '';
-        const city = address.city || address.town || address.village || '';
-        const state = address.state || '';
-        const zipCode = address.postcode || '';
+      // Format the suggestions from the API response - US addresses only
+      const suggestions = data
+        .filter((item: any) => {
+          // Double-check that this is a US address
+          const address = item.address || {};
+          const country = address.country || '';
+          return country.toLowerCase().includes('united states') ||
+                 country.toLowerCase().includes('usa') ||
+                 address.country_code === 'us';
+        })
+        .map((item: any) => {
+          // Build a properly formatted US address
+          const address = item.address || {};
+          const houseNumber = address.house_number || '';
+          const street = address.road || '';
+          const city = address.city || address.town || address.village || '';
+          const state = address.state || '';
+          const zipCode = address.postcode || '';
 
-        // Construct the address string
-        let formattedAddress = '';
-        if (houseNumber && street) {
-          formattedAddress = `${houseNumber} ${street}`;
-        } else if (street) {
-          formattedAddress = street;
-        } else {
-          formattedAddress = item.display_name;
-        }
+          // Construct the address string in US format
+          let formattedAddress = '';
+          if (houseNumber && street) {
+            formattedAddress = `${houseNumber} ${street}`;
+          } else if (street) {
+            formattedAddress = street;
+          } else {
+            return null; // Skip invalid addresses
+          }
 
-        if (city) {
-          formattedAddress += `, ${city}`;
-        }
-        if (state) {
-          formattedAddress += `, ${state}`;
-        }
-        if (zipCode) {
-          formattedAddress += ` ${zipCode}`;
-        }
+          if (city && state) {
+            formattedAddress += `, ${city}, ${state}`;
+          } else if (city) {
+            formattedAddress += `, ${city}`;
+          }
 
-        return formattedAddress || item.display_name;
-      }).filter((address: string) => address && address.includes(','));
+          if (zipCode) {
+            formattedAddress += ` ${zipCode}`;
+          }
+
+          return formattedAddress;
+        })
+        .filter((address: string | null) => address && address.includes(',') && address.length > 10);
 
       setAddressSuggestions(suggestions);
       setShowSuggestions(suggestions.length > 0);
 
-      console.log(`Address search for "${query}": found ${suggestions.length} matches`);
+      console.log(`US Address search for "${query}": found ${suggestions.length} matches`);
     } catch (error) {
-      console.error('Failed to fetch address suggestions:', error);
+      console.error('Failed to fetch US address suggestions:', error);
 
-      // Fallback: provide basic validation/formatting help
+      // Fallback: provide basic US address formatting guidance
       const fallbackSuggestions = [];
 
-      // If query looks like it could be a partial address, provide some guidance
+      // Provide US-specific formatting guidance
       if (query.match(/^\d+/)) {
-        fallbackSuggestions.push(`${query} - Add street name, city, and state`);
+        fallbackSuggestions.push(`${query} [Street Name], [City], [State] [ZIP]`);
       } else if (query.match(/^[a-zA-Z\s]+$/)) {
-        fallbackSuggestions.push(`${query} - Add house number and state`);
+        fallbackSuggestions.push(`[Number] ${query}, [City], [State] [ZIP]`);
       }
 
       setAddressSuggestions(fallbackSuggestions);
