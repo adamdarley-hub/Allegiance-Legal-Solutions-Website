@@ -8,11 +8,11 @@ import { Switch } from '../../components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Badge } from '../../components/ui/badge';
 import { Separator } from '../../components/ui/separator';
-import { 
-  Settings, 
-  CreditCard, 
-  Database, 
-  Mail, 
+import {
+  Settings,
+  CreditCard,
+  Database,
+  Mail,
   Bell,
   Shield,
   Globe,
@@ -22,7 +22,8 @@ import {
   Save,
   TestTube,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  XCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 
