@@ -133,7 +133,7 @@ const AdminSettings = () => {
         },
         body: JSON.stringify({
           apiKey: demoMode ? 'demo' : serveManagerApiKey,
-          baseUrl: 'https://api.servemanager.com/v1',
+          baseUrl: 'https://www.servemanager.com/api',
           demoMode
         }),
       });
