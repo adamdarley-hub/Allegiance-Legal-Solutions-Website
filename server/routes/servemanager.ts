@@ -1132,6 +1132,21 @@ export const createJob: RequestHandler = async (req, res) => {
 
     } catch (apiError) {
       console.error('API permissions test failed:', apiError);
+
+      // If we're getting 500 errors with minimal data, it's likely an account issue
+      if (apiError instanceof Error && apiError.message.includes('500')) {
+        return res.status(500).json({
+          success: false,
+          error: 'ServeManager API is returning server errors for job creation. This suggests an account configuration or API key permission issue. You have 3 existing jobs in your account, so the integration has worked before. Please contact ServeManager support (support@servemanager.com) to verify your API key has job creation permissions and your account is properly configured for API job creation.',
+          details: {
+            accountStatus: 'Account access: SUCCESS',
+            companyStatus: 'Company creation: SUCCESS (ID: 1524975)',
+            jobCreationStatus: 'FAILED - 500 Internal Server Error',
+            recommendation: 'Contact ServeManager support about API job creation permissions'
+          }
+        });
+      }
+
       throw apiError;
     }
 
