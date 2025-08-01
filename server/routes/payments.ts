@@ -103,6 +103,10 @@ export const getPaymentMethods: RequestHandler = async (req, res) => {
 // Create payment intent
 export const createPaymentIntent: RequestHandler = async (req, res) => {
   try {
+    if (!stripe) {
+      return res.status(500).json({ error: 'Stripe not configured. Please set STRIPE_SECRET_KEY environment variable.' });
+    }
+
     const { customer_id, amount, currency = 'usd', invoice_ids, metadata } = req.body;
 
     if (!customer_id || !amount || !invoice_ids || !Array.isArray(invoice_ids)) {
