@@ -634,12 +634,17 @@ const JobDetails = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Attachments</CardTitle>
-                <CardDescription>Additional documents and photos related to this job</CardDescription>
+                <CardDescription>Additional documents related to this job (excluding attempt photos)</CardDescription>
               </CardHeader>
               <CardContent>
-                {jobDetails?.miscAttachments?.length > 0 ? (
+                {jobDetails?.miscAttachments?.filter((attachment: any) => {
+                  // Filter out mobile app photos/attachments that are already shown in attempts
+                  return !attachment.mobile_app_attempt;
+                }).length > 0 ? (
                   <div className="space-y-4">
-                    {jobDetails.miscAttachments.map((attachment: any) => (
+                    {jobDetails.miscAttachments
+                      .filter((attachment: any) => !attachment.mobile_app_attempt)
+                      .map((attachment: any) => (
                       <div key={attachment.id} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex items-center space-x-3">
                           <FileText className="h-8 w-8 text-slate-600" />
