@@ -22,7 +22,9 @@ import {
   User,
   MapPin,
   Briefcase,
-  RefreshCw
+  RefreshCw,
+  AlertCircle,
+  Settings
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
