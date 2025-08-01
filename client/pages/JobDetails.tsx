@@ -44,9 +44,16 @@ const JobDetails = () => {
 
     // Extract document ID from ServeManager URL
     // URL format: https://www.servemanager.com/api/documents/{id}/download
-    const match = originalUrl.match(/\/documents\/(\d+)\/download/);
-    if (match && match[1]) {
-      return `/api/servemanager/documents/${match[1]}/download`;
+    const docMatch = originalUrl.match(/\/documents\/(\d+)\/download/);
+    if (docMatch && docMatch[1]) {
+      return `/api/servemanager/documents/${docMatch[1]}/download`;
+    }
+
+    // Extract invoice ID from ServeManager URL
+    // URL format: https://www.servemanager.com/api/v2/invoices/{id}/download
+    const invoiceMatch = originalUrl.match(/\/invoices\/(\d+)\/download/);
+    if (invoiceMatch && invoiceMatch[1]) {
+      return `/api/servemanager/invoices/${invoiceMatch[1]}/download`;
     }
 
     return originalUrl; // Fallback to original URL if we can't parse it
