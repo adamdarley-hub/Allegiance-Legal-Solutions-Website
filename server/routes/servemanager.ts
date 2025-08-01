@@ -1043,41 +1043,6 @@ export const createJob: RequestHandler = async (req, res) => {
       }
     }
 
-    console.log('ServeManager response:', JSON.stringify(data, null, 2));
-
-    // Compare what we sent vs what ServeManager stored
-    const sentData = jobData; // Flat structure now
-    const receivedData = data.data || data;
-
-    console.log('=== DATA MAPPING COMPARISON ===');
-    console.log('Sent client_job_number:', sentData?.client_job_number);
-    console.log('Received client_job_number:', receivedData?.client_job_number);
-
-    console.log('Sent service_instructions:', sentData?.service_instructions);
-    console.log('Received service_instructions:', receivedData?.service_instructions);
-
-    console.log('Sent due_date:', sentData?.due_date);
-    console.log('Received due_date:', receivedData?.due_date);
-
-    console.log('Sent rush:', sentData?.rush);
-    console.log('Received rush:', receivedData?.rush);
-
-    console.log('Sent recipient_attributes:', JSON.stringify(sentData?.recipient_attributes));
-    console.log('Received recipient:', JSON.stringify(receivedData?.recipient));
-
-    console.log('Sent addresses_attributes:', JSON.stringify(sentData?.addresses_attributes));
-    console.log('Received addresses:', JSON.stringify(receivedData?.addresses));
-    console.log('Received addresses_count:', receivedData?.addresses_count);
-    console.log('=== END COMPARISON ===');
-
-    console.log('Job created successfully, response:', data);
-
-    res.json({
-      success: true,
-      job: data,
-      message: 'Job created successfully'
-    });
-
   } catch (error) {
     console.error('Failed to create job - detailed error:', {
       message: error instanceof Error ? error.message : 'Unknown error',
