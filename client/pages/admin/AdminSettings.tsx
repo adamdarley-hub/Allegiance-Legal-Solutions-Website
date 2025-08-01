@@ -406,7 +406,8 @@ const AdminSettings = () => {
                     <p className="mt-1">
                       <strong>API Key:</strong> Get from <a href="https://www.servemanager.com/api_keys" target="_blank" className="underline">https://www.servemanager.com/api_keys</a><br/>
                       <strong>Base URL:</strong> https://www.servemanager.com/api<br/>
-                      <strong>Auth:</strong> Basic Auth (API key as username, empty password)
+                      <strong>Auth:</strong> Basic Auth (API key as username, empty password)<br/>
+                      <strong>Note:</strong> Make sure your API key has proper permissions to access jobs and employees
                     </p>
                   </div>
                 </div>
