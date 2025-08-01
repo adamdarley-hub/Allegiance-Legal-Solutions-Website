@@ -15,11 +15,13 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
   }
 
   const url = `${apiConfig.serveManagerBaseUrl}${endpoint}`;
-  
+
+  // Use Basic Auth with API key as username, empty password
+  const credentials = Buffer.from(`${apiConfig.serveManagerApiKey}:`).toString('base64');
+
   const defaultHeaders = {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${apiConfig.serveManagerApiKey}`,
-    'X-API-Version': '2024-01',
+    'Authorization': `Basic ${credentials}`,
   };
 
   const config: RequestInit = {
@@ -31,7 +33,7 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
   };
 
   const response = await fetch(url, config);
-  
+
   if (!response.ok) {
     throw new Error(`ServeManager API Error: ${response.status} ${response.statusText}`);
   }
