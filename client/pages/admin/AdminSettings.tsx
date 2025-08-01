@@ -90,12 +90,12 @@ const AdminSettings = () => {
 
   // Test API connections
   const testStripeConnection = async () => {
-    if (!stripeSecretKey) {
+    if (!stripeSecretKey || stripeSecretKey === '••••••••••••••••') {
       toast.error('Please enter Stripe Secret Key first');
       return;
     }
 
-    toast.loading('Testing Stripe connection...');
+    const loadingToastId = toast.loading('Testing Stripe connection...');
 
     try {
       // Test Stripe API by listing customers (limited to 1 for testing)
