@@ -194,12 +194,18 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   };
 
   const refreshServers = async (): Promise<void> => {
-    if (!api || user?.role !== 'admin') return;
-    
+    if (user?.role !== 'admin') return;
+
     setLoadingServers(true);
     try {
-      const response = await api.getServers();
-      setServers(response.servers);
+      const response = await fetch('/api/servemanager/servers');
+      const data = await response.json();
+
+      if (response.ok && data.servers) {
+        setServers(data.servers);
+      } else {
+        throw new Error(data.error || 'Failed to fetch servers');
+      }
     } catch (error) {
       console.error('Failed to refresh servers:', error);
       // Fall back to mock data if API fails
