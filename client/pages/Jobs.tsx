@@ -179,18 +179,22 @@ const Jobs = () => {
               </SelectTrigger>
               <SelectContent>
                 {statusOptions.map(status => (
-                  <SelectItem key={status} value={status}>{status}</SelectItem>
+                  <SelectItem key={status} value={status}>
+                    {status === 'all' ? 'All Statuses' : formatStatus(status)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            
+
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter by priority" />
               </SelectTrigger>
               <SelectContent>
                 {priorityOptions.map(priority => (
-                  <SelectItem key={priority} value={priority}>{priority}</SelectItem>
+                  <SelectItem key={priority} value={priority}>
+                    {priority === 'all' ? 'All Priorities' : formatPriority(priority)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
