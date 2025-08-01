@@ -345,30 +345,30 @@ export const getJobs: RequestHandler = async (req, res) => {
 
     // Transform ServeManager data to our format
     const transformedJobs = allJobs.map(job => ({
-      id: job.id,
-      clientJobNumber: job.client_job_number || job.id,
-      status: job.job_status || 'unknown',
+      id: job.id.toString(),
+      clientJobNumber: job.client_job_number || job.servemanager_job_number || job.id.toString(),
+      status: (job.job_status || 'unknown').toLowerCase().replace(' ', '_'),
       priority: job.priority || 'medium',
-      serviceType: job.service_type || 'Service',
+      serviceType: job.job_type_id ? 'Service' : 'Service', // Could map job types later
       recipient: {
-        name: job.addresses?.[0]?.name || 'Unknown',
+        name: job.recipient?.name || 'Unknown',
         address: job.addresses?.[0] ?
-          `${job.addresses[0].line_1 || ''} ${job.addresses[0].city || ''} ${job.addresses[0].state || ''} ${job.addresses[0].zip || ''}`.trim() :
+          `${job.addresses[0].address1 || ''} ${job.addresses[0].city || ''} ${job.addresses[0].state || ''} ${job.addresses[0].postal_code || ''}`.trim() :
           'Address not available'
       },
       client: {
-        id: job.client_id,
-        name: job.client_name || 'Unknown Client'
+        id: job.client_company?.id || 'unknown',
+        name: job.client_company?.name || 'Unknown Client'
       },
       server: job.employee_process_server ? {
         id: job.employee_process_server.id,
-        name: job.employee_process_server.name
+        name: `${job.employee_process_server.first_name || ''} ${job.employee_process_server.last_name || ''}`.trim()
       } : null,
       attemptCount: job.attempt_count || 0,
       createdAt: job.created_at,
       updatedAt: job.updated_at,
       dueDate: job.due_date,
-      amount: parseFloat(job.amount || '0')
+      amount: parseFloat(job.invoice?.total || '0')
     }));
 
     res.json({
