@@ -350,9 +350,9 @@ const JobCreate = () => {
     let totalAdditionalServices = 0;
 
     parties.forEach(party => {
-      // Extract ZIP code from party address
-      const zipCode = extractZipCode(party.address);
-      const pricing = getPricingForZipCode(zipCode);
+      // Extract ZIP code and state from party address
+      const { zipCode, state } = extractAddressInfo(party.address);
+      const pricing = getPricingForZipCode(zipCode, state);
 
       // Base service fee per party (based on ZIP code zone)
       totalSubtotal += pricing.baseFee;
