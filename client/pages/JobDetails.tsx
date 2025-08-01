@@ -712,6 +712,12 @@ const JobDetails = () => {
                   <CardDescription>Issued invoices for this job</CardDescription>
                 </div>
                 <div className="flex items-center space-x-2">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/invoices">
+                      <FileText className="h-4 w-4 mr-2" />
+                      All Invoices
+                    </Link>
+                  </Button>
                   {jobDetails?.issuedInvoices?.length > 1 && (
                     <>
                       <span className="text-sm text-slate-600">
