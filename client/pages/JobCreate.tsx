@@ -801,7 +801,7 @@ const JobCreate = () => {
                           </div>
                         </div>
 
-                        {serviceDetails.additionalServices.witnessFee && expandedServices.witnessFee && (
+                        {serviceDetails.additionalServices.witnessFee && (
                           <div className="px-4 pb-4 border-t bg-slate-50">
                             <div className="pt-4 space-y-3">
                               <div>
