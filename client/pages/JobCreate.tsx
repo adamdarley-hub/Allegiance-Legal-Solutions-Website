@@ -804,36 +804,26 @@ const JobCreate = () => {
           }
         });
 
-        // ServeManager API format - FLAT structure (NO data.attributes wrapper)
+        // ServeManager API format - FLAT structure with minimal required fields only
         const jobData = {
           type: "job",
           client_job_number: `WEB-${Date.now()}-${index + 1}`,
           due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
           rush: serviceDetails.serviceSpeed === 'rush',
           service_instructions: party.specialHandling || 'Standard process service',
-          job_status: 'New',
           recipient_attributes: {
-            name: party.name,
-            description: party.physicalDescription || '',
-            age: '',
-            ethnicity: '',
-            gender: '',
-            weight: '',
-            height1: '',
-            height2: '',
-            hair: '',
-            eyes: ''
+            name: party.name
+            // Removed empty fields that might cause validation issues
           },
           addresses_attributes: [
             {
               label: "Service Address",
               address1: streetAddress,
-              address2: "",
               city: cityPart || "Unknown",
               state: state || "TX",
               postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
-              county: "",
               primary: true
+              // Removed empty fields
             }
           ]
         };
