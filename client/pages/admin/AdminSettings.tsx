@@ -386,6 +386,8 @@ const AdminSettings = () => {
                   <div className="flex items-center space-x-3">
                     {connectionStatus.serveManager === 'connected' ? (
                       <CheckCircle className="h-5 w-5 text-green-600" />
+                    ) : connectionStatus.serveManager === 'error' ? (
+                      <XCircle className="h-5 w-5 text-red-600" />
                     ) : (
                       <AlertTriangle className="h-5 w-5 text-yellow-600" />
                     )}
@@ -394,6 +396,8 @@ const AdminSettings = () => {
                       <p className="text-sm text-slate-600">
                         {connectionStatus.serveManager === 'connected'
                           ? 'Connected and operational'
+                          : connectionStatus.serveManager === 'error'
+                          ? 'Connection failed'
                           : 'Configuration required'}
                       </p>
                     </div>
@@ -402,9 +406,12 @@ const AdminSettings = () => {
                     variant="outline"
                     className={connectionStatus.serveManager === 'connected'
                       ? 'bg-green-50 text-green-700'
+                      : connectionStatus.serveManager === 'error'
+                      ? 'bg-red-50 text-red-700'
                       : 'bg-yellow-50 text-yellow-700'}
                   >
-                    {connectionStatus.serveManager === 'connected' ? 'Connected' : 'Pending'}
+                    {connectionStatus.serveManager === 'connected' ? 'Connected' :
+                     connectionStatus.serveManager === 'error' ? 'Error' : 'Pending'}
                   </Badge>
                 </div>
               </div>
