@@ -413,10 +413,32 @@ export const getJobs: RequestHandler = async (req, res) => {
       };
     });
 
+    // Filter by client email if provided (for client users)
+    let filteredJobs = transformedJobs;
+    if (clientEmail) {
+      console.log(`Filtering jobs for client email: ${clientEmail}`);
+
+      // Filter jobs by matching client contact email
+      filteredJobs = transformedJobs.filter(job => {
+        // Check if job has client contact information
+        const jobData = allJobs.find(originalJob => originalJob.id.toString() === job.id);
+        if (jobData?.client_contact?.email) {
+          const matches = jobData.client_contact.email.toLowerCase() === (clientEmail as string).toLowerCase();
+          if (matches) {
+            console.log(`Job ${job.id} matches client email: ${jobData.client_contact.email}`);
+          }
+          return matches;
+        }
+        return false;
+      });
+
+      console.log(`Filtered ${filteredJobs.length} jobs from ${transformedJobs.length} total jobs for client: ${clientEmail}`);
+    }
+
     res.json({
       success: true,
-      jobs: transformedJobs,
-      total: transformedJobs.length,
+      jobs: filteredJobs,
+      total: filteredJobs.length,
       page: 1,
       mode: 'live',
       source: 'servemanager'
