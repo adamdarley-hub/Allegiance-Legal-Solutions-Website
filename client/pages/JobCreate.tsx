@@ -159,8 +159,17 @@ const JobCreate = () => {
     let additionalServices = 0;
 
     if (serviceDetails.additionalServices.skiptracing) additionalServices += 25.00;
-    if (serviceDetails.additionalServices.mailing) additionalServices += 15.00;
-    if (serviceDetails.additionalServices.witnessFee) additionalServices += 100.00;
+
+    if (serviceDetails.additionalServices.mailing) {
+      const mailingFee = serviceDetails.additionalServices.mailingOptions?.method === 'certified' ? 25.00 : 5.00;
+      additionalServices += mailingFee;
+    }
+
+    if (serviceDetails.additionalServices.witnessFee) {
+      const witnessFee = serviceDetails.additionalServices.witnessOptions?.amount || 100.00;
+      additionalServices += witnessFee;
+    }
+
     if (serviceDetails.additionalServices.eFileReturn) additionalServices += 10.00;
 
     const total = subtotal + rushDelivery + additionalServices;
