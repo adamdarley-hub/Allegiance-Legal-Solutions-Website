@@ -146,6 +146,10 @@ const Jobs = () => {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+          <Button onClick={() => navigate('/jobs/new')} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="h-4 w-4 mr-2" />
+            New Service Request
+          </Button>
           <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
             <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
             Refresh
