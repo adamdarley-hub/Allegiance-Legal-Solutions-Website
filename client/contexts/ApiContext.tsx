@@ -111,9 +111,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
             ]);
           }
         } catch (error) {
+        // Suppress fetch error spam during auto-refresh - these are normal when backend is unreachable
+        if (error instanceof Error && !error.message.includes('fetch')) {
           console.error('Error during auto-refresh:', error);
-          // Don't throw the error to prevent breaking the app
         }
+        // Don't throw the error to prevent breaking the app
+      }
       }
     };
 
