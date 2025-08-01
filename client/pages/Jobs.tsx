@@ -151,6 +151,31 @@ const Jobs = () => {
         </div>
       </div>
 
+      {/* Connection Status Alert */}
+      {!isConnected && connectionError && (
+        <Card className="border-amber-200 bg-amber-50">
+          <CardContent className="p-4">
+            <div className="flex items-start space-x-3">
+              <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+              <div className="flex-1">
+                <h3 className="text-sm font-medium text-amber-800">API Configuration Required</h3>
+                <p className="text-sm text-amber-700 mt-1">
+                  {connectionError}
+                </p>
+                {user?.role === 'admin' && (
+                  <Link to="/admin/settings" className="inline-block mt-2">
+                    <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
+                      <Settings className="h-4 w-4 mr-2" />
+                      Configure API Settings
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Filters */}
       <Card>
         <CardHeader>
