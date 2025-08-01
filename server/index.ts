@@ -63,6 +63,7 @@ export function createServer() {
   app.get("/api/servemanager/analytics", getAnalytics);
   app.get("/api/servemanager/account", getAccount);
   app.get("/api/servemanager/employees", getEmployees);
+  app.get("/api/servemanager/companies", getCompanies);
   app.get("/api/servemanager/documents/:documentId/download", downloadDocument);
   app.get("/api/servemanager/invoices/:invoiceId/download", (req, res, next) => {
     console.log(`Invoice download request for ID: ${req.params.invoiceId}`);
