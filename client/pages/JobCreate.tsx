@@ -804,7 +804,7 @@ const JobCreate = () => {
           }
         });
 
-        // ServeManager JSON API format with correct nested attributes
+        // ServeManager API format - testing multiple structures based on documentation
         const jobData = {
           data: {
             type: "job",
@@ -814,6 +814,26 @@ const JobCreate = () => {
               rush: serviceDetails.serviceSpeed === 'rush',
               service_instructions: party.specialHandling || 'Standard process service',
               job_status: 'New',
+              // Try direct recipient structure (not nested attributes)
+              recipient: {
+                name: party.name,
+                description: party.physicalDescription || '',
+                email: contactInfo.email,
+                phone: contactInfo.phone
+              },
+              // Try direct addresses structure (not nested attributes)
+              addresses: [
+                {
+                  label: "Service Address",
+                  address1: streetAddress,
+                  address2: "",
+                  city: cityPart || "Unknown",
+                  state: state || "TX",
+                  postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
+                  primary: true
+                }
+              ],
+              // Also include nested attributes in case both are needed
               recipient_attributes: {
                 name: party.name,
                 description: party.physicalDescription || '',
@@ -822,7 +842,6 @@ const JobCreate = () => {
               },
               addresses_attributes: [
                 {
-                  type: "address",
                   label: "Service Address",
                   address1: streetAddress,
                   address2: "",
