@@ -69,7 +69,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       const email = isAdmin ? 'admin@servemanager.com' : (clientEmail || 'demo@lawfirm.com');
 
-      setUser({
+      const userData = {
         id: isAdmin ? 'admin-1' : `client-${email.replace(/[^a-z0-9]/gi, '')}`,
         email,
         name: isAdmin ? 'Admin User' : getNameFromEmail(email),
@@ -81,7 +81,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         ] : [
           'view_own_jobs', 'view_invoices', 'make_payments', 'upload_documents'
         ]
-      });
+      };
+
+      console.log('Setting user data:', userData);
+      setUser(userData);
     }
     setIsLoading(false);
   }, []);
