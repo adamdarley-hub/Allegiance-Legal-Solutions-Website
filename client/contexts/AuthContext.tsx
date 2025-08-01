@@ -69,11 +69,35 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Check if this is an admin login
       const isAdmin = email.toLowerCase().includes('admin') || email.toLowerCase().startsWith('admin@');
 
+      // For client login, extract company name from email domain
+      const getCompanyFromEmail = (email: string) => {
+        const domain = email.split('@')[1];
+        if (!domain) return 'Client Company';
+
+        // Remove common domains and format company name
+        const companyName = domain
+          .replace(/\.(com|org|net|edu|gov)$/, '')
+          .split('.')
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ');
+
+        return companyName + ' Law Firm';
+      };
+
+      // For client login, extract name from email
+      const getNameFromEmail = (email: string) => {
+        const localPart = email.split('@')[0];
+        return localPart
+          .split(/[._-]/)
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ');
+      };
+
       const mockUser = {
-        id: isAdmin ? 'admin-1' : 'client-1',
+        id: isAdmin ? 'admin-1' : `client-${email.replace(/[^a-z0-9]/gi, '')}`,
         email,
-        name: isAdmin ? 'Admin User' : 'John Smith',
-        company: isAdmin ? 'ServeManager System' : 'Smith & Associates',
+        name: isAdmin ? 'Admin User' : getNameFromEmail(email),
+        company: isAdmin ? 'ServeManager System' : getCompanyFromEmail(email),
         role: isAdmin ? 'admin' as const : 'client' as const,
         permissions: isAdmin ? [
           'manage_users', 'manage_settings', 'view_all_jobs', 'manage_api_keys',
@@ -83,9 +107,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         ]
       };
 
-      // Store token and user info
+      // Store token, user info, and client email for filtering
       localStorage.setItem('authToken', 'mock-jwt-token');
       localStorage.setItem('userRole', mockUser.role);
+      localStorage.setItem('clientEmail', email);
       setUser(mockUser);
       return true;
     } catch (error) {
