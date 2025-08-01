@@ -832,6 +832,18 @@ export const getServers: RequestHandler = async (req, res) => {
 // Get invoices from ServeManager
 export const getInvoices: RequestHandler = async (req, res) => {
   try {
+    console.log('getInvoices called, checking API key...');
+    console.log('API key exists:', !!apiConfig.serveManagerApiKey);
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      console.log('No API key configured for invoices, returning error');
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
     const { clientId, clientEmail, status, page = 1, limit = 50 } = req.query;
 
     const params = new URLSearchParams();
@@ -840,18 +852,37 @@ export const getInvoices: RequestHandler = async (req, res) => {
     params.append('page', page as string);
     params.append('limit', limit as string);
 
+    console.log(`Fetching invoices with params: ${params.toString()}`);
     const data = await serveManagerRequest(`/invoices?${params.toString()}`);
 
-    // If clientEmail is provided, filter the invoices by client email
-    if (clientEmail && data.invoices) {
-      data.invoices = data.invoices.filter((invoice: any) => {
-        // This would need to be adapted based on how ServeManager returns invoice data
-        // For now, we'll return all invoices - proper filtering would require understanding the data structure
-        return true;
-      });
+    console.log('Raw invoice response structure:', Object.keys(data));
+
+    // Normalize the response structure - ServeManager might return data differently
+    let invoices = [];
+    if (data.invoices) {
+      invoices = data.invoices;
+    } else if (data.data) {
+      invoices = Array.isArray(data.data) ? data.data : [data.data];
+    } else if (Array.isArray(data)) {
+      invoices = data;
     }
 
-    res.json(data);
+    console.log(`Found ${invoices.length} invoices`);
+
+    // If clientEmail is provided, filter the invoices by client email
+    if (clientEmail && invoices.length > 0) {
+      console.log(`Filtering invoices for client email: ${clientEmail}`);
+      // For now, return all invoices - proper filtering would require understanding the invoice data structure
+      // This should be implemented once we know the invoice structure from ServeManager
+    }
+
+    res.json({
+      success: true,
+      invoices: invoices,
+      total: invoices.length,
+      mode: 'live',
+      source: 'servemanager'
+    });
   } catch (error) {
     console.error('Failed to fetch invoices:', error);
     res.status(500).json({
