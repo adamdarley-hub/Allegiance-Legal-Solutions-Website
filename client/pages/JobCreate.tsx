@@ -827,7 +827,7 @@ const JobCreate = () => {
                                       }))
                                     }
                                     className="pl-8"
-                                    placeholder="100.00"
+                                    placeholder="Enter amount"
                                   />
                                 </div>
                               </div>
