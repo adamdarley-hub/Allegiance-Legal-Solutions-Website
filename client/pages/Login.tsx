@@ -39,7 +39,8 @@ const Login = () => {
 
     const success = await login(loginEmail, loginPassword);
     if (success) {
-      toast.success('Welcome back!');
+      const isAdmin = loginEmail.toLowerCase().includes('admin') || loginEmail.toLowerCase().startsWith('admin@');
+      toast.success(`Welcome back! Logging in as ${isAdmin ? 'Admin' : 'Client'}`);
     } else {
       toast.error('Login failed. Please try again.');
     }
