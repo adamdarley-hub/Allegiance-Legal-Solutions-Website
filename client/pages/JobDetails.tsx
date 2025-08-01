@@ -41,6 +41,7 @@ const JobDetails = () => {
   const [currentInvoiceIndex, setCurrentInvoiceIndex] = useState(0);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<any>(null);
+  const [expandedAttempts, setExpandedAttempts] = useState<Set<string>>(new Set());
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
