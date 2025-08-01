@@ -1018,11 +1018,9 @@ export const createJob: RequestHandler = async (req, res) => {
         console.log('Job types access: FAILED - This might be why job creation fails');
       }
 
-      // Fourth test: Check if we can POST anything (try a safe endpoint first)
-      console.log('Testing POST permissions...');
+      // Check if companies exist in account
+      console.log('Companies data:', JSON.stringify(companiesData, null, 2));
 
-      // CRITICAL FIX: Your account might need a client_company_id and client_contact_id
-      // Let's try creating a job with these IDs from your account
       if (companiesData.data && companiesData.data.length > 0) {
         console.log('Found companies in account, using first company for job creation...');
 
@@ -1050,11 +1048,29 @@ export const createJob: RequestHandler = async (req, res) => {
           message: 'Job created successfully in ServeManager'
         });
       } else {
-        console.log('No companies found in account - this is likely the problem!');
-        return res.status(400).json({
-          success: false,
-          error: 'No client companies found in your ServeManager account. You need to set up at least one client company before creating jobs.'
-        });
+        console.log('No companies found in account. Need to create a company first or try without company IDs...');
+
+        // Try creating job without company IDs as fallback
+        console.log('Attempting job creation without company IDs...');
+        try {
+          const data = await serveManagerRequest('/jobs', {
+            method: 'POST',
+            body: JSON.stringify(jobData),
+          });
+
+          console.log('SUCCESS: Job created without company IDs!');
+          return res.json({
+            success: true,
+            job: data,
+            message: 'Job created successfully in ServeManager'
+          });
+        } catch (noCompanyError) {
+          console.error('Job creation failed without company IDs:', noCompanyError);
+          return res.status(400).json({
+            success: false,
+            error: 'Job creation failed. Your ServeManager account may need client companies set up. Please contact ServeManager support or set up client companies in your account first.'
+          });
+        }
       }
 
     } catch (apiError) {
