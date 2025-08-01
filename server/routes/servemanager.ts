@@ -48,8 +48,12 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
       return res.status(400).json({ success: false, error: 'API key is required' });
     }
 
-    // Temporarily use the provided API key for testing
+    // Try different endpoints to test the API
     const testUrl = `${baseUrl || apiConfig.serveManagerBaseUrl}/health`;
+
+    // Set a timeout for the fetch request
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
     const response = await fetch(testUrl, {
       method: 'GET',
@@ -57,7 +61,10 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       // Don't try to read the body if the response failed
