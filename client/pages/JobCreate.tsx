@@ -115,7 +115,15 @@ const JobCreate = () => {
     additionalServices: {
       skiptracing: false,
       mailing: false,
+      mailingOptions: {
+        timing: 'successful',
+        method: 'first_class'
+      },
       witnessFee: false,
+      witnessOptions: {
+        amount: 100,
+        description: ''
+      },
       eFileReturn: false
     },
     digitalServices: {
