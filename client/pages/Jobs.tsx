@@ -71,29 +71,44 @@ const formatPriority = (priority: string) => {
 };
 
 const Jobs = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { jobs, loadingJobs, refreshJobs } = useApi();
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [priorityFilter, setPriorityFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
   const [sortField, setSortField] = useState('dueDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   // Filter and sort jobs
-  const filteredJobs = mockJobs
+  const filteredJobs = jobs
     .filter(job => {
-      const matchesSearch = 
+      const matchesSearch =
         job.clientJobNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.recipient.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.recipient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         job.serviceType.toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const matchesStatus = statusFilter === 'All' || job.status === statusFilter;
-      const matchesPriority = priorityFilter === 'All' || job.priority === priorityFilter;
-      
+
+      const matchesStatus = statusFilter === 'all' || job.status === statusFilter;
+      const matchesPriority = priorityFilter === 'all' || job.priority === priorityFilter;
+
       return matchesSearch && matchesStatus && matchesPriority;
     })
     .sort((a, b) => {
-      const aValue = a[sortField as keyof typeof a];
-      const bValue = b[sortField as keyof typeof b];
-      
+      let aValue: any;
+      let bValue: any;
+
+      if (sortField === 'recipient') {
+        aValue = a.recipient.name;
+        bValue = b.recipient.name;
+      } else if (sortField === 'dueDate') {
+        aValue = a.dueDate ? new Date(a.dueDate) : new Date(0);
+        bValue = b.dueDate ? new Date(b.dueDate) : new Date(0);
+      } else {
+        aValue = (a as any)[sortField];
+        bValue = (b as any)[sortField];
+      }
+
       if (sortDirection === 'asc') {
         return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
       } else {
