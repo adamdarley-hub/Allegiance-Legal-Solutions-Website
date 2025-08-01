@@ -1,0 +1,436 @@
+import { useState } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
+import { Switch } from '../../components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Badge } from '../../components/ui/badge';
+import { Separator } from '../../components/ui/separator';
+import { 
+  Settings, 
+  CreditCard, 
+  Database, 
+  Mail, 
+  Bell,
+  Shield,
+  Globe,
+  Key,
+  Eye,
+  EyeOff,
+  Save,
+  TestTube,
+  AlertTriangle,
+  CheckCircle
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+const AdminSettings = () => {
+  // API Keys State
+  const [stripeSecretKey, setStripeSecretKey] = useState('');
+  const [stripePublishableKey, setStripePublishableKey] = useState('');
+  const [serveManagerApiKey, setServeManagerApiKey] = useState('');
+  const [showStripeSecret, setShowStripeSecret] = useState(false);
+  const [showServeManagerKey, setShowServeManagerKey] = useState(false);
+
+  // System Settings State
+  const [companyName, setCompanyName] = useState('ServeManager Solutions');
+  const [supportEmail, setSupportEmail] = useState('support@servemanager.com');
+  const [defaultTimeZone, setDefaultTimeZone] = useState('America/New_York');
+  const [autoAssignJobs, setAutoAssignJobs] = useState(true);
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [smsNotifications, setSmsNotifications] = useState(false);
+
+  // Test API connections
+  const testStripeConnection = async () => {
+    if (!stripeSecretKey) {
+      toast.error('Please enter Stripe Secret Key first');
+      return;
+    }
+    
+    toast.loading('Testing Stripe connection...');
+    // Simulate API test
+    setTimeout(() => {
+      toast.success('Stripe connection successful!');
+    }, 2000);
+  };
+
+  const testServeManagerConnection = async () => {
+    if (!serveManagerApiKey) {
+      toast.error('Please enter ServeManager API Key first');
+      return;
+    }
+    
+    toast.loading('Testing ServeManager API connection...');
+    // Simulate API test
+    setTimeout(() => {
+      toast.success('ServeManager API connection successful!');
+    }, 2000);
+  };
+
+  const saveApiKeys = () => {
+    // In real app, save to secure backend
+    toast.success('API keys saved successfully');
+  };
+
+  const saveSystemSettings = () => {
+    // In real app, save to backend
+    toast.success('System settings saved successfully');
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">System Settings</h1>
+          <p className="text-slate-600">Configure your ServeManager system</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="api-keys" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="api-keys">API Keys</TabsTrigger>
+          <TabsTrigger value="system">System</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="security">Security</TabsTrigger>
+        </TabsList>
+
+        {/* API Keys Tab */}
+        <TabsContent value="api-keys" className="space-y-6">
+          {/* Stripe Configuration */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <CreditCard className="mr-2 h-5 w-5" />
+                Stripe Payment Configuration
+              </CardTitle>
+              <CardDescription>
+                Configure Stripe to enable payment processing for invoices
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="stripe-publishable">Stripe Publishable Key</Label>
+                <Input
+                  id="stripe-publishable"
+                  placeholder="pk_live_..."
+                  value={stripePublishableKey}
+                  onChange={(e) => setStripePublishableKey(e.target.value)}
+                />
+                <p className="text-xs text-slate-500">This key is safe to use in your frontend code</p>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="stripe-secret">Stripe Secret Key</Label>
+                <div className="relative">
+                  <Input
+                    id="stripe-secret"
+                    type={showStripeSecret ? "text" : "password"}
+                    placeholder="sk_live_..."
+                    value={stripeSecretKey}
+                    onChange={(e) => setStripeSecretKey(e.target.value)}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowStripeSecret(!showStripeSecret)}
+                  >
+                    {showStripeSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <p className="text-xs text-slate-500">Keep this key secret and secure</p>
+              </div>
+              
+              <div className="flex items-center space-x-2 pt-2">
+                <Button onClick={testStripeConnection} variant="outline" size="sm">
+                  <TestTube className="h-4 w-4 mr-2" />
+                  Test Connection
+                </Button>
+                <Button onClick={saveApiKeys} size="sm">
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Stripe Keys
+                </Button>
+              </div>
+              
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-start space-x-2">
+                  <AlertTriangle className="h-4 w-4 text-blue-600 mt-0.5" />
+                  <div className="text-sm text-blue-800">
+                    <p className="font-medium">Stripe Webhook Setup Required</p>
+                    <p className="mt-1">Configure webhook endpoint: <code className="bg-blue-100 px-1 rounded">https://yourapp.com/api/stripe/webhook</code></p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* ServeManager API */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Database className="mr-2 h-5 w-5" />
+                ServeManager API Configuration
+              </CardTitle>
+              <CardDescription>
+                Connect to your ServeManager API for job and client data
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="servemanager-url">API Base URL</Label>
+                <Input
+                  id="servemanager-url"
+                  placeholder="https://api.servemanager.com/v1"
+                  defaultValue="https://api.servemanager.com/v1"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="servemanager-key">API Key</Label>
+                <div className="relative">
+                  <Input
+                    id="servemanager-key"
+                    type={showServeManagerKey ? "text" : "password"}
+                    placeholder="sm_api_..."
+                    value={serveManagerApiKey}
+                    onChange={(e) => setServeManagerApiKey(e.target.value)}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowServeManagerKey(!showServeManagerKey)}
+                  >
+                    {showServeManagerKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+              </div>
+              
+              <div className="flex items-center space-x-2 pt-2">
+                <Button onClick={testServeManagerConnection} variant="outline" size="sm">
+                  <TestTube className="h-4 w-4 mr-2" />
+                  Test Connection
+                </Button>
+                <Button onClick={saveApiKeys} size="sm">
+                  <Save className="h-4 w-4 mr-2" />
+                  Save API Key
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* API Status */}
+          <Card>
+            <CardHeader>
+              <CardTitle>API Connection Status</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    <div>
+                      <p className="font-medium">Stripe API</p>
+                      <p className="text-sm text-slate-600">Connected and operational</p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="bg-green-50 text-green-700">Connected</Badge>
+                </div>
+                
+                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                    <div>
+                      <p className="font-medium">ServeManager API</p>
+                      <p className="text-sm text-slate-600">Configuration required</p>
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="bg-yellow-50 text-yellow-700">Pending</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* System Settings Tab */}
+        <TabsContent value="system" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Settings className="mr-2 h-5 w-5" />
+                General Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="company-name">Company Name</Label>
+                <Input
+                  id="company-name"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="support-email">Support Email</Label>
+                <Input
+                  id="support-email"
+                  type="email"
+                  value={supportEmail}
+                  onChange={(e) => setSupportEmail(e.target.value)}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="timezone">Default Time Zone</Label>
+                <Input
+                  id="timezone"
+                  value={defaultTimeZone}
+                  onChange={(e) => setDefaultTimeZone(e.target.value)}
+                />
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-4">
+                <h4 className="font-medium">Job Management</h4>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Auto-assign Jobs</Label>
+                    <p className="text-sm text-slate-600">Automatically assign new jobs to available servers</p>
+                  </div>
+                  <Switch
+                    checked={autoAssignJobs}
+                    onCheckedChange={setAutoAssignJobs}
+                  />
+                </div>
+              </div>
+              
+              <div className="pt-4">
+                <Button onClick={saveSystemSettings}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Settings
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Notifications Tab */}
+        <TabsContent value="notifications" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Bell className="mr-2 h-5 w-5" />
+                Notification Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Email Notifications</Label>
+                    <p className="text-sm text-slate-600">Send email notifications for important events</p>
+                  </div>
+                  <Switch
+                    checked={emailNotifications}
+                    onCheckedChange={setEmailNotifications}
+                  />
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>SMS Notifications</Label>
+                    <p className="text-sm text-slate-600">Send SMS for urgent alerts</p>
+                  </div>
+                  <Switch
+                    checked={smsNotifications}
+                    onCheckedChange={setSmsNotifications}
+                  />
+                </div>
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <Label htmlFor="email-template">Email Template</Label>
+                <Textarea
+                  id="email-template"
+                  placeholder="Customize your email notification template..."
+                  rows={4}
+                />
+              </div>
+              
+              <Button onClick={saveSystemSettings}>
+                <Save className="h-4 w-4 mr-2" />
+                Save Notification Settings
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Security Tab */}
+        <TabsContent value="security" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Shield className="mr-2 h-5 w-5" />
+                Security Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="session-timeout">Session Timeout (minutes)</Label>
+                <Input
+                  id="session-timeout"
+                  type="number"
+                  defaultValue="60"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="password-policy">Password Policy</Label>
+                <Textarea
+                  id="password-policy"
+                  defaultValue="Minimum 8 characters, must include uppercase, lowercase, number, and special character"
+                  rows={3}
+                />
+              </div>
+              
+              <Separator />
+              
+              <div className="space-y-2">
+                <Label>API Rate Limiting</Label>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="rate-limit">Requests per minute</Label>
+                    <Input id="rate-limit" type="number" defaultValue="100" />
+                  </div>
+                  <div>
+                    <Label htmlFor="burst-limit">Burst limit</Label>
+                    <Input id="burst-limit" type="number" defaultValue="200" />
+                  </div>
+                </div>
+              </div>
+              
+              <Button onClick={saveSystemSettings}>
+                <Save className="h-4 w-4 mr-2" />
+                Save Security Settings
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default AdminSettings;
