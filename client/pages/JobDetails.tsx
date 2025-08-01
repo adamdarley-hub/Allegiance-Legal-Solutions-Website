@@ -273,19 +273,101 @@ const JobDetails = () => {
 
         {/* Documents Tab */}
         <TabsContent value="documents">
-          <Card>
-            <CardHeader>
-              <CardTitle>Service Documents</CardTitle>
-              <CardDescription>Documents to be served and related attachments</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <p className="text-sm text-slate-600">Document details will be loaded from ServeManager API</p>
-                <p className="text-xs text-slate-500">This section will show documents_to_be_served and misc_attachments</p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            {/* Documents to be Served */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Documents to be Served</CardTitle>
+                <CardDescription>Legal documents that need to be served to the recipient</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {jobDetails?.documentsToBeServed?.length > 0 ? (
+                  <div className="space-y-4">
+                    {jobDetails.documentsToBeServed.map((doc: any) => (
+                      <div key={doc.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <FileText className="h-8 w-8 text-blue-600" />
+                          <div>
+                            <p className="font-medium">{doc.title}</p>
+                            <p className="text-sm text-slate-500">
+                              {doc.upload?.page_count > 0 && `${doc.upload.page_count} pages • `}
+                              Received: {doc.received_at ? new Date(doc.received_at).toLocaleDateString() : 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          {doc.upload?.links?.download_url && (
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={doc.upload.links.download_url} target="_blank" rel="noopener noreferrer">
+                                <Download className="h-4 w-4 mr-2" />
+                                Download
+                              </a>
+                            </Button>
+                          )}
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4 mr-2" />
+                            Preview
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                    <p className="text-sm text-slate-600">No documents to be served</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Miscellaneous Attachments */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Attachments</CardTitle>
+                <CardDescription>Additional documents and photos related to this job</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {jobDetails?.miscAttachments?.length > 0 ? (
+                  <div className="space-y-4">
+                    {jobDetails.miscAttachments.map((attachment: any) => (
+                      <div key={attachment.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <FileText className="h-8 w-8 text-slate-600" />
+                          <div>
+                            <p className="font-medium">{attachment.title}</p>
+                            <p className="text-sm text-slate-500">
+                              {attachment.upload?.file_name && `${attachment.upload.file_name} • `}
+                              {attachment.upload?.file_size && `${Math.round(attachment.upload.file_size / 1024)} KB`}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          {attachment.upload?.links?.download_url && (
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={attachment.upload.links.download_url} target="_blank" rel="noopener noreferrer">
+                                <Download className="h-4 w-4 mr-2" />
+                                Download
+                              </a>
+                            </Button>
+                          )}
+                          <Button variant="outline" size="sm">
+                            <Eye className="h-4 w-4 mr-2" />
+                            Preview
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                    <p className="text-sm text-slate-600">No attachments</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         {/* Invoices Tab */}
