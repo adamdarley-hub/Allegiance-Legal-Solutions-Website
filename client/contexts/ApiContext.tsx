@@ -70,9 +70,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   useEffect(() => {
     const storedApiKey = localStorage.getItem('servemanager_api_key');
     const storedBaseUrl = localStorage.getItem('servemanager_base_url');
-    
+
     if (storedApiKey) {
       connectApi(storedApiKey, storedBaseUrl || undefined);
+    } else {
+      // Check if API is configured on the server side
+      testConnection();
     }
   }, []);
 
