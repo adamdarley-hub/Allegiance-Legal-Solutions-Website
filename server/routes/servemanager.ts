@@ -1486,6 +1486,95 @@ export const getCompanies: RequestHandler = async (req, res) => {
   }
 };
 
+// Create new company in ServeManager
+export const createCompany: RequestHandler = async (req, res) => {
+  try {
+    console.log('createCompany called with data:', JSON.stringify(req.body, null, 2));
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    const companyData = req.body;
+
+    // Validate required fields
+    if (!companyData.data?.attributes?.name) {
+      return res.status(400).json({
+        success: false,
+        error: 'Company name is required'
+      });
+    }
+
+    console.log('Creating company in ServeManager:', companyData);
+
+    try {
+      // Try JSON API format first
+      const response = await serveManagerRequest('/companies', {
+        method: 'POST',
+        body: JSON.stringify(companyData),
+      });
+
+      console.log('Company created successfully:', response);
+
+      res.json({
+        success: true,
+        data: response.data || response,
+        message: 'Company created successfully in ServeManager'
+      });
+
+    } catch (jsonApiError) {
+      console.log('JSON API format failed, trying flat format...', jsonApiError);
+
+      // Fallback to flat format
+      const flatCompanyData = {
+        type: "company",
+        name: companyData.data.attributes.name,
+        email: companyData.data.attributes.email,
+        phone: companyData.data.attributes.phone,
+        contact_attributes: companyData.data.attributes.contact_attributes
+      };
+
+      console.log('Trying flat format:', flatCompanyData);
+
+      const response = await serveManagerRequest('/companies', {
+        method: 'POST',
+        body: JSON.stringify(flatCompanyData),
+      });
+
+      console.log('Company created with flat format:', response);
+
+      res.json({
+        success: true,
+        data: response.data || response,
+        message: 'Company created successfully in ServeManager'
+      });
+    }
+
+  } catch (error) {
+    console.error('Failed to create company:', error);
+
+    let errorMessage = 'Failed to create company';
+    if (error instanceof Error) {
+      if (error.message.includes('API key not configured')) {
+        errorMessage = 'ServeManager API key not configured. Please configure your API key in Admin Settings.';
+      } else if (error.message.includes('401')) {
+        errorMessage = 'Authentication failed. Please verify your ServeManager API key.';
+      } else {
+        errorMessage = error.message;
+      }
+    }
+
+    res.status(500).json({
+      success: false,
+      error: errorMessage
+    });
+  }
+};
+
 // Mock data functions for fallback
 function getMockJobs() {
   return [
