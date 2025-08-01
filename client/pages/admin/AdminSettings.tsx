@@ -226,9 +226,9 @@ const AdminSettings = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          serveManagerApiKey: actualServeManagerKey,
+          ...(actualServeManagerKey !== undefined && { serveManagerApiKey: actualServeManagerKey }),
           serveManagerBaseUrl: 'https://www.servemanager.com/api',
-          stripeSecretKey: actualStripeSecretKey,
+          ...(actualStripeSecretKey !== undefined && { stripeSecretKey: actualStripeSecretKey }),
           stripePublishableKey,
         }),
       });
