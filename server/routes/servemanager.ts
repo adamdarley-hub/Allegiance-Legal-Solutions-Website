@@ -962,16 +962,15 @@ export const createJob: RequestHandler = async (req, res) => {
 
     const jobData = req.body;
 
-    // Validate required fields for ServeManager JSON API format with nested attributes
-    const attributes = jobData.data?.attributes;
-    const recipientName = attributes?.recipient_attributes?.name;
-    const primaryAddress = attributes?.addresses_attributes?.[0];
+    // Validate required fields for ServeManager flat structure format
+    const recipientName = jobData.recipient_attributes?.name;
+    const primaryAddress = jobData.addresses_attributes?.[0];
 
-    if (!jobData.data?.type || jobData.data.type !== 'job') {
+    if (!jobData.type || jobData.type !== 'job') {
       console.log('Validation failed: Missing or invalid type field');
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: data.type must be "job"'
+        error: 'Missing required field: type must be "job"'
       });
     }
 
@@ -979,10 +978,8 @@ export const createJob: RequestHandler = async (req, res) => {
       console.log('Validation failed:', {
         recipientName,
         primaryAddress,
-        hasData: !!jobData.data,
-        hasAttributes: !!attributes,
-        hasRecipientAttributes: !!attributes?.recipient_attributes,
-        hasAddressesAttributes: !!attributes?.addresses_attributes,
+        hasRecipientAttributes: !!jobData.recipient_attributes,
+        hasAddressesAttributes: !!jobData.addresses_attributes,
         fullStructure: JSON.stringify(jobData, null, 2)
       });
       return res.status(400).json({
