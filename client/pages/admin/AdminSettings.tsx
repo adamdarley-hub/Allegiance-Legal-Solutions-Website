@@ -158,6 +158,8 @@ const AdminSettings = () => {
 
       if (data.success) {
         toast.success('API keys saved successfully');
+        // Refresh API status after saving
+        checkApiStatus();
       } else {
         throw new Error(data.error || 'Failed to save API keys');
       }
