@@ -404,11 +404,11 @@ class ServeManagerAPI {
 // Create API instance with default configuration
 const createServeManagerAPI = (apiKey?: string, baseUrl?: string): ServeManagerAPI => {
   const config: ApiConfig = {
-    baseUrl: baseUrl || 'https://api.servemanager.com/v1',
+    baseUrl: baseUrl || 'https://www.servemanager.com/api',
     apiKey: apiKey || '',
     timeout: 30000, // 30 seconds
   };
-  
+
   return new ServeManagerAPI(config);
 };
 
