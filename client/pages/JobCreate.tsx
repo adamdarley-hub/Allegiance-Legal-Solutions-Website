@@ -797,46 +797,21 @@ const JobCreate = () => {
           stateZipPart
         });
 
-        // ServeManager API format based on official documentation
+        // Simplified ServeManager job data - testing minimal structure
         const jobData = {
           type: "job", // Required field
-          client_job_number: `WEB-${Date.now()}-${index + 1}`,
-          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Use date only format YYYY-MM-DD
-          rush: serviceDetails.serviceSpeed === 'rush',
-          service_instructions: party.specialHandling || 'Standard process service',
-          job_status: 'New',
           recipient_attributes: {
-            name: party.name,
-            description: party.physicalDescription || 'No description provided'
-          },
-          client_contact_attributes: {
-            first_name: contactInfo.firstName,
-            last_name: contactInfo.lastName,
-            company_name: contactInfo.company || `${contactInfo.firstName} ${contactInfo.lastName}`,
-            email: contactInfo.email,
-            phone: contactInfo.phone
+            name: party.name
           },
           addresses_attributes: [
             {
-              label: "Service Address",
               address1: streetAddress,
-              address2: "",
-              city: cityPart,
-              state: state,
-              postal_code: zipCode || "00000", // Provide default ZIP if missing
-              county: "", // Will be populated by ServeManager
+              city: cityPart || "Unknown",
+              state: state || "TX",
+              postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701", // Use Austin default ZIP
               primary: true
             }
           ]
-          // Temporarily remove court case attributes to test if they're causing the 500 error
-          // ...(serviceDetails.documentAnalysis?.processingComplete && {
-          //   court_case_attributes: {
-          //     case_number: serviceDetails.documentAnalysis.caseInfo.caseNumber,
-          //     court_name: serviceDetails.documentAnalysis.caseInfo.court,
-          //     plaintiff: serviceDetails.documentAnalysis.extractedData.partyName || '',
-          //     defendant: party.name
-          //   }
-          // })
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
