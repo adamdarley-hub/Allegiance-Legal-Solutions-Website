@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 
 const Dashboard = () => {
   const { user } = useAuth();
-  const { jobs, servers, clients, loadingJobs, refreshJobs } = useApi();
+  const { jobs, servers, clients, loadingJobs, refreshJobs, isConnected, connectionError } = useApi();
 
   // Calculate stats from real data
   const stats = useMemo(() => {
