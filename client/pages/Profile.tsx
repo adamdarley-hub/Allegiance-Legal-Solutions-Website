@@ -143,14 +143,14 @@ const Profile = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Welcome back, {employeeData?.first_name || user.name.split(' ')[0]}!
+            Welcome back, {currentContact?.first_name || user.name.split(' ')[0]}!
           </h1>
           <p className="text-slate-600">
-            {displayName} ({displayEmail}) {employeeData?.license_number ? `- License: ${employeeData.license_number}` : ''}
+            {displayName} ({displayEmail}) {currentContact?.license_number ? `- License: ${currentContact.license_number}` : ''}
           </p>
-          {accountData?.company_name && (
+          {companyData?.name && (
             <p className="text-sm text-slate-500">
-              Company: {accountData.company_name}
+              {companyData.name} {companyData.company_type ? `(${companyData.company_type})` : ''}
             </p>
           )}
         </div>
