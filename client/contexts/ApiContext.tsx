@@ -95,20 +95,47 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const connectApi = async (apiKey: string, baseUrl?: string): Promise<boolean> => {
     try {
       setConnectionError(null);
+
+      // Test the connection through our backend
+      const response = await fetch('/api/servemanager/test-connection', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          apiKey,
+          baseUrl: baseUrl || 'https://api.servemanager.com/v1'
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error || 'Connection test failed');
+      }
+
+      // If connection is successful, save the config
+      await fetch('/api/servemanager/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          serveManagerApiKey: apiKey,
+          serveManagerBaseUrl: baseUrl || 'https://api.servemanager.com/v1'
+        }),
+      });
+
       const apiInstance = createServeManagerAPI(apiKey, baseUrl);
-      
-      // Test the connection
-      await apiInstance.healthCheck();
-      
       setApi(apiInstance);
       setIsConnected(true);
-      
+
       // Store credentials
       localStorage.setItem('servemanager_api_key', apiKey);
       if (baseUrl) {
         localStorage.setItem('servemanager_base_url', baseUrl);
       }
-      
+
       return true;
     } catch (error) {
       setConnectionError(error instanceof Error ? error.message : 'Failed to connect to ServeManager API');
