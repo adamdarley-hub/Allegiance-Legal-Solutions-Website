@@ -68,43 +68,33 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAccountData = async () => {
+  const fetchCompanyData = async () => {
     try {
-      const response = await fetch('/api/servemanager/account');
+      const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user?.email || '')}`);
       const data = await response.json();
 
-      if (data.success && data.account) {
-        setAccountData(data.account);
-      } else {
-        throw new Error(data.error || 'Failed to fetch account data');
-      }
-    } catch (error) {
-      console.error('Failed to fetch account data:', error);
-      setError(error instanceof Error ? error.message : 'Failed to fetch account data');
-    }
-  };
+      if (data.success && data.companies && data.companies.length > 0) {
+        const company = data.companies[0]; // Get the first matching company
+        setCompanyData(company);
 
-  const fetchEmployeeData = async () => {
-    try {
-      const response = await fetch('/api/servemanager/employees');
-      const data = await response.json();
-
-      if (data.success && data.employees) {
-        // Find current user's employee data by email
-        const currentEmployee = data.employees.find((emp: EmployeeData) =>
-          emp.email.toLowerCase() === user?.email.toLowerCase()
+        // Find the current user's contact in the company
+        const userContact = company.contacts?.find((contact: any) =>
+          contact.email.toLowerCase() === user?.email.toLowerCase()
         );
 
-        if (currentEmployee) {
-          setEmployeeData(currentEmployee);
+        if (userContact) {
+          setCurrentContact(userContact);
+        } else {
+          // If no exact contact match, find the primary contact
+          const primaryContact = company.contacts?.find((contact: any) => contact.primary);
+          setCurrentContact(primaryContact || company.contacts?.[0] || null);
         }
-        // Don't fall back to any other employee data - only show if exact match found
       } else {
-        throw new Error(data.error || 'Failed to fetch employee data');
+        throw new Error(data.error || 'No company data found for this user');
       }
     } catch (error) {
-      console.error('Failed to fetch employee data:', error);
-      // Don't set error for employee data - it's optional
+      console.error('Failed to fetch company data:', error);
+      setError(error instanceof Error ? error.message : 'Failed to fetch company data');
     }
   };
 
