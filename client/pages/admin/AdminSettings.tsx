@@ -189,7 +189,7 @@ const AdminSettings = () => {
         },
         body: JSON.stringify({
           serveManagerApiKey,
-          serveManagerBaseUrl: 'https://api.servemanager.com/v1',
+          serveManagerBaseUrl: 'https://www.servemanager.com/api',
           stripeSecretKey,
           stripePublishableKey,
         }),
