@@ -1,0 +1,149 @@
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { Button } from './ui/button';
+import { Avatar, AvatarFallback } from './ui/avatar';
+import { 
+  LayoutDashboard, 
+  Briefcase, 
+  Users, 
+  UserCog,
+  Settings, 
+  BarChart3,
+  LogOut, 
+  Shield,
+  Bell,
+  Globe
+} from 'lucide-react';
+import { cn } from '../lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+
+const navigation = [
+  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { name: 'All Jobs', href: '/admin/jobs', icon: Briefcase },
+  { name: 'Clients', href: '/admin/clients', icon: Users },
+  { name: 'Servers', href: '/admin/servers', icon: UserCog },
+  { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+  { name: 'Settings', href: '/admin/settings', icon: Settings },
+];
+
+const AdminLayout = () => {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Sidebar */}
+      <div className="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 shadow-lg">
+        <div className="flex h-full flex-col">
+          {/* Logo */}
+          <div className="flex h-16 items-center px-6 border-b border-slate-800">
+            <Shield className="h-8 w-8 text-blue-400" />
+            <span className="ml-2 text-xl font-bold text-white">ServeManager</span>
+            <span className="ml-2 text-xs bg-blue-600 text-white px-2 py-1 rounded">Admin</span>
+          </div>
+          
+          {/* Navigation */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            {navigation.map((item) => {
+              const isActive = location.pathname === item.href;
+              
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={cn(
+                    'flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors',
+                    isActive
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  )}
+                >
+                  <item.icon className="mr-3 h-5 w-5" />
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Client Portal Link */}
+          <div className="border-t border-slate-800 p-4">
+            <Button variant="outline" className="w-full border-slate-700 text-slate-300 hover:text-white" asChild>
+              <Link to="/dashboard">
+                <Globe className="h-4 w-4 mr-2" />
+                View Client Portal
+              </Link>
+            </Button>
+          </div>
+
+          {/* User profile */}
+          <div className="border-t border-slate-800 p-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="w-full justify-start px-3 py-2 h-auto text-slate-300 hover:text-white hover:bg-slate-800">
+                  <Avatar className="h-8 w-8 mr-3">
+                    <AvatarFallback className="bg-blue-600 text-white">
+                      {user?.name?.split(' ').map(n => n[0]).join('') || 'A'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-medium">{user?.name}</div>
+                    <div className="text-xs text-slate-400">Administrator</div>
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Admin Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/admin/settings" className="flex items-center">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout} className="text-red-600">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="pl-64">
+        {/* Top bar */}
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+          <div className="flex items-center space-x-4">
+            <h1 className="text-lg font-semibold text-slate-900 capitalize">
+              Admin {location.pathname.split('/')[2] || 'Dashboard'}
+            </h1>
+          </div>
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="sm">
+              <Bell className="h-5 w-5" />
+            </Button>
+            <div className="text-sm text-slate-600">
+              {new Date().toLocaleDateString()}
+            </div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AdminLayout;
