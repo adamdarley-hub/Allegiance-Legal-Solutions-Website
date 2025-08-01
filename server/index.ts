@@ -62,7 +62,13 @@ export function createServer() {
   app.get("/api/servemanager/invoices/:invoiceId/download", (req, res, next) => {
     console.log(`Invoice download request for ID: ${req.params.invoiceId}`);
     console.log(`Full URL: ${req.url}`);
+    console.log(`Route params:`, req.params);
     downloadDocument(req, res, next);
+  });
+
+  // Test route to verify routing works
+  app.get("/api/test/invoice/:id", (req, res) => {
+    res.json({ message: `Invoice test route works for ID: ${req.params.id}` });
   });
 
   // Payment routes
