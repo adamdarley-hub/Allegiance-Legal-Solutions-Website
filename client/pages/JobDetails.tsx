@@ -53,7 +53,9 @@ const JobDetails = () => {
     // URL format: https://www.servemanager.com/api/v2/invoices/{id}/download
     const invoiceMatch = originalUrl.match(/\/invoices\/(\d+)\/download/);
     if (invoiceMatch && invoiceMatch[1]) {
-      return `/api/servemanager/invoices/${invoiceMatch[1]}/download`;
+      const proxyUrl = `/api/servemanager/invoices/${invoiceMatch[1]}/download`;
+      console.log(`Converting invoice URL: ${originalUrl} -> ${proxyUrl}`);
+      return proxyUrl;
     }
 
     return originalUrl; // Fallback to original URL if we can't parse it
