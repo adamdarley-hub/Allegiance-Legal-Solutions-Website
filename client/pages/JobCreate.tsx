@@ -794,7 +794,7 @@ const JobCreate = () => {
                             }}
                           />
                           <div className="flex-1">
-                            <Label htmlFor="witnessFee" className="font-medium">Witness Fee (+$100)</Label>
+                            <Label htmlFor="witnessFee" className="font-medium">Witness Fee</Label>
                             <p className="text-sm text-slate-600">
                               Add a witness fee check along with your subpoena service. Enter a specific amount.
                             </p>
