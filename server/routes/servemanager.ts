@@ -43,14 +43,14 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
 export const testServeManagerConnection: RequestHandler = async (req, res) => {
   try {
     const { apiKey, baseUrl } = req.body;
-    
+
     if (!apiKey) {
-      return res.status(400).json({ error: 'API key is required' });
+      return res.status(400).json({ success: false, error: 'API key is required' });
     }
 
     // Temporarily use the provided API key for testing
     const testUrl = `${baseUrl || apiConfig.serveManagerBaseUrl}/health`;
-    
+
     const response = await fetch(testUrl, {
       method: 'GET',
       headers: {
@@ -60,21 +60,32 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
     });
 
     if (!response.ok) {
-      throw new Error(`API returned ${response.status}: ${response.statusText}`);
+      // Don't try to read the body if the response failed
+      return res.json({
+        success: false,
+        error: `API returned ${response.status}: ${response.statusText}`
+      });
     }
 
-    const data = await response.json();
-    
-    res.json({ 
-      success: true, 
+    // Only read the body if the response is ok
+    let data;
+    try {
+      data = await response.json();
+    } catch (jsonError) {
+      // If the response is not JSON, that's still a successful connection
+      data = { status: 'ok' };
+    }
+
+    res.json({
+      success: true,
       message: 'Connection successful',
       data: data
     });
   } catch (error) {
     console.error('ServeManager API test failed:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Connection test failed' 
+    res.json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Connection test failed'
     });
   }
 };
