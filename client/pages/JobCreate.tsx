@@ -804,7 +804,7 @@ const JobCreate = () => {
           }
         });
 
-        // ServeManager JSON API format (official specification)
+        // ServeManager JSON API format with correct nested attributes
         const jobData = {
           data: {
             type: "job",
@@ -814,17 +814,22 @@ const JobCreate = () => {
               rush: serviceDetails.serviceSpeed === 'rush',
               service_instructions: party.specialHandling || 'Standard process service',
               job_status: 'New',
-              recipient: {
+              recipient_attributes: {
                 name: party.name,
-                description: party.physicalDescription || ''
+                description: party.physicalDescription || '',
+                email: contactInfo.email,
+                phone: contactInfo.phone
               },
-              addresses: [
+              addresses_attributes: [
                 {
+                  type: "address",
                   label: "Service Address",
-                  street: streetAddress,
+                  address1: streetAddress,
+                  address2: "",
                   city: cityPart || "Unknown",
                   state: state || "TX",
-                  zip: zipCode && zipCode !== "00000" ? zipCode : "78701"
+                  postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
+                  primary: true
                 }
               ]
             }
