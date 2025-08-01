@@ -829,23 +829,83 @@ const JobCreate = () => {
                       </div>
 
                       {/* Witness Fee */}
-                      <div className="flex items-start space-x-3 p-4 border rounded-lg">
-                        <Checkbox
-                          id="witnessFee"
-                          checked={serviceDetails.additionalServices.witnessFee}
-                          onCheckedChange={(checked) => 
-                            setServiceDetails(prev => ({
-                              ...prev,
-                              additionalServices: { ...prev.additionalServices, witnessFee: !!checked }
-                            }))
-                          }
-                        />
-                        <div className="flex-1">
-                          <Label htmlFor="witnessFee" className="font-medium">Witness Fee (+$100)</Label>
-                          <p className="text-sm text-slate-600">
-                            Add a witness fee check along with your subpoena service.
-                          </p>
+                      <div className="border rounded-lg">
+                        <div className="flex items-start space-x-3 p-4">
+                          <Checkbox
+                            id="witnessFee"
+                            checked={serviceDetails.additionalServices.witnessFee}
+                            onCheckedChange={(checked) => {
+                              setServiceDetails(prev => ({
+                                ...prev,
+                                additionalServices: { ...prev.additionalServices, witnessFee: !!checked }
+                              }));
+                              if (checked) {
+                                setExpandedServices(prev => ({ ...prev, witnessFee: true }));
+                              }
+                            }}
+                          />
+                          <div className="flex-1">
+                            <Label htmlFor="witnessFee" className="font-medium">Witness Fee (+$100)</Label>
+                            <p className="text-sm text-slate-600">
+                              Add a witness fee check along with your subpoena service. Enter a specific amount.
+                            </p>
+                          </div>
                         </div>
+
+                        {serviceDetails.additionalServices.witnessFee && expandedServices.witnessFee && (
+                          <div className="px-4 pb-4 border-t bg-slate-50">
+                            <div className="pt-4 space-y-3">
+                              <div>
+                                <Label htmlFor="witnessAmount" className="text-sm font-medium">Enter amount:</Label>
+                                <div className="mt-1 relative">
+                                  <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500">$</span>
+                                  <Input
+                                    id="witnessAmount"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={serviceDetails.additionalServices.witnessOptions?.amount || 100}
+                                    onChange={(e) =>
+                                      setServiceDetails(prev => ({
+                                        ...prev,
+                                        additionalServices: {
+                                          ...prev.additionalServices,
+                                          witnessOptions: {
+                                            ...prev.additionalServices.witnessOptions!,
+                                            amount: parseFloat(e.target.value) || 0
+                                          }
+                                        }
+                                      }))
+                                    }
+                                    className="pl-8"
+                                    placeholder="100.00"
+                                  />
+                                </div>
+                              </div>
+                              <div>
+                                <Label htmlFor="witnessDescription" className="text-sm font-medium">Description (optional):</Label>
+                                <Textarea
+                                  id="witnessDescription"
+                                  value={serviceDetails.additionalServices.witnessOptions?.description || ''}
+                                  onChange={(e) =>
+                                    setServiceDetails(prev => ({
+                                      ...prev,
+                                      additionalServices: {
+                                        ...prev.additionalServices,
+                                        witnessOptions: {
+                                          ...prev.additionalServices.witnessOptions!,
+                                          description: e.target.value
+                                        }
+                                      }
+                                    }))
+                                  }
+                                  placeholder="Additional details about the witness fee..."
+                                  rows={2}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* eFile Return */}
