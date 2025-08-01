@@ -14,7 +14,8 @@ import {
   getInvoices,
   createJob,
   updateJob,
-  getAnalytics
+  getAnalytics,
+  downloadDocument
 } from "./routes/servemanager";
 
 export function createServer() {
