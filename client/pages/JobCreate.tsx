@@ -204,29 +204,45 @@ const JobCreate = () => {
     total: 95.00
   });
 
-  // Calculate pricing based on selections
+  // Calculate pricing based on selections for all parties
   const calculatePricing = () => {
-    let subtotal = 95.00; // Base service fee
-    let rushDelivery = serviceDetails.serviceSpeed === 'rush' ? 50.00 : 0;
-    let additionalServices = 0;
+    let totalSubtotal = 0;
+    let totalRushDelivery = 0;
+    let totalAdditionalServices = 0;
 
-    if (serviceDetails.additionalServices.skiptracing) additionalServices += 25.00;
+    parties.forEach(party => {
+      // Base service fee per party
+      totalSubtotal += 95.00;
 
-    if (serviceDetails.additionalServices.mailing) {
-      const mailingFee = serviceDetails.additionalServices.mailingOptions?.method === 'certified' ? 25.00 : 5.00;
-      additionalServices += mailingFee;
-    }
+      // Rush delivery per party
+      if (party.serviceOptions.speed === 'rush') {
+        totalRushDelivery += 50.00;
+      }
 
-    if (serviceDetails.additionalServices.witnessFee) {
-      const witnessFee = serviceDetails.additionalServices.witnessOptions?.amount || 0;
-      additionalServices += witnessFee;
-    }
+      // Additional services per party
+      if (party.serviceOptions.skiptracing) totalAdditionalServices += 25.00;
 
-    if (serviceDetails.additionalServices.eFileReturn) additionalServices += 10.00;
+      if (party.serviceOptions.mailing) {
+        const mailingFee = party.serviceOptions.mailingOptions.method === 'certified' ? 25.00 : 5.00;
+        totalAdditionalServices += mailingFee;
+      }
 
-    const total = subtotal + rushDelivery + additionalServices;
+      if (party.serviceOptions.witnessFee) {
+        const witnessFee = party.serviceOptions.witnessOptions.amount || 0;
+        totalAdditionalServices += witnessFee;
+      }
 
-    setPricing({ subtotal, rushDelivery, additionalServices, total });
+      if (party.serviceOptions.eFileReturn) totalAdditionalServices += 10.00;
+    });
+
+    const total = totalSubtotal + totalRushDelivery + totalAdditionalServices;
+
+    setPricing({
+      subtotal: totalSubtotal,
+      rushDelivery: totalRushDelivery,
+      additionalServices: totalAdditionalServices,
+      total
+    });
   };
 
   // Address autocomplete functionality
