@@ -59,6 +59,17 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
       });
     }
 
+    // First, test if the API is reachable at all (this might help with 404s)
+    try {
+      const baseResponse = await fetch(baseUrl || apiConfig.serveManagerBaseUrl, {
+        method: 'GET',
+        signal: new AbortController().signal,
+      });
+      console.log(`Base URL test: ${baseResponse.status} ${baseResponse.statusText}`);
+    } catch (error) {
+      console.log('Base URL not accessible:', error);
+    }
+
     // Try ServeManager specific endpoints to test the API
     const testEndpoints = [
       '/jobs?filter[archive_state]=active&per_page=1', // Main jobs endpoint with minimal data
