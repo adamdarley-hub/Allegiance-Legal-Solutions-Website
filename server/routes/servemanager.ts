@@ -294,7 +294,7 @@ export const getJobs: RequestHandler = async (req, res) => {
       });
     }
 
-    const { clientId, status, fetchAll = 'false' } = req.query;
+    const { clientId, clientEmail, status, fetchAll = 'false' } = req.query;
 
     // Build ServeManager specific query parameters - NO FILTERS to get everything
     const params = new URLSearchParams();
