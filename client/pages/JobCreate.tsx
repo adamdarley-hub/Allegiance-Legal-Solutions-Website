@@ -708,8 +708,10 @@ const JobCreate = () => {
         }
       }
 
-      // Create separate jobs for each party
-      const jobPromises = parties.map(async (party, index) => {
+      // Create separate jobs for each party sequentially to avoid body stream conflicts
+      const results = [];
+      for (let index = 0; index < parties.length; index++) {
+        const party = parties[index];
         const jobData = {
           client_company: {
             name: contactInfo.company,
@@ -780,10 +782,8 @@ const JobCreate = () => {
           throw new Error(result.error || `Failed to create job for ${party.name}`);
         }
 
-        return result;
-      });
-
-      const results = await Promise.all(jobPromises);
+        results.push(result);
+      }
 
       toast.success(`${parties.length} service request${parties.length > 1 ? 's' : ''} created successfully!`);
       navigate(user?.role === 'admin' ? '/admin/jobs' : '/jobs');
