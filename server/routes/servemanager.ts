@@ -333,8 +333,8 @@ export const getJobs: RequestHandler = async (req, res) => {
       console.log(`Page ${page} returned ${pageJobs.length} jobs`);
       allJobs.push(...pageJobs);
 
-      // Check if there are more pages using ServeManager's pagination structure
-      hasMorePages = !!response.data?.links?.next && fetchAll === 'true';
+      // Check if there are more pages - if we got the max per page, there might be more
+      hasMorePages = pageJobs.length === 100 && fetchAll === 'true';
       page++;
 
       if (page > maxPages) {
