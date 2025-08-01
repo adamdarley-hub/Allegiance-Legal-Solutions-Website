@@ -249,96 +249,110 @@ const JobCreate = () => {
   const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  const handleAddressSearch = async (query: string) => {
+  // Debounce address search to improve performance
+  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+
+  const handleAddressSearch = (query: string) => {
+    // Clear existing timeout
+    if (searchTimeout) {
+      clearTimeout(searchTimeout);
+    }
+
     if (query.length < 3) {
       setAddressSuggestions([]);
       setShowSuggestions(false);
       return;
     }
 
-    try {
-      // Using MapBox Geocoding API (free tier available) with US-only focus
-      const encodedQuery = encodeURIComponent(query);
+    // Debounce the API call by 300ms
+    const timeout = setTimeout(async () => {
+      try {
+        // Primary API: Nominatim (OpenStreetMap) - reliable and free
+        const encodedQuery = encodeURIComponent(query);
+        const nominatimResponse = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`,
+          {
+            headers: { 'User-Agent': 'ServeManager Address Autocomplete' },
+            signal: AbortSignal.timeout(2000) // Faster 2s timeout
+          }
+        );
 
-      // Primary API: MapBox (more reliable than Nominatim)
-      const mapboxResponse = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodedQuery}.json?country=us&types=address&limit=6&access_token=pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NXVycTA2emYycXBndHRqcmZ3N3gifQ.rJcFIG214AriISLbB6B5aw`,
-        {
-          method: 'GET',
-          signal: AbortSignal.timeout(3000) // 3 second timeout
-        }
-      );
+        if (nominatimResponse.ok) {
+          const data = await nominatimResponse.json();
+          const suggestions = data.map((item: any) => {
+            const addr = item.address || {};
+            const parts = [];
 
-      if (mapboxResponse.ok) {
-        const data = await mapboxResponse.json();
-        const suggestions = data.features.map((feature: any) => feature.place_name).slice(0, 6);
+            // Build address in standard US format
+            if (addr.house_number && addr.road) {
+              parts.push(`${addr.house_number} ${addr.road}`);
+            } else if (addr.road) {
+              parts.push(addr.road);
+            }
 
-        setAddressSuggestions(suggestions);
-        setShowSuggestions(suggestions.length > 0);
-        return;
-      }
-    } catch (error) {
-      console.log('MapBox API failed, trying fallback...');
-    }
+            if (addr.city || addr.town || addr.village) {
+              parts.push(addr.city || addr.town || addr.village);
+            }
 
-    try {
-      // Fallback API: Nominatim
-      const encodedQuery = encodeURIComponent(query);
-      const nominatimResponse = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`,
-        {
-          headers: { 'User-Agent': 'ServeManager Address Autocomplete' },
-          signal: AbortSignal.timeout(3000)
-        }
-      );
+            if (addr.state) {
+              parts.push(addr.state);
+            }
 
-      if (nominatimResponse.ok) {
-        const data = await nominatimResponse.json();
-        const suggestions = data.map((item: any) => {
-          const addr = item.address || {};
-          const parts = [
-            addr.house_number,
-            addr.road,
-            addr.city || addr.town || addr.village,
-            addr.state,
-            addr.postcode
-          ].filter(Boolean);
-          return parts.join(', ');
-        }).filter(addr => addr && addr.includes(',')).slice(0, 6);
+            if (addr.postcode) {
+              parts.push(addr.postcode);
+            }
 
-        setAddressSuggestions(suggestions);
-        setShowSuggestions(suggestions.length > 0);
-        return;
-      }
-    } catch (error) {
-      console.log('Nominatim API also failed');
-    }
+            return parts.length > 1 ? parts.join(', ') : null;
+          }).filter(addr => addr).slice(0, 6);
 
-    // Last resort: try geocode.xyz (free service)
-    try {
-      const encodedQuery = encodeURIComponent(query);
-      const geocodeResponse = await fetch(
-        `https://geocode.xyz/${encodedQuery}?json=1&region=US&limit=6`,
-        { signal: AbortSignal.timeout(3000) }
-      );
-
-      if (geocodeResponse.ok) {
-        const data = await geocodeResponse.json();
-        if (data.suggestions) {
-          const suggestions = data.suggestions.map((item: any) => item.text).slice(0, 6);
           setAddressSuggestions(suggestions);
           setShowSuggestions(suggestions.length > 0);
           return;
         }
+      } catch (error) {
+        console.log('Nominatim API failed, trying fallback...');
       }
-    } catch (error) {
-      console.log('All address APIs failed');
-    }
 
-    // If all APIs fail, show helpful message
-    setAddressSuggestions([`Continue typing "${query}" - address validation unavailable`]);
-    setShowSuggestions(true);
+      // Fallback: geocode.xyz (simpler, faster response)
+      try {
+        const encodedQuery = encodeURIComponent(query);
+        const geocodeResponse = await fetch(
+          `https://geocode.xyz/${encodedQuery}?json=1&region=US&limit=6`,
+          { signal: AbortSignal.timeout(2000) }
+        );
+
+        if (geocodeResponse.ok) {
+          const data = await geocodeResponse.json();
+          if (data.suggestions && Array.isArray(data.suggestions)) {
+            const suggestions = data.suggestions
+              .map((item: any) => item.text || item)
+              .filter(addr => addr && typeof addr === 'string')
+              .slice(0, 6);
+            setAddressSuggestions(suggestions);
+            setShowSuggestions(suggestions.length > 0);
+            return;
+          }
+        }
+      } catch (error) {
+        console.log('Geocode.xyz also failed');
+      }
+
+      // Final fallback: show user they can continue typing
+      setAddressSuggestions([`Continue typing "${query}" - address validation temporarily unavailable`]);
+      setShowSuggestions(true);
+    }, 300);
+
+    setSearchTimeout(timeout);
   };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+    };
+  }, [searchTimeout]);
 
   const selectAddress = (address: string) => {
     setServiceDetails(prev => ({
