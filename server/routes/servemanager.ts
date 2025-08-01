@@ -318,14 +318,19 @@ export const getJobs: RequestHandler = async (req, res) => {
     const maxPages = 100; // Safety limit
 
     // Fetch all pages if requested, otherwise just first page
+    console.log('Starting to fetch jobs from ServeManager...');
     while (hasMorePages && (fetchAll === 'true' || page === 1)) {
       const pageParams = new URLSearchParams(params);
       pageParams.append('page', page.toString());
 
+      console.log(`Fetching page ${page} with params:`, pageParams.toString());
+
       const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
+      console.log('ServeManager response:', JSON.stringify(response, null, 2));
 
       // ServeManager returns data in response.data.data array
       const pageJobs = response.data?.data || [];
+      console.log(`Page ${page} returned ${pageJobs.length} jobs`);
       allJobs.push(...pageJobs);
 
       // Check if there are more pages using ServeManager's pagination structure
