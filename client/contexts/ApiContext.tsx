@@ -301,7 +301,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     }
   };
 
-  const refreshClients = async (): Promise<void> => {
+  const refreshClients = async (silent: boolean = false): Promise<void> => {
     if (user?.role !== 'admin') return;
 
     setLoadingClients(true);
@@ -343,22 +343,23 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     } catch (error) {
       console.error('Failed to refresh clients:', error);
-      // Don't fallback to mock data - show the error
       setClients([]);
 
-      // Show appropriate error message
-      const errorMessage = error instanceof Error ? error.message : 'Failed to load clients';
-      if (errorMessage.includes('API key not configured')) {
-        toast.error('ServeManager API not configured. Please configure your API key in Admin Settings.');
-      } else {
-        toast.error('Failed to load clients. Please check your ServeManager API configuration.');
+      // Only show error toasts if not in silent mode
+      if (!silent) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to load clients';
+        if (errorMessage.includes('API key not configured')) {
+          toast.error('ServeManager API not configured. Please configure your API key in Admin Settings.');
+        } else if (!errorMessage.includes('fetch')) {
+          toast.error('Failed to load clients. Please check your ServeManager API configuration.');
+        }
       }
     } finally {
       setLoadingClients(false);
     }
   };
 
-  const refreshServers = async (): Promise<void> => {
+  const refreshServers = async (silent: boolean = false): Promise<void> => {
     if (user?.role !== 'admin') return;
 
     setLoadingServers(true);
@@ -408,7 +409,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     }
   };
 
-  const refreshInvoices = async (): Promise<void> => {
+  const refreshInvoices = async (silent: boolean = false): Promise<void> => {
     setLoadingInvoices(true);
     try {
       // First check if API key is configured
