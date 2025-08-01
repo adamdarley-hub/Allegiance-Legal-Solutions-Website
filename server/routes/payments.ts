@@ -11,6 +11,10 @@ const stripe = process.env.STRIPE_SECRET_KEY
 // Create or retrieve customer
 export const getCustomer: RequestHandler = async (req, res) => {
   try {
+    if (!stripe) {
+      return res.status(500).json({ error: 'Stripe not configured. Please set STRIPE_SECRET_KEY environment variable.' });
+    }
+
     const { email, name } = req.body;
 
     if (!email || !name) {
