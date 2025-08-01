@@ -1050,20 +1050,15 @@ export const createJob: RequestHandler = async (req, res) => {
       } else {
         console.log('No companies found in account. Creating client company automatically...');
 
-        // Extract client info from job data or contact info in the request
+        // Extract client info from job data - use correct ServeManager company format
+        const companyName = jobData.client_contact_attributes?.company_name ||
+                           `${jobData.client_contact_attributes?.first_name || ''} ${jobData.client_contact_attributes?.last_name || ''}`.trim() ||
+                           `Client-${Date.now()}`;
+
         const clientData = {
           data: {
             type: "company",
-            attributes: {
-              name: jobData.client_contact_attributes?.company_name ||
-                    `${jobData.client_contact_attributes?.first_name || ''} ${jobData.client_contact_attributes?.last_name || ''}`.trim() ||
-                    `Client-${Date.now()}`,
-              email: jobData.client_contact_attributes?.email || '',
-              phone: jobData.client_contact_attributes?.phone || '',
-              // Add other required fields with defaults
-              company_type: 'Law Firm',
-              active: true
-            }
+            name: companyName // ServeManager expects name at root level, not in attributes
           }
         };
 
