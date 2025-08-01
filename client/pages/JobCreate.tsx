@@ -563,14 +563,82 @@ const JobCreate = () => {
                         </div>
                         <div>
                           <Label htmlFor="partyAddress">Address to Serve Documents</Label>
-                          <Input
-                            id="partyAddress"
-                            value={serviceDetails.partyToServe.address}
-                            onChange={(e) => setServiceDetails(prev => ({
-                              ...prev,
-                              partyToServe: { ...prev.partyToServe, address: e.target.value }
-                            }))}
-                          />
+                          <div className="space-y-2">
+                            <div className="flex gap-2">
+                              <Input
+                                id="partyAddress"
+                                value={serviceDetails.partyToServe.address}
+                                onChange={(e) => setServiceDetails(prev => ({
+                                  ...prev,
+                                  partyToServe: { ...prev.partyToServe, address: e.target.value }
+                                }))}
+                                placeholder="Enter street address, city, state, zip"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => verifyAddress(serviceDetails.partyToServe.address)}
+                                disabled={!serviceDetails.partyToServe.address}
+                              >
+                                <MapPin className="h-4 w-4 mr-1" />
+                                Verify
+                              </Button>
+                            </div>
+
+                            {serviceDetails.partyToServe.addressVerification && (
+                              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div className="flex items-start space-x-3">
+                                  <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
+                                  <div className="flex-1">
+                                    <h4 className="font-medium text-blue-900">Address Verification</h4>
+                                    <div className="mt-2 text-sm space-y-1">
+                                      <div>
+                                        <span className="text-slate-600">You entered:</span>
+                                        <p className="font-medium">{serviceDetails.partyToServe.addressVerification.original}</p>
+                                      </div>
+                                      <div>
+                                        <span className="text-slate-600">Verified address:</span>
+                                        <p className="font-medium text-green-700">{serviceDetails.partyToServe.addressVerification.suggested}</p>
+                                      </div>
+                                    </div>
+                                    <div className="mt-3 flex gap-2">
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        onClick={() => {
+                                          setServiceDetails(prev => ({
+                                            ...prev,
+                                            partyToServe: {
+                                              ...prev.partyToServe,
+                                              address: prev.partyToServe.addressVerification?.suggested || prev.partyToServe.address
+                                            }
+                                          }));
+                                        }}
+                                      >
+                                        Use Verified
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                          setServiceDetails(prev => ({
+                                            ...prev,
+                                            partyToServe: {
+                                              ...prev.partyToServe,
+                                              addressVerification: undefined
+                                            }
+                                          }));
+                                        }}
+                                      >
+                                        Keep Original
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
                         <div>
                           <Label htmlFor="specialHandling">Special Handling / Requirements</Label>
