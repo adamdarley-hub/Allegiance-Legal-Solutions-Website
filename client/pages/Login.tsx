@@ -24,7 +24,9 @@ const Login = () => {
   const { user, login, isLoading } = useAuth();
 
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    // Redirect based on user role
+    const redirectPath = user.role === 'admin' ? '/admin/dashboard' : '/dashboard';
+    return <Navigate to={redirectPath} replace />;
   }
 
   const handleLogin = async (e: React.FormEvent) => {
