@@ -117,13 +117,13 @@ const AdminSettings = () => {
     }
   };
 
-  const testServeManagerConnection = async () => {
-    if (!serveManagerApiKey) {
+  const testServeManagerConnection = async (demoMode = false) => {
+    if (!demoMode && !serveManagerApiKey) {
       toast.error('Please enter ServeManager API Key first');
       return;
     }
 
-    toast.loading('Testing ServeManager API connection...');
+    toast.loading(demoMode ? 'Testing demo mode...' : 'Testing ServeManager API connection...');
 
     try {
       const response = await fetch('/api/servemanager/test-connection', {
@@ -132,8 +132,9 @@ const AdminSettings = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          apiKey: serveManagerApiKey,
-          baseUrl: 'https://api.servemanager.com/v1'
+          apiKey: demoMode ? 'demo' : serveManagerApiKey,
+          baseUrl: 'https://api.servemanager.com/v1',
+          demoMode
         }),
       });
 
@@ -146,7 +147,11 @@ const AdminSettings = () => {
       }
 
       if (data.success) {
-        toast.success('ServeManager API connection successful!');
+        if (demoMode) {
+          toast.success('Demo mode activated! Using mock data for development.');
+        } else {
+          toast.success('ServeManager API connection successful!');
+        }
         // Update connection status
         setConnectionStatus(prev => ({ ...prev, serveManager: 'connected' }));
       } else {
@@ -154,7 +159,21 @@ const AdminSettings = () => {
       }
     } catch (error) {
       console.error('ServeManager connection test failed:', error);
-      toast.error(`ServeManager API connection failed: ${error instanceof Error ? error.message : 'Please check your API key'}`);
+      const errorMessage = error instanceof Error ? error.message : 'Please check your API key';
+
+      if (demoMode) {
+        toast.error(`Demo mode failed: ${errorMessage}`);
+      } else {
+        // Provide helpful suggestions for common errors
+        let helpfulError = errorMessage;
+        if (errorMessage.includes('503') || errorMessage.includes('Service Unavailable')) {
+          helpfulError = `${errorMessage}\n\nTip: The ServeManager API might be temporarily down. Try "Test Demo Mode" to continue with mock data.`;
+        } else if (errorMessage.includes('404') || errorMessage.includes('Not Found')) {
+          helpfulError = `${errorMessage}\n\nTip: Please verify your ServeManager API URL is correct.`;
+        }
+
+        toast.error(`ServeManager API connection failed: ${helpfulError}`);
+      }
       setConnectionStatus(prev => ({ ...prev, serveManager: 'error' }));
     }
   };
