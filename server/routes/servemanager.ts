@@ -1083,6 +1083,75 @@ export const getEmployees: RequestHandler = async (req, res) => {
   }
 };
 
+// Get companies from ServeManager - for client profile information
+export const getCompanies: RequestHandler = async (req, res) => {
+  try {
+    console.log('getCompanies called, checking API key...');
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    const { clientEmail } = req.query;
+    console.log('Fetching companies, client email:', clientEmail);
+
+    const response = await serveManagerRequest('/companies');
+    console.log('Companies response structure:', Object.keys(response));
+
+    const companies = response.data || [];
+    console.log(`Found ${companies.length} companies`);
+
+    // If clientEmail is provided, try to find the matching company
+    let filteredCompanies = companies;
+    if (clientEmail) {
+      console.log(`Filtering companies for client email: ${clientEmail}`);
+
+      // Look for company that matches the client email
+      filteredCompanies = companies.filter((company: any) => {
+        // Check email addresses
+        const emailMatch = company.email_addresses?.some((emailAddr: any) =>
+          emailAddr.email.toLowerCase() === (clientEmail as string).toLowerCase()
+        );
+
+        // Check contacts
+        const contactMatch = company.contacts?.some((contact: any) =>
+          contact.email && contact.email.toLowerCase() === (clientEmail as string).toLowerCase()
+        );
+
+        // Check domain matching
+        const clientDomain = (clientEmail as string).split('@')[1];
+        const domainMatch = company.website?.includes(clientDomain) ||
+                           company.name?.toLowerCase().includes(clientDomain?.split('.')[0]);
+
+        if (emailMatch || contactMatch || domainMatch) {
+          console.log(`Found matching company: ${company.name} for email: ${clientEmail}`);
+          return true;
+        }
+        return false;
+      });
+
+      console.log(`Filtered to ${filteredCompanies.length} companies for client: ${clientEmail}`);
+    }
+
+    res.json({
+      success: true,
+      companies: filteredCompanies,
+      total: filteredCompanies.length,
+      source: 'servemanager'
+    });
+  } catch (error) {
+    console.error('Failed to fetch companies:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch companies from ServeManager API'
+    });
+  }
+};
+
 // Mock data functions for fallback
 function getMockJobs() {
   return [
