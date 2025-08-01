@@ -159,7 +159,7 @@ const AdminJobs = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Total Jobs</p>
-                <p className="text-2xl font-bold">156</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
               </div>
               <Clock className="h-8 w-8 text-slate-400" />
             </div>
@@ -170,7 +170,7 @@ const AdminJobs = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">In Progress</p>
-                <p className="text-2xl font-bold text-blue-600">23</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
               </div>
               <Clock className="h-8 w-8 text-blue-400" />
             </div>
@@ -181,7 +181,7 @@ const AdminJobs = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Completed</p>
-                <p className="text-2xl font-bold text-green-600">127</p>
+                <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
               </div>
               <Clock className="h-8 w-8 text-green-400" />
             </div>
@@ -192,7 +192,7 @@ const AdminJobs = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Overdue</p>
-                <p className="text-2xl font-bold text-red-600">6</p>
+                <p className="text-2xl font-bold text-red-600">{stats.overdue}</p>
               </div>
               <Clock className="h-8 w-8 text-red-400" />
             </div>
