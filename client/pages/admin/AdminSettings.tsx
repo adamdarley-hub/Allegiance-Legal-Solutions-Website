@@ -137,7 +137,7 @@ const AdminSettings = () => {
     // Ensure demoMode is a boolean to prevent circular reference errors
     const isDemoMode = Boolean(demoMode);
 
-    if (!isDemoMode && (!serveManagerApiKey || serveManagerApiKey === '••••••••••••••••')) {
+    if (!isDemoMode && (!serveManagerApiKey || serveManagerApiKey === '••••••••��•••••••')) {
       toast.error('Please enter ServeManager API Key first');
       return;
     }
@@ -165,6 +165,8 @@ const AdminSettings = () => {
         throw new Error('Invalid response from server');
       }
 
+      toast.dismiss(loadingToastId);
+
       if (data.success) {
         if (isDemoMode) {
           toast.success('Demo mode activated! Using mock data for development.');
@@ -177,6 +179,7 @@ const AdminSettings = () => {
         throw new Error(data.error || 'Connection test failed');
       }
     } catch (error) {
+      toast.dismiss(loadingToastId);
       console.error('ServeManager connection test failed:', error);
       const errorMessage = error instanceof Error ? error.message : 'Please check your API key';
 
@@ -186,9 +189,9 @@ const AdminSettings = () => {
         // Provide helpful suggestions for common errors
         let helpfulError = errorMessage;
         if (errorMessage.includes('503') || errorMessage.includes('Service Unavailable')) {
-          helpfulError = `${errorMessage}\n\nTip: The ServeManager API might be temporarily down. Try "Test Demo Mode" to continue with mock data.`;
+          helpfulError = `${errorMessage}. The ServeManager API might be temporarily down.`;
         } else if (errorMessage.includes('404') || errorMessage.includes('Not Found')) {
-          helpfulError = `${errorMessage}\n\nTip: Please verify your ServeManager API URL is correct.`;
+          helpfulError = `${errorMessage}. Please verify your ServeManager API URL is correct.`;
         }
 
         toast.error(`ServeManager API connection failed: ${helpfulError}`);
