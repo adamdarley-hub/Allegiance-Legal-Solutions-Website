@@ -239,6 +239,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       const data = await response.json();
       if (data.jobs) {
         setJobs(data.jobs);
+        // If we successfully got jobs, update connection status
+        if (!isConnected) {
+          setIsConnected(true);
+          setConnectionError(null);
+        }
+        console.log(`Successfully loaded ${data.jobs.length} jobs`);
       } else {
         throw new Error(data.error || 'No jobs data received');
       }
