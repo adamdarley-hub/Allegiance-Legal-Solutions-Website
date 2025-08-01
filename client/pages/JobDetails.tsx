@@ -539,30 +539,7 @@ const JobDetails = () => {
                           </div>
                         )}
 
-                        {/* Attachments (if different from photos) */}
-                        {attempt.attachments && attempt.attachments.length > 0 && (
-                          <div>
-                            <label className="text-sm font-medium text-slate-700 mb-2 block">Attachments</label>
-                            <div className="space-y-2">
-                              {attempt.attachments.map((attachment: any) => (
-                                <div key={attachment.id} className="flex items-center justify-between p-2 border rounded">
-                                  <div className="flex items-center space-x-2">
-                                    <FileText className="h-4 w-4 text-slate-400" />
-                                    <span className="text-sm">{attachment.title}</span>
-                                  </div>
-                                  {attachment.upload?.links?.download_url && (
-                                    <Button variant="outline" size="sm" asChild>
-                                      <a href={getProxyDownloadUrl(attachment.upload.links.download_url)} target="_blank" rel="noopener noreferrer">
-                                        <Download className="h-4 w-4 mr-1" />
-                                        Download
-                                      </a>
-                                    </Button>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+
                       </div>
                     ))}
                   </div>
