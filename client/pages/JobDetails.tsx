@@ -291,31 +291,171 @@ const JobDetails = () => {
             {jobDetails?.attempts && jobDetails.attempts.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Service Attempts</CardTitle>
-                  <CardDescription>History of service attempts for this job</CardDescription>
+                  <CardTitle>Attempts</CardTitle>
+                  <CardDescription>Service attempt history with photos and details</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    {jobDetails.attempts.map((attempt: any) => (
-                      <div key={attempt.id} className="border rounded-lg p-4">
-                        <div className="flex items-center justify-between mb-2">
-                          <div>
-                            <p className="font-medium">{attempt.serve_type}</p>
-                            <p className="text-sm text-slate-500">
-                              {attempt.served_at ? new Date(attempt.served_at).toLocaleString() : 'No date'}
+                  <div className="space-y-6">
+                    {jobDetails.attempts.map((attempt: any, index: number) => (
+                      <div key={attempt.id} className="border rounded-lg p-6">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="flex-1">
+                            <div className="flex items-center space-x-3 mb-2">
+                              <h3 className="text-lg font-semibold">Attempt #{index + 1}</h3>
+                              <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                                {attempt.success ? 'Successful' : attempt.serve_type}
+                              </Badge>
+                              {attempt.mobile_app_attempt && (
+                                <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                                  Mobile App
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-sm text-slate-500 mb-1">
+                              {attempt.served_at ? new Date(attempt.served_at).toLocaleDateString() + ' at ' + new Date(attempt.served_at).toLocaleTimeString() : 'No date'}
                             </p>
+                            <div className="flex items-center text-sm text-slate-600">
+                              <User className="h-4 w-4 mr-1" />
+                              {attempt.process_server ?
+                                `${attempt.process_server.first_name} ${attempt.process_server.last_name}` :
+                                attempt.server_name || 'Unknown Server'
+                              }
+                            </div>
                           </div>
-                          <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                            {attempt.success ? 'Successful' : 'Unsuccessful'}
-                          </Badge>
                         </div>
+
+                        {/* Attempt Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Serve Type</label>
+                            <p className="text-sm text-slate-900">{attempt.serve_type}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Service Status</label>
+                            <p className="text-sm text-slate-900">{attempt.service_status}</p>
+                          </div>
+                          {attempt.recipient && (
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Recipient</label>
+                              <p className="text-sm text-slate-900">{attempt.recipient.name}</p>
+                            </div>
+                          )}
+                          {attempt.address && (
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Address</label>
+                              <p className="text-sm text-slate-900">
+                                {attempt.address.address1}, {attempt.address.city}, {attempt.address.state} {attempt.address.postal_code}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Description */}
                         {attempt.description && (
-                          <p className="text-sm text-slate-700 mb-2">{attempt.description}</p>
+                          <div className="mb-4">
+                            <label className="text-sm font-medium text-slate-700">Attempt Details</label>
+                            <p className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">{attempt.description}</p>
+                          </div>
                         )}
-                        <div className="flex items-center text-sm text-slate-500">
-                          <User className="h-4 w-4 mr-1" />
-                          {attempt.server_name || 'Unknown Server'}
-                        </div>
+
+                        {/* GPS Information */}
+                        {(attempt.lat || attempt.lng) && (
+                          <div className="mb-4">
+                            <label className="text-sm font-medium text-slate-700">Location</label>
+                            <div className="grid grid-cols-2 gap-4 mt-1">
+                              <div>
+                                <p className="text-xs text-slate-500">Latitude</p>
+                                <p className="text-sm">{attempt.lat}</p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-slate-500">Longitude</p>
+                                <p className="text-sm">{attempt.lng}</p>
+                              </div>
+                              {attempt.gps_accuracy && (
+                                <div>
+                                  <p className="text-xs text-slate-500">GPS Accuracy</p>
+                                  <p className="text-sm">{attempt.gps_accuracy}</p>
+                                </div>
+                              )}
+                              {attempt.gps_timestamp && (
+                                <div>
+                                  <p className="text-xs text-slate-500">GPS Time</p>
+                                  <p className="text-sm">{new Date(attempt.gps_timestamp).toLocaleString()}</p>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Attempt Photos */}
+                        {attempt.photos && attempt.photos.length > 0 && (
+                          <div className="mb-4">
+                            <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                              {attempt.photos.map((photo: any) => (
+                                <div key={photo.id} className="border rounded-lg overflow-hidden">
+                                  {photo.upload?.links?.download_url && (
+                                    <div className="group relative">
+                                      <img
+                                        src={photo.upload.links.download_url}
+                                        alt={photo.title || 'Attempt photo'}
+                                        className="w-full h-32 object-cover"
+                                        onError={(e) => {
+                                          // Fallback if image fails to load
+                                          (e.target as HTMLImageElement).style.display = 'none';
+                                        }}
+                                      />
+                                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
+                                        <Button
+                                          variant="secondary"
+                                          size="sm"
+                                          className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                          asChild
+                                        >
+                                          <a href={photo.upload.links.download_url} target="_blank" rel="noopener noreferrer">
+                                            <Eye className="h-4 w-4 mr-1" />
+                                            View
+                                          </a>
+                                        </Button>
+                                      </div>
+                                    </div>
+                                  )}
+                                  <div className="p-2">
+                                    <p className="text-xs font-medium truncate">{photo.title}</p>
+                                    <p className="text-xs text-slate-500">
+                                      {photo.upload?.file_size && `${Math.round(photo.upload.file_size / 1024)} KB`}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Attachments (if different from photos) */}
+                        {attempt.attachments && attempt.attachments.length > 0 && (
+                          <div>
+                            <label className="text-sm font-medium text-slate-700 mb-2 block">Attachments</label>
+                            <div className="space-y-2">
+                              {attempt.attachments.map((attachment: any) => (
+                                <div key={attachment.id} className="flex items-center justify-between p-2 border rounded">
+                                  <div className="flex items-center space-x-2">
+                                    <FileText className="h-4 w-4 text-slate-400" />
+                                    <span className="text-sm">{attachment.title}</span>
+                                  </div>
+                                  {attachment.upload?.links?.download_url && (
+                                    <Button variant="outline" size="sm" asChild>
+                                      <a href={attachment.upload.links.download_url} target="_blank" rel="noopener noreferrer">
+                                        <Download className="h-4 w-4 mr-1" />
+                                        Download
+                                      </a>
+                                    </Button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
