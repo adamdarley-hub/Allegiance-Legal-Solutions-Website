@@ -480,6 +480,7 @@ export const getClients: RequestHandler = async (req, res) => {
 
     // Extract unique clients from job data
     const clientMap = new Map();
+    let clients: any[] = []; // Declare in proper scope
 
     try {
       allJobs.forEach((job, index) => {
@@ -516,7 +517,7 @@ export const getClients: RequestHandler = async (req, res) => {
         }
       });
 
-      const clients = Array.from(clientMap.values());
+      clients = Array.from(clientMap.values());
       console.log(`Found ${clients.length} unique clients`);
     } catch (extractionError) {
       console.error('Error during client extraction:', extractionError);
