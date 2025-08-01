@@ -381,7 +381,26 @@ const JobCreate = () => {
       name: '',
       address: '',
       specialHandling: '',
-      physicalDescription: ''
+      physicalDescription: '',
+      serviceOptions: {
+        speed: 'standard' as const,
+        skiptracing: false,
+        mailing: false,
+        mailingOptions: {
+          timing: 'successful' as const,
+          method: 'first_class' as const
+        },
+        witnessFee: false,
+        witnessOptions: {
+          amount: 0,
+          description: ''
+        },
+        eFileReturn: false,
+        digitalServices: {
+          doorHangerNotice: false,
+          emailDigitalService: false
+        }
+      }
     };
     setParties(prev => [...prev, newParty]);
     setActivePartyIndex(parties.length);
