@@ -384,11 +384,20 @@ export const getJobs: RequestHandler = async (req, res) => {
         status = 'completed';
       }
 
+      // Map priority from ServeManager to our system (rush/routine)
+      let priority = 'routine'; // Default to routine
+      if (job.priority) {
+        const priorityStr = job.priority.toString().toLowerCase();
+        if (priorityStr.includes('rush') || priorityStr.includes('urgent') || priorityStr.includes('expedite') || priorityStr.includes('high')) {
+          priority = 'rush';
+        }
+      }
+
       return {
         id: job.id.toString(),
         clientJobNumber: job.client_job_number || job.servemanager_job_number || job.id.toString(),
         status: status,
-        priority: job.priority || 'medium',
+        priority: priority,
         serviceType: job.job_type_id ? 'Service' : 'Service', // Could map job types later
         recipient: {
           name: job.recipient?.name || 'Unknown',
@@ -409,7 +418,12 @@ export const getJobs: RequestHandler = async (req, res) => {
         updatedAt: job.updated_at,
         dueDate: job.due_date,
         amount: parseFloat(job.invoice?.total || '0'),
-        isArchived: !!job.archived_at // Track if originally archived
+        isArchived: !!job.archived_at, // Track if originally archived
+        // Add court case information for the table
+        courtCase: job.court_case ? {
+          plaintiff: job.court_case.plaintiff,
+          defendant: job.court_case.defendant
+        } : null
       };
     });
 
