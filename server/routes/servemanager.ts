@@ -187,10 +187,14 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
       });
     }
 
-    // Only read the body if the response is ok
+    // Only read the body if the response is ok and it exists
     let data;
     try {
-      data = await response.json();
+      if (testResponse && testResponse.ok) {
+        data = await testResponse.json();
+      } else {
+        data = { status: 'ok' };
+      }
     } catch (jsonError) {
       // If the response is not JSON, that's still a successful connection
       data = { status: 'ok' };
