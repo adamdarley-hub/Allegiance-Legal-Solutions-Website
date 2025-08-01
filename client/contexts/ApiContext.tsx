@@ -68,15 +68,25 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
   // Check for stored API configuration on load
   useEffect(() => {
-    const storedApiKey = localStorage.getItem('servemanager_api_key');
-    const storedBaseUrl = localStorage.getItem('servemanager_base_url');
+    const initializeConnection = async () => {
+      try {
+        const storedApiKey = localStorage.getItem('servemanager_api_key');
+        const storedBaseUrl = localStorage.getItem('servemanager_base_url');
 
-    if (storedApiKey) {
-      connectApi(storedApiKey, storedBaseUrl || undefined);
-    } else {
-      // Check if API is configured on the server side
-      testConnection();
-    }
+        if (storedApiKey) {
+          await connectApi(storedApiKey, storedBaseUrl || undefined);
+        } else {
+          // Check if API is configured on the server side
+          await testConnection();
+        }
+      } catch (error) {
+        console.error('Error during initial connection setup:', error);
+        // Don't throw the error to prevent app crash
+        setConnectionError('Failed to initialize connection to ServeManager API');
+      }
+    };
+
+    initializeConnection();
   }, []);
 
   // Auto-refresh data when user or connection changes
