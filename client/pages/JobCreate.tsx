@@ -151,32 +151,93 @@ const JobCreate = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      // Validate required fields
+      if (!contactInfo.firstName || !contactInfo.lastName || !contactInfo.email || !contactInfo.phone) {
+        toast.error('Please fill in all required contact information');
+        setCurrentStep(2);
+        return;
+      }
+
+      if (!serviceDetails.partyToServe.name || !serviceDetails.partyToServe.address) {
+        toast.error('Please provide party to serve information');
+        setCurrentStep(1);
+        return;
+      }
+
+      // Check if client exists if not logged in
+      if (!user) {
+        const clientCheckResponse = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(contactInfo.email)}`);
+        const clientData = await clientCheckResponse.json();
+
+        if (clientData.success && clientData.companies && clientData.companies.length > 0) {
+          toast.error('An account with this email already exists. Please sign in to continue.');
+          navigate('/login');
+          return;
+        }
+      }
+
       // Create job data for ServeManager API
       const jobData = {
-        clientType: serviceDetails.clientType,
-        partyToServe: serviceDetails.partyToServe,
-        serviceSpeed: serviceDetails.serviceSpeed,
-        additionalServices: serviceDetails.additionalServices,
-        digitalServices: serviceDetails.digitalServices,
-        contactInfo,
-        pricing,
-        documents: serviceDetails.documents
+        client_company: {
+          name: contactInfo.company,
+          email: contactInfo.email,
+          phone: contactInfo.phone
+        },
+        client_contact: {
+          first_name: contactInfo.firstName,
+          last_name: contactInfo.lastName,
+          email: contactInfo.email,
+          phone: contactInfo.phone
+        },
+        recipient: {
+          name: serviceDetails.partyToServe.name,
+          address: serviceDetails.partyToServe.address
+        },
+        addresses: [{
+          address1: serviceDetails.partyToServe.address,
+          city: '', // Parse from address
+          state: '', // Parse from address
+          postal_code: '' // Parse from address
+        }],
+        job_type_id: 1, // Standard service
+        priority: serviceDetails.serviceSpeed === 'rush' ? 'rush' : 'routine',
+        special_instructions: serviceDetails.partyToServe.specialHandling,
+        physical_description: serviceDetails.partyToServe.physicalDescription,
+        due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
+        invoice: {
+          total: pricing.total.toString(),
+          line_items: [
+            { description: 'Process Service', amount: pricing.subtotal },
+            ...(pricing.rushDelivery > 0 ? [{ description: 'Rush Service', amount: pricing.rushDelivery }] : []),
+            ...(pricing.additionalServices > 0 ? [{ description: 'Additional Services', amount: pricing.additionalServices }] : [])
+          ]
+        },
+        // Additional service flags
+        skiptracing_authorized: serviceDetails.additionalServices.skiptracing,
+        mailing_required: serviceDetails.additionalServices.mailing,
+        witness_fee_required: serviceDetails.additionalServices.witnessFee,
+        efile_return: serviceDetails.additionalServices.eFileReturn
       };
 
-      console.log('Submitting job:', jobData);
-      
-      // TODO: Implement actual API call to create job
-      // const response = await fetch('/api/servemanager/jobs', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(jobData)
-      // });
+      console.log('Submitting job to ServeManager:', jobData);
 
-      toast.success('Job created successfully!');
+      const response = await fetch('/api/servemanager/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(jobData)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Failed to create job');
+      }
+
+      toast.success('Service request created successfully!');
       navigate(user?.role === 'admin' ? '/admin/jobs' : '/jobs');
     } catch (error) {
       console.error('Failed to create job:', error);
-      toast.error('Failed to create job. Please try again.');
+      toast.error(error instanceof Error ? error.message : 'Failed to create service request. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
