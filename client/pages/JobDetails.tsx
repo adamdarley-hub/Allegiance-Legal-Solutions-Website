@@ -40,13 +40,20 @@ const JobDetails = () => {
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
-    if (!originalUrl) return null;
+    console.log(`getProxyDownloadUrl called with: ${originalUrl}`);
+
+    if (!originalUrl) {
+      console.log(`No URL provided, returning null`);
+      return null;
+    }
 
     // Extract document ID from ServeManager URL
     // URL format: https://www.servemanager.com/api/documents/{id}/download
     const docMatch = originalUrl.match(/\/documents\/(\d+)\/download/);
     if (docMatch && docMatch[1]) {
-      return `/api/servemanager/documents/${docMatch[1]}/download`;
+      const proxyUrl = `/api/servemanager/documents/${docMatch[1]}/download`;
+      console.log(`Converting document URL: ${originalUrl} -> ${proxyUrl}`);
+      return proxyUrl;
     }
 
     // Extract invoice ID from ServeManager URL
@@ -58,6 +65,7 @@ const JobDetails = () => {
       return proxyUrl;
     }
 
+    console.log(`No match found for URL: ${originalUrl}, returning original`);
     return originalUrl; // Fallback to original URL if we can't parse it
   };
 
