@@ -125,7 +125,7 @@ const JobCreate = () => {
       },
       witnessFee: false,
       witnessOptions: {
-        amount: 100,
+        amount: 0,
         description: ''
       },
       eFileReturn: false
