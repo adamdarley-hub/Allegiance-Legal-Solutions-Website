@@ -298,7 +298,7 @@ export const getJobs: RequestHandler = async (req, res) => {
 
     // Build ServeManager specific query parameters
     const params = new URLSearchParams();
-    params.append('filter[archive_state]', 'active');
+    // Remove archive_state filter to get ALL jobs (active + archived)
     params.append('per_page', '100'); // ServeManager's maximum
     params.append('include', 'attempts'); // Include attempt data
 
