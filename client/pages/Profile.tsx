@@ -21,15 +21,22 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface AccountData {
+interface CompanyData {
   id: number;
-  company_name: string;
-  phone: string;
-  fax: string;
-  email: string;
+  name: string;
   website: string;
-  monthly_jobs_quota: number;
-  month_job_count: number;
+  company_type: string;
+  private_note?: string;
+  phone_numbers: Array<{
+    id: number;
+    label: string;
+    number: string;
+  }>;
+  email_addresses: Array<{
+    id: number;
+    label: string;
+    email: string;
+  }>;
   addresses: Array<{
     id: number;
     label: string;
@@ -41,16 +48,17 @@ interface AccountData {
     county?: string;
     primary: boolean;
   }>;
-}
-
-interface EmployeeData {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  license_number: string;
-  permission: string;
+  contacts: Array<{
+    id: number;
+    first_name: string;
+    last_name: string;
+    title?: string;
+    email: string;
+    phone: string;
+    license_number?: string;
+    license_expiration?: string;
+    primary: boolean;
+  }>;
 }
 
 const Profile = () => {
