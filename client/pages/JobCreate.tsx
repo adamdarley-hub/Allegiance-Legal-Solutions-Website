@@ -464,9 +464,18 @@ const JobCreate = () => {
 
                     {/* Document Upload */}
                     <div>
-                      <Label className="text-base font-medium">Please upload your service documents</Label>
-                      <div className="mt-2 border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
-                        <Upload className="h-8 w-8 mx-auto text-slate-400 mb-2" />
+                      <Label className="text-base font-medium">
+                        Please upload your service documents *
+                        <span className="text-red-500 ml-1">Required</span>
+                      </Label>
+                      <div className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+                        serviceDetails.documents.length === 0
+                          ? 'border-red-300 bg-red-50'
+                          : 'border-green-300 bg-green-50'
+                      }`}>
+                        <Upload className={`h-8 w-8 mx-auto mb-2 ${
+                          serviceDetails.documents.length === 0 ? 'text-red-400' : 'text-green-400'
+                        }`} />
                         <input
                           type="file"
                           multiple
@@ -479,13 +488,54 @@ const JobCreate = () => {
                           <span className="text-blue-600 underline">Choose files</span> or drag & drop
                         </Label>
                         <p className="text-sm text-slate-500 mt-1">PDF, DOC, DOCX, JPG, PNG up to 10MB each</p>
+                        {serviceDetails.documents.length === 0 && (
+                          <p className="text-sm text-red-600 mt-2">At least one document is required to proceed</p>
+                        )}
                       </div>
+
+                      {isAnalyzingDocuments && (
+                        <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                          <div className="flex items-center">
+                            <RefreshCw className="h-4 w-4 animate-spin mr-2 text-blue-600" />
+                            <span className="text-sm text-blue-800">Analyzing document with AI...</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {serviceDetails.documentAnalysis?.processingComplete && (
+                        <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                          <h4 className="font-medium text-green-800 mb-2">✓ Document Analysis Complete</h4>
+                          <div className="text-sm text-green-700 space-y-1">
+                            <p><strong>Case:</strong> {serviceDetails.documentAnalysis.caseInfo.caseNumber}</p>
+                            <p><strong>Court:</strong> {serviceDetails.documentAnalysis.caseInfo.court}</p>
+                            <p><strong>Party extracted:</strong> {serviceDetails.documentAnalysis.extractedData.partyName}</p>
+                          </div>
+                        </div>
+                      )}
+
                       {serviceDetails.documents.length > 0 && (
                         <div className="mt-4 space-y-2">
                           {serviceDetails.documents.map((file, index) => (
-                            <div key={index} className="flex items-center p-2 bg-slate-100 rounded">
-                              <FileText className="h-4 w-4 mr-2" />
-                              <span className="text-sm">{file.name}</span>
+                            <div key={index} className="flex items-center justify-between p-3 bg-slate-100 rounded border">
+                              <div className="flex items-center">
+                                <FileText className="h-4 w-4 mr-2 text-blue-600" />
+                                <span className="text-sm font-medium">{file.name}</span>
+                                <span className="text-xs text-slate-500 ml-2">
+                                  ({(file.size / 1024 / 1024).toFixed(1)} MB)
+                                </span>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setServiceDetails(prev => ({
+                                    ...prev,
+                                    documents: prev.documents.filter((_, i) => i !== index)
+                                  }));
+                                }}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
                             </div>
                           ))}
                         </div>
