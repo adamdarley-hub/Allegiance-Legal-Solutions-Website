@@ -187,6 +187,10 @@ export const confirmPaymentIntent: RequestHandler = async (req, res) => {
 // Create setup intent for saving payment methods
 export const createSetupIntent: RequestHandler = async (req, res) => {
   try {
+    if (!stripe) {
+      return res.status(500).json({ error: 'Stripe not configured. Please set STRIPE_SECRET_KEY environment variable.' });
+    }
+
     const { customer_id } = req.body;
 
     if (!customer_id) {
