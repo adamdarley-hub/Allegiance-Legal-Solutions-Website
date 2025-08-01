@@ -204,12 +204,30 @@ const JobCreate = () => {
     total: 95.00
   });
 
-  // ZIP code pricing zones (should match AdminPricing configuration)
+  // Hierarchical ZIP code pricing zones (should match AdminPricing configuration)
   const pricingZones = [
+    // State-level zones
     {
-      id: '1',
-      name: 'Urban Metro',
-      zipCodes: ['90210', '90028', '90069', '94102', '94114', '78701', '78704', '10001', '10019', '60601'],
+      id: 'ca-state',
+      name: 'California (Statewide)',
+      parentZoneId: undefined,
+      stateCode: 'CA',
+      zipCodes: [] as string[],
+      zipRanges: ['90000-96199'],
+      baseFee: 110.00,
+      rushFee: 60.00,
+      skiptraceFee: 30.00,
+      mailingFee: 18.00,
+      witnessFee: 120.00,
+      efileFee: 12.00
+    },
+    {
+      id: 'tx-state',
+      name: 'Texas (Statewide)',
+      parentZoneId: undefined,
+      stateCode: 'TX',
+      zipCodes: [] as string[],
+      zipRanges: ['73301-88595'],
       baseFee: 95.00,
       rushFee: 50.00,
       skiptraceFee: 25.00,
@@ -217,41 +235,112 @@ const JobCreate = () => {
       witnessFee: 100.00,
       efileFee: 10.00
     },
+    // Regional zones within California (higher priority than state)
     {
-      id: '2',
-      name: 'Rural Areas',
-      zipCodes: ['78758', '78738', '78620', '78645', '93514', '96150', '99301'],
+      id: 'ca-la-metro',
+      name: 'Los Angeles Metro',
+      parentZoneId: 'ca-state',
+      stateCode: 'CA',
+      zipCodes: ['90210', '90028', '90069', '90024', '90212'],
       baseFee: 125.00,
-      rushFee: 75.00,
+      rushFee: 70.00,
       skiptraceFee: 35.00,
       mailingFee: 20.00,
-      witnessFee: 150.00,
+      witnessFee: 130.00,
       efileFee: 15.00
+    },
+    {
+      id: 'ca-sf-bay',
+      name: 'San Francisco Bay Area',
+      parentZoneId: 'ca-state',
+      stateCode: 'CA',
+      zipCodes: ['94102', '94114', '94133', '94105', '95112'],
+      baseFee: 130.00,
+      rushFee: 75.00,
+      skiptraceFee: 40.00,
+      mailingFee: 22.00,
+      witnessFee: 140.00,
+      efileFee: 18.00
+    },
+    // Regional zones within Texas
+    {
+      id: 'tx-austin',
+      name: 'Austin Metro',
+      parentZoneId: 'tx-state',
+      stateCode: 'TX',
+      zipCodes: ['78701', '78704', '78705', '78717'],
+      baseFee: 105.00,
+      rushFee: 55.00,
+      skiptraceFee: 28.00,
+      mailingFee: 17.00,
+      witnessFee: 110.00,
+      efileFee: 12.00
+    },
+    {
+      id: 'tx-rural',
+      name: 'Texas Rural Areas',
+      parentZoneId: 'tx-state',
+      stateCode: 'TX',
+      zipCodes: ['78758', '78738', '78620', '78645'],
+      baseFee: 140.00,
+      rushFee: 80.00,
+      skiptraceFee: 40.00,
+      mailingFee: 25.00,
+      witnessFee: 160.00,
+      efileFee: 20.00
     }
   ];
 
   // Default pricing for ZIP codes not in any zone
   const defaultPricing = {
-    baseFee: 95.00,
-    rushFee: 50.00,
-    skiptraceFee: 25.00,
-    mailingFee: 15.00,
-    witnessFee: 100.00,
-    efileFee: 10.00
+    baseFee: 85.00,
+    rushFee: 45.00,
+    skiptraceFee: 20.00,
+    mailingFee: 12.00,
+    witnessFee: 90.00,
+    efileFee: 8.00
   };
 
-  // Extract ZIP code from address
-  const extractZipCode = (address: string): string | null => {
+  // Extract ZIP code and state from address
+  const extractAddressInfo = (address: string): { zipCode: string | null; state: string | null } => {
     const zipMatch = address.match(/\b\d{5}(-\d{4})?\b/);
-    return zipMatch ? zipMatch[0].split('-')[0] : null;
+    const stateMatch = address.match(/,\s*([A-Z]{2})\s*\d{5}/);
+
+    return {
+      zipCode: zipMatch ? zipMatch[0].split('-')[0] : null,
+      state: stateMatch ? stateMatch[1] : null
+    };
   };
 
-  // Get pricing for a ZIP code
-  const getPricingForZipCode = (zipCode: string | null) => {
+  // Check if ZIP code is in range
+  const isZipInRange = (zipCode: string, ranges: string[]): boolean => {
+    const zip = parseInt(zipCode);
+    return ranges.some(range => {
+      const [start, end] = range.split('-').map(Number);
+      return zip >= start && zip <= end;
+    });
+  };
+
+  // Get pricing for a ZIP code with hierarchical lookup
+  const getPricingForZipCode = (zipCode: string | null, state: string | null) => {
     if (!zipCode) return defaultPricing;
 
-    const zone = pricingZones.find(zone => zone.zipCodes.includes(zipCode));
-    return zone || defaultPricing;
+    // First, look for specific ZIP code matches (most specific)
+    const specificZone = pricingZones.find(zone =>
+      zone.zipCodes.includes(zipCode)
+    );
+    if (specificZone) return specificZone;
+
+    // Then, look for state-level zones with ZIP ranges
+    const stateZone = pricingZones.find(zone =>
+      zone.stateCode === state &&
+      zone.zipRanges &&
+      isZipInRange(zipCode, zone.zipRanges)
+    );
+    if (stateZone) return stateZone;
+
+    // Default fallback
+    return defaultPricing;
   };
 
   // Calculate pricing based on selections for all parties
