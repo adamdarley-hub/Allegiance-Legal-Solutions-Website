@@ -147,13 +147,21 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   };
 
   const refreshJobs = async (): Promise<void> => {
-    if (!api) return;
-    
     setLoadingJobs(true);
     try {
-      const params = user?.role === 'client' ? { clientId: user.id } : undefined;
-      const response = await api.getJobs(params);
-      setJobs(response.jobs);
+      const params = new URLSearchParams();
+      if (user?.role === 'client') {
+        params.append('clientId', user.id);
+      }
+
+      const response = await fetch(`/api/servemanager/jobs?${params.toString()}`);
+      const data = await response.json();
+
+      if (response.ok && data.jobs) {
+        setJobs(data.jobs);
+      } else {
+        throw new Error(data.error || 'Failed to fetch jobs');
+      }
     } catch (error) {
       console.error('Failed to refresh jobs:', error);
       // Fall back to mock data if API fails
