@@ -215,8 +215,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     } catch (error) {
       console.error('Failed to refresh jobs:', error);
-      // Fall back to mock data if API fails
-      setJobs(getMockJobs());
+      // Don't fallback to mock data - show the error
+      setJobs([]);
+      toast.error('Failed to load jobs. Please check your ServeManager API configuration.');
     } finally {
       setLoadingJobs(false);
     }
