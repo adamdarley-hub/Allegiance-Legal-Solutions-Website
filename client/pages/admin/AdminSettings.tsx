@@ -328,24 +328,54 @@ const AdminSettings = () => {
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                   <div className="flex items-center space-x-3">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
+                    {connectionStatus.stripe === 'connected' ? (
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    ) : (
+                      <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                    )}
                     <div>
                       <p className="font-medium">Stripe API</p>
-                      <p className="text-sm text-slate-600">Connected and operational</p>
+                      <p className="text-sm text-slate-600">
+                        {connectionStatus.stripe === 'connected'
+                          ? 'Connected and operational'
+                          : 'Configuration required'}
+                      </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="bg-green-50 text-green-700">Connected</Badge>
+                  <Badge
+                    variant="outline"
+                    className={connectionStatus.stripe === 'connected'
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-yellow-50 text-yellow-700'}
+                  >
+                    {connectionStatus.stripe === 'connected' ? 'Connected' : 'Pending'}
+                  </Badge>
                 </div>
-                
+
                 <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                   <div className="flex items-center space-x-3">
-                    <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                    {connectionStatus.serveManager === 'connected' ? (
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    ) : (
+                      <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                    )}
                     <div>
                       <p className="font-medium">ServeManager API</p>
-                      <p className="text-sm text-slate-600">Configuration required</p>
+                      <p className="text-sm text-slate-600">
+                        {connectionStatus.serveManager === 'connected'
+                          ? 'Connected and operational'
+                          : 'Configuration required'}
+                      </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="bg-yellow-50 text-yellow-700">Pending</Badge>
+                  <Badge
+                    variant="outline"
+                    className={connectionStatus.serveManager === 'connected'
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-yellow-50 text-yellow-700'}
+                  >
+                    {connectionStatus.serveManager === 'connected' ? 'Connected' : 'Pending'}
+                  </Badge>
                 </div>
               </div>
             </CardContent>
