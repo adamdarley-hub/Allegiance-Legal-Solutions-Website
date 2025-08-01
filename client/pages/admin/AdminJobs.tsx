@@ -137,6 +137,10 @@ const AdminJobs = () => {
           <p className="text-slate-600">Manage all service jobs across all clients</p>
         </div>
         <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
           <Button variant="outline">
             <Download className="h-4 w-4 mr-2" />
             Export
