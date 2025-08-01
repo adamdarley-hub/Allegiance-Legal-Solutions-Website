@@ -281,8 +281,13 @@ export const getApiConfig: RequestHandler = async (req, res) => {
 // Get jobs from ServeManager with proper pagination
 export const getJobs: RequestHandler = async (req, res) => {
   try {
+    console.log('getJobs called, checking API key...');
+    console.log('API key exists:', !!apiConfig.serveManagerApiKey);
+    console.log('Base URL:', apiConfig.serveManagerBaseUrl);
+
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
+      console.log('No API key configured, returning error');
       return res.status(400).json({
         success: false,
         error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
