@@ -217,14 +217,11 @@ export const getApiConfig: RequestHandler = async (req, res) => {
 // Get jobs from ServeManager with proper pagination
 export const getJobs: RequestHandler = async (req, res) => {
   try {
-    // If no API key is configured, return mock data
+    // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
-      return res.json({
-        success: true,
-        jobs: getMockJobs(),
-        total: 3,
-        page: 1,
-        mode: 'mock'
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
       });
     }
 
