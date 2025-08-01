@@ -308,15 +308,9 @@ export const getJobs: RequestHandler = async (req, res) => {
 
   } catch (error) {
     console.error('Failed to fetch jobs from ServeManager:', error);
-    // Fallback to mock data if API fails
-    res.json({
-      success: true,
-      jobs: getMockJobs(),
-      total: 3,
-      page: 1,
-      mode: 'fallback',
-      note: 'Using mock data due to API error',
-      error: error instanceof Error ? error.message : 'Unknown error'
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch jobs from ServeManager API'
     });
   }
 };
