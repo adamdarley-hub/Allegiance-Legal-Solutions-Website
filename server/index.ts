@@ -15,7 +15,9 @@ import {
   createJob,
   updateJob,
   getAnalytics,
-  downloadDocument
+  downloadDocument,
+  getAccount,
+  getEmployees
 } from "./routes/servemanager";
 import {
   getCustomer,
