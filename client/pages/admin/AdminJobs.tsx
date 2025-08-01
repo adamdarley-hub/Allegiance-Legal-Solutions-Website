@@ -41,22 +41,54 @@ const priorityOptions = ['All', 'high', 'medium', 'low'];
 const serviceTypeOptions = ['All', 'Summons & Complaint', 'Subpoena', 'Service', 'Notice'];
 
 const AdminJobs = () => {
+  const { jobs, loadingJobs, refreshJobs, servers } = useApi();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
-  const [serverFilter, setServerFilter] = useState('All');
+  const [serviceTypeFilter, setServiceTypeFilter] = useState('All');
+
+  // Filter and search jobs
+  const filteredJobs = useMemo(() => {
+    return jobs.filter(job => {
+      const matchesSearch = !searchTerm ||
+        job.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.clientJobNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.recipient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.client.name.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesStatus = statusFilter === 'All' || job.status === statusFilter;
+      const matchesPriority = priorityFilter === 'All' || job.priority === priorityFilter;
+      const matchesServiceType = serviceTypeFilter === 'All' || job.serviceType === serviceTypeFilter;
+
+      return matchesSearch && matchesStatus && matchesPriority && matchesServiceType;
+    });
+  }, [jobs, searchTerm, statusFilter, priorityFilter, serviceTypeFilter]);
+
+  // Calculate stats from real data
+  const stats = useMemo(() => {
+    const total = jobs.length;
+    const inProgress = jobs.filter(job => job.status === 'in_progress' || job.status === 'assigned').length;
+    const completed = jobs.filter(job => job.status === 'served' || job.status === 'completed').length;
+    const overdue = jobs.filter(job =>
+      job.dueDate &&
+      new Date(job.dueDate) < new Date() &&
+      !['served', 'completed'].includes(job.status)
+    ).length;
+
+    return { total, inProgress, completed, overdue };
+  }, [jobs]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Served':
+      case 'served':
+      case 'completed':
         return 'bg-green-100 text-green-800';
-      case 'In Progress':
+      case 'in_progress':
+      case 'assigned':
         return 'bg-blue-100 text-blue-800';
-      case 'Not Served':
+      case 'not_served':
         return 'bg-red-100 text-red-800';
-      case 'Assigned':
-        return 'bg-purple-100 text-purple-800';
-      case 'Unassigned':
+      case 'pending':
         return 'bg-yellow-100 text-yellow-800';
       default:
         return 'bg-gray-100 text-gray-800';
@@ -65,14 +97,34 @@ const AdminJobs = () => {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'High':
+      case 'high':
         return 'bg-red-100 text-red-800';
-      case 'Medium':
+      case 'medium':
         return 'bg-yellow-100 text-yellow-800';
-      case 'Low':
+      case 'low':
         return 'bg-green-100 text-green-800';
       default:
         return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatStatus = (status: string) => {
+    return status.split('_').map(word =>
+      word.charAt(0).toUpperCase() + word.slice(1)
+    ).join(' ');
+  };
+
+  const formatPriority = (priority: string) => {
+    return priority.charAt(0).toUpperCase() + priority.slice(1);
+  };
+
+  const handleRefresh = async () => {
+    toast.loading('Refreshing jobs...');
+    try {
+      await refreshJobs();
+      toast.success('Jobs refreshed successfully');
+    } catch (error) {
+      toast.error('Failed to refresh jobs');
     }
   };
 
