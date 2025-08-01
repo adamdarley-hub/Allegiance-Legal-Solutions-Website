@@ -72,15 +72,24 @@ const AdminJobs = () => {
   // Calculate stats from real data
   const stats = useMemo(() => {
     const total = jobs.length;
-    const inProgress = jobs.filter(job => job.status === 'in_progress' || job.status === 'assigned').length;
-    const completed = jobs.filter(job => job.status === 'served' || job.status === 'completed').length;
-    const overdue = jobs.filter(job =>
+    const activeJobs = jobs.filter(job => !(job.status === 'completed' || job.isArchived));
+    const completedJobs = jobs.filter(job => job.status === 'completed' || job.isArchived);
+
+    const inProgress = activeJobs.filter(job => job.status === 'in_progress' || job.status === 'assigned').length;
+    const completed = completedJobs.length;
+    const overdue = activeJobs.filter(job =>
       job.dueDate &&
       new Date(job.dueDate) < new Date() &&
       !['served', 'completed'].includes(job.status)
     ).length;
 
-    return { total, inProgress, completed, overdue };
+    return {
+      total,
+      active: activeJobs.length,
+      inProgress,
+      completed,
+      overdue
+    };
   }, [jobs]);
 
   const getStatusColor = (status: string) => {
