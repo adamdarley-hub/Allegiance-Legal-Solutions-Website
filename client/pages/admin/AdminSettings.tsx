@@ -90,7 +90,7 @@ const AdminSettings = () => {
 
   // Test API connections
   const testStripeConnection = async () => {
-    if (!stripeSecretKey || stripeSecretKey === '••••••••••••••••') {
+    if (!stripeSecretKey || stripeSecretKey === '•••••••••••���••••') {
       toast.error('Please enter Stripe Secret Key first');
       return;
     }
@@ -137,15 +137,21 @@ const AdminSettings = () => {
     // Ensure demoMode is a boolean to prevent circular reference errors
     const isDemoMode = Boolean(demoMode);
 
-    if (!isDemoMode && (!serveManagerApiKey || serveManagerApiKey === '••••••••••••••••')) {
-      toast.error('Please enter ServeManager API Key first');
-      return;
-    }
+    // For non-demo mode, check if we have an API key or if one is saved
+    if (!isDemoMode) {
+      const hasApiKey = serveManagerApiKey && serveManagerApiKey !== '';
+      const hasSavedKey = connectionStatus.serveManager === 'connected' || serveManagerApiKey === '••••••••••••••••';
 
-    // Basic API key format validation
-    if (!isDemoMode && serveManagerApiKey && serveManagerApiKey.length < 10) {
-      toast.error('API key appears to be too short. Please check your ServeManager API key.');
-      return;
+      if (!hasApiKey && !hasSavedKey) {
+        toast.error('Please enter ServeManager API Key first');
+        return;
+      }
+
+      // Basic API key format validation (only for new keys, not saved ones)
+      if (hasApiKey && serveManagerApiKey !== '••••••••••••••••' && serveManagerApiKey.length < 10) {
+        toast.error('API key appears to be too short. Please check your ServeManager API key.');
+        return;
+      }
     }
 
     const loadingToastId = toast.loading(isDemoMode ? 'Testing demo mode...' : 'Testing ServeManager API connection...');
