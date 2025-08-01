@@ -705,21 +705,24 @@ const JobCreate = () => {
                             <MapPin className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
 
                             {showSuggestions && addressSuggestions.length > 0 && (
-                              <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                              <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-auto">
                                 {addressSuggestions.map((suggestion, index) => (
                                   <button
                                     key={index}
                                     type="button"
-                                    className="w-full px-4 py-2 text-left text-sm hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
+                                    className="w-full px-4 py-3 text-left text-sm hover:bg-blue-50 focus:bg-blue-50 focus:outline-none border-b border-slate-100 last:border-b-0 transition-colors"
                                     onClick={() => {
                                       updateParty(activePartyIndex, 'address', suggestion);
                                       setShowSuggestions(false);
                                       setAddressSuggestions([]);
                                     }}
                                   >
-                                    <div className="flex items-center">
-                                      <MapPin className="h-3 w-3 mr-2 text-slate-400" />
-                                      {suggestion}
+                                    <div className="flex items-start">
+                                      <MapPin className="h-4 w-4 mr-3 text-slate-400 mt-0.5 flex-shrink-0" />
+                                      <div>
+                                        <div className="font-medium text-slate-900">{suggestion}</div>
+                                        <div className="text-xs text-slate-500 mt-0.5">Click to select this address</div>
+                                      </div>
                                     </div>
                                   </button>
                                 ))}
