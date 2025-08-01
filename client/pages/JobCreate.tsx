@@ -748,21 +748,30 @@ const JobCreate = () => {
                         </div>
                       </div>
 
-                      <div className="flex justify-between mt-4 pt-4 border-t">
+                      <div className="flex justify-between items-center mt-4 pt-4 border-t">
                         <Button
                           type="button"
                           variant="outline"
-                          onClick={addParty}
+                          onClick={() => {
+                            console.log('Adding new party, current parties:', parties);
+                            addParty();
+                          }}
+                          className="bg-blue-50 hover:bg-blue-100 border-blue-200"
                         >
                           <Plus className="h-4 w-4 mr-2" />
                           Add Another Party
                         </Button>
+
+                        <div className="text-sm text-slate-600">
+                          Party {activePartyIndex + 1} of {parties.length}
+                        </div>
+
                         {parties.length > 1 && (
                           <Button
                             type="button"
                             variant="outline"
                             onClick={() => removeParty(activePartyIndex)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 hover:text-red-700 border-red-200"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Remove Party
