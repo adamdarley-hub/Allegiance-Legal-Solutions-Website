@@ -283,11 +283,11 @@ const AdminSettings = () => {
               </div>
               
               <div className="flex items-center space-x-2 pt-2">
-                <Button onClick={testStripeConnection} variant="outline" size="sm">
+                <Button onClick={() => testStripeConnection()} variant="outline" size="sm">
                   <TestTube className="h-4 w-4 mr-2" />
                   Test Connection
                 </Button>
-                <Button onClick={saveApiKeys} size="sm">
+                <Button onClick={() => saveApiKeys()} size="sm">
                   <Save className="h-4 w-4 mr-2" />
                   Save Stripe Keys
                 </Button>
