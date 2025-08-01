@@ -820,10 +820,28 @@ const JobCreate = () => {
             const errorResult = await response.json();
             errorMessage = errorResult.error || errorMessage;
             errorDetails = JSON.stringify(errorResult, null, 2);
+
+            // Provide specific guidance for common API configuration issues
+            if (response.status === 400 && errorResult.error?.includes('API key not configured')) {
+              errorMessage = 'ServeManager API key not configured. Please go to Admin → Settings to configure your API key before creating jobs.';
+            } else if (response.status === 401 && errorResult.error?.includes('Authentication failed')) {
+              errorMessage = 'ServeManager API key is invalid. Please verify your API key in Admin → Settings.';
+            } else if (response.status === 400 && errorResult.error?.includes('Missing required fields')) {
+              errorMessage = 'Required information is missing. Please ensure all party names and addresses are complete.';
+            }
           } catch {
             // If we can't parse error response, use status text
             errorMessage = `${errorMessage}: ${response.status} ${response.statusText}`;
             errorDetails = await response.text().catch(() => 'No response body');
+
+            // Provide guidance for common HTTP status codes even without JSON response
+            if (response.status === 400) {
+              errorMessage = 'Invalid request. Please check that all required fields are completed and try again.';
+            } else if (response.status === 401) {
+              errorMessage = 'Authentication failed. Please verify your ServeManager API key in Admin → Settings.';
+            } else if (response.status === 404) {
+              errorMessage = 'ServeManager API endpoint not found. Please check your API configuration in Admin → Settings.';
+            }
           }
           console.error('Job creation failed with details:', {
             status: response.status,
