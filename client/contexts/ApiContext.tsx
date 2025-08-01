@@ -414,9 +414,17 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     } catch (error) {
       console.error('Failed to refresh invoices:', error);
-      // Don't fallback to mock data - show the error
       setInvoices([]);
-      toast.error('Failed to load invoices. Please check your ServeManager API configuration.');
+
+      // Show appropriate error message only if not already handled
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load invoices';
+      if (errorMessage.includes('API key not configured')) {
+        setIsConnected(false);
+        setConnectionError(errorMessage);
+        // Don't show toast error if it's just API config issue - UI will show the alert
+      } else {
+        toast.error('Failed to load invoices. Please check your ServeManager API configuration.');
+      }
     } finally {
       setLoadingInvoices(false);
     }
