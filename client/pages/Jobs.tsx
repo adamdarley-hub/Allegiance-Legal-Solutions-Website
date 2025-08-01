@@ -27,77 +27,8 @@ import {
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
 
-// Mock jobs data - in real app this would come from ServeManager API
-const mockJobs = [
-  {
-    id: 'SRV-2024-001',
-    clientJobNumber: 'LAW-456',
-    status: 'In Progress',
-    priority: 'High',
-    recipient: 'John Doe',
-    address: '123 Main St, Anytown, ST 12345',
-    server: 'Mike Johnson',
-    dueDate: '2024-01-15',
-    createdDate: '2024-01-05',
-    serviceType: 'Summons & Complaint',
-    attempts: 2,
-  },
-  {
-    id: 'SRV-2024-002',
-    clientJobNumber: 'LAW-457',
-    status: 'Served',
-    priority: 'Medium',
-    recipient: 'Jane Smith',
-    address: '456 Oak Ave, Somewhere, ST 67890',
-    server: 'Sarah Davis',
-    dueDate: '2024-01-10',
-    createdDate: '2024-01-02',
-    serviceType: 'Subpoena',
-    attempts: 1,
-  },
-  {
-    id: 'SRV-2024-003',
-    clientJobNumber: 'LAW-458',
-    status: 'In Progress',
-    priority: 'Low',
-    recipient: 'Bob Johnson',
-    address: '789 Pine Rd, Elsewhere, ST 13579',
-    server: 'Tom Wilson',
-    dueDate: '2024-01-20',
-    createdDate: '2024-01-08',
-    serviceType: 'Notice to Quit',
-    attempts: 0,
-  },
-  {
-    id: 'SRV-2024-004',
-    clientJobNumber: 'LAW-459',
-    status: 'Not Served',
-    priority: 'High',
-    recipient: 'Alice Brown',
-    address: '321 Elm St, Nowhere, ST 24680',
-    server: 'Lisa Chen',
-    dueDate: '2024-01-12',
-    createdDate: '2024-01-01',
-    serviceType: 'Summons & Complaint',
-    attempts: 3,
-  },
-  {
-    id: 'SRV-2024-005',
-    clientJobNumber: 'LAW-460',
-    status: 'Archived',
-    priority: 'Medium',
-    recipient: 'Charlie Wilson',
-    address: '654 Maple Dr, Somewhere, ST 97531',
-    server: 'Mike Johnson',
-    dueDate: '2024-01-08',
-    createdDate: '2023-12-28',
-    serviceType: 'Eviction Notice',
-    attempts: 1,
-  },
-];
-
-const statusOptions = ['All', 'In Progress', 'Served', 'Not Served', 'Archived'];
-const priorityOptions = ['All', 'High', 'Medium', 'Low'];
+const statusOptions = ['all', 'pending', 'in_progress', 'assigned', 'served', 'completed', 'not_served'];
+const priorityOptions = ['all', 'high', 'medium', 'low'];
 
 const getStatusColor = (status: string) => {
   switch (status) {
