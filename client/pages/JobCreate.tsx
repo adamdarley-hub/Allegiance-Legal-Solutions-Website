@@ -953,16 +953,13 @@ const JobCreate = () => {
           "due_date": dueDate,
           "service_instructions": party.specialHandling?.trim() || "Standard service during business hours",
           "rush": party.serviceOptions.speed === 'rush',
-          "job_type_id": 1, // Default job type ID for standard service
           "recipient_attributes": {
             "name": party.name.trim(),
             "description": party.physicalDescription?.trim() || "No physical description provided"
           },
           "addresses_attributes": [
             {
-              "label": "Service Address",
               "address1": streetAddress.trim(),
-              "address2": "",
               "city": cityPart.trim(),
               "state": state.trim(),
               "postal_code": zipCode.trim(),
