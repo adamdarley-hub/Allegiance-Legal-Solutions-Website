@@ -440,6 +440,18 @@ export const getJobs: RequestHandler = async (req, res) => {
         console.log(`Job ${index}: client_contact.email = ${job.client_contact?.email}, client_company.name = ${job.client_company?.name}`);
       });
 
+      // Debug: Show all unique client emails to help with matching
+      const uniqueEmails = new Set();
+      const uniqueCompanies = new Set();
+      allJobs.forEach(job => {
+        if (job.client_contact?.email) uniqueEmails.add(job.client_contact.email);
+        if (job.client_company?.email) uniqueEmails.add(job.client_company.email);
+        if (job.client_company?.name) uniqueCompanies.add(job.client_company.name);
+      });
+      console.log(`Unique client emails in system: ${Array.from(uniqueEmails).join(', ')}`);
+      console.log(`Unique client companies in system: ${Array.from(uniqueCompanies).slice(0, 10).join(', ')}...`);
+      console.log(`Looking for client email: ${clientEmail}`);
+
       // Filter jobs by matching client contact email
       filteredJobs = transformedJobs.filter(job => {
         // Check if job has client contact information
