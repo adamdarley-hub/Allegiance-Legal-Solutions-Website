@@ -33,6 +33,7 @@ export function createServer() {
   app.get("/api/demo", handleDemo);
 
   // ServeManager API routes
+  app.post("/api/servemanager/validate-key", validateApiKey);
   app.post("/api/servemanager/test-connection", testServeManagerConnection);
   app.post("/api/servemanager/config", saveApiConfig);
   app.get("/api/servemanager/config", getApiConfig);
