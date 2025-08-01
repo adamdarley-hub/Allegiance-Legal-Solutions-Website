@@ -895,17 +895,67 @@ export const getInvoices: RequestHandler = async (req, res) => {
 // Create new job
 export const createJob: RequestHandler = async (req, res) => {
   try {
+    console.log('createJob called with data:', JSON.stringify(req.body, null, 2));
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      console.log('No API key configured for job creation');
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
     const jobData = req.body;
+
+    // Validate required fields for ServeManager
+    if (!jobData.recipient?.name || !jobData.addresses?.[0]?.address1) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: recipient.name and address are required'
+      });
+    }
+
+    console.log(`Creating job for recipient: ${jobData.recipient.name}`);
+    console.log(`API Key exists: ${!!apiConfig.serveManagerApiKey}`);
+    console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
+
     const data = await serveManagerRequest('/jobs', {
       method: 'POST',
       body: JSON.stringify(jobData),
     });
-    res.json(data);
+
+    console.log('Job created successfully, response:', data);
+
+    res.json({
+      success: true,
+      job: data,
+      message: 'Job created successfully'
+    });
+
   } catch (error) {
-    console.error('Failed to create job:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to create job' 
+    console.error('Failed to create job - detailed error:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack',
+      jobData: req.body
+    });
+
+    let errorMessage = 'Failed to create job';
+    if (error instanceof Error) {
+      if (error.message.includes('API key not configured')) {
+        errorMessage = 'ServeManager API key not configured. Please configure your API key in Admin Settings.';
+      } else if (error.message.includes('400')) {
+        errorMessage = 'Invalid job data provided. Please check all required fields.';
+      } else if (error.message.includes('401')) {
+        errorMessage = 'Authentication failed. Please verify your ServeManager API key.';
+      } else {
+        errorMessage = error.message;
+      }
+    }
+
+    res.status(500).json({
+      success: false,
+      error: errorMessage
     });
   }
 };
