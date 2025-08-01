@@ -198,8 +198,9 @@ const AdminJobs = () => {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Total Jobs</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
+                <p className="text-sm text-slate-600">Active Jobs</p>
+                <p className="text-2xl font-bold">{stats.active}</p>
+                <p className="text-xs text-slate-500">of {stats.total} total</p>
               </div>
               <Clock className="h-8 w-8 text-slate-400" />
             </div>
