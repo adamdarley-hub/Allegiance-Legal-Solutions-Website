@@ -118,10 +118,13 @@ const Profile = () => {
 
   if (!user) return null;
 
-  const primaryAddress = accountData?.addresses?.find(addr => addr.primary) || accountData?.addresses?.[0];
-  const displayName = employeeData ? `${employeeData.first_name} ${employeeData.last_name}` : user.name;
+  const primaryAddress = companyData?.addresses?.find(addr => addr.primary) || companyData?.addresses?.[0];
+  const primaryPhone = companyData?.phone_numbers?.find(phone => phone.label === 'Office') || companyData?.phone_numbers?.[0];
+  const primaryEmail = companyData?.email_addresses?.find(email => email.label === 'Work') || companyData?.email_addresses?.[0];
+
+  const displayName = currentContact ? `${currentContact.first_name} ${currentContact.last_name}` : user.name;
   const displayEmail = user.email; // Always use the logged-in user's email
-  const displayPhone = employeeData?.phone || ''; // Only use employee phone if found, don't fall back to account
+  const displayPhone = currentContact?.phone || primaryPhone?.number || '';
 
   if (loading) {
     return (
