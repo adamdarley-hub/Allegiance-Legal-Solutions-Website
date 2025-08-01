@@ -195,8 +195,12 @@ const AdminSettings = () => {
   };
 
   const saveApiKeys = async () => {
+    // Don't save placeholder values
+    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? '' : serveManagerApiKey;
+    const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? '' : stripeSecretKey;
+
     try {
-      toast.loading('Saving API keys...');
+      const loadingToastId = toast.loading('Saving API keys...');
 
       const response = await fetch('/api/servemanager/config', {
         method: 'POST',
@@ -204,19 +208,21 @@ const AdminSettings = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          serveManagerApiKey,
+          serveManagerApiKey: actualServeManagerKey,
           serveManagerBaseUrl: 'https://www.servemanager.com/api',
-          stripeSecretKey,
+          stripeSecretKey: actualStripeSecretKey,
           stripePublishableKey,
         }),
       });
 
       const data = await response.json();
 
+      toast.dismiss(loadingToastId);
+
       if (data.success) {
         toast.success('API keys saved successfully');
-        // Refresh API status after saving
-        checkApiStatus();
+        // Refresh configuration to show updated status
+        loadSavedConfiguration();
       } else {
         throw new Error(data.error || 'Failed to save API keys');
       }
