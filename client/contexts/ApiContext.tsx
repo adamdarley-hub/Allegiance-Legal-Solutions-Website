@@ -161,14 +161,38 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   };
 
   const testConnection = async (): Promise<boolean> => {
-    if (!api) return false;
-    
     try {
-      await api.healthCheck();
-      setConnectionError(null);
-      return true;
+      const response = await fetch('/api/servemanager/config');
+      const configData = await response.json();
+
+      if (!configData.success || !configData.config.hasServeManagerKey) {
+        setConnectionError('ServeManager API key not configured');
+        return false;
+      }
+
+      const testResponse = await fetch('/api/servemanager/test-connection', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          apiKey: 'configured', // Backend will use stored key
+          baseUrl: configData.config.serveManagerBaseUrl
+        }),
+      });
+
+      const data = await testResponse.json();
+
+      if (data.success) {
+        setConnectionError(null);
+        setIsConnected(true);
+        return true;
+      } else {
+        throw new Error(data.error || 'Connection test failed');
+      }
     } catch (error) {
       setConnectionError(error instanceof Error ? error.message : 'Connection test failed');
+      setIsConnected(false);
       return false;
     }
   };
