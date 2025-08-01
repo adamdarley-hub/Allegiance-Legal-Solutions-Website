@@ -426,23 +426,84 @@ export const getJob: RequestHandler = async (req, res) => {
   }
 };
 
-// Get clients from ServeManager
+// Get clients from ServeManager by extracting them from job data
 export const getClients: RequestHandler = async (req, res) => {
   try {
-    const { status, page = 1, limit = 50 } = req.query;
-    
-    const params = new URLSearchParams();
-    if (status) params.append('status', status as string);
-    params.append('page', page as string);
-    params.append('limit', limit as string);
+    console.log('getClients called - extracting clients from job data...');
 
-    const data = await serveManagerRequest(`/clients?${params.toString()}`);
-    res.json(data);
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    // First, fetch all jobs to extract client data
+    const params = new URLSearchParams();
+    params.append('per_page', '100');
+
+    let allJobs: any[] = [];
+    let page = 1;
+    let hasMorePages = true;
+    const maxPages = 100;
+
+    // Fetch all jobs to get complete client list
+    while (hasMorePages && page <= maxPages) {
+      const pageParams = new URLSearchParams(params);
+      pageParams.append('page', page.toString());
+
+      const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
+      const pageJobs = response.data || [];
+      allJobs.push(...pageJobs);
+
+      hasMorePages = pageJobs.length === 100;
+      page++;
+    }
+
+    console.log(`Extracted ${allJobs.length} jobs, now extracting unique clients...`);
+
+    // Extract unique clients from job data
+    const clientMap = new Map();
+
+    allJobs.forEach(job => {
+      if (job.client_company && job.client_company.id) {
+        const clientId = job.client_company.id.toString();
+        if (!clientMap.has(clientId)) {
+          clientMap.set(clientId, {
+            id: clientId,
+            name: job.client_company.name || 'Unknown Client',
+            contactName: job.client_contact?.first_name && job.client_contact?.last_name
+              ? `${job.client_contact.first_name} ${job.client_contact.last_name}`
+              : 'Unknown Contact',
+            email: job.client_contact?.email || '',
+            phone: job.client_contact?.phone || '',
+            address: '', // Not available in job data
+            status: 'active', // Default status
+            paymentMethods: [], // Not available in job data
+            createdAt: job.created_at,
+            updatedAt: job.updated_at
+          });
+        }
+      }
+    });
+
+    const clients = Array.from(clientMap.values());
+    console.log(`Found ${clients.length} unique clients`);
+
+    res.json({
+      success: true,
+      clients: clients,
+      total: clients.length,
+      mode: 'live',
+      source: 'servemanager'
+    });
+
   } catch (error) {
-    console.error('Failed to fetch clients:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to fetch clients' 
+    console.error('Failed to fetch clients from ServeManager:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch clients from ServeManager API'
     });
   }
 };
