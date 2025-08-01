@@ -1,0 +1,706 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
+import { Checkbox } from '../components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
+import { Badge } from '../components/ui/badge';
+import { Separator } from '../components/ui/separator';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Upload,
+  FileText,
+  User,
+  Building,
+  MapPin,
+  DollarSign,
+  Clock,
+  Plus
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+interface ServiceDetails {
+  clientType: 'law_firm' | 'business' | 'individual';
+  documents: File[];
+  partyToServe: {
+    name: string;
+    address: string;
+    specialHandling: string;
+    physicalDescription: string;
+  };
+  serviceSpeed: 'standard' | 'rush';
+  additionalServices: {
+    skiptracing: boolean;
+    mailing: boolean;
+    witnessFee: boolean;
+    eFileReturn: boolean;
+  };
+  digitalServices: {
+    doorHangerNotice: boolean;
+    emailDigitalService: boolean;
+  };
+}
+
+interface ContactInfo {
+  firstName: string;
+  lastName: string;
+  company: string;
+  email: string;
+  phone: string;
+  mailingAddress: string;
+}
+
+interface PricingBreakdown {
+  subtotal: number;
+  rushDelivery: number;
+  additionalServices: number;
+  total: number;
+}
+
+const JobCreate = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form state
+  const [serviceDetails, setServiceDetails] = useState<ServiceDetails>({
+    clientType: 'law_firm',
+    documents: [],
+    partyToServe: {
+      name: '',
+      address: '',
+      specialHandling: '',
+      physicalDescription: ''
+    },
+    serviceSpeed: 'standard',
+    additionalServices: {
+      skiptracing: false,
+      mailing: false,
+      witnessFee: false,
+      eFileReturn: false
+    },
+    digitalServices: {
+      doorHangerNotice: false,
+      emailDigitalService: false
+    }
+  });
+
+  const [contactInfo, setContactInfo] = useState<ContactInfo>({
+    firstName: user?.name.split(' ')[0] || '',
+    lastName: user?.name.split(' ').slice(1).join(' ') || '',
+    company: user?.company || '',
+    email: user?.email || '',
+    phone: '',
+    mailingAddress: ''
+  });
+
+  const [pricing, setPricing] = useState<PricingBreakdown>({
+    subtotal: 95.00,
+    rushDelivery: 0,
+    additionalServices: 0,
+    total: 95.00
+  });
+
+  // Calculate pricing based on selections
+  const calculatePricing = () => {
+    let subtotal = 95.00; // Base service fee
+    let rushDelivery = serviceDetails.serviceSpeed === 'rush' ? 50.00 : 0;
+    let additionalServices = 0;
+
+    if (serviceDetails.additionalServices.skiptracing) additionalServices += 25.00;
+    if (serviceDetails.additionalServices.mailing) additionalServices += 15.00;
+    if (serviceDetails.additionalServices.witnessFee) additionalServices += 100.00;
+    if (serviceDetails.additionalServices.eFileReturn) additionalServices += 10.00;
+
+    const total = subtotal + rushDelivery + additionalServices;
+
+    setPricing({ subtotal, rushDelivery, additionalServices, total });
+  };
+
+  // File upload handler
+  const handleFileUpload = (files: FileList | null) => {
+    if (files) {
+      const newFiles = Array.from(files);
+      setServiceDetails(prev => ({
+        ...prev,
+        documents: [...prev.documents, ...newFiles]
+      }));
+    }
+  };
+
+  // Step navigation
+  const nextStep = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  // Submit job
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      // Create job data for ServeManager API
+      const jobData = {
+        clientType: serviceDetails.clientType,
+        partyToServe: serviceDetails.partyToServe,
+        serviceSpeed: serviceDetails.serviceSpeed,
+        additionalServices: serviceDetails.additionalServices,
+        digitalServices: serviceDetails.digitalServices,
+        contactInfo,
+        pricing,
+        documents: serviceDetails.documents
+      };
+
+      console.log('Submitting job:', jobData);
+      
+      // TODO: Implement actual API call to create job
+      // const response = await fetch('/api/servemanager/jobs', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify(jobData)
+      // });
+
+      toast.success('Job created successfully!');
+      navigate(user?.role === 'admin' ? '/admin/jobs' : '/jobs');
+    } catch (error) {
+      console.error('Failed to create job:', error);
+      toast.error('Failed to create job. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Update pricing when service details change
+  useState(() => {
+    calculatePricing();
+  }, [serviceDetails]);
+
+  // Step indicator
+  const StepIndicator = () => (
+    <div className="flex items-center justify-center space-x-4 mb-8">
+      {[1, 2, 3].map((step) => (
+        <div key={step} className="flex items-center">
+          <div className={`
+            w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium
+            ${currentStep >= step 
+              ? 'bg-blue-600 text-white' 
+              : 'bg-slate-200 text-slate-600'
+            }
+          `}>
+            {step}
+          </div>
+          {step < 3 && (
+            <div className={`
+              w-16 h-0.5 mx-2
+              ${currentStep > step ? 'bg-blue-600' : 'bg-slate-200'}
+            `} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
+  // Step titles
+  const stepTitles = {
+    1: 'Service Details',
+    2: 'Contact Information', 
+    3: 'Place Order'
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 py-8">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="mb-6">
+          <Button variant="ghost" onClick={() => navigate(-1)} className="mb-4">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
+          <h1 className="text-3xl font-bold text-slate-900">Create New Service Order</h1>
+          <p className="text-slate-600">Complete the form below to place your service request</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Main form */}
+          <div className="lg:col-span-3">
+            <Card>
+              <CardHeader>
+                <StepIndicator />
+                <CardTitle className="text-center">
+                  {currentStep}. {stepTitles[currentStep as keyof typeof stepTitles]}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {/* Step 1: Service Details */}
+                {currentStep === 1 && (
+                  <div className="space-y-6">
+                    {/* Client Type Selection */}
+                    <div>
+                      <Label className="text-base font-medium">Which of the following best describes you?</Label>
+                      <RadioGroup 
+                        value={serviceDetails.clientType} 
+                        onValueChange={(value: 'law_firm' | 'business' | 'individual') => 
+                          setServiceDetails(prev => ({ ...prev, clientType: value }))
+                        }
+                        className="grid grid-cols-3 gap-4 mt-4"
+                      >
+                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                          <RadioGroupItem value="law_firm" id="law_firm" />
+                          <Label htmlFor="law_firm" className="flex items-center">
+                            <Building className="h-4 w-4 mr-2" />
+                            A law firm
+                          </Label>
+                        </div>
+                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                          <RadioGroupItem value="business" id="business" />
+                          <Label htmlFor="business" className="flex items-center">
+                            <Building className="h-4 w-4 mr-2" />
+                            A business or agency
+                          </Label>
+                        </div>
+                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                          <RadioGroupItem value="individual" id="individual" />
+                          <Label htmlFor="individual" className="flex items-center">
+                            <User className="h-4 w-4 mr-2" />
+                            An individual
+                          </Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    {/* Document Upload */}
+                    <div>
+                      <Label className="text-base font-medium">Please upload your service documents</Label>
+                      <div className="mt-2 border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
+                        <Upload className="h-8 w-8 mx-auto text-slate-400 mb-2" />
+                        <input
+                          type="file"
+                          multiple
+                          onChange={(e) => handleFileUpload(e.target.files)}
+                          className="hidden"
+                          id="document-upload"
+                          accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                        />
+                        <Label htmlFor="document-upload" className="cursor-pointer">
+                          <span className="text-blue-600 underline">Choose files</span> or drag & drop
+                        </Label>
+                        <p className="text-sm text-slate-500 mt-1">PDF, DOC, DOCX, JPG, PNG up to 10MB each</p>
+                      </div>
+                      {serviceDetails.documents.length > 0 && (
+                        <div className="mt-4 space-y-2">
+                          {serviceDetails.documents.map((file, index) => (
+                            <div key={index} className="flex items-center p-2 bg-slate-100 rounded">
+                              <FileText className="h-4 w-4 mr-2" />
+                              <span className="text-sm">{file.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Party to Serve */}
+                    <div className="bg-slate-50 p-4 rounded-lg">
+                      <Label className="text-base font-medium mb-4 block">Party to Serve</Label>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="partyName">Name of Individual or Business</Label>
+                          <Input
+                            id="partyName"
+                            value={serviceDetails.partyToServe.name}
+                            onChange={(e) => setServiceDetails(prev => ({
+                              ...prev,
+                              partyToServe: { ...prev.partyToServe, name: e.target.value }
+                            }))}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="partyAddress">Address to Serve Documents</Label>
+                          <Input
+                            id="partyAddress"
+                            value={serviceDetails.partyToServe.address}
+                            onChange={(e) => setServiceDetails(prev => ({
+                              ...prev,
+                              partyToServe: { ...prev.partyToServe, address: e.target.value }
+                            }))}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="specialHandling">Special Handling / Requirements</Label>
+                          <Textarea
+                            id="specialHandling"
+                            value={serviceDetails.partyToServe.specialHandling}
+                            onChange={(e) => setServiceDetails(prev => ({
+                              ...prev,
+                              partyToServe: { ...prev.partyToServe, specialHandling: e.target.value }
+                            }))}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="physicalDescription">Physical Description / Helpful Notes</Label>
+                          <Textarea
+                            id="physicalDescription"
+                            value={serviceDetails.partyToServe.physicalDescription}
+                            onChange={(e) => setServiceDetails(prev => ({
+                              ...prev,
+                              partyToServe: { ...prev.partyToServe, physicalDescription: e.target.value }
+                            }))}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Speed of Service */}
+                    <div>
+                      <Label className="text-base font-medium">Speed of Service</Label>
+                      <RadioGroup 
+                        value={serviceDetails.serviceSpeed} 
+                        onValueChange={(value: 'standard' | 'rush') => 
+                          setServiceDetails(prev => ({ ...prev, serviceSpeed: value }))
+                        }
+                        className="grid grid-cols-2 gap-4 mt-4"
+                      >
+                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                          <RadioGroupItem value="standard" id="standard" />
+                          <Label htmlFor="standard" className="flex items-center">
+                            <Clock className="h-4 w-4 mr-2" />
+                            Standard
+                          </Label>
+                        </div>
+                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                          <RadioGroupItem value="rush" id="rush" />
+                          <Label htmlFor="rush" className="flex items-center text-red-600">
+                            <Clock className="h-4 w-4 mr-2" />
+                            Rush (+$50)
+                          </Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    {/* Additional Services */}
+                    <div className="space-y-4">
+                      {/* Skiptracing */}
+                      <div className="flex items-start space-x-3 p-4 border rounded-lg">
+                        <Checkbox
+                          id="skiptracing"
+                          checked={serviceDetails.additionalServices.skiptracing}
+                          onCheckedChange={(checked) => 
+                            setServiceDetails(prev => ({
+                              ...prev,
+                              additionalServices: { ...prev.additionalServices, skiptracing: !!checked }
+                            }))
+                          }
+                        />
+                        <div className="flex-1">
+                          <Label htmlFor="skiptracing" className="font-medium">Skiptracing (+$25)</Label>
+                          <p className="text-sm text-slate-600">
+                            This option authorizes Allegiance Legal to run a $75 skiptracing automatically in the event of a bad address.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Mailing */}
+                      <div className="flex items-start space-x-3 p-4 border rounded-lg">
+                        <Checkbox
+                          id="mailing"
+                          checked={serviceDetails.additionalServices.mailing}
+                          onCheckedChange={(checked) => 
+                            setServiceDetails(prev => ({
+                              ...prev,
+                              additionalServices: { ...prev.additionalServices, mailing: !!checked }
+                            }))
+                          }
+                        />
+                        <div className="flex-1">
+                          <Label htmlFor="mailing" className="font-medium">Mailing (+$15)</Label>
+                          <p className="text-sm text-slate-600">
+                            Ensure due diligence by adding mailing to your serve job.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Witness Fee */}
+                      <div className="flex items-start space-x-3 p-4 border rounded-lg">
+                        <Checkbox
+                          id="witnessFee"
+                          checked={serviceDetails.additionalServices.witnessFee}
+                          onCheckedChange={(checked) => 
+                            setServiceDetails(prev => ({
+                              ...prev,
+                              additionalServices: { ...prev.additionalServices, witnessFee: !!checked }
+                            }))
+                          }
+                        />
+                        <div className="flex-1">
+                          <Label htmlFor="witnessFee" className="font-medium">Witness Fee (+$100)</Label>
+                          <p className="text-sm text-slate-600">
+                            Add a witness fee check along with your subpoena service.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* eFile Return */}
+                      <div className="flex items-start space-x-3 p-4 border rounded-lg">
+                        <Checkbox
+                          id="eFileReturn"
+                          checked={serviceDetails.additionalServices.eFileReturn}
+                          onCheckedChange={(checked) => 
+                            setServiceDetails(prev => ({
+                              ...prev,
+                              additionalServices: { ...prev.additionalServices, eFileReturn: !!checked }
+                            }))
+                          }
+                        />
+                        <div className="flex-1">
+                          <Label htmlFor="eFileReturn" className="font-medium">eFile Return of Service (+$10)</Label>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Digital Services */}
+                    <div>
+                      <Label className="text-base font-medium mb-4 block">Digital Service</Label>
+                      <div className="space-y-4">
+                        <div className="flex items-start space-x-3 p-4 border rounded-lg">
+                          <Checkbox
+                            id="doorHangerNotice"
+                            checked={serviceDetails.digitalServices.doorHangerNotice}
+                            onCheckedChange={(checked) => 
+                              setServiceDetails(prev => ({
+                                ...prev,
+                                digitalServices: { ...prev.digitalServices, doorHangerNotice: !!checked }
+                              }))
+                            }
+                          />
+                          <div className="flex-1">
+                            <Label htmlFor="doorHangerNotice" className="font-medium">Door Hanger Notice</Label>
+                            <p className="text-sm text-slate-600">
+                              When traditional service attempts are made but the party is not reached, Allegiance Legal Solutions offers a Digital Service of Process alternative.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-start space-x-3 p-4 border rounded-lg">
+                          <Checkbox
+                            id="emailDigitalService"
+                            checked={serviceDetails.digitalServices.emailDigitalService}
+                            onCheckedChange={(checked) => 
+                              setServiceDetails(prev => ({
+                                ...prev,
+                                digitalServices: { ...prev.digitalServices, emailDigitalService: !!checked }
+                              }))
+                            }
+                          />
+                          <div className="flex-1">
+                            <Label htmlFor="emailDigitalService" className="font-medium">Email Digital Service</Label>
+                            <p className="text-sm text-slate-600">
+                              Continued litigation requires time-sensitive service completion. Allegiance Legal Solutions offers an Email Digital Service alternative.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Button 
+                      onClick={() => setServiceDetails(prev => ({ ...prev, partyToServe: { ...prev.partyToServe } }))}
+                      variant="outline" 
+                      className="w-full"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Another Party
+                    </Button>
+                  </div>
+                )}
+
+                {/* Step 2: Contact Information */}
+                {currentStep === 2 && (
+                  <div className="space-y-6">
+                    <div>
+                      <Label className="text-base font-medium mb-4 block">How can we contact you?</Label>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="firstName">First Name *</Label>
+                          <Input
+                            id="firstName"
+                            value={contactInfo.firstName}
+                            onChange={(e) => setContactInfo(prev => ({ ...prev, firstName: e.target.value }))}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="lastName">Last Name *</Label>
+                          <Input
+                            id="lastName"
+                            value={contactInfo.lastName}
+                            onChange={(e) => setContactInfo(prev => ({ ...prev, lastName: e.target.value }))}
+                            required
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="company">Company or firm</Label>
+                          <Input
+                            id="company"
+                            value={contactInfo.company}
+                            onChange={(e) => setContactInfo(prev => ({ ...prev, company: e.target.value }))}
+                            placeholder="Enter your company or firm name"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="phone">Phone Number *</Label>
+                          <Input
+                            id="phone"
+                            type="tel"
+                            value={contactInfo.phone}
+                            onChange={(e) => setContactInfo(prev => ({ ...prev, phone: e.target.value }))}
+                            placeholder="(555) 000-0000"
+                            required
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <Label htmlFor="email">Email Address *</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={contactInfo.email}
+                            onChange={(e) => setContactInfo(prev => ({ ...prev, email: e.target.value }))}
+                            required
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <Label htmlFor="mailingAddress">Mailing Address *</Label>
+                          <Input
+                            id="mailingAddress"
+                            value={contactInfo.mailingAddress}
+                            onChange={(e) => setContactInfo(prev => ({ ...prev, mailingAddress: e.target.value }))}
+                            placeholder="Full mailing address for legal documents"
+                            required
+                          />
+                          <p className="text-sm text-slate-500 mt-1">Required for mailing legal documents</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 3: Place Order */}
+                {currentStep === 3 && (
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-lg font-medium mb-4">Place Your Order</h3>
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <Label className="font-medium">Service Documents</Label>
+                          <p className="text-sm text-slate-600">
+                            We serve your documents in compliance with the applicable rules of civil procedure for the court listed in your judgment.
+                          </p>
+                        </div>
+
+                        <div>
+                          <Label className="font-medium">Service Attempts</Label>
+                          <p className="text-sm text-slate-600">
+                            Allegiance Legal Solutions process servers will typically make 3 to 5 delivery attempts per week. The first attempt is usually made within 48 hours of receiving your documents. Allegiance will notify you of the likelihood of successful delivery.
+                          </p>
+                        </div>
+
+                        <div>
+                          <Label className="font-medium">After Service is Complete</Label>
+                          <p className="text-sm text-slate-600">
+                            When service is complete you will receive a signed proof of service via email. Available supplies are downloaded online and secure mailing Allegiance Legal Solutions will electronically upload them to the proper courthouse, when available.
+                          </p>
+                        </div>
+
+                        <div>
+                          <Label className="font-medium">Pricing Information</Label>
+                          <p className="text-sm text-slate-600">
+                            Pricing is calculated per address, per individual, and per case.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Navigation buttons */}
+                <div className="flex justify-between pt-6 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={prevStep}
+                    disabled={currentStep === 1}
+                  >
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    Previous
+                  </Button>
+
+                  {currentStep < 3 ? (
+                    <Button onClick={nextStep}>
+                      Next Step
+                      <ArrowRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  ) : (
+                    <Button 
+                      onClick={handleSubmit} 
+                      disabled={isSubmitting}
+                      className="bg-blue-600 hover:bg-blue-700"
+                    >
+                      {isSubmitting ? 'Placing Order...' : 'Place Order'}
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Order Summary Sidebar */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-8">
+              <CardHeader>
+                <CardTitle>Order Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Subtotal</span>
+                    <span>${pricing.subtotal.toFixed(2)}</span>
+                  </div>
+                  {pricing.rushDelivery > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span>Rush Delivery</span>
+                      <span>${pricing.rushDelivery.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {pricing.additionalServices > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span>Additional Services</span>
+                      <span>${pricing.additionalServices.toFixed(2)}</span>
+                    </div>
+                  )}
+                </div>
+                <Separator />
+                <div className="flex justify-between font-medium">
+                  <span>Total:</span>
+                  <span>${pricing.total.toFixed(2)}</span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Rates may vary in certain geographical or rural locations or for other types of cases.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default JobCreate;
