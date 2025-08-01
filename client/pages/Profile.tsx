@@ -192,20 +192,23 @@ const Profile = () => {
               <div>
                 <h3 className="font-medium text-lg">{displayName}</h3>
                 <p className="text-slate-600">{displayEmail}</p>
-                <p className="text-sm text-slate-500">{accountData?.company_name || user.company}</p>
-                {employeeData?.license_number && (
-                  <p className="text-xs text-slate-500">License: {employeeData.license_number}</p>
+                <p className="text-sm text-slate-500">{companyData?.name || user.company}</p>
+                {currentContact?.title && (
+                  <p className="text-xs text-slate-500">Title: {currentContact.title}</p>
+                )}
+                {currentContact?.license_number && (
+                  <p className="text-xs text-slate-500">License: {currentContact.license_number}</p>
                 )}
               </div>
 
               <div className="flex items-center space-x-2">
                 <Badge variant="outline" className="bg-green-50 text-green-700">
                   <Shield className="h-3 w-3 mr-1" />
-                  {employeeData?.permission || 'Verified'}
+                  {currentContact?.primary ? 'Primary Contact' : 'Contact'}
                 </Badge>
-                {accountData && (
+                {companyData?.company_type && (
                   <Badge variant="outline" className="bg-blue-50 text-blue-700">
-                    Jobs: {accountData.month_job_count}/{accountData.monthly_jobs_quota}
+                    {companyData.company_type}
                   </Badge>
                 )}
               </div>
