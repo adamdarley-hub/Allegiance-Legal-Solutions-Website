@@ -910,6 +910,49 @@ const JobDetails = () => {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Photo Modal */}
+      <Dialog open={!!selectedPhoto} onOpenChange={() => setSelectedPhoto(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>{selectedPhoto?.title || 'Attempt Photo'}</DialogTitle>
+          </DialogHeader>
+          {selectedPhoto && (
+            <div className="space-y-4">
+              <div className="relative">
+                <img
+                  src={getProxyDownloadUrl(selectedPhoto.upload.links.download_url)}
+                  alt={selectedPhoto.title || 'Attempt photo'}
+                  className="w-full max-h-[70vh] object-contain"
+                  onError={(e) => {
+                    // Fallback if image fails to load
+                    (e.target as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
+                <div>
+                  <p className="font-medium">{selectedPhoto.title}</p>
+                  <p className="text-sm text-slate-500">
+                    {selectedPhoto.upload?.file_size && `${Math.round(selectedPhoto.upload.file_size / 1024)} KB`}
+                  </p>
+                </div>
+                <Button variant="outline" asChild>
+                  <a
+                    href={getProxyDownloadUrl(selectedPhoto.upload.links.download_url)}
+                    download
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Download
+                  </a>
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
