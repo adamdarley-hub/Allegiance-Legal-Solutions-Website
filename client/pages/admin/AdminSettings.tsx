@@ -335,6 +335,10 @@ const AdminSettings = () => {
                   <TestTube className="h-4 w-4 mr-2" />
                   Test Connection
                 </Button>
+                <Button onClick={() => testServeManagerConnection(true)} variant="outline" size="sm">
+                  <TestTube className="h-4 w-4 mr-2" />
+                  Test Demo Mode
+                </Button>
                 <Button onClick={saveApiKeys} size="sm">
                   <Save className="h-4 w-4 mr-2" />
                   Save API Key
