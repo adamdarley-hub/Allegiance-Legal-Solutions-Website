@@ -395,14 +395,9 @@ export const getServers: RequestHandler = async (req, res) => {
 
   } catch (error) {
     console.error('Failed to fetch servers from ServeManager:', error);
-    // Fallback to mock data if API fails
-    res.json({
-      success: true,
-      servers: getMockServers(),
-      total: 2,
-      mode: 'fallback',
-      note: 'Using mock data due to API error',
-      error: error instanceof Error ? error.message : 'Unknown error'
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch servers from ServeManager API'
     });
   }
 };
