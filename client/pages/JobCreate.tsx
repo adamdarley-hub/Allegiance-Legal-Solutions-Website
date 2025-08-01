@@ -643,10 +643,10 @@ const JobCreate = () => {
     }
   };
 
-  // Update pricing when service details change
+  // Update pricing when parties or their service options change
   useEffect(() => {
     calculatePricing();
-  }, [serviceDetails]);
+  }, [parties]);
 
   // Step indicator
   const StepIndicator = () => (
