@@ -299,7 +299,14 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       console.error('Failed to refresh clients:', error);
       // Don't fallback to mock data - show the error
       setClients([]);
-      toast.error('Failed to load clients. Please check your ServeManager API configuration.');
+
+      // Show appropriate error message
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load clients';
+      if (errorMessage.includes('API key not configured')) {
+        toast.error('ServeManager API not configured. Please configure your API key in Admin Settings.');
+      } else {
+        toast.error('Failed to load clients. Please check your ServeManager API configuration.');
+      }
     } finally {
       setLoadingClients(false);
     }
