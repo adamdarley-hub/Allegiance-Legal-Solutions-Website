@@ -679,7 +679,7 @@ const JobCreate = () => {
                         </div>
                         <div>
                           <Label htmlFor="partyAddress">Address to Serve Documents</Label>
-                          <div className="relative">
+                          <div className="relative" data-address-autocomplete>
                             <Input
                               id="partyAddress"
                               value={parties[activePartyIndex]?.address || ''}
@@ -692,6 +692,11 @@ const JobCreate = () => {
                                 const address = parties[activePartyIndex]?.address || '';
                                 if (address.length >= 3) {
                                   handleAddressSearch(address);
+                                }
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Escape') {
+                                  setShowSuggestions(false);
                                 }
                               }}
                               placeholder="Start typing address for suggestions..."
