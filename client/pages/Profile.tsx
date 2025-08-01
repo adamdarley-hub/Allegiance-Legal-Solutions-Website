@@ -228,11 +228,11 @@ const Profile = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" defaultValue={employeeData?.first_name || user.name.split(' ')[0] || ''} />
+                <Input id="firstName" defaultValue={currentContact?.first_name || user.name.split(' ')[0] || ''} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" defaultValue={employeeData?.last_name || user.name.split(' ').slice(1).join(' ') || ''} />
+                <Input id="lastName" defaultValue={currentContact?.last_name || user.name.split(' ').slice(1).join(' ') || ''} />
               </div>
             </div>
 
@@ -246,10 +246,24 @@ const Profile = () => {
               <Input id="phone" type="tel" defaultValue={displayPhone} placeholder="(555) 123-4567" />
             </div>
 
-            {employeeData?.license_number && (
+            {currentContact?.title && (
+              <div className="space-y-2">
+                <Label htmlFor="title">Title</Label>
+                <Input id="title" defaultValue={currentContact.title} />
+              </div>
+            )}
+
+            {currentContact?.license_number && (
               <div className="space-y-2">
                 <Label htmlFor="license">License Number</Label>
-                <Input id="license" defaultValue={employeeData.license_number} readOnly className="bg-slate-50" />
+                <Input id="license" defaultValue={currentContact.license_number} readOnly className="bg-slate-50" />
+              </div>
+            )}
+
+            {currentContact?.license_expiration && (
+              <div className="space-y-2">
+                <Label htmlFor="licenseExpiration">License Expiration</Label>
+                <Input id="licenseExpiration" defaultValue={currentContact.license_expiration} readOnly className="bg-slate-50" />
               </div>
             )}
 
