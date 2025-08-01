@@ -208,15 +208,58 @@ const JobCreate = () => {
       const restOfQuery = query.replace(/^\d+\s*/, '').trim();
 
       // Mock Google Places API - replace with actual implementation
-      const streetTypes = ['Street', 'Avenue', 'Boulevard', 'Drive', 'Road', 'Lane', 'Court', 'Circle'];
+      const streetTypes = ['Street', 'Avenue', 'Boulevard', 'Drive', 'Road', 'Lane', 'Court', 'Circle', 'Way', 'Place'];
       const cities = [
+        // California
         { name: 'Los Angeles', state: 'CA', zip: '90210' },
-        { name: 'Beverly Hills', state: 'CA', zip: '90212' },
-        { name: 'Hollywood', state: 'CA', zip: '90028' },
-        { name: 'Santa Monica', state: 'CA', zip: '90401' },
-        { name: 'Pasadena', state: 'CA', zip: '91101' },
-        { name: 'West Hollywood', state: 'CA', zip: '90069' },
-        { name: 'Manhattan Beach', state: 'CA', zip: '90266' }
+        { name: 'San Francisco', state: 'CA', zip: '94102' },
+        { name: 'San Diego', state: 'CA', zip: '92101' },
+        { name: 'Sacramento', state: 'CA', zip: '95814' },
+        // New York
+        { name: 'New York', state: 'NY', zip: '10001' },
+        { name: 'Brooklyn', state: 'NY', zip: '11201' },
+        { name: 'Albany', state: 'NY', zip: '12207' },
+        { name: 'Buffalo', state: 'NY', zip: '14202' },
+        // Texas
+        { name: 'Houston', state: 'TX', zip: '77002' },
+        { name: 'Dallas', state: 'TX', zip: '75201' },
+        { name: 'Austin', state: 'TX', zip: '73301' },
+        { name: 'San Antonio', state: 'TX', zip: '78205' },
+        // Florida
+        { name: 'Miami', state: 'FL', zip: '33101' },
+        { name: 'Orlando', state: 'FL', zip: '32801' },
+        { name: 'Tampa', state: 'FL', zip: '33602' },
+        { name: 'Jacksonville', state: 'FL', zip: '32202' },
+        // Illinois
+        { name: 'Chicago', state: 'IL', zip: '60601' },
+        { name: 'Springfield', state: 'IL', zip: '62701' },
+        { name: 'Rockford', state: 'IL', zip: '61101' },
+        // Pennsylvania
+        { name: 'Philadelphia', state: 'PA', zip: '19101' },
+        { name: 'Pittsburgh', state: 'PA', zip: '15201' },
+        { name: 'Harrisburg', state: 'PA', zip: '17101' },
+        // Georgia
+        { name: 'Atlanta', state: 'GA', zip: '30309' },
+        { name: 'Savannah', state: 'GA', zip: '31401' },
+        { name: 'Columbus', state: 'GA', zip: '31901' },
+        // Ohio
+        { name: 'Columbus', state: 'OH', zip: '43215' },
+        { name: 'Cleveland', state: 'OH', zip: '44113' },
+        { name: 'Cincinnati', state: 'OH', zip: '45202' },
+        // Michigan
+        { name: 'Detroit', state: 'MI', zip: '48226' },
+        { name: 'Grand Rapids', state: 'MI', zip: '49503' },
+        // Washington
+        { name: 'Seattle', state: 'WA', zip: '98101' },
+        { name: 'Spokane', state: 'WA', zip: '99201' },
+        // Other major cities
+        { name: 'Phoenix', state: 'AZ', zip: '85003' },
+        { name: 'Denver', state: 'CO', zip: '80202' },
+        { name: 'Las Vegas', state: 'NV', zip: '89101' },
+        { name: 'Portland', state: 'OR', zip: '97201' },
+        { name: 'Boston', state: 'MA', zip: '02101' },
+        { name: 'Nashville', state: 'TN', zip: '37201' },
+        { name: 'Charlotte', state: 'NC', zip: '28202' }
       ];
 
       const mockSuggestions: string[] = [];
