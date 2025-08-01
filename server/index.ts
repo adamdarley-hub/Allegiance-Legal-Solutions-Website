@@ -17,6 +17,14 @@ import {
   getAnalytics,
   downloadDocument
 } from "./routes/servemanager";
+import {
+  getCustomer,
+  getPaymentMethods,
+  createPaymentIntent,
+  confirmPaymentIntent,
+  createSetupIntent,
+  handleWebhook
+} from "./routes/payments";
 
 export function createServer() {
   const app = express();
