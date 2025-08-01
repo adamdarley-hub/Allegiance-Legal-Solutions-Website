@@ -104,6 +104,20 @@ const JobCreate = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [expandedServices, setExpandedServices] = useState<{[key: string]: boolean}>({});
   const [isAnalyzingDocuments, setIsAnalyzingDocuments] = useState(false);
+  const [parties, setParties] = useState<Array<{
+    id: string;
+    name: string;
+    address: string;
+    specialHandling: string;
+    physicalDescription: string;
+  }>>([{
+    id: '1',
+    name: '',
+    address: '',
+    specialHandling: '',
+    physicalDescription: ''
+  }]);
+  const [activePartyIndex, setActivePartyIndex] = useState(0);
 
   // Form state
   const [serviceDetails, setServiceDetails] = useState<ServiceDetails>({
