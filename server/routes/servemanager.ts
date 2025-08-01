@@ -354,13 +354,11 @@ export const getClients: RequestHandler = async (req, res) => {
 // Get servers (employees) from ServeManager
 export const getServers: RequestHandler = async (req, res) => {
   try {
-    // If no API key is configured, return mock data
+    // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
-      return res.json({
-        success: true,
-        servers: getMockServers(),
-        total: 2,
-        mode: 'mock'
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
       });
     }
 
