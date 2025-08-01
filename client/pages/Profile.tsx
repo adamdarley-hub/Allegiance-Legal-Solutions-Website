@@ -27,8 +27,12 @@ const Profile = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Profile Settings</h1>
-          <p className="text-slate-600">Manage your account information and preferences</p>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Welcome back, {user.name.split(' ')[0]}!
+          </h1>
+          <p className="text-slate-600">
+            You have service here as {user.name} ({user.email})
+          </p>
         </div>
       </div>
 
