@@ -48,12 +48,28 @@ const AdminSettings = () => {
       toast.error('Please enter Stripe Secret Key first');
       return;
     }
-    
+
     toast.loading('Testing Stripe connection...');
-    // Simulate API test
-    setTimeout(() => {
-      toast.success('Stripe connection successful!');
-    }, 2000);
+
+    try {
+      // Test Stripe API by creating a test object
+      const response = await fetch('https://api.stripe.com/v1/customers', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${stripeSecretKey}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+
+      if (response.ok) {
+        toast.success('Stripe connection successful!');
+      } else {
+        throw new Error(`Stripe API returned ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Stripe connection test failed:', error);
+      toast.error('Stripe connection failed. Please check your API key.');
+    }
   };
 
   const testServeManagerConnection = async () => {
@@ -61,17 +77,62 @@ const AdminSettings = () => {
       toast.error('Please enter ServeManager API Key first');
       return;
     }
-    
+
     toast.loading('Testing ServeManager API connection...');
-    // Simulate API test
-    setTimeout(() => {
-      toast.success('ServeManager API connection successful!');
-    }, 2000);
+
+    try {
+      const response = await fetch('/api/servemanager/test-connection', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          apiKey: serveManagerApiKey,
+          baseUrl: 'https://api.servemanager.com/v1'
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success('ServeManager API connection successful!');
+      } else {
+        throw new Error(data.error || 'Connection test failed');
+      }
+    } catch (error) {
+      console.error('ServeManager connection test failed:', error);
+      toast.error('ServeManager API connection failed. Please check your API key.');
+    }
   };
 
-  const saveApiKeys = () => {
-    // In real app, save to secure backend
-    toast.success('API keys saved successfully');
+  const saveApiKeys = async () => {
+    try {
+      toast.loading('Saving API keys...');
+
+      const response = await fetch('/api/servemanager/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          serveManagerApiKey,
+          serveManagerBaseUrl: 'https://api.servemanager.com/v1',
+          stripeSecretKey,
+          stripePublishableKey,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success('API keys saved successfully');
+      } else {
+        throw new Error(data.error || 'Failed to save API keys');
+      }
+    } catch (error) {
+      console.error('Failed to save API keys:', error);
+      toast.error('Failed to save API keys. Please try again.');
+    }
   };
 
   const saveSystemSettings = () => {
