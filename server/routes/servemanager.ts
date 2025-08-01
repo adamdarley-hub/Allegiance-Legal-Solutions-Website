@@ -62,8 +62,8 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
     // Try ServeManager specific endpoints to test the API
     const testEndpoints = [
       '/jobs?filter[archive_state]=active&per_page=1', // Main jobs endpoint with minimal data
+      '/jobs?per_page=1', // Jobs without filter
       '/employees', // Alternative endpoint mentioned in docs
-      '/api_keys', // API key validation endpoint
       '/' // Root endpoint
     ];
 
