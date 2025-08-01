@@ -40,6 +40,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const userRole = localStorage.getItem('userRole') as 'admin' | 'client';
     const clientEmail = localStorage.getItem('clientEmail');
 
+    console.log('Auth check on load:', { token: !!token, userRole, clientEmail });
+
     if (token && userRole) {
       // In a real app, validate token with API
       // For demo purposes, we'll simulate a user based on stored role
