@@ -1,10 +1,12 @@
 import { RequestHandler } from 'express';
 import Stripe from 'stripe';
 
-// Initialize Stripe with secret key
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2024-06-20',
-});
+// Initialize Stripe with secret key (only if provided)
+const stripe = process.env.STRIPE_SECRET_KEY
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2024-06-20',
+    })
+  : null;
 
 // Create or retrieve customer
 export const getCustomer: RequestHandler = async (req, res) => {
