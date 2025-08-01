@@ -416,17 +416,59 @@ export const getJobs: RequestHandler = async (req, res) => {
   }
 };
 
-// Get specific job
+// Get specific job with detailed information
 export const getJob: RequestHandler = async (req, res) => {
   try {
+    console.log(`Fetching detailed job data for job ID: ${req.params.jobId}`);
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
     const { jobId } = req.params;
-    const data = await serveManagerRequest(`/jobs/${jobId}`);
-    res.json(data);
+    const jobData = await serveManagerRequest(`/jobs/${jobId}`);
+
+    console.log('Raw job data keys:', Object.keys(jobData));
+
+    // Transform the job data to include detailed information
+    const transformedJob = {
+      ...jobData,
+      // Filter documents to separate categories
+      documentsToBeServed: jobData.documents_to_be_served || [],
+      miscAttachments: jobData.misc_attachments || [],
+      // Filter invoices to only show issued ones
+      issuedInvoices: jobData.invoice && jobData.invoice.status === 'Issued' ? [jobData.invoice] : [],
+      // Filter affidavits to only show signed ones
+      signedAffidavits: (jobData.documents || []).filter((doc: any) =>
+        doc.document_type === 'affidavit' && doc.signed === true
+      ),
+      // Include attempts/service history
+      attempts: jobData.attempts || [],
+      // Court case information
+      courtCase: jobData.court_case || null
+    };
+
+    console.log('Transformed job data:', {
+      documentsToBeServed: transformedJob.documentsToBeServed.length,
+      miscAttachments: transformedJob.miscAttachments.length,
+      issuedInvoices: transformedJob.issuedInvoices.length,
+      signedAffidavits: transformedJob.signedAffidavits.length,
+      attempts: transformedJob.attempts.length
+    });
+
+    res.json({
+      success: true,
+      job: transformedJob
+    });
   } catch (error) {
     console.error('Failed to fetch job:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to fetch job' 
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch job'
     });
   }
 };
