@@ -60,5 +60,13 @@ export function createServer() {
   app.get("/api/servemanager/analytics", getAnalytics);
   app.get("/api/servemanager/documents/:documentId/download", downloadDocument);
 
+  // Payment routes
+  app.post("/api/payments/customer", getCustomer);
+  app.get("/api/payments/customer/:customerId/payment-methods", getPaymentMethods);
+  app.post("/api/payments/payment-intent", createPaymentIntent);
+  app.post("/api/payments/payment-intent/:paymentIntentId/confirm", confirmPaymentIntent);
+  app.post("/api/payments/setup-intent", createSetupIntent);
+  app.post("/api/payments/webhook", handleWebhook);
+
   return app;
 }
