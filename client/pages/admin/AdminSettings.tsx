@@ -117,8 +117,11 @@ const AdminSettings = () => {
     }
   };
 
-  const testServeManagerConnection = async (demoMode = false) => {
-    if (!demoMode && !serveManagerApiKey) {
+  const testServeManagerConnection = async (demoMode: boolean = false) => {
+    // Ensure demoMode is a boolean to prevent circular reference errors
+    const isDemoMode = Boolean(demoMode);
+
+    if (!isDemoMode && !serveManagerApiKey) {
       toast.error('Please enter ServeManager API Key first');
       return;
     }
