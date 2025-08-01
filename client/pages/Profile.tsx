@@ -149,8 +149,13 @@ const Profile = () => {
             Welcome back, {employeeData?.first_name || user.name.split(' ')[0]}!
           </h1>
           <p className="text-slate-600">
-            {accountData?.company_name || user.company} - {displayName} ({displayEmail})
+            {displayName} ({displayEmail}) {employeeData?.license_number ? `- License: ${employeeData.license_number}` : ''}
           </p>
+          {accountData?.company_name && (
+            <p className="text-sm text-slate-500">
+              Company: {accountData.company_name}
+            </p>
+          )}
         </div>
         <Button variant="outline" onClick={handleRefresh} size="sm">
           <RefreshCw className="h-4 w-4 mr-2" />
