@@ -199,12 +199,12 @@ const Jobs = () => {
               </SelectContent>
             </Select>
             
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => {
                 setSearchTerm('');
-                setStatusFilter('All');
-                setPriorityFilter('All');
+                setStatusFilter('all');
+                setPriorityFilter('all');
               }}
             >
               Clear Filters
