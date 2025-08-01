@@ -42,10 +42,19 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
 // Test ServeManager API connection
 export const testServeManagerConnection: RequestHandler = async (req, res) => {
   try {
-    const { apiKey, baseUrl } = req.body;
+    const { apiKey, baseUrl, demoMode } = req.body;
 
-    if (!apiKey) {
+    if (!apiKey && !demoMode) {
       return res.status(400).json({ success: false, error: 'API key is required' });
+    }
+
+    // If demo mode is requested, return success immediately
+    if (demoMode || apiKey === 'demo') {
+      return res.json({
+        success: true,
+        message: 'Demo mode activated - using mock data',
+        data: { status: 'demo', version: '1.0.0', mode: 'development' }
+      });
     }
 
     // Try different endpoints to test the API (ServeManager might not have /health)
