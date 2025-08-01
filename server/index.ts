@@ -32,5 +32,21 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
 
+  // ServeManager API routes
+  app.post("/api/servemanager/test-connection", testServeManagerConnection);
+  app.post("/api/servemanager/config", saveApiConfig);
+  app.get("/api/servemanager/config", getApiConfig);
+
+  // Data endpoints
+  app.get("/api/servemanager/jobs", getJobs);
+  app.get("/api/servemanager/jobs/:jobId", getJob);
+  app.post("/api/servemanager/jobs", createJob);
+  app.patch("/api/servemanager/jobs/:jobId", updateJob);
+
+  app.get("/api/servemanager/clients", getClients);
+  app.get("/api/servemanager/servers", getServers);
+  app.get("/api/servemanager/invoices", getInvoices);
+  app.get("/api/servemanager/analytics", getAnalytics);
+
   return app;
 }
