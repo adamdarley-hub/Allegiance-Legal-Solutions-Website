@@ -1027,13 +1027,21 @@ export const createJob: RequestHandler = async (req, res) => {
         const firstCompany = companiesData.data[0];
         // Remove client_contact_attributes from job data (only used for company creation)
         const {client_contact_attributes, ...jobDataWithoutContact} = jobData;
+        // Use absolute minimal structure that matches ServeManager's expectations
         const enhancedJobData = {
-          ...jobDataWithoutContact,
+          type: "job",
           client_company_id: firstCompany.id,
-          // Add client_contact_id if available
-          ...(firstCompany.contacts && firstCompany.contacts.length > 0 && {
-            client_contact_id: firstCompany.contacts[0].id
-          })
+          recipient_attributes: {
+            name: jobDataWithoutContact.recipient_attributes?.name || "Unknown Recipient"
+          },
+          addresses_attributes: [
+            {
+              address1: jobDataWithoutContact.addresses_attributes?.[0]?.address1 || "Unknown Address",
+              city: jobDataWithoutContact.addresses_attributes?.[0]?.city || "Unknown City",
+              state: jobDataWithoutContact.addresses_attributes?.[0]?.state || "TX",
+              postal_code: jobDataWithoutContact.addresses_attributes?.[0]?.postal_code || "00000"
+            }
+          ]
         };
 
         console.log('Enhanced job data with company IDs:', JSON.stringify(enhancedJobData, null, 2));
