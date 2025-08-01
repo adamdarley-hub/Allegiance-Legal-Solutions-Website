@@ -180,12 +180,24 @@ const Invoices = () => {
     .filter(inv => selectedInvoices.has(inv.id))
     .reduce((sum, inv) => sum + parseFloat(inv.balance_due), 0);
 
-  if (loading) {
+  if (loadingJobs || loading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-          <p className="text-sm text-slate-600">Loading invoices...</p>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">
+              {user?.role === 'admin' ? 'All Invoices' : 'My Invoices'}
+            </h1>
+            <p className="text-slate-600">
+              {user?.role === 'admin' ? 'Manage all client invoices' : 'View and pay your invoices'}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center py-8">
+          <div className="text-center">
+            <RefreshCw className="animate-spin h-8 w-8 mx-auto mb-2 text-blue-600" />
+            <p className="text-sm text-slate-600">Loading invoices...</p>
+          </div>
         </div>
       </div>
     );
