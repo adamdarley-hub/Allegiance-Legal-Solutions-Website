@@ -205,6 +205,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       if (user?.role === 'client') {
         params.append('clientId', user.id);
       }
+      // Fetch all jobs, not just the first 100
+      params.append('fetchAll', 'true');
 
       const response = await fetch(`/api/servemanager/jobs?${params.toString()}`);
 
