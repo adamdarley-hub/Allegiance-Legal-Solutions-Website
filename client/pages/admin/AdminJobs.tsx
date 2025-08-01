@@ -150,9 +150,33 @@ const AdminJobs = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Job Management</h1>
-          <p className="text-slate-600">Manage all service jobs across all clients</p>
+          <p className="text-slate-600">
+            {viewMode === 'active'
+              ? `Showing ${filteredJobs.length} active jobs`
+              : `Showing ${filteredJobs.length} completed jobs`}
+          </p>
         </div>
         <div className="flex items-center space-x-2">
+          {/* View Mode Toggle */}
+          <div className="flex items-center bg-slate-100 rounded-lg p-1">
+            <Button
+              variant={viewMode === 'active' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('active')}
+              className="rounded-md"
+            >
+              Active ({stats.active})
+            </Button>
+            <Button
+              variant={viewMode === 'completed' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('completed')}
+              className="rounded-md"
+            >
+              Completed ({stats.completed})
+            </Button>
+          </div>
+
           <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
             <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
             Refresh
