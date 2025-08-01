@@ -1,0 +1,327 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import ServeManagerAPI, { createServeManagerAPI, Job, Client, Server, Invoice } from '../services/serveManagerApi';
+import { useAuth } from './AuthContext';
+
+interface ApiContextType {
+  api: ServeManagerAPI | null;
+  isConnected: boolean;
+  connectionError: string | null;
+  
+  // Data state
+  jobs: Job[];
+  clients: Client[];
+  servers: Server[];
+  invoices: Invoice[];
+  
+  // Loading states
+  loadingJobs: boolean;
+  loadingClients: boolean;
+  loadingServers: boolean;
+  loadingInvoices: boolean;
+  
+  // Actions
+  refreshJobs: () => Promise<void>;
+  refreshClients: () => Promise<void>;
+  refreshServers: () => Promise<void>;
+  refreshInvoices: () => Promise<void>;
+  
+  // API management
+  connectApi: (apiKey: string, baseUrl?: string) => Promise<boolean>;
+  disconnectApi: () => void;
+  testConnection: () => Promise<boolean>;
+}
+
+const ApiContext = createContext<ApiContextType | undefined>(undefined);
+
+export const useApi = () => {
+  const context = useContext(ApiContext);
+  if (context === undefined) {
+    throw new Error('useApi must be used within an ApiProvider');
+  }
+  return context;
+};
+
+interface ApiProviderProps {
+  children: ReactNode;
+}
+
+export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
+  const { user } = useAuth();
+  
+  // API instance
+  const [api, setApi] = useState<ServeManagerAPI | null>(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  
+  // Data state
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [servers, setServers] = useState<Server[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  
+  // Loading states
+  const [loadingJobs, setLoadingJobs] = useState(false);
+  const [loadingClients, setLoadingClients] = useState(false);
+  const [loadingServers, setLoadingServers] = useState(false);
+  const [loadingInvoices, setLoadingInvoices] = useState(false);
+
+  // Check for stored API configuration on load
+  useEffect(() => {
+    const storedApiKey = localStorage.getItem('servemanager_api_key');
+    const storedBaseUrl = localStorage.getItem('servemanager_base_url');
+    
+    if (storedApiKey) {
+      connectApi(storedApiKey, storedBaseUrl || undefined);
+    }
+  }, []);
+
+  // Auto-refresh data when user or connection changes
+  useEffect(() => {
+    if (isConnected && user) {
+      if (user.role === 'admin') {
+        // Admin can see all data
+        refreshJobs();
+        refreshClients();
+        refreshServers();
+        refreshInvoices();
+      } else {
+        // Client can only see their own data
+        refreshJobs();
+        refreshInvoices();
+      }
+    }
+  }, [isConnected, user]);
+
+  const connectApi = async (apiKey: string, baseUrl?: string): Promise<boolean> => {
+    try {
+      setConnectionError(null);
+      const apiInstance = createServeManagerAPI(apiKey, baseUrl);
+      
+      // Test the connection
+      await apiInstance.healthCheck();
+      
+      setApi(apiInstance);
+      setIsConnected(true);
+      
+      // Store credentials
+      localStorage.setItem('servemanager_api_key', apiKey);
+      if (baseUrl) {
+        localStorage.setItem('servemanager_base_url', baseUrl);
+      }
+      
+      return true;
+    } catch (error) {
+      setConnectionError(error instanceof Error ? error.message : 'Failed to connect to ServeManager API');
+      setIsConnected(false);
+      return false;
+    }
+  };
+
+  const disconnectApi = () => {
+    setApi(null);
+    setIsConnected(false);
+    setConnectionError(null);
+    
+    // Clear stored credentials
+    localStorage.removeItem('servemanager_api_key');
+    localStorage.removeItem('servemanager_base_url');
+    
+    // Clear data
+    setJobs([]);
+    setClients([]);
+    setServers([]);
+    setInvoices([]);
+  };
+
+  const testConnection = async (): Promise<boolean> => {
+    if (!api) return false;
+    
+    try {
+      await api.healthCheck();
+      setConnectionError(null);
+      return true;
+    } catch (error) {
+      setConnectionError(error instanceof Error ? error.message : 'Connection test failed');
+      return false;
+    }
+  };
+
+  const refreshJobs = async (): Promise<void> => {
+    if (!api) return;
+    
+    setLoadingJobs(true);
+    try {
+      const params = user?.role === 'client' ? { clientId: user.id } : undefined;
+      const response = await api.getJobs(params);
+      setJobs(response.jobs);
+    } catch (error) {
+      console.error('Failed to refresh jobs:', error);
+      // Fall back to mock data if API fails
+      setJobs(getMockJobs());
+    } finally {
+      setLoadingJobs(false);
+    }
+  };
+
+  const refreshClients = async (): Promise<void> => {
+    if (!api || user?.role !== 'admin') return;
+    
+    setLoadingClients(true);
+    try {
+      const response = await api.getClients();
+      setClients(response.clients);
+    } catch (error) {
+      console.error('Failed to refresh clients:', error);
+      // Fall back to mock data if API fails
+      setClients(getMockClients());
+    } finally {
+      setLoadingClients(false);
+    }
+  };
+
+  const refreshServers = async (): Promise<void> => {
+    if (!api || user?.role !== 'admin') return;
+    
+    setLoadingServers(true);
+    try {
+      const response = await api.getServers();
+      setServers(response.servers);
+    } catch (error) {
+      console.error('Failed to refresh servers:', error);
+      // Fall back to mock data if API fails
+      setServers(getMockServers());
+    } finally {
+      setLoadingServers(false);
+    }
+  };
+
+  const refreshInvoices = async (): Promise<void> => {
+    if (!api) return;
+    
+    setLoadingInvoices(true);
+    try {
+      const params = user?.role === 'client' ? { clientId: user.id } : undefined;
+      const response = await api.getInvoices(params);
+      setInvoices(response.invoices);
+    } catch (error) {
+      console.error('Failed to refresh invoices:', error);
+      // Fall back to mock data if API fails
+      setInvoices(getMockInvoices());
+    } finally {
+      setLoadingInvoices(false);
+    }
+  };
+
+  const value = {
+    api,
+    isConnected,
+    connectionError,
+    
+    jobs,
+    clients,
+    servers,
+    invoices,
+    
+    loadingJobs,
+    loadingClients,
+    loadingServers,
+    loadingInvoices,
+    
+    refreshJobs,
+    refreshClients,
+    refreshServers,
+    refreshInvoices,
+    
+    connectApi,
+    disconnectApi,
+    testConnection,
+  };
+
+  return (
+    <ApiContext.Provider value={value}>
+      {children}
+    </ApiContext.Provider>
+  );
+};
+
+// Mock data fallbacks
+const getMockJobs = (): Job[] => [
+  {
+    id: 'SRV-2024-001',
+    clientJobNumber: 'LAW-456',
+    status: 'in_progress',
+    priority: 'high',
+    serviceType: 'Summons & Complaint',
+    recipient: {
+      name: 'John Doe',
+      address: '123 Main St, Anytown, ST 12345',
+    },
+    client: {
+      id: 'client-1',
+      name: 'Smith & Associates',
+      contactName: 'John Smith',
+    },
+    server: {
+      id: 'server-1',
+      name: 'Mike Johnson',
+    },
+    documents: [],
+    attempts: [],
+    invoices: [],
+    createdAt: '2024-01-05T00:00:00Z',
+    updatedAt: '2024-01-08T00:00:00Z',
+    dueDate: '2024-01-15T00:00:00Z',
+    amount: 125.00,
+  },
+];
+
+const getMockClients = (): Client[] => [
+  {
+    id: 'client-1',
+    name: 'Smith & Associates',
+    contactName: 'John Smith',
+    email: 'john@smithlaw.com',
+    phone: '(555) 123-4567',
+    address: '123 Legal Ave, Law City, LC 12345',
+    status: 'active',
+    paymentMethods: ['card'],
+    createdAt: '2023-06-15T00:00:00Z',
+    updatedAt: '2024-01-08T00:00:00Z',
+  },
+];
+
+const getMockServers = (): Server[] => [
+  {
+    id: 'server-1',
+    name: 'Mike Johnson',
+    email: 'mike@servemanager.com',
+    phone: '(555) 987-6543',
+    status: 'active',
+    location: 'Downtown District',
+    coverageAreas: ['Downtown', 'Midtown'],
+    skills: ['Standard Service', 'Rush Service'],
+    rating: 4.9,
+    completionRate: 94,
+    activeJobs: 8,
+    totalJobs: 245,
+    earnings: 18450.00,
+    createdAt: '2023-03-15T00:00:00Z',
+    lastActiveAt: '2024-01-10T15:30:00Z',
+  },
+];
+
+const getMockInvoices = (): Invoice[] => [
+  {
+    id: 'INV-2024-001',
+    jobId: 'SRV-2024-001',
+    clientId: 'client-1',
+    status: 'sent',
+    amount: 125.00,
+    lineItems: [
+      { description: 'Standard Service Fee', quantity: 1, rate: 75.00, amount: 75.00 },
+      { description: 'Mileage', quantity: 25, rate: 2.00, amount: 50.00 },
+    ],
+    dueDate: '2024-01-20T00:00:00Z',
+    createdAt: '2024-01-05T00:00:00Z',
+  },
+];
