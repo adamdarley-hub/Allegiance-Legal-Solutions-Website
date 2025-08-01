@@ -11,7 +11,7 @@ interface Job {
   id: string;
   clientJobNumber: string;
   status: 'pending' | 'assigned' | 'in_progress' | 'served' | 'not_served' | 'completed' | 'archived';
-  priority: 'low' | 'medium' | 'high';
+  priority: 'routine' | 'rush';
   serviceType: string;
   recipient: {
     name: string;
@@ -37,6 +37,11 @@ interface Job {
   dueDate: string;
   instructions?: string;
   amount: number;
+  attemptCount: number;
+  courtCase?: {
+    plaintiff: string;
+    defendant?: string;
+  };
 }
 
 interface ServiceAttempt {
