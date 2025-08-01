@@ -835,7 +835,12 @@ export const getAnalytics: RequestHandler = async (req, res) => {
 // Proxy PDF downloads from ServeManager with authentication
 export const downloadDocument: RequestHandler = async (req, res) => {
   try {
-    console.log(`Proxying document download for document ID: ${req.params.documentId}`);
+    const { documentId, invoiceId } = req.params;
+    const isInvoice = !!invoiceId;
+    const id = invoiceId || documentId;
+    const resourceType = isInvoice ? 'invoice' : 'document';
+
+    console.log(`Proxying ${resourceType} download for ${resourceType} ID: ${id}`);
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
@@ -845,8 +850,13 @@ export const downloadDocument: RequestHandler = async (req, res) => {
       });
     }
 
-    const { documentId } = req.params;
-    const downloadUrl = `${apiConfig.serveManagerBaseUrl}/documents/${documentId}/download`;
+    // Build the appropriate download URL
+    let downloadUrl: string;
+    if (isInvoice) {
+      downloadUrl = `${apiConfig.serveManagerBaseUrl}/v2/invoices/${id}/download`;
+    } else {
+      downloadUrl = `${apiConfig.serveManagerBaseUrl}/documents/${id}/download`;
+    }
 
     console.log(`Downloading from: ${downloadUrl}`);
 
@@ -861,16 +871,16 @@ export const downloadDocument: RequestHandler = async (req, res) => {
     });
 
     if (!response.ok) {
-      console.error(`Document download failed: ${response.status} ${response.statusText}`);
+      console.error(`${resourceType} download failed: ${response.status} ${response.statusText}`);
       return res.status(response.status).json({
         success: false,
-        error: `Failed to download document: ${response.status} ${response.statusText}`
+        error: `Failed to download ${resourceType}: ${response.status} ${response.statusText}`
       });
     }
 
     // Get the content type from ServeManager response
     const contentType = response.headers.get('content-type') || 'application/pdf';
-    const contentDisposition = response.headers.get('content-disposition') || `attachment; filename="document-${documentId}.pdf"`;
+    const contentDisposition = response.headers.get('content-disposition') || `attachment; filename="${resourceType}-${id}.pdf"`;
 
     // Set appropriate headers for PDF download
     res.setHeader('Content-Type', contentType);
