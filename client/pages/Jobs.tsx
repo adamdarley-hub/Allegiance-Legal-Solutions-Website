@@ -83,9 +83,9 @@ const Jobs = () => {
   const filteredJobs = jobs
     .filter(job => {
       const matchesSearch =
-        job.clientJobNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
         job.recipient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.serviceType.toLowerCase().includes(searchTerm.toLowerCase());
+        (job.courtCase?.plaintiff && job.courtCase.plaintiff.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (job.courtCase?.defendant && job.courtCase.defendant.toLowerCase().includes(searchTerm.toLowerCase()));
 
       const matchesStatus = statusFilter === 'all' || job.status === statusFilter;
       const matchesPriority = priorityFilter === 'all' || job.priority === priorityFilter;
