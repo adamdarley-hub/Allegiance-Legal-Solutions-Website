@@ -358,7 +358,7 @@ const AdminSettings = () => {
                   <TestTube className="h-4 w-4 mr-2" />
                   Test Demo Mode
                 </Button>
-                <Button onClick={saveApiKeys} size="sm">
+                <Button onClick={() => saveApiKeys()} size="sm">
                   <Save className="h-4 w-4 mr-2" />
                   Save API Key
                 </Button>
