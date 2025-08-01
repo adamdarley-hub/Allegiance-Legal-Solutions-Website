@@ -137,12 +137,12 @@ const AdminSettings = () => {
     // Ensure demoMode is a boolean to prevent circular reference errors
     const isDemoMode = Boolean(demoMode);
 
-    if (!isDemoMode && !serveManagerApiKey) {
+    if (!isDemoMode && (!serveManagerApiKey || serveManagerApiKey === '••••••••••••••••')) {
       toast.error('Please enter ServeManager API Key first');
       return;
     }
 
-    toast.loading(isDemoMode ? 'Testing demo mode...' : 'Testing ServeManager API connection...');
+    const loadingToastId = toast.loading(isDemoMode ? 'Testing demo mode...' : 'Testing ServeManager API connection...');
 
     try {
       const response = await fetch('/api/servemanager/test-connection', {
@@ -199,7 +199,7 @@ const AdminSettings = () => {
 
   const saveApiKeys = async () => {
     // Don't save placeholder values
-    const actualServeManagerKey = serveManagerApiKey === '••••••••••��•••••' ? '' : serveManagerApiKey;
+    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? '' : serveManagerApiKey;
     const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? '' : stripeSecretKey;
 
     try {
