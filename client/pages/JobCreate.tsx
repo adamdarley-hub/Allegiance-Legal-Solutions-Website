@@ -727,7 +727,7 @@ const JobCreate = () => {
             type: "job",
             attributes: {
               client_job_number: `WEB-${Date.now()}-${index + 1}`,
-              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // YYYY-MM-DD format
+              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(), // Full ISO 8601 format
               rush: serviceDetails.serviceSpeed === 'rush',
               service_instructions: party.specialHandling || 'Standard process service',
               recipient: {
