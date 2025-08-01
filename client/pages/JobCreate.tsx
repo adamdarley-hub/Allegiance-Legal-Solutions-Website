@@ -1281,48 +1281,47 @@ const JobCreate = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span>Process Service</span>
+                  <div className="flex justify-between text-sm font-medium">
+                    <span>Process Service ({parties.length} part{parties.length === 1 ? 'y' : 'ies'})</span>
                     <span>${pricing.subtotal.toFixed(2)}</span>
                   </div>
 
-                  {serviceDetails.serviceSpeed === 'rush' && (
+                  {pricing.rushDelivery > 0 && (
                     <div className="flex justify-between text-sm text-orange-600">
                       <span>Rush Service</span>
                       <span>+${pricing.rushDelivery.toFixed(2)}</span>
                     </div>
                   )}
 
-                  {serviceDetails.additionalServices.skiptracing && (
+                  {pricing.additionalServices > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span>Skiptracing</span>
-                      <span>+$25.00</span>
-                    </div>
-                  )}
-
-                  {serviceDetails.additionalServices.mailing && (
-                    <div className="flex justify-between text-sm">
-                      <span>
-                        Mailing ({serviceDetails.additionalServices.mailingOptions?.method === 'certified' ? 'Certified' : 'First Class'})
-                      </span>
-                      <span>+${serviceDetails.additionalServices.mailingOptions?.method === 'certified' ? '25.00' : '5.00'}</span>
-                    </div>
-                  )}
-
-                  {serviceDetails.additionalServices.witnessFee && serviceDetails.additionalServices.witnessOptions?.amount && serviceDetails.additionalServices.witnessOptions.amount > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span>Witness Fee</span>
-                      <span>+${serviceDetails.additionalServices.witnessOptions.amount.toFixed(2)}</span>
-                    </div>
-                  )}
-
-                  {serviceDetails.additionalServices.eFileReturn && (
-                    <div className="flex justify-between text-sm">
-                      <span>eFile Return</span>
-                      <span>+$10.00</span>
+                      <span>Additional Services</span>
+                      <span>+${pricing.additionalServices.toFixed(2)}</span>
                     </div>
                   )}
                 </div>
+
+                {/* Per-party breakdown */}
+                {parties.length > 1 && (
+                  <div className="pt-2 border-t">
+                    <div className="text-xs text-slate-600 mb-2">Per-party breakdown:</div>
+                    {parties.map((party, index) => {
+                      const partyTotal = 95 +
+                        (party.serviceOptions.speed === 'rush' ? 50 : 0) +
+                        (party.serviceOptions.skiptracing ? 25 : 0) +
+                        (party.serviceOptions.mailing ? (party.serviceOptions.mailingOptions.method === 'certified' ? 25 : 5) : 0) +
+                        (party.serviceOptions.witnessFee ? party.serviceOptions.witnessOptions.amount : 0) +
+                        (party.serviceOptions.eFileReturn ? 10 : 0);
+
+                      return (
+                        <div key={party.id} className="flex justify-between text-xs text-slate-600">
+                          <span>Party {index + 1}: {party.name || 'Unnamed'}</span>
+                          <span>${partyTotal.toFixed(2)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 <Separator />
 
@@ -1345,8 +1344,8 @@ const JobCreate = () => {
                 )}
 
                 <p className="text-xs text-slate-500">
-                  Rates may vary in certain geographical or rural locations.
-                  AI document analysis helps ensure accurate case setup.
+                  Each party will be created as a separate job with individual service options.
+                  Pricing shown is for all parties combined.
                 </p>
               </CardContent>
             </Card>
