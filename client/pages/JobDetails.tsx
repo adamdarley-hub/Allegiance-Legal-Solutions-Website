@@ -378,11 +378,91 @@ const JobDetails = () => {
               <CardDescription>Issued invoices for this job</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8">
-                <DollarSign className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                <p className="text-sm text-slate-600">Invoice details will be loaded from ServeManager API</p>
-                <p className="text-xs text-slate-500">This section will show only issued invoices with PDF preview</p>
-              </div>
+              {jobDetails?.issuedInvoices?.length > 0 ? (
+                <div className="space-y-6">
+                  {jobDetails.issuedInvoices.map((invoice: any) => (
+                    <div key={invoice.id} className="border rounded-lg p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <h3 className="text-lg font-semibold">Invoice #{invoice.id}</h3>
+                          <p className="text-sm text-slate-500">
+                            Issued: {invoice.issued_on ? new Date(invoice.issued_on).toLocaleDateString() : 'N/A'}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold">${invoice.total}</p>
+                          <Badge className={invoice.status === 'Issued' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                            {invoice.status}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      {/* Invoice Details */}
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Balance Due</label>
+                          <p className="text-sm">${invoice.balance_due}</p>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Total Paid</label>
+                          <p className="text-sm">${invoice.total_paid}</p>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Subtotal</label>
+                          <p className="text-sm">${invoice.subtotal}</p>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Tax</label>
+                          <p className="text-sm">${invoice.total_tax_amount}</p>
+                        </div>
+                      </div>
+
+                      {/* Line Items */}
+                      {invoice.line_items && invoice.line_items.length > 0 && (
+                        <div className="mb-4">
+                          <h4 className="font-medium mb-2">Line Items</h4>
+                          <div className="space-y-2">
+                            {invoice.line_items.map((item: any) => (
+                              <div key={item.id} className="flex justify-between items-center py-2 border-b">
+                                <div>
+                                  <p className="font-medium">{item.name}</p>
+                                  {item.description && <p className="text-sm text-slate-500">{item.description}</p>}
+                                </div>
+                                <div className="text-right">
+                                  <p>${item.total}</p>
+                                  <p className="text-xs text-slate-500">{item.quantity} × ${item.unit_cost}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Actions */}
+                      <div className="flex items-center space-x-2">
+                        {invoice.pdf_download_url && (
+                          <Button variant="outline" size="sm" asChild>
+                            <a href={invoice.pdf_download_url} target="_blank" rel="noopener noreferrer">
+                              <Download className="h-4 w-4 mr-2" />
+                              Download PDF
+                            </a>
+                          </Button>
+                        )}
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4 mr-2" />
+                          Preview PDF
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <DollarSign className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                  <p className="text-sm text-slate-600">No issued invoices</p>
+                  <p className="text-xs text-slate-500">Invoices will appear here once they are issued</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
