@@ -204,6 +204,56 @@ const JobCreate = () => {
     total: 95.00
   });
 
+  // ZIP code pricing zones (should match AdminPricing configuration)
+  const pricingZones = [
+    {
+      id: '1',
+      name: 'Urban Metro',
+      zipCodes: ['90210', '90028', '90069', '94102', '94114', '78701', '78704', '10001', '10019', '60601'],
+      baseFee: 95.00,
+      rushFee: 50.00,
+      skiptraceFee: 25.00,
+      mailingFee: 15.00,
+      witnessFee: 100.00,
+      efileFee: 10.00
+    },
+    {
+      id: '2',
+      name: 'Rural Areas',
+      zipCodes: ['78758', '78738', '78620', '78645', '93514', '96150', '99301'],
+      baseFee: 125.00,
+      rushFee: 75.00,
+      skiptraceFee: 35.00,
+      mailingFee: 20.00,
+      witnessFee: 150.00,
+      efileFee: 15.00
+    }
+  ];
+
+  // Default pricing for ZIP codes not in any zone
+  const defaultPricing = {
+    baseFee: 95.00,
+    rushFee: 50.00,
+    skiptraceFee: 25.00,
+    mailingFee: 15.00,
+    witnessFee: 100.00,
+    efileFee: 10.00
+  };
+
+  // Extract ZIP code from address
+  const extractZipCode = (address: string): string | null => {
+    const zipMatch = address.match(/\b\d{5}(-\d{4})?\b/);
+    return zipMatch ? zipMatch[0].split('-')[0] : null;
+  };
+
+  // Get pricing for a ZIP code
+  const getPricingForZipCode = (zipCode: string | null) => {
+    if (!zipCode) return defaultPricing;
+
+    const zone = pricingZones.find(zone => zone.zipCodes.includes(zipCode));
+    return zone || defaultPricing;
+  };
+
   // Calculate pricing based on selections for all parties
   const calculatePricing = () => {
     let totalSubtotal = 0;
@@ -211,28 +261,38 @@ const JobCreate = () => {
     let totalAdditionalServices = 0;
 
     parties.forEach(party => {
-      // Base service fee per party
-      totalSubtotal += 95.00;
+      // Extract ZIP code from party address
+      const zipCode = extractZipCode(party.address);
+      const pricing = getPricingForZipCode(zipCode);
 
-      // Rush delivery per party
+      // Base service fee per party (based on ZIP code zone)
+      totalSubtotal += pricing.baseFee;
+
+      // Rush delivery per party (based on ZIP code zone)
       if (party.serviceOptions.speed === 'rush') {
-        totalRushDelivery += 50.00;
+        totalRushDelivery += pricing.rushFee;
       }
 
-      // Additional services per party
-      if (party.serviceOptions.skiptracing) totalAdditionalServices += 25.00;
+      // Additional services per party (based on ZIP code zone)
+      if (party.serviceOptions.skiptracing) {
+        totalAdditionalServices += pricing.skiptraceFee;
+      }
 
       if (party.serviceOptions.mailing) {
-        const mailingFee = party.serviceOptions.mailingOptions.method === 'certified' ? 25.00 : 5.00;
+        const mailingFee = party.serviceOptions.mailingOptions.method === 'certified'
+          ? pricing.mailingFee + 10.00 // Add certified mail premium
+          : pricing.mailingFee;
         totalAdditionalServices += mailingFee;
       }
 
       if (party.serviceOptions.witnessFee) {
-        const witnessFee = party.serviceOptions.witnessOptions.amount || 0;
+        const witnessFee = party.serviceOptions.witnessOptions.amount || pricing.witnessFee;
         totalAdditionalServices += witnessFee;
       }
 
-      if (party.serviceOptions.eFileReturn) totalAdditionalServices += 10.00;
+      if (party.serviceOptions.eFileReturn) {
+        totalAdditionalServices += pricing.efileFee;
+      }
     });
 
     const total = totalSubtotal + totalRushDelivery + totalAdditionalServices;
