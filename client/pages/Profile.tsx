@@ -182,7 +182,7 @@ const Profile = () => {
         {/* Profile Overview */}
         <Card className="lg:col-span-1">
           <CardHeader>
-            <CardTitle>Account Overview</CardTitle>
+            <CardTitle>User Profile</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col items-center text-center space-y-4">
