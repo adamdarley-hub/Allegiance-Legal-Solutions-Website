@@ -328,7 +328,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       const params = new URLSearchParams();
       if (user?.role === 'client') {
-        params.append('clientId', user.id);
+        params.append('clientEmail', user.email);
       }
 
       const response = await fetch(`/api/servemanager/invoices?${params.toString()}`);
