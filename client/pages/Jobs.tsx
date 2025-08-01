@@ -32,14 +32,16 @@ const priorityOptions = ['all', 'high', 'medium', 'low'];
 
 const getStatusColor = (status: string) => {
   switch (status) {
-    case 'Served':
+    case 'served':
+    case 'completed':
       return 'bg-green-100 text-green-800';
-    case 'In Progress':
+    case 'in_progress':
+    case 'assigned':
       return 'bg-blue-100 text-blue-800';
-    case 'Not Served':
+    case 'not_served':
       return 'bg-red-100 text-red-800';
-    case 'Archived':
-      return 'bg-gray-100 text-gray-800';
+    case 'pending':
+      return 'bg-yellow-100 text-yellow-800';
     default:
       return 'bg-gray-100 text-gray-800';
   }
@@ -47,15 +49,25 @@ const getStatusColor = (status: string) => {
 
 const getPriorityColor = (priority: string) => {
   switch (priority) {
-    case 'High':
+    case 'high':
       return 'bg-red-100 text-red-800';
-    case 'Medium':
+    case 'medium':
       return 'bg-yellow-100 text-yellow-800';
-    case 'Low':
+    case 'low':
       return 'bg-green-100 text-green-800';
     default:
       return 'bg-gray-100 text-gray-800';
   }
+};
+
+const formatStatus = (status: string) => {
+  return status.split('_').map(word =>
+    word.charAt(0).toUpperCase() + word.slice(1)
+  ).join(' ');
+};
+
+const formatPriority = (priority: string) => {
+  return priority.charAt(0).toUpperCase() + priority.slice(1);
 };
 
 const Jobs = () => {
