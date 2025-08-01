@@ -138,8 +138,18 @@ const Jobs = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Service Jobs</h1>
-          <p className="text-slate-600">Track and manage your process service requests</p>
+          <h1 className="text-2xl font-bold text-slate-900">
+            {user?.role === 'admin' ? 'All Service Jobs' : 'My Service Jobs'}
+          </h1>
+          <p className="text-slate-600">
+            {user?.role === 'admin' ? 'Manage all process service requests' : 'Track your process service requests'}
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
         </div>
       </div>
 
