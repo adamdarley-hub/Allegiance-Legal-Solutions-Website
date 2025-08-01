@@ -48,6 +48,32 @@ const AdminSettings = () => {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(false);
 
+  // Check API status on load
+  useEffect(() => {
+    checkApiStatus();
+  }, []);
+
+  const checkApiStatus = async () => {
+    try {
+      const response = await fetch('/api/servemanager/config');
+      const data = await response.json();
+
+      if (data.success) {
+        setConnectionStatus({
+          stripe: data.config.hasStripeSecretKey ? 'connected' : 'pending',
+          serveManager: data.config.hasServeManagerKey ? 'connected' : 'pending'
+        });
+
+        // Set the publishable key if available
+        if (data.config.stripePublishableKey) {
+          setStripePublishableKey(data.config.stripePublishableKey);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to check API status:', error);
+    }
+  };
+
   // Test API connections
   const testStripeConnection = async () => {
     if (!stripeSecretKey) {
