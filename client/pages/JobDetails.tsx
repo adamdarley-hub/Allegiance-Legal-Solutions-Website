@@ -409,108 +409,212 @@ const JobDetails = () => {
                         const dateB = b.served_at ? new Date(b.served_at).getTime() : 0;
                         return dateA - dateB;
                       })
-                      .map((attempt: any, index: number) => (
-                        <div key={attempt.id} className="border rounded-lg p-4">
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center space-x-3">
-                              <h4 className="font-medium text-lg">Attempt #{index + 1}</h4>
-                              <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                                {attempt.success ? 'Successful' : attempt.serve_type}
-                              </Badge>
-                              {attempt.mobile_app_attempt && (
-                                <Badge variant="outline" className="bg-blue-50 text-blue-700">
-                                  Mobile App
+                      .map((attempt: any, index: number) => {
+                        const isExpanded = expandedAttempts.has(attempt.id);
+                        const toggleExpanded = () => {
+                          const newExpanded = new Set(expandedAttempts);
+                          if (isExpanded) {
+                            newExpanded.delete(attempt.id);
+                          } else {
+                            newExpanded.add(attempt.id);
+                          }
+                          setExpandedAttempts(newExpanded);
+                        };
+
+                        return (
+                          <div key={attempt.id} className="border rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="flex items-center space-x-3">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={toggleExpanded}
+                                  className="p-1 h-8 w-8"
+                                >
+                                  {isExpanded ? (
+                                    <ChevronUp className="h-4 w-4" />
+                                  ) : (
+                                    <ChevronDown className="h-4 w-4" />
+                                  )}
+                                </Button>
+                                <h4 className="font-medium text-lg">Attempt #{index + 1}</h4>
+                                <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                                  {attempt.success ? 'Successful' : attempt.serve_type}
                                 </Badge>
-                              )}
-                            </div>
-                            <div className="text-right">
-                              <p className="text-sm text-slate-500">
-                                {attempt.served_at ? new Date(attempt.served_at).toLocaleDateString() + ' at ' + new Date(attempt.served_at).toLocaleTimeString() : 'No date'}
-                              </p>
-                              <div className="flex items-center text-sm text-slate-600">
-                                <User className="h-4 w-4 mr-1" />
-                                {attempt.process_server ?
-                                  `${attempt.process_server.first_name} ${attempt.process_server.last_name}` :
-                                  attempt.server_name || 'Unknown Server'
-                                }
+                                {attempt.mobile_app_attempt && (
+                                  <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                                    Mobile App
+                                  </Badge>
+                                )}
                               </div>
-                            </div>
-                          </div>
-
-                          {/* Attempt Details */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <div>
-                              <label className="text-sm font-medium text-slate-700">Serve Type</label>
-                              <p className="text-sm text-slate-900">{attempt.serve_type}</p>
-                            </div>
-                            <div>
-                              <label className="text-sm font-medium text-slate-700">Service Status</label>
-                              <p className="text-sm text-slate-900">{attempt.service_status}</p>
-                            </div>
-                            {attempt.recipient && (
-                              <div>
-                                <label className="text-sm font-medium text-slate-700">Recipient</label>
-                                <p className="text-sm text-slate-900">{attempt.recipient.name}</p>
-                              </div>
-                            )}
-                            {attempt.address && (
-                              <div>
-                                <label className="text-sm font-medium text-slate-700">Address</label>
-                                <p className="text-sm text-slate-900">
-                                  {attempt.address.address1}, {attempt.address.city}, {attempt.address.state} {attempt.address.postal_code}
+                              <div className="text-right">
+                                <p className="text-sm text-slate-500">
+                                  {attempt.served_at ? new Date(attempt.served_at).toLocaleDateString() + ' at ' + new Date(attempt.served_at).toLocaleTimeString() : 'No date'}
                                 </p>
+                                <div className="flex items-center text-sm text-slate-600">
+                                  <User className="h-4 w-4 mr-1" />
+                                  {attempt.process_server ?
+                                    `${attempt.process_server.first_name} ${attempt.process_server.last_name}` :
+                                    attempt.server_name || 'Unknown Server'
+                                  }
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Always show photos in collapsed view */}
+                            {attempt.photos && attempt.photos.length > 0 && (
+                              <div className="mb-4">
+                                <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                                  {attempt.photos.map((photo: any) => (
+                                    <div key={photo.id} className="border rounded-lg overflow-hidden">
+                                      {photo.upload?.links?.download_url && (
+                                        <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
+                                          <img
+                                            src={getProxyDownloadUrl(photo.upload.links.download_url)}
+                                            alt={photo.title || 'Attempt photo'}
+                                            className="w-full h-24 object-cover"
+                                            onError={(e) => {
+                                              // Fallback if image fails to load
+                                              (e.target as HTMLImageElement).style.display = 'none';
+                                            }}
+                                          />
+                                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
+                                            <Button
+                                              variant="secondary"
+                                              size="sm"
+                                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                            >
+                                              <Eye className="h-4 w-4 mr-1" />
+                                              View
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      )}
+                                      <div className="p-2">
+                                        <p className="text-xs font-medium truncate">{photo.title}</p>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             )}
-                          </div>
 
-                          {/* Description */}
-                          {attempt.description && (
-                            <div className="mb-4">
-                              <label className="text-sm font-medium text-slate-700">Attempt Details</label>
-                              <p className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">{attempt.description}</p>
-                            </div>
-                          )}
+                            {/* Expandable detailed content */}
+                            {isExpanded && (
+                              <div className="space-y-4 border-t pt-4">
+                                {/* Attempt Details */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div>
+                                    <label className="text-sm font-medium text-slate-700">Serve Type</label>
+                                    <p className="text-sm text-slate-900">{attempt.serve_type}</p>
+                                  </div>
+                                  <div>
+                                    <label className="text-sm font-medium text-slate-700">Service Status</label>
+                                    <p className="text-sm text-slate-900">{attempt.service_status}</p>
+                                  </div>
+                                  {attempt.recipient && (
+                                    <div>
+                                      <label className="text-sm font-medium text-slate-700">Recipient</label>
+                                      <p className="text-sm text-slate-900">{attempt.recipient.name}</p>
+                                    </div>
+                                  )}
+                                  {attempt.address && (
+                                    <div>
+                                      <label className="text-sm font-medium text-slate-700">Address</label>
+                                      <p className="text-sm text-slate-900">
+                                        {attempt.address.address1}, {attempt.address.city}, {attempt.address.state} {attempt.address.postal_code}
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
 
-                          {/* Attempt Photos */}
-                          {attempt.photos && attempt.photos.length > 0 && (
-                            <div>
-                              <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
-                              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                                {attempt.photos.map((photo: any) => (
-                                  <div key={photo.id} className="border rounded-lg overflow-hidden">
-                                    {photo.upload?.links?.download_url && (
-                                      <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
-                                        <img
-                                          src={getProxyDownloadUrl(photo.upload.links.download_url)}
-                                          alt={photo.title || 'Attempt photo'}
-                                          className="w-full h-24 object-cover"
-                                          onError={(e) => {
-                                            // Fallback if image fails to load
-                                            (e.target as HTMLImageElement).style.display = 'none';
-                                          }}
-                                        />
-                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
-                                          <Button
-                                            variant="secondary"
-                                            size="sm"
-                                            className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                          >
-                                            <Eye className="h-4 w-4 mr-1" />
-                                            View
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    )}
-                                    <div className="p-2">
-                                      <p className="text-xs font-medium truncate">{photo.title}</p>
+                                {/* Recipient Description for successful serves */}
+                                {attempt.success && attempt.served_to && (
+                                  <div>
+                                    <label className="text-sm font-medium text-slate-700">Recipient Description</label>
+                                    <div className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">
+                                      {attempt.served_to.name && (
+                                        <div><strong>Name:</strong> {attempt.served_to.name}</div>
+                                      )}
+                                      {attempt.served_to.description && (
+                                        <div><strong>Description:</strong> {attempt.served_to.description}</div>
+                                      )}
+                                      {attempt.served_to.relationship && (
+                                        <div><strong>Relationship:</strong> {attempt.served_to.relationship}</div>
+                                      )}
+                                      {attempt.served_to.age && (
+                                        <div><strong>Age:</strong> {attempt.served_to.age}</div>
+                                      )}
+                                      {attempt.served_to.gender && (
+                                        <div><strong>Gender:</strong> {attempt.served_to.gender}</div>
+                                      )}
+                                      {attempt.served_to.race && (
+                                        <div><strong>Race:</strong> {attempt.served_to.race}</div>
+                                      )}
+                                      {attempt.served_to.height && (
+                                        <div><strong>Height:</strong> {attempt.served_to.height}</div>
+                                      )}
+                                      {attempt.served_to.weight && (
+                                        <div><strong>Weight:</strong> {attempt.served_to.weight}</div>
+                                      )}
+                                      {attempt.served_to.hair && (
+                                        <div><strong>Hair:</strong> {attempt.served_to.hair}</div>
+                                      )}
+                                      {attempt.served_to.eyes && (
+                                        <div><strong>Eyes:</strong> {attempt.served_to.eyes}</div>
+                                      )}
+                                      {attempt.served_to.complexion && (
+                                        <div><strong>Complexion:</strong> {attempt.served_to.complexion}</div>
+                                      )}
+                                      {attempt.served_to.identifying_marks && (
+                                        <div><strong>Identifying Marks:</strong> {attempt.served_to.identifying_marks}</div>
+                                      )}
                                     </div>
                                   </div>
-                                ))}
+                                )}
+
+                                {/* Description */}
+                                {attempt.description && (
+                                  <div>
+                                    <label className="text-sm font-medium text-slate-700">Attempt Details</label>
+                                    <p className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">{attempt.description}</p>
+                                  </div>
+                                )}
+
+                                {/* GPS Information */}
+                                {(attempt.lat || attempt.lng) && (
+                                  <div>
+                                    <label className="text-sm font-medium text-slate-700">Location</label>
+                                    <div className="grid grid-cols-2 gap-4 mt-1">
+                                      <div>
+                                        <p className="text-xs text-slate-500">Latitude</p>
+                                        <p className="text-sm">{attempt.lat}</p>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-slate-500">Longitude</p>
+                                        <p className="text-sm">{attempt.lng}</p>
+                                      </div>
+                                      {attempt.gps_accuracy && (
+                                        <div>
+                                          <p className="text-xs text-slate-500">GPS Accuracy</p>
+                                          <p className="text-sm">{attempt.gps_accuracy}</p>
+                                        </div>
+                                      )}
+                                      {attempt.gps_timestamp && (
+                                        <div>
+                                          <p className="text-xs text-slate-500">GPS Time</p>
+                                          <p className="text-sm">{new Date(attempt.gps_timestamp).toLocaleString()}</p>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
                               </div>
-                            </div>
-                          )}
-                        </div>
-                      ))}
+                            )}
+                          </div>
+                        );
+                      })}
                   </div>
                 </CardContent>
               </Card>
