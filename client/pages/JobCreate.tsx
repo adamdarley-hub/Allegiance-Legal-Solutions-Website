@@ -813,7 +813,7 @@ const JobCreate = () => {
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    value={serviceDetails.additionalServices.witnessOptions?.amount || 100}
+                                    value={serviceDetails.additionalServices.witnessOptions?.amount || ''}
                                     onChange={(e) =>
                                       setServiceDetails(prev => ({
                                         ...prev,
