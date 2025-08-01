@@ -721,33 +721,29 @@ const JobCreate = () => {
         const state = stateZipMatch ? stateZipMatch[1] : stateZipPart;
         const zipCode = stateZipMatch ? stateZipMatch[2] : '';
 
+        // ServeManager API requires specific JSON API format
         const jobData = {
-          client_company: {
-            name: contactInfo.company || 'Unknown Company',
-            email: contactInfo.email,
-            phone: contactInfo.phone || ''
-          },
-          client_contact: {
-            first_name: contactInfo.firstName,
-            last_name: contactInfo.lastName,
-            email: contactInfo.email,
-            phone: contactInfo.phone || ''
-          },
-          recipient: {
-            name: party.name,
-            address: party.address
-          },
-          addresses: [{
-            address1: streetAddress,
-            city: cityPart,
-            state: state,
-            postal_code: zipCode
-          }],
-          job_type_id: 1,
-          priority: serviceDetails.serviceSpeed === 'rush' ? 'rush' : 'routine',
-          special_instructions: party.specialHandling || '',
-          physical_description: party.physicalDescription || '',
-          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString()
+          data: {
+            type: "job",
+            attributes: {
+              client_job_number: `WEB-${Date.now()}-${index + 1}`,
+              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // YYYY-MM-DD format
+              rush: serviceDetails.serviceSpeed === 'rush',
+              service_instructions: party.specialHandling || 'Standard process service',
+              recipient: {
+                name: party.name,
+                description: party.physicalDescription || ''
+              },
+              addresses: [{
+                label: "Service Address",
+                address1: streetAddress,
+                city: cityPart,
+                state: state,
+                postal_code: zipCode,
+                primary: true
+              }]
+            }
+          }
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
