@@ -360,23 +360,60 @@ export const getClients: RequestHandler = async (req, res) => {
   }
 };
 
-// Get servers from ServeManager
+// Get servers (employees) from ServeManager
 export const getServers: RequestHandler = async (req, res) => {
   try {
-    const { status, page = 1, limit = 50 } = req.query;
-    
-    const params = new URLSearchParams();
-    if (status) params.append('status', status as string);
-    params.append('page', page as string);
-    params.append('limit', limit as string);
+    // If no API key is configured, return mock data
+    if (!apiConfig.serveManagerApiKey) {
+      return res.json({
+        success: true,
+        servers: getMockServers(),
+        total: 2,
+        mode: 'mock'
+      });
+    }
 
-    const data = await serveManagerRequest(`/servers?${params.toString()}`);
-    res.json(data);
+    // Use ServeManager's employees endpoint
+    const response = await serveManagerRequest('/employees');
+
+    // Transform ServeManager employee data to our server format
+    const employees = response.data?.data || [];
+    const transformedServers = employees.map((employee: any) => ({
+      id: employee.id,
+      name: employee.name || 'Unknown',
+      email: employee.email || '',
+      phone: employee.phone || '',
+      status: employee.active ? 'active' : 'inactive',
+      location: employee.territory || 'Unassigned',
+      coverageAreas: employee.territory ? [employee.territory] : [],
+      skills: employee.specialties || [],
+      rating: 4.5, // Default rating since not provided by API
+      completionRate: 90, // Default rate since not provided by API
+      activeJobs: 0, // Would need separate call to calculate
+      totalJobs: 0, // Would need separate call to calculate
+      earnings: 0, // Would need separate call to calculate
+      createdAt: employee.created_at,
+      lastActiveAt: employee.updated_at
+    }));
+
+    res.json({
+      success: true,
+      servers: transformedServers,
+      total: transformedServers.length,
+      mode: 'live',
+      source: 'servemanager'
+    });
+
   } catch (error) {
-    console.error('Failed to fetch servers:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to fetch servers' 
+    console.error('Failed to fetch servers from ServeManager:', error);
+    // Fallback to mock data if API fails
+    res.json({
+      success: true,
+      servers: getMockServers(),
+      total: 2,
+      mode: 'fallback',
+      note: 'Using mock data due to API error',
+      error: error instanceof Error ? error.message : 'Unknown error'
     });
   }
 };
