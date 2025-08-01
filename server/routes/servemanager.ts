@@ -1117,17 +1117,22 @@ export const createJob: RequestHandler = async (req, res) => {
 
           console.log('Trying flat format:', JSON.stringify(flatJobData, null, 2));
 
-          const data = await serveManagerRequest('/jobs', {
-            method: 'POST',
-            body: JSON.stringify(flatJobData),
-          });
+          try {
+            const data = await serveManagerRequest('/jobs', {
+              method: 'POST',
+              body: JSON.stringify(flatJobData),
+            });
 
-          console.log('SUCCESS: Job created with flat format!');
-          return res.json({
-            success: true,
-            job: data,
-            message: 'Job created successfully in ServeManager'
-          });
+            console.log('SUCCESS: Job created with flat format!', data);
+            return res.json({
+              success: true,
+              job: data,
+              message: 'Job created successfully in ServeManager'
+            });
+          } catch (flatFormatError) {
+            console.error('Flat format also failed:', flatFormatError);
+            throw flatFormatError;
+          }
         }
       } else {
         console.log('No companies found in account. Creating client company automatically...');
