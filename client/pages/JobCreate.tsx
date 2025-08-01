@@ -415,21 +415,19 @@ const JobCreate = () => {
 
     // Debounce the API call by 300ms
     const timeout = setTimeout(async () => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-
       try {
         // Primary API: Nominatim (OpenStreetMap) - reliable and free
         const encodedQuery = encodeURIComponent(query);
-        const nominatimResponse = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`,
-          {
-            headers: { 'User-Agent': 'ServeManager Address Autocomplete' },
-            signal: controller.signal
-          }
-        );
 
-        clearTimeout(timeoutId);
+        // Use a simple timeout without AbortController to avoid abort errors
+        const nominatimResponse = await Promise.race([
+          fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&q=${encodedQuery}`, {
+            headers: { 'User-Agent': 'ServeManager Address Autocomplete' }
+          }),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Timeout')), 3000)
+          )
+        ]) as Response;
 
         if (nominatimResponse.ok) {
           const data = await nominatimResponse.json();
