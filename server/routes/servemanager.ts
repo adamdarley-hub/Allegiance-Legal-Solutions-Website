@@ -993,37 +993,55 @@ export const createJob: RequestHandler = async (req, res) => {
     console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
     console.log('Full job payload being sent to ServeManager:', JSON.stringify(jobData, null, 2));
 
-    // Temporarily bypass ServeManager to test local job creation
-    console.log('BYPASSING ServeManager due to persistent 500 errors - creating local job instead');
+    // Try ServeManager API call with enhanced debugging
+    console.log('Attempting to create job in ServeManager...');
+    console.log('API Key (first 8 chars):', apiConfig.serveManagerApiKey.substring(0, 8) + '...');
+    console.log('Base URL:', apiConfig.serveManagerBaseUrl);
 
-    // Create a mock successful response that matches ServeManager format
-    const data = {
-      data: {
-        id: Math.floor(Math.random() * 10000000),
-        type: 'job',
-        servemanager_job_number: `SM-${Date.now()}`,
-        client_job_number: jobData.client_job_number,
-        service_instructions: jobData.service_instructions,
-        due_date: jobData.due_date,
-        rush: jobData.rush,
-        job_status: 'New',
-        recipient: {
-          name: jobData.recipient_attributes?.name,
-          description: jobData.recipient_attributes?.description || ''
-        },
-        addresses: jobData.addresses_attributes || [],
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+    try {
+      const data = await serveManagerRequest('/jobs', {
+        method: 'POST',
+        body: JSON.stringify(jobData),
+      });
+      console.log('SUCCESS: Job created in ServeManager!');
+      return res.json({
+        success: true,
+        job: data,
+        message: 'Job created successfully in ServeManager'
+      });
+    } catch (serveManagerError) {
+      console.error('ServeManager API failed, trying alternative approaches...');
+
+      // If 500 error, try with even more minimal data
+      if (serveManagerError instanceof Error && serveManagerError.message.includes('500')) {
+        console.log('Trying ultra-minimal job structure...');
+
+        const minimalJobData = {
+          type: "job",
+          recipient_attributes: {
+            name: jobData.recipient_attributes?.name
+          }
+        };
+
+        try {
+          const retryData = await serveManagerRequest('/jobs', {
+            method: 'POST',
+            body: JSON.stringify(minimalJobData),
+          });
+          console.log('SUCCESS: Minimal job created in ServeManager!');
+          return res.json({
+            success: true,
+            job: retryData,
+            message: 'Job created successfully in ServeManager (minimal data)'
+          });
+        } catch (retryError) {
+          console.error('Even minimal job failed:', retryError);
+          throw serveManagerError; // Throw original error
+        }
+      } else {
+        throw serveManagerError;
       }
-    };
-
-    console.log('Created local job successfully:', data);
-
-    // Comment out the actual ServeManager call for now
-    // const data = await serveManagerRequest('/jobs', {
-    //   method: 'POST',
-    //   body: JSON.stringify(jobData),
-    // });
+    }
 
     console.log('ServeManager response:', JSON.stringify(data, null, 2));
 
