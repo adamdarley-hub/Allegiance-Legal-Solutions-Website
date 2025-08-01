@@ -793,6 +793,13 @@ const JobCreate = () => {
             name: party.name,
             description: party.physicalDescription || ''
           },
+          client_contact_attributes: {
+            first_name: contactInfo.firstName,
+            last_name: contactInfo.lastName,
+            company_name: contactInfo.company || `${contactInfo.firstName} ${contactInfo.lastName}`,
+            email: contactInfo.email,
+            phone: contactInfo.phone
+          },
           addresses_attributes: [
             {
               label: "Service Address",
