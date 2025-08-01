@@ -397,7 +397,14 @@ const JobDetails = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
-                    {jobDetails.attempts.map((attempt: any, index: number) => (
+                    {jobDetails.attempts
+                      .sort((a: any, b: any) => {
+                        // Sort by served_at date, oldest first (for proper attempt numbering)
+                        const dateA = a.served_at ? new Date(a.served_at).getTime() : 0;
+                        const dateB = b.served_at ? new Date(b.served_at).getTime() : 0;
+                        return dateA - dateB;
+                      })
+                      .map((attempt: any, index: number) => (
                       <div key={attempt.id} className="border rounded-lg p-6">
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex-1">
