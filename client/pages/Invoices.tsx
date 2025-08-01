@@ -21,14 +21,19 @@ import { toast } from 'sonner';
 import { stripeService } from '../services/stripeService';
 
 const Invoices = () => {
-  const { jobs } = useApi();
+  const { user } = useAuth();
+  const { jobs, loadingJobs, refreshJobs } = useApi();
   const [allInvoices, setAllInvoices] = useState<any[]>([]);
   const [selectedInvoices, setSelectedInvoices] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [paymentLoading, setPaymentLoading] = useState(false);
 
   useEffect(() => {
-    fetchAllInvoices();
+    if (jobs.length > 0) {
+      fetchAllInvoices();
+    } else {
+      setAllInvoices([]);
+    }
   }, [jobs]);
 
   const fetchAllInvoices = async () => {
