@@ -78,11 +78,11 @@ const Profile = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" defaultValue="John" />
+                <Input id="firstName" defaultValue={user.name.split(' ')[0] || ''} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" defaultValue="Smith" />
+                <Input id="lastName" defaultValue={user.name.split(' ').slice(1).join(' ') || ''} />
               </div>
             </div>
             
