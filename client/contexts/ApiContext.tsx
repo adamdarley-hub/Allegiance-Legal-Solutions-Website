@@ -411,6 +411,16 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const refreshInvoices = async (): Promise<void> => {
     setLoadingInvoices(true);
     try {
+      // First check if API key is configured
+      const configResponse = await fetch('/api/servemanager/config');
+      const configData = await configResponse.json();
+
+      if (!configData.success || !configData.config.hasServeManagerKey) {
+        console.warn('ServeManager API key not configured - skipping invoice refresh');
+        setInvoices([]);
+        return;
+      }
+
       const params = new URLSearchParams();
       if (user?.role === 'client') {
         params.append('clientEmail', user.email);
@@ -428,6 +438,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
           if (response.status === 400 && errorMessage.includes('API key not configured')) {
             setIsConnected(false);
             setConnectionError(errorMessage);
+            setInvoices([]);
+            return;
           }
         } catch (jsonError) {
           errorMessage = `HTTP ${response.status}: ${response.statusText}`;
