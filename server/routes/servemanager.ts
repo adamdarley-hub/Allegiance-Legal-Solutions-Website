@@ -350,15 +350,36 @@ export const getJobs: RequestHandler = async (req, res) => {
 
     // Transform ServeManager data to our format
     const transformedJobs = allJobs.map((job, index) => {
-      // Determine status: archived jobs should be treated as completed
-      let status = (job.job_status || 'unknown').toLowerCase().replace(/\s+/g, '_');
+      // Determine status: use service_status first, then job_status
+      let status = job.service_status || job.job_status || 'pending';
+
+      // Clean up status - handle various ServeManager status formats
+      if (typeof status === 'string') {
+        status = status.toLowerCase().replace(/\s+/g, '_');
+
+        // Map common ServeManager statuses to our system
+        const statusMapping: { [key: string]: string } = {
+          'served': 'served',
+          'attempted': 'in_progress',
+          'to_be_billed': 'completed',
+          'client_hold': 'pending',
+          'assigned': 'assigned',
+          'in_progress': 'in_progress',
+          'not_served': 'not_served',
+          'pending': 'pending'
+        };
+
+        status = statusMapping[status] || status;
+      } else {
+        status = 'pending';
+      }
 
       // Log some job statuses for debugging (first 10 jobs)
       if (index < 10) {
-        console.log(`Job ${index}: original_status="${job.job_status}", archived_at="${job.archived_at}", transformed_status="${status}"`);
+        console.log(`Job ${index}: job_status="${job.job_status}", service_status="${job.service_status}", archived_at="${job.archived_at}", final_status="${status}"`);
       }
 
-      // If job is archived, treat it as completed regardless of job_status
+      // If job is archived, treat it as completed regardless of other status
       if (job.archived_at) {
         status = 'completed';
       }
