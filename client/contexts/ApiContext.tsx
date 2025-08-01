@@ -207,12 +207,25 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
 
       const response = await fetch(`/api/servemanager/jobs?${params.toString()}`);
-      const data = await response.json();
 
-      if (response.ok && data.jobs) {
+      if (!response.ok) {
+        // Try to get error message from response
+        let errorMessage = 'Failed to fetch jobs';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch (jsonError) {
+          // If we can't parse error response, use default message
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      if (data.jobs) {
         setJobs(data.jobs);
       } else {
-        throw new Error(data.error || 'Failed to fetch jobs');
+        throw new Error(data.error || 'No jobs data received');
       }
     } catch (error) {
       console.error('Failed to refresh jobs:', error);
