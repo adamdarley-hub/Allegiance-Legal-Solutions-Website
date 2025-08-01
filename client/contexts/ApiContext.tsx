@@ -104,7 +104,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         },
         body: JSON.stringify({
           apiKey,
-          baseUrl: baseUrl || 'https://api.servemanager.com/v1'
+          baseUrl: baseUrl || 'https://www.servemanager.com/api'
         }),
       });
 
