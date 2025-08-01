@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Checkbox } from '../components/ui/checkbox';
-import { 
+import {
   DollarSign,
   CreditCard,
   Check,
@@ -12,9 +12,11 @@ import {
   Calendar,
   Building,
   User,
-  FileText
+  FileText,
+  RefreshCw
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
+import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
 import { stripeService } from '../services/stripeService';
 
