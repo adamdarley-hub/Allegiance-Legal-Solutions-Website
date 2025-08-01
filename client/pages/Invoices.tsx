@@ -196,10 +196,18 @@ const Invoices = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Invoices</h1>
-          <p className="text-slate-600">Manage and pay your invoices</p>
+          <h1 className="text-2xl font-bold text-slate-900">
+            {user?.role === 'admin' ? 'All Invoices' : 'My Invoices'}
+          </h1>
+          <p className="text-slate-600">
+            {user?.role === 'admin' ? 'Manage all client invoices' : 'View and pay your invoices'}
+          </p>
         </div>
         <div className="flex items-center space-x-4">
+          <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
           <div className="text-right">
             <p className="text-sm text-slate-500">Total Outstanding</p>
             <p className="text-xl font-bold">
