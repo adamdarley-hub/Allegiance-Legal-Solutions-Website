@@ -1001,7 +1001,7 @@ export const createJob: RequestHandler = async (req, res) => {
     console.log('ServeManager response:', JSON.stringify(data, null, 2));
 
     // Compare what we sent vs what ServeManager stored
-    const sentData = jobData.data?.attributes;
+    const sentData = jobData; // Flat structure now
     const receivedData = data.data || data;
 
     console.log('=== DATA MAPPING COMPARISON ===');
@@ -1017,15 +1017,11 @@ export const createJob: RequestHandler = async (req, res) => {
     console.log('Sent rush:', sentData?.rush);
     console.log('Received rush:', receivedData?.rush);
 
-    console.log('Sent recipient:', JSON.stringify(sentData?.recipient));
+    console.log('Sent recipient_attributes:', JSON.stringify(sentData?.recipient_attributes));
     console.log('Received recipient:', JSON.stringify(receivedData?.recipient));
 
-    console.log('Sent recipient_attributes:', JSON.stringify(sentData?.recipient_attributes));
-
-    console.log('Sent addresses:', JSON.stringify(sentData?.addresses));
-    console.log('Received addresses:', JSON.stringify(receivedData?.addresses));
-
     console.log('Sent addresses_attributes:', JSON.stringify(sentData?.addresses_attributes));
+    console.log('Received addresses:', JSON.stringify(receivedData?.addresses));
     console.log('Received addresses_count:', receivedData?.addresses_count);
     console.log('=== END COMPARISON ===');
 
