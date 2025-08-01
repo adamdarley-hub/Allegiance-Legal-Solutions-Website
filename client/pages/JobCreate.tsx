@@ -183,7 +183,7 @@ const JobCreate = () => {
   };
 
   // Update pricing when service details change
-  useState(() => {
+  useEffect(() => {
     calculatePricing();
   }, [serviceDetails]);
 
