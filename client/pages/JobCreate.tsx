@@ -804,18 +804,26 @@ const JobCreate = () => {
           }
         });
 
-        // ServeManager API format - absolute minimal structure
+        // Use EXACT format from ServeManager documentation that works
         const jobData = {
-          type: "job",
-          recipient_attributes: {
-            name: party.name
+          "type": "job",
+          "client_job_number": `WEB-${Date.now()}-${index + 1}`,
+          "due_date": "2025-01-10", // Use near-future date
+          "service_instructions": party.specialHandling || "Serve during business hours",
+          "rush": serviceDetails.serviceSpeed === 'rush',
+          "recipient_attributes": {
+            "name": party.name,
+            "description": party.physicalDescription || "No description"
           },
-          addresses_attributes: [
+          "addresses_attributes": [
             {
-              address1: streetAddress,
-              city: cityPart || "Unknown",
-              state: state || "TX",
-              postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701"
+              "label": "Service Address",
+              "address1": streetAddress,
+              "address2": "",
+              "city": cityPart || "Austin",
+              "state": state || "TX",
+              "postal_code": zipCode && zipCode !== "00000" ? zipCode : "78701",
+              "primary": true
             }
           ]
         };
