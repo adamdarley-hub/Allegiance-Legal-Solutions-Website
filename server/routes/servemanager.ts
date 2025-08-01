@@ -529,3 +529,42 @@ function getMockJobs() {
     }
   ];
 }
+
+function getMockServers() {
+  return [
+    {
+      id: 'server-1',
+      name: 'Mike Johnson',
+      email: 'mike@servemanager.com',
+      phone: '(555) 987-6543',
+      status: 'active',
+      location: 'Downtown District',
+      coverageAreas: ['Downtown', 'Midtown'],
+      skills: ['Standard Service', 'Rush Service'],
+      rating: 4.9,
+      completionRate: 94,
+      activeJobs: 8,
+      totalJobs: 245,
+      earnings: 18450.00,
+      createdAt: '2023-03-15T00:00:00Z',
+      lastActiveAt: '2024-01-10T15:30:00Z',
+    },
+    {
+      id: 'server-2',
+      name: 'Sarah Davis',
+      email: 'sarah@servemanager.com',
+      phone: '(555) 876-5432',
+      status: 'active',
+      location: 'Westside Area',
+      coverageAreas: ['Westside', 'Riverside'],
+      skills: ['Standard Service'],
+      rating: 4.8,
+      completionRate: 97,
+      activeJobs: 6,
+      totalJobs: 189,
+      earnings: 14250.00,
+      createdAt: '2023-05-22T00:00:00Z',
+      lastActiveAt: '2024-01-10T14:45:00Z',
+    }
+  ];
+}
