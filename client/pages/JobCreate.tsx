@@ -687,7 +687,7 @@ const JobCreate = () => {
                           </div>
                         </div>
 
-                        {serviceDetails.additionalServices.mailing && expandedServices.mailing && (
+                        {serviceDetails.additionalServices.mailing && (
                           <div className="px-4 pb-4 border-t bg-slate-50">
                             <div className="pt-4 space-y-4">
                               <div>
