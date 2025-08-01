@@ -12,6 +12,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
+import JobCreate from "./pages/JobCreate";
 import Invoices from "./pages/Invoices";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
