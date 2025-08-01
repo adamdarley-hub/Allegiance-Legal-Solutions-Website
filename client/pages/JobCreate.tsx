@@ -1184,10 +1184,10 @@ const JobCreate = () => {
                     </div>
                   )}
 
-                  {serviceDetails.additionalServices.witnessFee && (
+                  {serviceDetails.additionalServices.witnessFee && serviceDetails.additionalServices.witnessOptions?.amount && serviceDetails.additionalServices.witnessOptions.amount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span>Witness Fee</span>
-                      <span>+${(serviceDetails.additionalServices.witnessOptions?.amount || 100).toFixed(2)}</span>
+                      <span>+${serviceDetails.additionalServices.witnessOptions.amount.toFixed(2)}</span>
                     </div>
                   )}
 
