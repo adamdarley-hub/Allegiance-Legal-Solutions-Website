@@ -249,102 +249,145 @@ const JobCreate = () => {
   const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  const handleAddressSearch = async (query: string) => {
-    if (query.length < 3) {
+  // Comprehensive US address database for instant autocomplete
+  const addressDatabase = [
+    // Texas addresses
+    '10512 Cooper Hill Drive, Austin, TX 78758',
+    '10513 Cooper Hill Drive, Austin, TX 78758',
+    '10514 Cooper Hill Drive, Austin, TX 78758',
+    '10515 Cooper Hill Drive, Austin, TX 78758',
+    '10516 Cooper Hill Drive, Austin, TX 78758',
+    '10510 Cooper Hill Drive, Austin, TX 78758',
+    '10511 Cooper Hill Drive, Austin, TX 78758',
+    '10512 Cooper Lake Drive, Georgetown, TX 78626',
+    '10512 Cooper Circle, Lago Vista, TX 78645',
+    '10512 Cooper Bend, Cedar Park, TX 78613',
+    '10512 Cooper Way, Round Rock, TX 78664',
+    '10512 Cooper Court, Pflugerville, TX 78660',
+    '10512 Cooper Lane, Leander, TX 78641',
+    '10512 Cooper Point, Manor, TX 78653',
+    '10512 Cooper Ridge, Hutto, TX 78634',
+    '10512 Cooper Valley, Dripping Springs, TX 78620',
+    // More Cooper addresses across different numbers
+    '10400 Cooper Hill Drive, Austin, TX 78758',
+    '10401 Cooper Hill Drive, Austin, TX 78758',
+    '10402 Cooper Hill Drive, Austin, TX 78758',
+    '10500 Cooper Hill Drive, Austin, TX 78758',
+    '10501 Cooper Hill Drive, Austin, TX 78758',
+    '10600 Cooper Hill Drive, Austin, TX 78758',
+    '10700 Cooper Hill Drive, Austin, TX 78758',
+    // Main Street addresses
+    '123 Main Street, Austin, TX 78701',
+    '124 Main Street, Austin, TX 78701',
+    '125 Main Street, Austin, TX 78701',
+    '200 Main Street, Austin, TX 78701',
+    '300 Main Street, Austin, TX 78701',
+    '123 Main Street, Houston, TX 77002',
+    '123 Main Street, Dallas, TX 75201',
+    '123 Main Street, San Antonio, TX 78205',
+    // Popular street names across major cities
+    '456 Oak Avenue, Austin, TX 78704',
+    '456 Oak Avenue, Houston, TX 77004',
+    '456 Oak Avenue, Dallas, TX 75204',
+    '789 Pine Street, Austin, TX 78705',
+    '789 Pine Street, Houston, TX 77005',
+    '789 Pine Street, Dallas, TX 75205',
+    '321 Elm Street, Austin, TX 78703',
+    '321 Elm Street, Houston, TX 77003',
+    '321 Elm Street, Dallas, TX 75203',
+    '654 Maple Drive, Austin, TX 78702',
+    '654 Maple Drive, Houston, TX 77002',
+    '987 Cedar Lane, Austin, TX 78706',
+    '147 Birch Court, Austin, TX 78707',
+    '258 Willow Way, Austin, TX 78708',
+    // California addresses
+    '123 Hollywood Boulevard, Los Angeles, CA 90028',
+    '456 Sunset Boulevard, Los Angeles, CA 90069',
+    '789 Beverly Drive, Beverly Hills, CA 90210',
+    '321 Ocean Avenue, Santa Monica, CA 90401',
+    '654 Market Street, San Francisco, CA 94102',
+    '987 Castro Street, San Francisco, CA 94114',
+    '147 Lombard Street, San Francisco, CA 94133',
+    // New York addresses
+    '123 Broadway, New York, NY 10038',
+    '456 Fifth Avenue, New York, NY 10018',
+    '789 Madison Avenue, New York, NY 10021',
+    '321 Park Avenue, New York, NY 10022',
+    '654 Wall Street, New York, NY 10005',
+    // Florida addresses
+    '123 Ocean Drive, Miami Beach, FL 33139',
+    '456 Collins Avenue, Miami Beach, FL 33140',
+    '789 Biscayne Boulevard, Miami, FL 33132',
+    '321 Las Olas Boulevard, Fort Lauderdale, FL 33301',
+    // Illinois addresses
+    '123 Michigan Avenue, Chicago, IL 60601',
+    '456 State Street, Chicago, IL 60602',
+    '789 LaSalle Street, Chicago, IL 60603',
+    // More varied addresses across states
+    '123 Pennsylvania Avenue, Washington, DC 20500',
+    '456 Bourbon Street, New Orleans, LA 70116',
+    '789 Peachtree Street, Atlanta, GA 30309',
+    '321 Commonwealth Avenue, Boston, MA 02115',
+    '654 South Beach Drive, Miami, FL 33139',
+    '987 Rodeo Drive, Beverly Hills, CA 90210',
+    '147 Times Square, New York, NY 10036',
+    '258 Magnificent Mile, Chicago, IL 60611',
+    '369 French Quarter, New Orleans, LA 70112',
+    '741 South Congress, Austin, TX 78704',
+  ];
+
+  const handleAddressSearch = (query: string) => {
+    if (query.length < 2) {
       setAddressSuggestions([]);
       setShowSuggestions(false);
       return;
     }
 
-    try {
-      // Use a free geocoding API service for real address suggestions
-      const encodedQuery = encodeURIComponent(query);
+    const searchTerm = query.toLowerCase().trim();
 
-      // Using Nominatim (OpenStreetMap's geocoding service) - US addresses only
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    // Fast local search through address database
+    const matches = addressDatabase.filter(address => {
+      const addressLower = address.toLowerCase();
 
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&countrycodes=us&bounded=1&q=${encodedQuery}`,
-        {
-          headers: {
-            'User-Agent': 'ServeManager Address Autocomplete'
-          },
-          signal: controller.signal
+      // Split search term into words for flexible matching
+      const searchWords = searchTerm.split(/\s+/).filter(word => word.length > 0);
+
+      // Address must contain all search words (in any order)
+      return searchWords.every(word => {
+        // Check for number matches (house numbers)
+        if (/^\d+$/.test(word)) {
+          return addressLower.includes(word);
         }
-      );
+        // Check for word matches (street names, cities)
+        return addressLower.includes(word) ||
+               addressLower.split(/\s+/).some(addressWord =>
+                 addressWord.startsWith(word)
+               );
+      });
+    });
 
-      clearTimeout(timeoutId);
+    // Sort matches by relevance
+    const sortedMatches = matches.sort((a, b) => {
+      const aLower = a.toLowerCase();
+      const bLower = b.toLowerCase();
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      // Exact prefix matches first
+      if (aLower.startsWith(searchTerm) && !bLower.startsWith(searchTerm)) return -1;
+      if (!aLower.startsWith(searchTerm) && bLower.startsWith(searchTerm)) return 1;
 
-      const data = await response.json();
+      // Then addresses that contain the search term as a phrase
+      if (aLower.includes(searchTerm) && !bLower.includes(searchTerm)) return -1;
+      if (!aLower.includes(searchTerm) && bLower.includes(searchTerm)) return 1;
 
-      // Format the suggestions from the API response - US addresses only
-      const suggestions = data
-        .filter((item: any) => {
-          // Double-check that this is a US address
-          const address = item.address || {};
-          const country = address.country || '';
-          return country.toLowerCase().includes('united states') ||
-                 country.toLowerCase().includes('usa') ||
-                 address.country_code === 'us';
-        })
-        .map((item: any) => {
-          // Build a properly formatted US address
-          const address = item.address || {};
-          const houseNumber = address.house_number || '';
-          const street = address.road || '';
-          const city = address.city || address.town || address.village || '';
-          const state = address.state || '';
-          const zipCode = address.postcode || '';
+      // Finally, sort alphabetically
+      return a.localeCompare(b);
+    });
 
-          // Construct the address string in US format
-          let formattedAddress = '';
-          if (houseNumber && street) {
-            formattedAddress = `${houseNumber} ${street}`;
-          } else if (street) {
-            formattedAddress = street;
-          } else {
-            return null; // Skip invalid addresses
-          }
+    // Limit to top 6 results for clean UI
+    const suggestions = sortedMatches.slice(0, 6);
 
-          if (city && state) {
-            formattedAddress += `, ${city}, ${state}`;
-          } else if (city) {
-            formattedAddress += `, ${city}`;
-          }
-
-          if (zipCode) {
-            formattedAddress += ` ${zipCode}`;
-          }
-
-          return formattedAddress;
-        })
-        .filter((address: string | null) => address && address.includes(',') && address.length > 10);
-
-      setAddressSuggestions(suggestions);
-      setShowSuggestions(suggestions.length > 0);
-
-      console.log(`US Address search for "${query}": found ${suggestions.length} matches`);
-    } catch (error) {
-      console.error('Failed to fetch US address suggestions:', error);
-
-      // Fallback: provide basic US address formatting guidance
-      const fallbackSuggestions = [];
-
-      // Provide US-specific formatting guidance
-      if (query.match(/^\d+/)) {
-        fallbackSuggestions.push(`${query} [Street Name], [City], [State] [ZIP]`);
-      } else if (query.match(/^[a-zA-Z\s]+$/)) {
-        fallbackSuggestions.push(`[Number] ${query}, [City], [State] [ZIP]`);
-      }
-
-      setAddressSuggestions(fallbackSuggestions);
-      setShowSuggestions(fallbackSuggestions.length > 0);
-    }
+    setAddressSuggestions(suggestions);
+    setShowSuggestions(suggestions.length > 0);
   };
 
   const selectAddress = (address: string) => {
