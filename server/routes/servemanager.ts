@@ -1068,7 +1068,7 @@ export const createJob: RequestHandler = async (req, res) => {
           console.error('Job creation failed without company IDs:', noCompanyError);
           return res.status(400).json({
             success: false,
-            error: 'Job creation failed. Your ServeManager account may need client companies set up. Please contact ServeManager support or set up client companies in your account first.'
+            error: 'Cannot create jobs: Your ServeManager account has no client companies configured. You must create at least one client company in ServeManager before creating jobs via API. Please log into ServeManager and add a client company under Companies → Add New Company.'
           });
         }
       }
