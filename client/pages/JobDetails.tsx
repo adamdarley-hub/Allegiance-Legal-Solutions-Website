@@ -490,90 +490,48 @@ const JobDetails = () => {
                                   )}
                                 </div>
 
-                                {/* Recipient Description for successful serves - check multiple possible field structures */}
-                                {attempt.success && (
+                                {/* Recipient Description for successful serves - use actual ServeManager structure */}
+                                {attempt.success && attempt.recipient && (
                                   <div>
                                     <label className="text-sm font-medium text-slate-700">Recipient Description</label>
                                     <div className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">
-                                      {/* Check served_to field first */}
-                                      {attempt.served_to && (
-                                        <>
-                                          {attempt.served_to.name && (
-                                            <div><strong>Name:</strong> {attempt.served_to.name}</div>
-                                          )}
-                                          {attempt.served_to.description && (
-                                            <div><strong>Description:</strong> {attempt.served_to.description}</div>
-                                          )}
-                                          {attempt.served_to.relationship && (
-                                            <div><strong>Relationship:</strong> {attempt.served_to.relationship}</div>
-                                          )}
-                                          {attempt.served_to.age && (
-                                            <div><strong>Age:</strong> {attempt.served_to.age}</div>
-                                          )}
-                                          {attempt.served_to.gender && (
-                                            <div><strong>Gender:</strong> {attempt.served_to.gender}</div>
-                                          )}
-                                          {attempt.served_to.race && (
-                                            <div><strong>Race:</strong> {attempt.served_to.race}</div>
-                                          )}
-                                          {attempt.served_to.height && (
-                                            <div><strong>Height:</strong> {attempt.served_to.height}</div>
-                                          )}
-                                          {attempt.served_to.weight && (
-                                            <div><strong>Weight:</strong> {attempt.served_to.weight}</div>
-                                          )}
-                                          {attempt.served_to.hair && (
-                                            <div><strong>Hair:</strong> {attempt.served_to.hair}</div>
-                                          )}
-                                          {attempt.served_to.eyes && (
-                                            <div><strong>Eyes:</strong> {attempt.served_to.eyes}</div>
-                                          )}
-                                          {attempt.served_to.complexion && (
-                                            <div><strong>Complexion:</strong> {attempt.served_to.complexion}</div>
-                                          )}
-                                          {attempt.served_to.identifying_marks && (
-                                            <div><strong>Identifying Marks:</strong> {attempt.served_to.identifying_marks}</div>
-                                          )}
-                                        </>
+                                      {attempt.recipient.name && (
+                                        <div><strong>Name:</strong> {attempt.recipient.name}</div>
+                                      )}
+                                      {attempt.recipient.description && (
+                                        <div><strong>Description:</strong> {attempt.recipient.description}</div>
+                                      )}
+                                      {attempt.recipient.age && (
+                                        <div><strong>Age:</strong> {attempt.recipient.age}</div>
+                                      )}
+                                      {attempt.recipient.ethnicity && (
+                                        <div><strong>Ethnicity:</strong> {attempt.recipient.ethnicity}</div>
+                                      )}
+                                      {attempt.recipient.gender && (
+                                        <div><strong>Gender:</strong> {attempt.recipient.gender}</div>
+                                      )}
+                                      {attempt.recipient.weight && (
+                                        <div><strong>Weight:</strong> {attempt.recipient.weight}</div>
+                                      )}
+                                      {(attempt.recipient.height1 || attempt.recipient.height2) && (
+                                        <div><strong>Height:</strong> {attempt.recipient.height1 || ''}{attempt.recipient.height1 && attempt.recipient.height2 ? "'" : ''}{attempt.recipient.height2 || ''}{attempt.recipient.height2 ? '"' : ''}</div>
+                                      )}
+                                      {attempt.recipient.hair && (
+                                        <div><strong>Hair:</strong> {attempt.recipient.hair}</div>
+                                      )}
+                                      {attempt.recipient.eyes && (
+                                        <div><strong>Eyes:</strong> {attempt.recipient.eyes}</div>
+                                      )}
+                                      {attempt.recipient.relationship && (
+                                        <div><strong>Relationship:</strong> {attempt.recipient.relationship}</div>
                                       )}
 
-                                      {/* Check recipient_description field */}
-                                      {attempt.recipient_description && (
-                                        <div><strong>Description:</strong> {attempt.recipient_description}</div>
-                                      )}
-
-                                      {/* Check individual fields directly on attempt */}
-                                      {attempt.recipient_name && (
-                                        <div><strong>Name:</strong> {attempt.recipient_name}</div>
-                                      )}
-                                      {attempt.recipient_age && (
-                                        <div><strong>Age:</strong> {attempt.recipient_age}</div>
-                                      )}
-                                      {attempt.recipient_gender && (
-                                        <div><strong>Gender:</strong> {attempt.recipient_gender}</div>
-                                      )}
-                                      {attempt.recipient_race && (
-                                        <div><strong>Race:</strong> {attempt.recipient_race}</div>
-                                      )}
-                                      {attempt.recipient_height && (
-                                        <div><strong>Height:</strong> {attempt.recipient_height}</div>
-                                      )}
-                                      {attempt.recipient_weight && (
-                                        <div><strong>Weight:</strong> {attempt.recipient_weight}</div>
-                                      )}
-                                      {attempt.recipient_hair && (
-                                        <div><strong>Hair:</strong> {attempt.recipient_hair}</div>
-                                      )}
-                                      {attempt.recipient_eyes && (
-                                        <div><strong>Eyes:</strong> {attempt.recipient_eyes}</div>
-                                      )}
-                                      {attempt.relationship && (
-                                        <div><strong>Relationship:</strong> {attempt.relationship}</div>
-                                      )}
-
-                                      {/* If no specific recipient data is found, show a message */}
-                                      {!attempt.served_to && !attempt.recipient_description && !attempt.recipient_name && (
-                                        <div className="text-slate-500 italic">No recipient description available</div>
+                                      {/* Show message if all fields are null/empty */}
+                                      {!attempt.recipient.name && !attempt.recipient.description && !attempt.recipient.age &&
+                                       !attempt.recipient.ethnicity && !attempt.recipient.gender && !attempt.recipient.weight &&
+                                       !attempt.recipient.height1 && !attempt.recipient.height2 && !attempt.recipient.hair &&
+                                       !attempt.recipient.eyes && !attempt.recipient.relationship && (
+                                        <div className="text-slate-500 italic">No recipient description available for this attempt</div>
                                       )}
                                     </div>
                                   </div>
