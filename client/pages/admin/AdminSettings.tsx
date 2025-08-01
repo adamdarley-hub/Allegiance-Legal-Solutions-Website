@@ -107,6 +107,8 @@ const AdminSettings = () => {
         },
       });
 
+      toast.dismiss(loadingToastId);
+
       if (response.ok) {
         toast.success('Stripe connection successful!');
         setConnectionStatus(prev => ({ ...prev, stripe: 'connected' }));
@@ -124,6 +126,7 @@ const AdminSettings = () => {
         throw new Error(errorMessage);
       }
     } catch (error) {
+      toast.dismiss(loadingToastId);
       console.error('Stripe connection test failed:', error);
       toast.error(`Stripe connection failed: ${error instanceof Error ? error.message : 'Please check your API key'}`);
       setConnectionStatus(prev => ({ ...prev, stripe: 'error' }));
@@ -196,7 +199,7 @@ const AdminSettings = () => {
 
   const saveApiKeys = async () => {
     // Don't save placeholder values
-    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? '' : serveManagerApiKey;
+    const actualServeManagerKey = serveManagerApiKey === '••••••••••��•••••' ? '' : serveManagerApiKey;
     const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? '' : stripeSecretKey;
 
     try {
