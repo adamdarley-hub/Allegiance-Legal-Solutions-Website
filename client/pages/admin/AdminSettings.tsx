@@ -321,8 +321,8 @@ const AdminSettings = () => {
                 <Label htmlFor="servemanager-url">API Base URL</Label>
                 <Input
                   id="servemanager-url"
-                  placeholder="https://api.servemanager.com/v1"
-                  defaultValue="https://api.servemanager.com/v1"
+                  placeholder="https://www.servemanager.com/api"
+                  defaultValue="https://www.servemanager.com/api"
                 />
               </div>
               
