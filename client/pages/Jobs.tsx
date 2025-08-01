@@ -233,17 +233,6 @@ const Jobs = () => {
                     <TableRow>
                       <TableHead
                         className="cursor-pointer select-none"
-                        onClick={() => handleSort('clientJobNumber')}
-                      >
-                        <div className="flex items-center">
-                          Job Number
-                          <ArrowUpDown className="ml-2 h-4 w-4" />
-                        </div>
-                      </TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Priority</TableHead>
-                      <TableHead
-                        className="cursor-pointer select-none"
                         onClick={() => handleSort('recipient')}
                       >
                         <div className="flex items-center">
@@ -251,7 +240,9 @@ const Jobs = () => {
                           Recipient
                         </div>
                       </TableHead>
-                      <TableHead>Service Type</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Priority</TableHead>
+                      <TableHead>Case Caption</TableHead>
                       <TableHead
                         className="cursor-pointer select-none"
                         onClick={() => handleSort('dueDate')}
