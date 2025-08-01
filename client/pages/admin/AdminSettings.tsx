@@ -150,7 +150,7 @@ const AdminSettings = () => {
       }
 
       if (data.success) {
-        if (demoMode) {
+        if (isDemoMode) {
           toast.success('Demo mode activated! Using mock data for development.');
         } else {
           toast.success('ServeManager API connection successful!');
@@ -164,7 +164,7 @@ const AdminSettings = () => {
       console.error('ServeManager connection test failed:', error);
       const errorMessage = error instanceof Error ? error.message : 'Please check your API key';
 
-      if (demoMode) {
+      if (isDemoMode) {
         toast.error(`Demo mode failed: ${errorMessage}`);
       } else {
         // Provide helpful suggestions for common errors
