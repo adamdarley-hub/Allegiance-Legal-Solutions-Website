@@ -287,19 +287,7 @@ const AdminPricing = () => {
                 }))}
               />
             </div>
-            <div>
-              <Label htmlFor="witnessFee">Witness Fee</Label>
-              <Input
-                id="witnessFee"
-                type="number"
-                step="0.01"
-                value={defaultPricing.witnessFee}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  witnessFee: parseFloat(e.target.value) || 0 
-                }))}
-              />
-            </div>
+
             <div>
               <Label htmlFor="efileReturn">eFile Return Fee</Label>
               <Input
