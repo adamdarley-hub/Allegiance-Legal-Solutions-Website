@@ -343,8 +343,10 @@ const JobCreate = () => {
         return;
       }
 
-      if (!serviceDetails.partyToServe.name || !serviceDetails.partyToServe.address) {
-        toast.error('Please provide party to serve information');
+      // Validate all parties have required information
+      const invalidParties = parties.filter(party => !party.name || !party.address);
+      if (invalidParties.length > 0) {
+        toast.error('Please provide name and address for all parties to serve');
         setCurrentStep(1);
         return;
       }
