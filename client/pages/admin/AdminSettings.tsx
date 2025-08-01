@@ -364,12 +364,16 @@ const AdminSettings = () => {
                 </Button>
               </div>
 
-              <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <div className="flex items-start space-x-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
-                  <div className="text-sm text-amber-800">
-                    <p className="font-medium">API Connection Troubleshooting</p>
-                    <p className="mt-1">If connection fails with 503/504 errors, try "Test Demo Mode" to continue with mock data while the API is configured.</p>
+                  <AlertTriangle className="h-4 w-4 text-blue-600 mt-0.5" />
+                  <div className="text-sm text-blue-800">
+                    <p className="font-medium">ServeManager API Configuration</p>
+                    <p className="mt-1">
+                      <strong>API Key:</strong> Get from <a href="https://www.servemanager.com/api_keys" target="_blank" className="underline">https://www.servemanager.com/api_keys</a><br/>
+                      <strong>Base URL:</strong> https://www.servemanager.com/api<br/>
+                      <strong>Auth:</strong> Basic Auth (API key as username, empty password)
+                    </p>
                   </div>
                 </div>
               </div>
