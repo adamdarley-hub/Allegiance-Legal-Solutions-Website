@@ -922,32 +922,7 @@ const JobCreate = () => {
                       </div>
                     </div>
 
-                    {/* Speed of Service */}
-                    <div>
-                      <Label className="text-base font-medium">Speed of Service</Label>
-                      <RadioGroup 
-                        value={serviceDetails.serviceSpeed} 
-                        onValueChange={(value: 'standard' | 'rush') => 
-                          setServiceDetails(prev => ({ ...prev, serviceSpeed: value }))
-                        }
-                        className="grid grid-cols-2 gap-4 mt-4"
-                      >
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
-                          <RadioGroupItem value="standard" id="standard" />
-                          <Label htmlFor="standard" className="flex items-center">
-                            <Clock className="h-4 w-4 mr-2" />
-                            Standard
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
-                          <RadioGroupItem value="rush" id="rush" />
-                          <Label htmlFor="rush" className="flex items-center text-red-600">
-                            <Clock className="h-4 w-4 mr-2" />
-                            Rush (+$50)
-                          </Label>
-                        </div>
-                      </RadioGroup>
-                    </div>
+
 
                     {/* Additional Services */}
                     <div className="space-y-4">
