@@ -102,21 +102,17 @@ const Profile = () => {
     const loadProfileData = async () => {
       setLoading(true);
       setError(null);
-
-      await Promise.all([
-        fetchAccountData(),
-        fetchEmployeeData()
-      ]);
-
+      await fetchCompanyData();
       setLoading(false);
     };
 
-    loadProfileData();
+    if (user?.email) {
+      loadProfileData();
+    }
   }, [user?.email]);
 
   const handleRefresh = async () => {
-    await fetchAccountData();
-    await fetchEmployeeData();
+    await fetchCompanyData();
     toast.success('Profile data refreshed');
   };
 
