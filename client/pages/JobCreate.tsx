@@ -755,29 +755,26 @@ const JobCreate = () => {
           stateZipPart
         });
 
-        // ServeManager API requires specific JSON API format
+        // ServeManager API requires specific JSON API format with relationships
         const jobData = {
           data: {
             type: "job",
             attributes: {
               client_job_number: `WEB-${Date.now()}-${index + 1}`,
-              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(), // Full ISO 8601 format
+              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
               rush: serviceDetails.serviceSpeed === 'rush',
               service_instructions: party.specialHandling || 'Standard process service',
-              require_server_acceptance: false,
-              notify_server: false,
-              recipient_attributes: {
+              job_status: 'New',
+              recipient: {
                 name: party.name,
                 description: party.physicalDescription || ''
               },
-              addresses_attributes: [{
-                label: "Service Address",
-                address1: streetAddress,
+              address: {
+                street: streetAddress,
                 city: cityPart,
                 state: state,
-                postal_code: zipCode,
-                primary: true
-              }]
+                zip: zipCode
+              }
             }
           }
         };
