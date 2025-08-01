@@ -130,7 +130,7 @@ const Dashboard = () => {
             <CheckCircle className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{mockStats.served}</div>
+            <div className="text-2xl font-bold text-green-600">{stats.served}</div>
             <p className="text-xs text-muted-foreground">
               Successfully completed
             </p>
