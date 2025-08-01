@@ -5,12 +5,12 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import {
-  ArrowLeft,
-  User,
-  MapPin,
-  Calendar,
-  FileText,
+import { 
+  ArrowLeft, 
+  User, 
+  MapPin, 
+  Calendar, 
+  FileText, 
   DollarSign,
   Download,
   Eye,
@@ -44,7 +44,7 @@ const JobDetails = () => {
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
     console.log(`getProxyDownloadUrl called with: ${originalUrl}`);
-
+    
     if (!originalUrl) {
       console.log(`No URL provided, returning null`);
       return null;
@@ -124,7 +124,7 @@ const JobDetails = () => {
   };
 
   const formatStatus = (status: string) => {
-    return status.split('_').map(word =>
+    return status.split('_').map(word => 
       word.charAt(0).toUpperCase() + word.slice(1)
     ).join(' ');
   };
@@ -135,9 +135,9 @@ const JobDetails = () => {
       // Use client email from job data, fallback to a default
       const customerEmail = job?.client?.email || 'customer@example.com';
       const customerName = job?.client?.name || 'Customer';
-
+      
       const result = await stripeService.payInvoice(invoice, customerEmail, customerName);
-
+      
       if (result.success) {
         toast.success(`Payment successful for Invoice #${invoice.id}`);
         // Refresh job details to get updated invoice status
@@ -157,12 +157,12 @@ const JobDetails = () => {
 
   const handleBulkPayment = async () => {
     if (!jobDetails?.issuedInvoices?.length) return;
-
+    
     setPaymentLoading(true);
     try {
       const unpaidInvoices = jobDetails.issuedInvoices.filter((inv: any) => parseFloat(inv.balance_due) > 0);
       const totalAmount = unpaidInvoices.reduce((sum: number, inv: any) => sum + parseFloat(inv.balance_due), 0);
-
+      
       if (totalAmount === 0) {
         toast.error('No outstanding balance to pay');
         return;
@@ -171,9 +171,9 @@ const JobDetails = () => {
       // Use client email from job data, fallback to a default
       const customerEmail = job?.client?.email || 'customer@example.com';
       const customerName = job?.client?.name || 'Customer';
-
+      
       const result = await stripeService.payInvoices(unpaidInvoices, customerEmail, customerName);
-
+      
       if (result.success) {
         toast.success(`Bulk payment successful for ${unpaidInvoices.length} invoices`);
         // Refresh job details to get updated invoice status
@@ -318,267 +318,373 @@ const JobDetails = () => {
           <TabsTrigger value="affidavit">Affidavit</TabsTrigger>
         </TabsList>
 
-        {/* Overview Tab */}
+        {/* Overview Tab with Sub-tabs */}
         <TabsContent value="overview">
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Job Information */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Job Information</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Job ID</label>
-                      <p className="text-sm text-slate-900">{job.id}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Client Job #</label>
-                      <p className="text-sm text-slate-900">{job.clientJobNumber}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Service Type</label>
-                      <p className="text-sm text-slate-900">{job.serviceType}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Priority</label>
-                      <Badge variant="outline">{job.priority}</Badge>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Attempts</label>
-                      <p className="text-sm text-slate-900">{job.attemptCount}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Amount</label>
-                      <p className="text-sm text-slate-900">${job.amount.toFixed(2)}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Job Overview</CardTitle>
+              <CardDescription>Detailed information about this service job</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Tabs value={overviewTab} onValueChange={setOverviewTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-4">
+                  <TabsTrigger value="service">Service Info</TabsTrigger>
+                  <TabsTrigger value="court">Court Case</TabsTrigger>
+                  <TabsTrigger value="attempts">Attempts</TabsTrigger>
+                  <TabsTrigger value="timeline">Timeline</TabsTrigger>
+                </TabsList>
 
-              {/* Recipient Information */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Recipient Information</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Name</label>
-                    <p className="text-sm text-slate-900">{job.recipient.name}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Address</label>
-                    <p className="text-sm text-slate-900">{job.recipient.address}</p>
-                  </div>
-                  {jobDetails?.recipient && (
-                    <>
-                      {jobDetails.recipient.email && (
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Email</label>
-                          <p className="text-sm text-slate-900">{jobDetails.recipient.email}</p>
+                {/* Service Information Tab */}
+                <TabsContent value="service" className="space-y-6 mt-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Job Information */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Job Information</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Job ID</label>
+                            <p className="text-sm text-slate-900">{job.id}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Client Job #</label>
+                            <p className="text-sm text-slate-900">{job.clientJobNumber}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Service Type</label>
+                            <p className="text-sm text-slate-900">{job.serviceType}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Priority</label>
+                            <Badge variant="outline">{job.priority}</Badge>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Attempts</label>
+                            <p className="text-sm text-slate-900">{job.attemptCount}</p>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium text-slate-700">Amount</label>
+                            <p className="text-sm text-slate-900">${job.amount.toFixed(2)}</p>
+                          </div>
                         </div>
-                      )}
-                      {jobDetails.recipient.phone && (
+                      </CardContent>
+                    </Card>
+
+                    {/* Recipient Information */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Recipient Information</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
                         <div>
-                          <label className="text-sm font-medium text-slate-700">Phone</label>
-                          <p className="text-sm text-slate-900">{jobDetails.recipient.phone}</p>
+                          <label className="text-sm font-medium text-slate-700">Name</label>
+                          <p className="text-sm text-slate-900">{job.recipient.name}</p>
                         </div>
-                      )}
-                    </>
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Address</label>
+                          <p className="text-sm text-slate-900">{job.recipient.address}</p>
+                        </div>
+                        {jobDetails?.recipient && (
+                          <>
+                            {jobDetails.recipient.email && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-700">Email</label>
+                                <p className="text-sm text-slate-900">{jobDetails.recipient.email}</p>
+                              </div>
+                            )}
+                            {jobDetails.recipient.phone && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-700">Phone</label>
+                                <p className="text-sm text-slate-900">{jobDetails.recipient.phone}</p>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+
+                {/* Court Case Tab */}
+                <TabsContent value="court" className="space-y-6 mt-6">
+                  {jobDetails?.courtCase ? (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Court Case Information</CardTitle>
+                        <CardDescription>Legal case details and court information</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="space-y-4">
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Case Number</label>
+                              <p className="text-sm text-slate-900 font-mono">{jobDetails.courtCase.number}</p>
+                            </div>
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Plaintiff</label>
+                              <p className="text-sm text-slate-900">{jobDetails.courtCase.plaintiff}</p>
+                            </div>
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Defendant</label>
+                              <p className="text-sm text-slate-900">{jobDetails.courtCase.defendant}</p>
+                            </div>
+                          </div>
+                          <div className="space-y-4">
+                            {jobDetails.courtCase.court && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-700">Court</label>
+                                <p className="text-sm text-slate-900">{jobDetails.courtCase.court.branch_name}</p>
+                              </div>
+                            )}
+                            <div>
+                              <label className="text-sm font-medium text-slate-700">Service Fee</label>
+                              <p className="text-sm text-slate-900">${job.amount.toFixed(2)}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card>
+                      <CardContent className="text-center py-8">
+                        <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                        <p className="text-sm text-slate-600">No court case information available</p>
+                      </CardContent>
+                    </Card>
                   )}
-                </CardContent>
-              </Card>
-            </div>
+                </TabsContent>
 
-            {/* Service Attempts */}
-            {jobDetails?.attempts && jobDetails.attempts.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Attempts</CardTitle>
-                  <CardDescription>Service attempt history with photos and details</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    {jobDetails.attempts
-                      .sort((a: any, b: any) => {
-                        // Sort by served_at date, oldest first (for proper attempt numbering)
-                        const dateA = a.served_at ? new Date(a.served_at).getTime() : 0;
-                        const dateB = b.served_at ? new Date(b.served_at).getTime() : 0;
-                        return dateA - dateB;
-                      })
-                      .map((attempt: any, index: number) => (
-                      <div key={attempt.id} className="border rounded-lg p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-3 mb-2">
-                              <h3 className="text-lg font-semibold">Attempt #{index + 1}</h3>
-                              <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                                {attempt.success ? 'Successful' : attempt.serve_type}
-                              </Badge>
-                              {attempt.mobile_app_attempt && (
-                                <Badge variant="outline" className="bg-blue-50 text-blue-700">
-                                  Mobile App
+                {/* Attempts Tab */}
+                <TabsContent value="attempts" className="space-y-6 mt-6">
+                  {jobDetails?.attempts && jobDetails.attempts.length > 0 ? (
+                    <div className="space-y-6">
+                      {jobDetails.attempts
+                        .sort((a: any, b: any) => {
+                          // Sort by served_at date, oldest first (for proper attempt numbering)
+                          const dateA = a.served_at ? new Date(a.served_at).getTime() : 0;
+                          const dateB = b.served_at ? new Date(b.served_at).getTime() : 0;
+                          return dateA - dateB;
+                        })
+                        .map((attempt: any, index: number) => (
+                        <Card key={attempt.id}>
+                          <CardHeader>
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <CardTitle className="text-lg">Attempt #{index + 1}</CardTitle>
+                                <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                                  {attempt.success ? 'Successful' : attempt.serve_type}
                                 </Badge>
-                              )}
+                                {attempt.mobile_app_attempt && (
+                                  <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                                    Mobile App
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm text-slate-500">
+                                  {attempt.served_at ? new Date(attempt.served_at).toLocaleDateString() + ' at ' + new Date(attempt.served_at).toLocaleTimeString() : 'No date'}
+                                </p>
+                                <div className="flex items-center text-sm text-slate-600">
+                                  <User className="h-4 w-4 mr-1" />
+                                  {attempt.process_server ?
+                                    `${attempt.process_server.first_name} ${attempt.process_server.last_name}` :
+                                    attempt.server_name || 'Unknown Server'
+                                  }
+                                </div>
+                              </div>
                             </div>
-                            <p className="text-sm text-slate-500 mb-1">
-                              {attempt.served_at ? new Date(attempt.served_at).toLocaleDateString() + ' at ' + new Date(attempt.served_at).toLocaleTimeString() : 'No date'}
-                            </p>
-                            <div className="flex items-center text-sm text-slate-600">
-                              <User className="h-4 w-4 mr-1" />
-                              {attempt.process_server ?
-                                `${attempt.process_server.first_name} ${attempt.process_server.last_name}` :
-                                attempt.server_name || 'Unknown Server'
-                              }
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Attempt Details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                          <div>
-                            <label className="text-sm font-medium text-slate-700">Serve Type</label>
-                            <p className="text-sm text-slate-900">{attempt.serve_type}</p>
-                          </div>
-                          <div>
-                            <label className="text-sm font-medium text-slate-700">Service Status</label>
-                            <p className="text-sm text-slate-900">{attempt.service_status}</p>
-                          </div>
-                          {attempt.recipient && (
-                            <div>
-                              <label className="text-sm font-medium text-slate-700">Recipient</label>
-                              <p className="text-sm text-slate-900">{attempt.recipient.name}</p>
-                            </div>
-                          )}
-                          {attempt.address && (
-                            <div>
-                              <label className="text-sm font-medium text-slate-700">Address</label>
-                              <p className="text-sm text-slate-900">
-                                {attempt.address.address1}, {attempt.address.city}, {attempt.address.state} {attempt.address.postal_code}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Description */}
-                        {attempt.description && (
-                          <div className="mb-4">
-                            <label className="text-sm font-medium text-slate-700">Attempt Details</label>
-                            <p className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">{attempt.description}</p>
-                          </div>
-                        )}
-
-                        {/* GPS Information */}
-                        {(attempt.lat || attempt.lng) && (
-                          <div className="mb-4">
-                            <label className="text-sm font-medium text-slate-700">Location</label>
-                            <div className="grid grid-cols-2 gap-4 mt-1">
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                            {/* Attempt Details */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               <div>
-                                <p className="text-xs text-slate-500">Latitude</p>
-                                <p className="text-sm">{attempt.lat}</p>
+                                <label className="text-sm font-medium text-slate-700">Serve Type</label>
+                                <p className="text-sm text-slate-900">{attempt.serve_type}</p>
                               </div>
                               <div>
-                                <p className="text-xs text-slate-500">Longitude</p>
-                                <p className="text-sm">{attempt.lng}</p>
+                                <label className="text-sm font-medium text-slate-700">Service Status</label>
+                                <p className="text-sm text-slate-900">{attempt.service_status}</p>
                               </div>
-                              {attempt.gps_accuracy && (
+                              {attempt.recipient && (
                                 <div>
-                                  <p className="text-xs text-slate-500">GPS Accuracy</p>
-                                  <p className="text-sm">{attempt.gps_accuracy}</p>
+                                  <label className="text-sm font-medium text-slate-700">Recipient</label>
+                                  <p className="text-sm text-slate-900">{attempt.recipient.name}</p>
                                 </div>
                               )}
-                              {attempt.gps_timestamp && (
+                              {attempt.address && (
                                 <div>
-                                  <p className="text-xs text-slate-500">GPS Time</p>
-                                  <p className="text-sm">{new Date(attempt.gps_timestamp).toLocaleString()}</p>
+                                  <label className="text-sm font-medium text-slate-700">Address</label>
+                                  <p className="text-sm text-slate-900">
+                                    {attempt.address.address1}, {attempt.address.city}, {attempt.address.state} {attempt.address.postal_code}
+                                  </p>
                                 </div>
                               )}
                             </div>
-                          </div>
-                        )}
 
-                        {/* Attempt Photos */}
-                        {attempt.photos && attempt.photos.length > 0 && (
-                          <div className="mb-4">
-                            <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                              {attempt.photos.map((photo: any) => (
-                                <div key={photo.id} className="border rounded-lg overflow-hidden">
-                                  {photo.upload?.links?.download_url && (
-                                    <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
-                                      <img
-                                        src={getProxyDownloadUrl(photo.upload.links.download_url)}
-                                        alt={photo.title || 'Attempt photo'}
-                                        className="w-full h-32 object-cover"
-                                        onError={(e) => {
-                                          // Fallback if image fails to load
-                                          (e.target as HTMLImageElement).style.display = 'none';
-                                        }}
-                                      />
-                                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
-                                        <Button
-                                          variant="secondary"
-                                          size="sm"
-                                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                                        >
-                                          <Eye className="h-4 w-4 mr-1" />
-                                          View
-                                        </Button>
-                                      </div>
+                            {/* Description */}
+                            {attempt.description && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-700">Attempt Details</label>
+                                <p className="text-sm text-slate-900 mt-1 p-3 bg-slate-50 rounded-md">{attempt.description}</p>
+                              </div>
+                            )}
+
+                            {/* GPS Information */}
+                            {(attempt.lat || attempt.lng) && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-700">Location</label>
+                                <div className="grid grid-cols-2 gap-4 mt-1">
+                                  <div>
+                                    <p className="text-xs text-slate-500">Latitude</p>
+                                    <p className="text-sm">{attempt.lat}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs text-slate-500">Longitude</p>
+                                    <p className="text-sm">{attempt.lng}</p>
+                                  </div>
+                                  {attempt.gps_accuracy && (
+                                    <div>
+                                      <p className="text-xs text-slate-500">GPS Accuracy</p>
+                                      <p className="text-sm">{attempt.gps_accuracy}</p>
                                     </div>
                                   )}
-                                  <div className="p-2">
-                                    <p className="text-xs font-medium truncate">{photo.title}</p>
+                                  {attempt.gps_timestamp && (
+                                    <div>
+                                      <p className="text-xs text-slate-500">GPS Time</p>
+                                      <p className="text-sm">{new Date(attempt.gps_timestamp).toLocaleString()}</p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Attempt Photos */}
+                            {attempt.photos && attempt.photos.length > 0 && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-700 mb-2 block">Attempt Photos</label>
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                  {attempt.photos.map((photo: any) => (
+                                    <div key={photo.id} className="border rounded-lg overflow-hidden">
+                                      {photo.upload?.links?.download_url && (
+                                        <div className="group relative cursor-pointer" onClick={() => setSelectedPhoto(photo)}>
+                                          <img
+                                            src={getProxyDownloadUrl(photo.upload.links.download_url)}
+                                            alt={photo.title || 'Attempt photo'}
+                                            className="w-full h-32 object-cover"
+                                            onError={(e) => {
+                                              // Fallback if image fails to load
+                                              (e.target as HTMLImageElement).style.display = 'none';
+                                            }}
+                                          />
+                                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
+                                            <Button
+                                              variant="secondary"
+                                              size="sm"
+                                              className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                            >
+                                              <Eye className="h-4 w-4 mr-1" />
+                                              View
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      )}
+                                      <div className="p-2">
+                                        <p className="text-xs font-medium truncate">{photo.title}</p>
+                                        <p className="text-xs text-slate-500">
+                                          {photo.upload?.file_size && `${Math.round(photo.upload.file_size / 1024)} KB`}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <Card>
+                      <CardContent className="text-center py-8">
+                        <Clock className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                        <p className="text-sm text-slate-600">No service attempts yet</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </TabsContent>
+
+                {/* Timeline Tab */}
+                <TabsContent value="timeline" className="space-y-6 mt-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Job Timeline</CardTitle>
+                      <CardDescription>Important dates and milestones for this job</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <div>
+                            <p className="text-sm font-medium">Job Created</p>
+                            <p className="text-xs text-slate-500">
+                              {job.createdAt ? new Date(job.createdAt).toLocaleDateString() + ' at ' + new Date(job.createdAt).toLocaleTimeString() : 'Unknown'}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        {job.dueDate && (
+                          <div className="flex items-center space-x-3">
+                            <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                            <div>
+                              <p className="text-sm font-medium">Due Date</p>
+                              <p className="text-xs text-slate-500">
+                                {new Date(job.dueDate).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {jobDetails?.attempts && jobDetails.attempts.length > 0 && (
+                          <>
+                            {jobDetails.attempts
+                              .sort((a: any, b: any) => {
+                                const dateA = a.served_at ? new Date(a.served_at).getTime() : 0;
+                                const dateB = b.served_at ? new Date(b.served_at).getTime() : 0;
+                                return dateA - dateB;
+                              })
+                              .map((attempt: any, index: number) => (
+                                <div key={attempt.id} className="flex items-center space-x-3">
+                                  <div className={`w-2 h-2 rounded-full ${attempt.success ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                                  <div>
+                                    <p className="text-sm font-medium">Attempt #{index + 1}</p>
                                     <p className="text-xs text-slate-500">
-                                      {photo.upload?.file_size && `${Math.round(photo.upload.file_size / 1024)} KB`}
+                                      {attempt.served_at ? new Date(attempt.served_at).toLocaleDateString() + ' at ' + new Date(attempt.served_at).toLocaleTimeString() : 'Date unknown'} 
+                                      - {attempt.success ? 'Successful' : attempt.serve_type}
                                     </p>
                                   </div>
                                 </div>
                               ))}
-                            </div>
-                          </div>
+                          </>
                         )}
-
-
+                        
+                        <div className="flex items-center space-x-3">
+                          <div className="w-2 h-2 bg-slate-300 rounded-full"></div>
+                          <div>
+                            <p className="text-sm font-medium">Last Updated</p>
+                            <p className="text-xs text-slate-500">
+                              {job.updatedAt ? new Date(job.updatedAt).toLocaleDateString() + ' at ' + new Date(job.updatedAt).toLocaleTimeString() : 'Unknown'}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Court Case Information */}
-            {jobDetails?.courtCase && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Court Case Information</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Case Number</label>
-                      <p className="text-sm text-slate-900">{jobDetails.courtCase.number}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Plaintiff</label>
-                      <p className="text-sm text-slate-900">{jobDetails.courtCase.plaintiff}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium text-slate-700">Defendant</label>
-                      <p className="text-sm text-slate-900">{jobDetails.courtCase.defendant}</p>
-                    </div>
-                    {jobDetails.courtCase.court && (
-                      <div>
-                        <label className="text-sm font-medium text-slate-700">Court</label>
-                        <p className="text-sm text-slate-900">{jobDetails.courtCase.court.branch_name}</p>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Documents Tab */}
@@ -640,27 +746,27 @@ const JobDetails = () => {
               <CardContent>
                 {jobDetails?.miscAttachments?.filter((attachment: any) => {
                   // Filter out mobile attempt photos and affidavits (they have their own tabs)
-                  const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                  const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') || 
                                                attachment.mobile_app_attempt ||
                                                attachment.title?.toLowerCase().includes('attempt photo');
-
+                  
                   const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
                                       attachment.title?.toLowerCase().includes('affidavit') ||
                                       attachment.document_type?.toLowerCase().includes('affidavit');
-
+                  
                   return !isMobileAttemptPhoto && !isAffidavit;
                 }).length > 0 ? (
                   <div className="space-y-4">
                     {jobDetails.miscAttachments
                       .filter((attachment: any) => {
-                        const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                        const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') || 
                                                      attachment.mobile_app_attempt ||
                                                      attachment.title?.toLowerCase().includes('attempt photo');
-
+                        
                         const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
                                             attachment.title?.toLowerCase().includes('affidavit') ||
                                             attachment.document_type?.toLowerCase().includes('affidavit');
-
+                        
                         return !isMobileAttemptPhoto && !isAffidavit;
                       })
                       .map((attachment: any) => (
@@ -963,10 +1069,10 @@ const JobDetails = () => {
                   </p>
                 </div>
                 <Button variant="outline" asChild>
-                  <a
-                    href={getProxyDownloadUrl(selectedPhoto.upload.links.download_url)}
+                  <a 
+                    href={getProxyDownloadUrl(selectedPhoto.upload.links.download_url)} 
                     download
-                    target="_blank"
+                    target="_blank" 
                     rel="noopener noreferrer"
                   >
                     <Download className="h-4 w-4 mr-2" />
