@@ -441,39 +441,7 @@ const JobCreate = () => {
                 {/* Step 1: Service Details */}
                 {currentStep === 1 && (
                   <div className="space-y-6">
-                    {/* Client Type Selection */}
-                    <div>
-                      <Label className="text-base font-medium">Which of the following best describes you?</Label>
-                      <RadioGroup 
-                        value={serviceDetails.clientType} 
-                        onValueChange={(value: 'law_firm' | 'business' | 'individual') => 
-                          setServiceDetails(prev => ({ ...prev, clientType: value }))
-                        }
-                        className="grid grid-cols-3 gap-4 mt-4"
-                      >
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
-                          <RadioGroupItem value="law_firm" id="law_firm" />
-                          <Label htmlFor="law_firm" className="flex items-center">
-                            <Building className="h-4 w-4 mr-2" />
-                            A law firm
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
-                          <RadioGroupItem value="business" id="business" />
-                          <Label htmlFor="business" className="flex items-center">
-                            <Building className="h-4 w-4 mr-2" />
-                            A business or agency
-                          </Label>
-                        </div>
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
-                          <RadioGroupItem value="individual" id="individual" />
-                          <Label htmlFor="individual" className="flex items-center">
-                            <User className="h-4 w-4 mr-2" />
-                            An individual
-                          </Label>
-                        </div>
-                      </RadioGroup>
-                    </div>
+
 
                     {/* Document Upload */}
                     <div>
