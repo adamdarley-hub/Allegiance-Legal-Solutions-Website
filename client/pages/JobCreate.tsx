@@ -649,19 +649,35 @@ const JobCreate = () => {
                     {/* Party to Serve */}
                     <div className="bg-slate-50 p-4 rounded-lg">
                       <div className="flex items-center justify-between mb-4">
-                        <Label className="text-base font-medium">Parties to Serve</Label>
+                        <Label className="text-base font-medium">
+                          Parties to Serve
+                          {parties.length > 1 && (
+                            <span className="ml-2 text-sm font-normal text-slate-500">
+                              (Managing {parties.length} parties)
+                            </span>
+                          )}
+                        </Label>
                         {parties.length > 1 && (
-                          <div className="flex gap-1">
-                            {parties.map((_, index) => (
+                          <div className="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                            {parties.map((party, index) => (
                               <Button
                                 key={index}
                                 type="button"
-                                variant={activePartyIndex === index ? "default" : "outline"}
+                                variant={activePartyIndex === index ? "default" : "ghost"}
                                 size="sm"
                                 onClick={() => setActivePartyIndex(index)}
-                                className="px-2 py-1 text-xs"
+                                className={`px-3 py-1 text-xs min-w-[60px] ${
+                                  activePartyIndex === index
+                                    ? 'bg-white shadow-sm'
+                                    : 'hover:bg-white/50'
+                                }`}
                               >
-                                {index + 1}
+                                Party {index + 1}
+                                {party.name && (
+                                  <span className="ml-1 text-[10px] opacity-75">
+                                    {party.name.slice(0, 8)}...
+                                  </span>
+                                )}
                               </Button>
                             ))}
                           </div>
