@@ -148,13 +148,32 @@ const Profile = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Welcome back, {user.name.split(' ')[0]}!
+            Welcome back, {employeeData?.first_name || user.name.split(' ')[0]}!
           </h1>
           <p className="text-slate-600">
-            You have service here as {user.name} ({user.email})
+            {accountData?.company_name || user.company} - {displayName} ({displayEmail})
           </p>
         </div>
+        <Button variant="outline" onClick={handleRefresh} size="sm">
+          <RefreshCw className="h-4 w-4 mr-2" />
+          Refresh
+        </Button>
       </div>
+
+      {/* Error Alert */}
+      {error && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="p-4">
+            <div className="flex items-start space-x-3">
+              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="text-sm font-medium text-red-800">Failed to load profile data</h3>
+                <p className="text-sm text-red-700 mt-1">{error}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Overview */}
