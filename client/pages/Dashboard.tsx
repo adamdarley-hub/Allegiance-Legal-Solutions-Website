@@ -117,7 +117,7 @@ const Dashboard = () => {
             <Clock className="h-4 w-4 text-amber-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{mockStats.inProgress}</div>
+            <div className="text-2xl font-bold text-amber-600">{stats.inProgress}</div>
             <p className="text-xs text-muted-foreground">
               Currently being served
             </p>
