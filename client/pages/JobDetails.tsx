@@ -4,12 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { 
-  ArrowLeft, 
-  User, 
-  MapPin, 
-  Calendar, 
-  FileText, 
+import {
+  ArrowLeft,
+  User,
+  MapPin,
+  Calendar,
+  FileText,
   DollarSign,
   Download,
   Eye,
@@ -17,7 +17,9 @@ import {
   Mail,
   Building,
   Clock,
-  AlertCircle
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { toast } from 'sonner';
@@ -29,6 +31,7 @@ const JobDetails = () => {
   const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [jobDetails, setJobDetails] = useState<any>(null);
+  const [currentAffidavitIndex, setCurrentAffidavitIndex] = useState(0);
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
@@ -710,90 +713,93 @@ const JobDetails = () => {
         <TabsContent value="affidavit">
           <Card>
             <CardHeader>
-              <CardTitle>Affidavit of Service</CardTitle>
-              <CardDescription>Signed affidavits and service documentation</CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Affidavit of Service</CardTitle>
+                  <CardDescription>Signed affidavits and service documentation</CardDescription>
+                </div>
+                {jobDetails?.signedAffidavits?.length > 1 && (
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-slate-600">
+                      {currentAffidavitIndex + 1} of {jobDetails.signedAffidavits.length}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentAffidavitIndex(Math.max(0, currentAffidavitIndex - 1))}
+                      disabled={currentAffidavitIndex === 0}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentAffidavitIndex(Math.min(jobDetails.signedAffidavits.length - 1, currentAffidavitIndex + 1))}
+                      disabled={currentAffidavitIndex === jobDetails.signedAffidavits.length - 1}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
               {jobDetails?.signedAffidavits?.length > 0 ? (
                 <div className="space-y-6">
-                  {jobDetails.signedAffidavits.map((affidavit: any) => (
-                    <div key={affidavit.id} className="border rounded-lg p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <h3 className="text-lg font-semibold">{affidavit.title}</h3>
-                          <p className="text-sm text-slate-500">
-                            Created: {new Date(affidavit.created_at).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Badge className="bg-green-100 text-green-800">
-                            Signed
-                          </Badge>
-                          {affidavit.document_type && (
-                            <Badge variant="outline">
-                              {affidavit.document_type}
+                  {(() => {
+                    const currentAffidavit = jobDetails.signedAffidavits[currentAffidavitIndex];
+                    return (
+                      <div key={currentAffidavit.id}>
+                        {/* Affidavit Header */}
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold">{currentAffidavit.title}</h3>
+                            <p className="text-sm text-slate-500">
+                              Created: {new Date(currentAffidavit.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Badge className="bg-green-100 text-green-800">
+                              Signed
                             </Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Job Number</label>
-                          <p className="text-sm">{affidavit.servemanager_job_number}</p>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Document Type</label>
-                          <p className="text-sm capitalize">{affidavit.document_type || 'Affidavit'}</p>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Status</label>
-                          <p className="text-sm">
-                            {affidavit.signed ? 'Signed' : 'Unsigned'}
-                          </p>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Last Updated</label>
-                          <p className="text-sm">{new Date(affidavit.updated_at).toLocaleDateString()}</p>
-                        </div>
-                      </div>
-
-                      {/* Visibility and Sharing */}
-                      {(affidavit.visibility?.length > 0 || affidavit.emailed_to?.length > 0) && (
-                        <div className="mb-4">
-                          <h4 className="font-medium mb-2">Sharing & Visibility</h4>
-                          <div className="space-y-1">
-                            {affidavit.visibility?.length > 0 && (
-                              <p className="text-sm">
-                                <span className="font-medium">Visible to:</span> {affidavit.visibility.join(', ')}
-                              </p>
+                            {currentAffidavit.document_type && (
+                              <Badge variant="outline">
+                                {currentAffidavit.document_type}
+                              </Badge>
                             )}
-                            {affidavit.emailed_to?.length > 0 && (
-                              <p className="text-sm">
-                                <span className="font-medium">Emailed to:</span> {affidavit.emailed_to.join(', ')}
-                              </p>
+                            {currentAffidavit.pdf_download_url && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={getProxyDownloadUrl(currentAffidavit.pdf_download_url)} target="_blank" rel="noopener noreferrer">
+                                  <Download className="h-4 w-4 mr-2" />
+                                  Download
+                                </a>
+                              </Button>
                             )}
                           </div>
                         </div>
-                      )}
 
-                      {/* Actions */}
-                      <div className="flex items-center space-x-2">
-                        {affidavit.pdf_download_url && (
-                          <Button variant="outline" size="sm" asChild>
-                            <a href={getProxyDownloadUrl(affidavit.pdf_download_url)} target="_blank" rel="noopener noreferrer">
-                              <Download className="h-4 w-4 mr-2" />
-                              Download PDF
-                            </a>
-                          </Button>
+                        {/* PDF Viewer */}
+                        {currentAffidavit.pdf_download_url ? (
+                          <div className="border rounded-lg overflow-hidden bg-slate-50">
+                            <iframe
+                              src={getProxyDownloadUrl(currentAffidavit.pdf_download_url)}
+                              className="w-full h-[600px] border-0"
+                              title={`Affidavit: ${currentAffidavit.title}`}
+                              onError={(e) => {
+                                console.error('PDF iframe failed to load:', e);
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="border rounded-lg p-8 text-center bg-slate-50">
+                            <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                            <p className="text-slate-600 mb-2">PDF not available for preview</p>
+                            <p className="text-sm text-slate-500">This affidavit doesn't have a downloadable PDF file</p>
+                          </div>
                         )}
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-2" />
-                          Preview PDF
-                        </Button>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })()}
                 </div>
               ) : (
                 <div className="text-center py-8">
