@@ -268,6 +268,12 @@ const JobCreate = () => {
     setIsSubmitting(true);
     try {
       // Validate required fields
+      if (serviceDetails.documents.length === 0) {
+        toast.error('Please upload at least one document to proceed');
+        setCurrentStep(1);
+        return;
+      }
+
       if (!contactInfo.firstName || !contactInfo.lastName || !contactInfo.email || !contactInfo.phone) {
         toast.error('Please fill in all required contact information');
         setCurrentStep(2);
