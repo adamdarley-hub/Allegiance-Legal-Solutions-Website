@@ -216,6 +216,14 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
+
+          // If it's an API configuration error, show a more helpful message
+          if (response.status === 400 && errorMessage.includes('API key not configured')) {
+            errorMessage = 'ServeManager API key not configured. Please configure your API key in Admin Settings to load jobs.';
+            // Set connection state to reflect this
+            setIsConnected(false);
+            setConnectionError(errorMessage);
+          }
         } catch (jsonError) {
           // If we can't parse error response, use default message
           errorMessage = `HTTP ${response.status}: ${response.statusText}`;
