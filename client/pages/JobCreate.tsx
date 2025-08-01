@@ -930,6 +930,27 @@ const JobCreate = () => {
                 <CardTitle className="text-center">
                   {currentStep}. {stepTitles[currentStep as keyof typeof stepTitles]}
                 </CardTitle>
+                {/* API Configuration Warning */}
+                <div className="mt-4">
+                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                    <div className="flex items-start">
+                      <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
+                      <div className="text-sm">
+                        <p className="text-amber-800 font-medium">API Configuration Required</p>
+                        <p className="text-amber-700 mt-1">
+                          Before creating jobs, ensure your ServeManager API key is configured in{' '}
+                          <button
+                            onClick={() => window.open('/admin/settings', '_blank')}
+                            className="underline hover:no-underline font-medium"
+                          >
+                            Admin → Settings
+                          </button>
+                          . This allows jobs to be submitted to ServeManager automatically.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 {/* Step 1: Service Details */}
