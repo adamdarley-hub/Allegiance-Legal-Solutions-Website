@@ -252,24 +252,39 @@ const Dashboard = () => {
 
         {/* Quick Stats & Actions */}
         <div className="space-y-6">
-          {/* Revenue Card */}
+          {/* Financial Information Card */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
                 <DollarSign className="h-5 w-5 mr-2" />
-                Revenue
+                {user?.role === 'admin' ? 'Revenue' : 'Service Costs'}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <div>
-                  <p className="text-sm text-slate-600">This Month</p>
-                  <p className="text-2xl font-bold">${revenueData.thisMonth.toLocaleString()}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-600">All Time</p>
-                  <p className="text-lg font-semibold text-slate-700">${revenueData.total.toLocaleString()}</p>
-                </div>
+                {user?.role === 'admin' ? (
+                  <>
+                    <div>
+                      <p className="text-sm text-slate-600">This Month</p>
+                      <p className="text-2xl font-bold">${financialData.thisMonth.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-slate-600">All Time</p>
+                      <p className="text-lg font-semibold text-slate-700">${financialData.total.toLocaleString()}</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <p className="text-sm text-slate-600">Outstanding Balance</p>
+                      <p className="text-2xl font-bold text-orange-600">${financialData.outstanding.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-slate-600">Total Spent</p>
+                      <p className="text-lg font-semibold text-slate-700">${financialData.total.toLocaleString()}</p>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
