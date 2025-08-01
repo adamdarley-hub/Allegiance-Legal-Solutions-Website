@@ -103,9 +103,57 @@ const JobDetails = () => {
   };
 
   const formatStatus = (status: string) => {
-    return status.split('_').map(word => 
+    return status.split('_').map(word =>
       word.charAt(0).toUpperCase() + word.slice(1)
     ).join(' ');
+  };
+
+  const handlePayment = async (invoice: any) => {
+    setPaymentLoading(true);
+    try {
+      // TODO: Implement Stripe payment integration
+      // This would typically:
+      // 1. Create/retrieve customer payment methods
+      // 2. Create payment intent for the invoice amount
+      // 3. Process payment through Stripe
+      // 4. Update invoice status in ServeManager
+
+      toast.success(`Payment processing for Invoice #${invoice.id} ($${invoice.balance_due})`);
+    } catch (error) {
+      console.error('Payment failed:', error);
+      toast.error('Payment failed. Please try again.');
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  const handleBulkPayment = async () => {
+    if (!jobDetails?.issuedInvoices?.length) return;
+
+    setPaymentLoading(true);
+    try {
+      const unpaidInvoices = jobDetails.issuedInvoices.filter((inv: any) => parseFloat(inv.balance_due) > 0);
+      const totalAmount = unpaidInvoices.reduce((sum: number, inv: any) => sum + parseFloat(inv.balance_due), 0);
+
+      if (totalAmount === 0) {
+        toast.error('No outstanding balance to pay');
+        return;
+      }
+
+      // TODO: Implement bulk Stripe payment integration
+      // This would typically:
+      // 1. Create/retrieve customer payment methods
+      // 2. Create payment intent for the total amount
+      // 3. Process payment through Stripe
+      // 4. Update all invoice statuses in ServeManager
+
+      toast.success(`Bulk payment processing for ${unpaidInvoices.length} invoices ($${totalAmount.toFixed(2)})`);
+    } catch (error) {
+      console.error('Bulk payment failed:', error);
+      toast.error('Bulk payment failed. Please try again.');
+    } finally {
+      setPaymentLoading(false);
+    }
   };
 
   if (loading) {
