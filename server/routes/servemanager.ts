@@ -814,7 +814,7 @@ export const updateJob: RequestHandler = async (req, res) => {
 export const getAnalytics: RequestHandler = async (req, res) => {
   try {
     const { startDate, endDate, clientId, serverId } = req.query;
-    
+
     const params = new URLSearchParams();
     if (startDate) params.append('start_date', startDate as string);
     if (endDate) params.append('end_date', endDate as string);
@@ -828,6 +828,63 @@ export const getAnalytics: RequestHandler = async (req, res) => {
     res.status(500).json({
       success: false,
       error: error instanceof Error ? error.message : 'Failed to fetch analytics'
+    });
+  }
+};
+
+// Proxy PDF downloads from ServeManager with authentication
+export const downloadDocument: RequestHandler = async (req, res) => {
+  try {
+    console.log(`Proxying document download for document ID: ${req.params.documentId}`);
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    const { documentId } = req.params;
+    const downloadUrl = `${apiConfig.serveManagerBaseUrl}/documents/${documentId}/download`;
+
+    console.log(`Downloading from: ${downloadUrl}`);
+
+    // Use Basic Auth with API key as username, empty password
+    const credentials = Buffer.from(`${apiConfig.serveManagerApiKey}:`).toString('base64');
+
+    const response = await fetch(downloadUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+      },
+    });
+
+    if (!response.ok) {
+      console.error(`Document download failed: ${response.status} ${response.statusText}`);
+      return res.status(response.status).json({
+        success: false,
+        error: `Failed to download document: ${response.status} ${response.statusText}`
+      });
+    }
+
+    // Get the content type from ServeManager response
+    const contentType = response.headers.get('content-type') || 'application/pdf';
+    const contentDisposition = response.headers.get('content-disposition') || `attachment; filename="document-${documentId}.pdf"`;
+
+    // Set appropriate headers for PDF download
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', contentDisposition);
+
+    // Stream the PDF data to the client
+    const buffer = await response.arrayBuffer();
+    res.send(Buffer.from(buffer));
+
+  } catch (error) {
+    console.error('Failed to proxy document download:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to download document'
     });
   }
 };
