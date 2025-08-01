@@ -575,17 +575,33 @@ const JobCreate = () => {
 
                     {/* Party to Serve */}
                     <div className="bg-slate-50 p-4 rounded-lg">
-                      <Label className="text-base font-medium mb-4 block">Party to Serve</Label>
+                      <div className="flex items-center justify-between mb-4">
+                        <Label className="text-base font-medium">Parties to Serve</Label>
+                        {parties.length > 1 && (
+                          <div className="flex gap-1">
+                            {parties.map((_, index) => (
+                              <Button
+                                key={index}
+                                type="button"
+                                variant={activePartyIndex === index ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setActivePartyIndex(index)}
+                                className="px-2 py-1 text-xs"
+                              >
+                                {index + 1}
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <Label htmlFor="partyName">Name of Individual or Business</Label>
                           <Input
                             id="partyName"
-                            value={serviceDetails.partyToServe.name}
-                            onChange={(e) => setServiceDetails(prev => ({
-                              ...prev,
-                              partyToServe: { ...prev.partyToServe, name: e.target.value }
-                            }))}
+                            value={parties[activePartyIndex]?.name || ''}
+                            onChange={(e) => updateParty(activePartyIndex, 'name', e.target.value)}
                           />
                         </div>
                         <div>
@@ -593,18 +609,16 @@ const JobCreate = () => {
                           <div className="relative">
                             <Input
                               id="partyAddress"
-                              value={serviceDetails.partyToServe.address}
+                              value={parties[activePartyIndex]?.address || ''}
                               onChange={(e) => {
                                 const value = e.target.value;
-                                setServiceDetails(prev => ({
-                                  ...prev,
-                                  partyToServe: { ...prev.partyToServe, address: value }
-                                }));
+                                updateParty(activePartyIndex, 'address', value);
                                 handleAddressSearch(value);
                               }}
                               onFocus={() => {
-                                if (serviceDetails.partyToServe.address.length >= 3) {
-                                  handleAddressSearch(serviceDetails.partyToServe.address);
+                                const address = parties[activePartyIndex]?.address || '';
+                                if (address.length >= 3) {
+                                  handleAddressSearch(address);
                                 }
                               }}
                               placeholder="Start typing address for suggestions..."
@@ -619,7 +633,11 @@ const JobCreate = () => {
                                     key={index}
                                     type="button"
                                     className="w-full px-4 py-2 text-left text-sm hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
-                                    onClick={() => selectAddress(suggestion)}
+                                    onClick={() => {
+                                      updateParty(activePartyIndex, 'address', suggestion);
+                                      setShowSuggestions(false);
+                                      setAddressSuggestions([]);
+                                    }}
                                   >
                                     <div className="flex items-center">
                                       <MapPin className="h-3 w-3 mr-2 text-slate-400" />
@@ -635,24 +653,40 @@ const JobCreate = () => {
                           <Label htmlFor="specialHandling">Special Handling / Requirements</Label>
                           <Textarea
                             id="specialHandling"
-                            value={serviceDetails.partyToServe.specialHandling}
-                            onChange={(e) => setServiceDetails(prev => ({
-                              ...prev,
-                              partyToServe: { ...prev.partyToServe, specialHandling: e.target.value }
-                            }))}
+                            value={parties[activePartyIndex]?.specialHandling || ''}
+                            onChange={(e) => updateParty(activePartyIndex, 'specialHandling', e.target.value)}
                           />
                         </div>
                         <div>
                           <Label htmlFor="physicalDescription">Physical Description / Helpful Notes</Label>
                           <Textarea
                             id="physicalDescription"
-                            value={serviceDetails.partyToServe.physicalDescription}
-                            onChange={(e) => setServiceDetails(prev => ({
-                              ...prev,
-                              partyToServe: { ...prev.partyToServe, physicalDescription: e.target.value }
-                            }))}
+                            value={parties[activePartyIndex]?.physicalDescription || ''}
+                            onChange={(e) => updateParty(activePartyIndex, 'physicalDescription', e.target.value)}
                           />
                         </div>
+                      </div>
+
+                      <div className="flex justify-between mt-4 pt-4 border-t">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={addParty}
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add Another Party
+                        </Button>
+                        {parties.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => removeParty(activePartyIndex)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="h-4 w-4 mr-2" />
+                            Remove Party
+                          </Button>
+                        )}
                       </div>
                     </div>
 
