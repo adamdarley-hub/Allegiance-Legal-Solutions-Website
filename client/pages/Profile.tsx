@@ -277,17 +277,27 @@ const Profile = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="company">Company Name</Label>
-                <Input id="company" defaultValue={accountData?.company_name || user.company} />
+                <Input id="company" defaultValue={companyData?.name || user.company} />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="companyType">Company Type</Label>
+                <Input id="companyType" defaultValue={companyData?.company_type || ''} />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="companyEmail">Company Email</Label>
-                <Input id="companyEmail" type="email" defaultValue={accountData?.email || ''} />
+                <Input id="companyEmail" type="email" defaultValue={primaryEmail?.email || ''} />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="website">Website</Label>
-                <Input id="website" defaultValue={accountData?.website || ''} placeholder="www.example.com" />
+                <Input id="website" defaultValue={companyData?.website || ''} placeholder="www.example.com" />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="companyPhone">Company Phone</Label>
+                <Input id="companyPhone" type="tel" defaultValue={primaryPhone?.number || ''} placeholder="(555) 123-4567" />
               </div>
 
               <div className="space-y-2">
