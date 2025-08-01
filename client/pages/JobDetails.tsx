@@ -25,10 +25,24 @@ import { toast } from 'sonner';
 const JobDetails = () => {
   const { jobId } = useParams<{ jobId: string }>();
   const { jobs } = useApi();
-  
+
   const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [jobDetails, setJobDetails] = useState<any>(null);
+
+  // Helper function to convert ServeManager document URLs to our proxy
+  const getProxyDownloadUrl = (originalUrl: string) => {
+    if (!originalUrl) return null;
+
+    // Extract document ID from ServeManager URL
+    // URL format: https://www.servemanager.com/api/documents/{id}/download
+    const match = originalUrl.match(/\/documents\/(\d+)\/download/);
+    if (match && match[1]) {
+      return `/api/servemanager/documents/${match[1]}/download`;
+    }
+
+    return originalUrl; // Fallback to original URL if we can't parse it
+  };
 
   useEffect(() => {
     if (jobId && jobs.length > 0) {
