@@ -448,17 +448,27 @@ export const getClients: RequestHandler = async (req, res) => {
     let hasMorePages = true;
     const maxPages = 100;
 
+    console.log('Starting to fetch jobs for client extraction...');
+
     // Fetch all jobs to get complete client list
     while (hasMorePages && page <= maxPages) {
       const pageParams = new URLSearchParams(params);
       pageParams.append('page', page.toString());
 
-      const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
-      const pageJobs = response.data || [];
-      allJobs.push(...pageJobs);
+      console.log(`Fetching jobs page ${page} for client data...`);
 
-      hasMorePages = pageJobs.length === 100;
-      page++;
+      try {
+        const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
+        const pageJobs = response.data || [];
+        console.log(`Got ${pageJobs.length} jobs from page ${page}`);
+        allJobs.push(...pageJobs);
+
+        hasMorePages = pageJobs.length === 100;
+        page++;
+      } catch (jobError) {
+        console.error(`Failed to fetch jobs page ${page}:`, jobError);
+        throw jobError;
+      }
     }
 
     console.log(`Extracted ${allJobs.length} jobs, now extracting unique clients...`);
