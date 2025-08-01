@@ -214,7 +214,7 @@ export const getApiConfig: RequestHandler = async (req, res) => {
   }
 };
 
-// Get jobs from ServeManager
+// Get jobs from ServeManager with proper pagination
 export const getJobs: RequestHandler = async (req, res) => {
   try {
     // If no API key is configured, return mock data
@@ -228,18 +228,89 @@ export const getJobs: RequestHandler = async (req, res) => {
       });
     }
 
-    const { clientId, status, page = 1, limit = 50 } = req.query;
+    const { clientId, status, fetchAll = 'false' } = req.query;
 
+    // Build ServeManager specific query parameters
     const params = new URLSearchParams();
-    if (clientId) params.append('client_id', clientId as string);
-    if (status) params.append('status', status as string);
-    params.append('page', page as string);
-    params.append('limit', limit as string);
+    params.append('filter[archive_state]', 'active');
+    params.append('per_page', '100'); // ServeManager's maximum
+    params.append('include', 'attempts'); // Include attempt data
 
-    const data = await serveManagerRequest(`/jobs?${params.toString()}`);
-    res.json(data);
+    // Add status filter if provided
+    if (status && status !== 'all') {
+      params.append('filter[job_status][]', status as string);
+    }
+
+    // Add attempt count filter for specific statuses
+    if (status === 'pending') {
+      params.append('filter[attempt_count][]', '0');
+    }
+
+    let allJobs: any[] = [];
+    let page = 1;
+    let hasMorePages = true;
+    const maxPages = 100; // Safety limit
+
+    // Fetch all pages if requested, otherwise just first page
+    while (hasMorePages && (fetchAll === 'true' || page === 1)) {
+      const pageParams = new URLSearchParams(params);
+      pageParams.append('page', page.toString());
+
+      const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
+
+      // ServeManager returns data in response.data.data array
+      const pageJobs = response.data?.data || [];
+      allJobs.push(...pageJobs);
+
+      // Check if there are more pages using ServeManager's pagination structure
+      hasMorePages = !!response.data?.links?.next && fetchAll === 'true';
+      page++;
+
+      if (page > maxPages) {
+        console.warn('Reached maximum page limit for ServeManager API');
+        break;
+      }
+    }
+
+    // Transform ServeManager data to our format
+    const transformedJobs = allJobs.map(job => ({
+      id: job.id,
+      clientJobNumber: job.client_job_number || job.id,
+      status: job.job_status || 'unknown',
+      priority: job.priority || 'medium',
+      serviceType: job.service_type || 'Service',
+      recipient: {
+        name: job.addresses?.[0]?.name || 'Unknown',
+        address: job.addresses?.[0] ?
+          `${job.addresses[0].line_1 || ''} ${job.addresses[0].city || ''} ${job.addresses[0].state || ''} ${job.addresses[0].zip || ''}`.trim() :
+          'Address not available'
+      },
+      client: {
+        id: job.client_id,
+        name: job.client_name || 'Unknown Client'
+      },
+      server: job.employee_process_server ? {
+        id: job.employee_process_server.id,
+        name: job.employee_process_server.name
+      } : null,
+      attemptCount: job.attempt_count || 0,
+      createdAt: job.created_at,
+      updatedAt: job.updated_at,
+      dueDate: job.due_date,
+      amount: parseFloat(job.amount || '0')
+    }));
+
+    res.json({
+      success: true,
+      jobs: transformedJobs,
+      total: transformedJobs.length,
+      page: 1,
+      mode: 'live',
+      source: 'servemanager'
+    });
+
   } catch (error) {
-    console.error('Failed to fetch jobs:', error);
+    console.error('Failed to fetch jobs from ServeManager:', error);
     // Fallback to mock data if API fails
     res.json({
       success: true,
@@ -247,7 +318,8 @@ export const getJobs: RequestHandler = async (req, res) => {
       total: 3,
       page: 1,
       mode: 'fallback',
-      note: 'Using mock data due to API error'
+      note: 'Using mock data due to API error',
+      error: error instanceof Error ? error.message : 'Unknown error'
     });
   }
 };
