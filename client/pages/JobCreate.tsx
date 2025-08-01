@@ -890,6 +890,194 @@ const JobCreate = () => {
                         </div>
                       </div>
 
+                      {/* Service Options for this Party */}
+                      <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <Label className="text-base font-medium mb-4 block">Service Options for {parties[activePartyIndex]?.name || `Party ${activePartyIndex + 1}`}</Label>
+
+                        {/* Speed of Service */}
+                        <div className="mb-6">
+                          <Label className="text-sm font-medium mb-3 block">Speed of Service</Label>
+                          <RadioGroup
+                            value={parties[activePartyIndex]?.serviceOptions.speed || 'standard'}
+                            onValueChange={(value: 'standard' | 'rush') =>
+                              updatePartyServiceOption(activePartyIndex, 'speed', value)
+                            }
+                            className="grid grid-cols-2 gap-4"
+                          >
+                            <div className="flex items-center space-x-2 p-3 border rounded-lg bg-white">
+                              <RadioGroupItem value="standard" id={`standard-${activePartyIndex}`} />
+                              <Label htmlFor={`standard-${activePartyIndex}`} className="flex items-center">
+                                <Clock className="h-4 w-4 mr-2" />
+                                Standard
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2 p-3 border rounded-lg bg-white">
+                              <RadioGroupItem value="rush" id={`rush-${activePartyIndex}`} />
+                              <Label htmlFor={`rush-${activePartyIndex}`} className="flex items-center text-red-600">
+                                <Clock className="h-4 w-4 mr-2" />
+                                Rush (+$50)
+                              </Label>
+                            </div>
+                          </RadioGroup>
+                        </div>
+
+                        {/* Additional Services */}
+                        <div className="space-y-4">
+                          <Label className="text-sm font-medium">Additional Services</Label>
+
+                          {/* Skiptracing */}
+                          <div className="flex items-start space-x-3 p-3 border rounded-lg bg-white">
+                            <Checkbox
+                              id={`skiptracing-${activePartyIndex}`}
+                              checked={parties[activePartyIndex]?.serviceOptions.skiptracing || false}
+                              onCheckedChange={(checked) =>
+                                updatePartyServiceOption(activePartyIndex, 'skiptracing', !!checked)
+                              }
+                            />
+                            <div className="flex-1">
+                              <Label htmlFor={`skiptracing-${activePartyIndex}`} className="font-medium">Skiptracing (+$25)</Label>
+                              <p className="text-sm text-slate-600">
+                                Authorizes automatic skiptracing in the event of a bad address.
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Mailing */}
+                          <div className="border rounded-lg bg-white">
+                            <div className="flex items-start space-x-3 p-3">
+                              <Checkbox
+                                id={`mailing-${activePartyIndex}`}
+                                checked={parties[activePartyIndex]?.serviceOptions.mailing || false}
+                                onCheckedChange={(checked) =>
+                                  updatePartyServiceOption(activePartyIndex, 'mailing', !!checked)
+                                }
+                              />
+                              <div className="flex-1">
+                                <Label htmlFor={`mailing-${activePartyIndex}`} className="font-medium">Mailing</Label>
+                                <p className="text-sm text-slate-600">
+                                  Ensure due diligence by adding mailing to your serve job.
+                                </p>
+                              </div>
+                            </div>
+
+                            {parties[activePartyIndex]?.serviceOptions.mailing && (
+                              <div className="px-3 pb-3 border-t bg-slate-50">
+                                <div className="pt-3 space-y-3">
+                                  <div>
+                                    <Label className="text-xs font-medium mb-2 block">When should we mail the documents?</Label>
+                                    <RadioGroup
+                                      value={parties[activePartyIndex]?.serviceOptions.mailingOptions.timing}
+                                      onValueChange={(value: 'successful' | 'unsuccessful' | 'always') =>
+                                        updatePartyServiceOption(activePartyIndex, 'mailingOptions.timing', value)
+                                      }
+                                      className="space-y-1"
+                                    >
+                                      <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="successful" id={`mail_successful-${activePartyIndex}`} />
+                                        <Label htmlFor={`mail_successful-${activePartyIndex}`} className="text-xs">Mail on successful serve</Label>
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="unsuccessful" id={`mail_unsuccessful-${activePartyIndex}`} />
+                                        <Label htmlFor={`mail_unsuccessful-${activePartyIndex}`} className="text-xs">Mail on unsuccessful serve</Label>
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <RadioGroupItem value="always" id={`mail_always-${activePartyIndex}`} />
+                                        <Label htmlFor={`mail_always-${activePartyIndex}`} className="text-xs">Always mail regardless of result</Label>
+                                      </div>
+                                    </RadioGroup>
+                                  </div>
+
+                                  <div>
+                                    <Label className="text-xs font-medium mb-2 block">Mailing Method:</Label>
+                                    <RadioGroup
+                                      value={parties[activePartyIndex]?.serviceOptions.mailingOptions.method}
+                                      onValueChange={(value: 'first_class' | 'certified') =>
+                                        updatePartyServiceOption(activePartyIndex, 'mailingOptions.method', value)
+                                      }
+                                      className="space-y-2"
+                                    >
+                                      <div className="flex items-center space-x-2 p-2 border rounded">
+                                        <RadioGroupItem value="first_class" id={`first_class-${activePartyIndex}`} />
+                                        <div className="flex-1">
+                                          <Label htmlFor={`first_class-${activePartyIndex}`} className="font-medium text-xs">First Class $5</Label>
+                                          <p className="text-xs text-slate-600">Economical delivery within 1-3 days</p>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center space-x-2 p-2 border rounded">
+                                        <RadioGroupItem value="certified" id={`certified-${activePartyIndex}`} />
+                                        <div className="flex-1">
+                                          <Label htmlFor={`certified-${activePartyIndex}`} className="font-medium text-xs">Certified $25</Label>
+                                          <p className="text-xs text-slate-600">Requires signature and provides tracking</p>
+                                        </div>
+                                      </div>
+                                    </RadioGroup>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Witness Fee */}
+                          <div className="border rounded-lg bg-white">
+                            <div className="flex items-start space-x-3 p-3">
+                              <Checkbox
+                                id={`witnessFee-${activePartyIndex}`}
+                                checked={parties[activePartyIndex]?.serviceOptions.witnessFee || false}
+                                onCheckedChange={(checked) =>
+                                  updatePartyServiceOption(activePartyIndex, 'witnessFee', !!checked)
+                                }
+                              />
+                              <div className="flex-1">
+                                <Label htmlFor={`witnessFee-${activePartyIndex}`} className="font-medium">Witness Fee</Label>
+                                <p className="text-sm text-slate-600">
+                                  Add a witness fee check along with your subpoena service.
+                                </p>
+                              </div>
+                            </div>
+
+                            {parties[activePartyIndex]?.serviceOptions.witnessFee && (
+                              <div className="px-3 pb-3 border-t bg-slate-50">
+                                <div className="pt-3 space-y-2">
+                                  <div>
+                                    <Label htmlFor={`witnessAmount-${activePartyIndex}`} className="text-xs font-medium">Enter amount:</Label>
+                                    <div className="mt-1 relative">
+                                      <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-500 text-sm">$</span>
+                                      <Input
+                                        id={`witnessAmount-${activePartyIndex}`}
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={parties[activePartyIndex]?.serviceOptions.witnessOptions.amount || ''}
+                                        onChange={(e) =>
+                                          updatePartyServiceOption(activePartyIndex, 'witnessOptions.amount', parseFloat(e.target.value) || 0)
+                                        }
+                                        className="pl-6 text-sm"
+                                        placeholder="Enter amount"
+                                        size="sm"
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* eFile Return */}
+                          <div className="flex items-start space-x-3 p-3 border rounded-lg bg-white">
+                            <Checkbox
+                              id={`eFileReturn-${activePartyIndex}`}
+                              checked={parties[activePartyIndex]?.serviceOptions.eFileReturn || false}
+                              onCheckedChange={(checked) =>
+                                updatePartyServiceOption(activePartyIndex, 'eFileReturn', !!checked)
+                              }
+                            />
+                            <div className="flex-1">
+                              <Label htmlFor={`eFileReturn-${activePartyIndex}`} className="font-medium">eFile Return of Service (+$10)</Label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
                       <div className="flex justify-between items-center mt-4 pt-4 border-t">
                         <Button
                           type="button"
