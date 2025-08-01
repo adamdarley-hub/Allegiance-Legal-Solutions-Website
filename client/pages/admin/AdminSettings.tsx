@@ -49,29 +49,42 @@ const AdminSettings = () => {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(false);
 
-  // Check API status on load
+  // Check API status and load saved configuration on mount
   useEffect(() => {
-    checkApiStatus();
+    loadSavedConfiguration();
   }, []);
 
-  const checkApiStatus = async () => {
+  const loadSavedConfiguration = async () => {
     try {
       const response = await fetch('/api/servemanager/config');
       const data = await response.json();
 
       if (data.success) {
+        // Update connection status
         setConnectionStatus({
           stripe: data.config.hasStripeSecretKey ? 'connected' : 'pending',
           serveManager: data.config.hasServeManagerKey ? 'connected' : 'pending'
         });
 
-        // Set the publishable key if available
+        // Restore saved values to the form
         if (data.config.stripePublishableKey) {
           setStripePublishableKey(data.config.stripePublishableKey);
         }
+
+        // Note: We don't restore secret keys for security reasons, but we show that they exist
+        if (data.config.hasStripeSecretKey) {
+          // Show placeholder to indicate key is saved
+          setStripeSecretKey('••••••••••••••••'); // Placeholder to show it's saved
+        }
+
+        if (data.config.hasServeManagerKey) {
+          // Show placeholder to indicate key is saved
+          setServeManagerApiKey('••••••••••••••••'); // Placeholder to show it's saved
+        }
       }
     } catch (error) {
-      console.error('Failed to check API status:', error);
+      console.error('Failed to load saved configuration:', error);
+      toast.error('Failed to load saved API configuration');
     }
   };
 
