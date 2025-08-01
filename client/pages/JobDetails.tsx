@@ -112,14 +112,21 @@ const JobDetails = () => {
   const handlePayment = async (invoice: any) => {
     setPaymentLoading(true);
     try {
-      // TODO: Implement Stripe payment integration
-      // This would typically:
-      // 1. Create/retrieve customer payment methods
-      // 2. Create payment intent for the invoice amount
-      // 3. Process payment through Stripe
-      // 4. Update invoice status in ServeManager
+      // Use client email from job data, fallback to a default
+      const customerEmail = job?.client?.email || 'customer@example.com';
+      const customerName = job?.client?.name || 'Customer';
 
-      toast.success(`Payment processing for Invoice #${invoice.id} ($${invoice.balance_due})`);
+      const result = await stripeService.payInvoice(invoice, customerEmail, customerName);
+
+      if (result.success) {
+        toast.success(`Payment successful for Invoice #${invoice.id}`);
+        // Refresh job details to get updated invoice status
+        fetchJobDetails(jobId!);
+      } else if (result.requires_action) {
+        toast.info('Payment requires additional authentication. Please set up a payment method.');
+      } else {
+        toast.error(result.error || 'Payment failed');
+      }
     } catch (error) {
       console.error('Payment failed:', error);
       toast.error('Payment failed. Please try again.');
@@ -141,14 +148,21 @@ const JobDetails = () => {
         return;
       }
 
-      // TODO: Implement bulk Stripe payment integration
-      // This would typically:
-      // 1. Create/retrieve customer payment methods
-      // 2. Create payment intent for the total amount
-      // 3. Process payment through Stripe
-      // 4. Update all invoice statuses in ServeManager
+      // Use client email from job data, fallback to a default
+      const customerEmail = job?.client?.email || 'customer@example.com';
+      const customerName = job?.client?.name || 'Customer';
 
-      toast.success(`Bulk payment processing for ${unpaidInvoices.length} invoices ($${totalAmount.toFixed(2)})`);
+      const result = await stripeService.payInvoices(unpaidInvoices, customerEmail, customerName);
+
+      if (result.success) {
+        toast.success(`Bulk payment successful for ${unpaidInvoices.length} invoices`);
+        // Refresh job details to get updated invoice status
+        fetchJobDetails(jobId!);
+      } else if (result.requires_action) {
+        toast.info('Payment requires additional authentication. Please set up a payment method.');
+      } else {
+        toast.error(result.error || 'Bulk payment failed');
+      }
     } catch (error) {
       console.error('Bulk payment failed:', error);
       toast.error('Bulk payment failed. Please try again.');
