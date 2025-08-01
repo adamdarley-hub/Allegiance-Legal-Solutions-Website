@@ -19,7 +19,9 @@ import {
   Clock,
   AlertCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  CreditCard,
+  Check
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { toast } from 'sonner';
@@ -32,6 +34,8 @@ const JobDetails = () => {
   const [loading, setLoading] = useState(true);
   const [jobDetails, setJobDetails] = useState<any>(null);
   const [currentAffidavitIndex, setCurrentAffidavitIndex] = useState(0);
+  const [currentInvoiceIndex, setCurrentInvoiceIndex] = useState(0);
+  const [paymentLoading, setPaymentLoading] = useState(false);
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
@@ -616,87 +620,113 @@ const JobDetails = () => {
         <TabsContent value="invoices">
           <Card>
             <CardHeader>
-              <CardTitle>Invoices</CardTitle>
-              <CardDescription>Issued invoices for this job</CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Invoices</CardTitle>
+                  <CardDescription>Issued invoices for this job</CardDescription>
+                </div>
+                <div className="flex items-center space-x-2">
+                  {jobDetails?.issuedInvoices?.length > 1 && (
+                    <>
+                      <span className="text-sm text-slate-600">
+                        {currentInvoiceIndex + 1} of {jobDetails.issuedInvoices.length}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentInvoiceIndex(Math.max(0, currentInvoiceIndex - 1))}
+                        disabled={currentInvoiceIndex === 0}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentInvoiceIndex(Math.min(jobDetails.issuedInvoices.length - 1, currentInvoiceIndex + 1))}
+                        disabled={currentInvoiceIndex === jobDetails.issuedInvoices.length - 1}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
+                  {jobDetails?.issuedInvoices?.length > 0 && (
+                    <Button
+                      onClick={() => handleBulkPayment()}
+                      disabled={paymentLoading}
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      <CreditCard className="h-4 w-4 mr-2" />
+                      {paymentLoading ? 'Processing...' : 'Pay All Invoices'}
+                    </Button>
+                  )}
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
               {jobDetails?.issuedInvoices?.length > 0 ? (
                 <div className="space-y-6">
-                  {jobDetails.issuedInvoices.map((invoice: any) => (
-                    <div key={invoice.id} className="border rounded-lg p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <h3 className="text-lg font-semibold">Invoice #{invoice.id}</h3>
-                          <p className="text-sm text-slate-500">
-                            Issued: {invoice.issued_on ? new Date(invoice.issued_on).toLocaleDateString() : 'N/A'}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold">${invoice.total}</p>
-                          <Badge className={invoice.status === 'Issued' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
-                            {invoice.status}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      {/* Invoice Details */}
-                      <div className="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Balance Due</label>
-                          <p className="text-sm">${invoice.balance_due}</p>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Total Paid</label>
-                          <p className="text-sm">${invoice.total_paid}</p>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Subtotal</label>
-                          <p className="text-sm">${invoice.subtotal}</p>
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium text-slate-700">Tax</label>
-                          <p className="text-sm">${invoice.total_tax_amount}</p>
-                        </div>
-                      </div>
-
-                      {/* Line Items */}
-                      {invoice.line_items && invoice.line_items.length > 0 && (
-                        <div className="mb-4">
-                          <h4 className="font-medium mb-2">Line Items</h4>
-                          <div className="space-y-2">
-                            {invoice.line_items.map((item: any) => (
-                              <div key={item.id} className="flex justify-between items-center py-2 border-b">
-                                <div>
-                                  <p className="font-medium">{item.name}</p>
-                                  {item.description && <p className="text-sm text-slate-500">{item.description}</p>}
-                                </div>
-                                <div className="text-right">
-                                  <p>${item.total}</p>
-                                  <p className="text-xs text-slate-500">{item.quantity} × ${item.unit_cost}</p>
-                                </div>
-                              </div>
-                            ))}
+                  {(() => {
+                    const currentInvoice = jobDetails.issuedInvoices[currentInvoiceIndex];
+                    return (
+                      <div key={currentInvoice.id}>
+                        {/* Invoice Header */}
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <h3 className="text-lg font-semibold">Invoice #{currentInvoice.id}</h3>
+                            <p className="text-sm text-slate-500">
+                              Issued: {currentInvoice.issued_on ? new Date(currentInvoice.issued_on).toLocaleDateString() : 'N/A'}
+                            </p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <div className="text-right mr-4">
+                              <p className="text-2xl font-bold">${currentInvoice.total}</p>
+                              <Badge className={currentInvoice.status === 'Issued' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                                {currentInvoice.status}
+                              </Badge>
+                            </div>
+                            {parseFloat(currentInvoice.balance_due) > 0 && (
+                              <Button
+                                onClick={() => handlePayment(currentInvoice)}
+                                disabled={paymentLoading}
+                                className="bg-green-600 hover:bg-green-700 text-white"
+                              >
+                                <CreditCard className="h-4 w-4 mr-2" />
+                                {paymentLoading ? 'Processing...' : `Pay $${currentInvoice.balance_due}`}
+                              </Button>
+                            )}
+                            {currentInvoice.pdf_download_url && (
+                              <Button variant="outline" size="sm" asChild>
+                                <a href={getProxyDownloadUrl(currentInvoice.pdf_download_url)} target="_blank" rel="noopener noreferrer">
+                                  <Download className="h-4 w-4 mr-2" />
+                                  Download
+                                </a>
+                              </Button>
+                            )}
                           </div>
                         </div>
-                      )}
 
-                      {/* Actions */}
-                      <div className="flex items-center space-x-2">
-                        {invoice.pdf_download_url && (
-                          <Button variant="outline" size="sm" asChild>
-                            <a href={getProxyDownloadUrl(invoice.pdf_download_url)} target="_blank" rel="noopener noreferrer">
-                              <Download className="h-4 w-4 mr-2" />
-                              Download PDF
-                            </a>
-                          </Button>
+                        {/* PDF Viewer */}
+                        {currentInvoice.pdf_download_url ? (
+                          <div className="border rounded-lg overflow-hidden bg-slate-50">
+                            <iframe
+                              src={getProxyDownloadUrl(currentInvoice.pdf_download_url)}
+                              className="w-full h-[600px] border-0"
+                              title={`Invoice: #${currentInvoice.id}`}
+                              onError={(e) => {
+                                console.error('PDF iframe failed to load:', e);
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="border rounded-lg p-8 text-center bg-slate-50">
+                            <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                            <p className="text-slate-600 mb-2">PDF not available for preview</p>
+                            <p className="text-sm text-slate-500">This invoice doesn't have a downloadable PDF file</p>
+                          </div>
                         )}
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-2" />
-                          Preview PDF
-                        </Button>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })()}
                 </div>
               ) : (
                 <div className="text-center py-8">
