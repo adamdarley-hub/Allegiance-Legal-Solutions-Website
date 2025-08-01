@@ -809,54 +809,40 @@ const JobCreate = () => {
                                 </RadioGroup>
                               </div>
 
-                              <div className="space-y-3">
-                                <div className="flex items-center space-x-2 p-3 border rounded">
-                                  <RadioGroupItem
-                                    value="first_class"
-                                    id="first_class"
-                                    checked={serviceDetails.additionalServices.mailingOptions?.method === 'first_class'}
-                                    onClick={() =>
-                                      setServiceDetails(prev => ({
-                                        ...prev,
-                                        additionalServices: {
-                                          ...prev.additionalServices,
-                                          mailingOptions: {
-                                            ...prev.additionalServices.mailingOptions!,
-                                            method: 'first_class'
-                                          }
+                              <div>
+                                <Label className="text-sm font-medium mb-3 block">Mailing Method:</Label>
+                                <RadioGroup
+                                  value={serviceDetails.additionalServices.mailingOptions?.method}
+                                  onValueChange={(value: 'first_class' | 'certified') =>
+                                    setServiceDetails(prev => ({
+                                      ...prev,
+                                      additionalServices: {
+                                        ...prev.additionalServices,
+                                        mailingOptions: {
+                                          ...prev.additionalServices.mailingOptions!,
+                                          method: value
                                         }
-                                      }))
-                                    }
-                                  />
-                                  <div className="flex-1">
-                                    <Label htmlFor="first_class" className="font-medium">First Class $5</Label>
-                                    <p className="text-xs text-slate-600">This economical solution provides consistent delivery of key documents within an estimated 1 to 3 days</p>
+                                      }
+                                    }))
+                                  }
+                                  className="space-y-3"
+                                >
+                                  <div className="flex items-center space-x-2 p-3 border rounded">
+                                    <RadioGroupItem value="first_class" id="first_class" />
+                                    <div className="flex-1">
+                                      <Label htmlFor="first_class" className="font-medium">First Class $5</Label>
+                                      <p className="text-xs text-slate-600">This economical solution provides consistent delivery of key documents within an estimated 1 to 3 days</p>
+                                    </div>
                                   </div>
-                                </div>
 
-                                <div className="flex items-center space-x-2 p-3 border rounded">
-                                  <RadioGroupItem
-                                    value="certified"
-                                    id="certified"
-                                    checked={serviceDetails.additionalServices.mailingOptions?.method === 'certified'}
-                                    onClick={() =>
-                                      setServiceDetails(prev => ({
-                                        ...prev,
-                                        additionalServices: {
-                                          ...prev.additionalServices,
-                                          mailingOptions: {
-                                            ...prev.additionalServices.mailingOptions!,
-                                            method: 'certified'
-                                          }
-                                        }
-                                      }))
-                                    }
-                                  />
-                                  <div className="flex-1">
-                                    <Label htmlFor="certified" className="font-medium">Certified $25</Label>
-                                    <p className="text-xs text-slate-600">For maximum delivery assurance, certified mail is used to require the recipient's signature, deliver secure handling, and provide detailed tracking and proof of delivery.</p>
+                                  <div className="flex items-center space-x-2 p-3 border rounded">
+                                    <RadioGroupItem value="certified" id="certified" />
+                                    <div className="flex-1">
+                                      <Label htmlFor="certified" className="font-medium">Certified $25</Label>
+                                      <p className="text-xs text-slate-600">For maximum delivery assurance, certified mail is used to require the recipient's signature, deliver secure handling, and provide detailed tracking and proof of delivery.</p>
+                                    </div>
                                   </div>
-                                </div>
+                                </RadioGroup>
                               </div>
                             </div>
                           </div>
