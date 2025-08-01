@@ -71,6 +71,10 @@ export const getCustomer: RequestHandler = async (req, res) => {
 // Get customer's payment methods
 export const getPaymentMethods: RequestHandler = async (req, res) => {
   try {
+    if (!stripe) {
+      return res.status(500).json({ error: 'Stripe not configured. Please set STRIPE_SECRET_KEY environment variable.' });
+    }
+
     const { customerId } = req.params;
 
     const paymentMethods = await stripe.paymentMethods.list({
