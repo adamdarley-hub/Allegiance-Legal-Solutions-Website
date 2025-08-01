@@ -1025,8 +1025,10 @@ export const createJob: RequestHandler = async (req, res) => {
         console.log('Found companies in account, using first company for job creation...');
 
         const firstCompany = companiesData.data[0];
+        // Remove client_contact_attributes from job data (only used for company creation)
+        const {client_contact_attributes, ...jobDataWithoutContact} = jobData;
         const enhancedJobData = {
-          ...jobData,
+          ...jobDataWithoutContact,
           client_company_id: firstCompany.id,
           // Add client_contact_id if available
           ...(firstCompany.contacts && firstCompany.contacts.length > 0 && {
@@ -1072,9 +1074,10 @@ export const createJob: RequestHandler = async (req, res) => {
 
           console.log('SUCCESS: Client company created!', newCompany);
 
-          // Now create the job with the new company ID
+          // Now create the job with the new company ID - remove client_contact_attributes
+          const {client_contact_attributes, ...jobDataWithoutContact} = jobData;
           const enhancedJobData = {
-            ...jobData,
+            ...jobDataWithoutContact,
             client_company_id: newCompany.data?.id || newCompany.id
           };
 
