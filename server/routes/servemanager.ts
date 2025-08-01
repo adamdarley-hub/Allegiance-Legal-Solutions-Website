@@ -59,15 +59,11 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
       });
     }
 
-    // Try different endpoints to test the API (ServeManager might not have /health)
+    // Try ServeManager specific endpoints to test the API
     const testEndpoints = [
-      '/health',
-      '/status',
-      '/api/health',
-      '/v1/health',
-      '/ping',
-      '/jobs?limit=1', // Try to fetch a limited number of jobs
-      '/me', // Try to get user info
+      '/jobs?filter[archive_state]=active&per_page=1', // Main jobs endpoint with minimal data
+      '/employees', // Alternative endpoint mentioned in docs
+      '/api_keys', // API key validation endpoint
       '/' // Root endpoint
     ];
 
