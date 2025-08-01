@@ -124,16 +124,25 @@ const AdminSettings = () => {
         }),
       });
 
-      const data = await response.json();
+      // Always try to parse the JSON response
+      let data;
+      try {
+        data = await response.json();
+      } catch (jsonError) {
+        throw new Error('Invalid response from server');
+      }
 
       if (data.success) {
         toast.success('ServeManager API connection successful!');
+        // Update connection status
+        setConnectionStatus(prev => ({ ...prev, serveManager: 'connected' }));
       } else {
         throw new Error(data.error || 'Connection test failed');
       }
     } catch (error) {
       console.error('ServeManager connection test failed:', error);
-      toast.error('ServeManager API connection failed. Please check your API key.');
+      toast.error(`ServeManager API connection failed: ${error instanceof Error ? error.message : 'Please check your API key'}`);
+      setConnectionStatus(prev => ({ ...prev, serveManager: 'error' }));
     }
   };
 
