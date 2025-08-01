@@ -712,14 +712,48 @@ const JobCreate = () => {
       const results = [];
       for (let index = 0; index < parties.length; index++) {
         const party = parties[index];
-        // Parse address components
+        // Parse address components better
         const addressParts = party.address.split(',').map(part => part.trim());
         const streetAddress = addressParts[0] || party.address;
         const cityPart = addressParts[1] || '';
         const stateZipPart = addressParts[2] || '';
-        const stateZipMatch = stateZipPart.match(/^(.+?)\s+(\d{5}(?:-\d{4})?)$/);
-        const state = stateZipMatch ? stateZipMatch[1] : stateZipPart;
-        const zipCode = stateZipMatch ? stateZipMatch[2] : '';
+
+        // Handle different formats: "TX 78758" or "Texas 78758" or just "Texas"
+        let state = '';
+        let zipCode = '';
+
+        if (stateZipPart) {
+          const stateZipMatch = stateZipPart.match(/^(.+?)\s+(\d{5}(?:-\d{4})?)$/);
+          if (stateZipMatch) {
+            state = stateZipMatch[1];
+            zipCode = stateZipMatch[2];
+          } else {
+            state = stateZipPart;
+          }
+        }
+
+        // Convert full state names to abbreviations
+        const stateAbbreviations: {[key: string]: string} = {
+          'texas': 'TX', 'california': 'CA', 'new york': 'NY', 'florida': 'FL',
+          'illinois': 'IL', 'pennsylvania': 'PA', 'ohio': 'OH', 'georgia': 'GA',
+          'north carolina': 'NC', 'michigan': 'MI', 'new jersey': 'NJ', 'virginia': 'VA',
+          'washington': 'WA', 'arizona': 'AZ', 'massachusetts': 'MA', 'tennessee': 'TN',
+          'indiana': 'IN', 'missouri': 'MO', 'maryland': 'MD', 'wisconsin': 'WI'
+        };
+
+        const stateKey = state.toLowerCase();
+        if (stateAbbreviations[stateKey]) {
+          state = stateAbbreviations[stateKey];
+        }
+
+        console.log('Address parsing result:', {
+          original: party.address,
+          streetAddress,
+          cityPart,
+          state,
+          zipCode,
+          stateZipPart
+        });
 
         // ServeManager API requires specific JSON API format
         const jobData = {
