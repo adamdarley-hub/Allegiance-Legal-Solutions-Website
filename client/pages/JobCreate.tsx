@@ -675,23 +675,71 @@ const JobCreate = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      // Validate required fields
+      // Enhanced validation for all required fields
       if (serviceDetails.documents.length === 0) {
         toast.error('Please upload at least one document to proceed');
         setCurrentStep(1);
         return;
       }
 
-      if (!contactInfo.firstName || !contactInfo.lastName || !contactInfo.email || !contactInfo.phone) {
-        toast.error('Please fill in all required contact information');
+      // Validate contact information with specific field checks
+      const missingContactFields = [];
+      if (!contactInfo.firstName?.trim()) missingContactFields.push('First Name');
+      if (!contactInfo.lastName?.trim()) missingContactFields.push('Last Name');
+      if (!contactInfo.email?.trim()) missingContactFields.push('Email');
+      if (!contactInfo.phone?.trim()) missingContactFields.push('Phone');
+      if (!contactInfo.mailingAddress?.trim()) missingContactFields.push('Mailing Address');
+
+      if (missingContactFields.length > 0) {
+        toast.error(`Please complete these required contact fields: ${missingContactFields.join(', ')}`);
         setCurrentStep(2);
         return;
       }
 
-      // Validate all parties have required information
-      const invalidParties = parties.filter(party => !party.name || !party.address);
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(contactInfo.email)) {
+        toast.error('Please enter a valid email address');
+        setCurrentStep(2);
+        return;
+      }
+
+      // Validate phone format (basic US phone number)
+      const phoneRegex = /^[\d\s\(\)\-\.\+]+$/;
+      if (!phoneRegex.test(contactInfo.phone) || contactInfo.phone.replace(/\D/g, '').length < 10) {
+        toast.error('Please enter a valid phone number (at least 10 digits)');
+        setCurrentStep(2);
+        return;
+      }
+
+      // Enhanced validation for all parties
+      const invalidParties = [];
+      parties.forEach((party, index) => {
+        const issues = [];
+        if (!party.name?.trim()) issues.push('name');
+        if (!party.address?.trim()) issues.push('address');
+
+        // Validate address format (must contain city and state)
+        if (party.address?.trim()) {
+          const addressParts = party.address.split(',');
+          if (addressParts.length < 2) {
+            issues.push('complete address (must include city and state)');
+          }
+
+          // Check for ZIP code
+          const hasZip = /\b\d{5}(?:-\d{4})?\b/.test(party.address);
+          if (!hasZip) {
+            issues.push('ZIP code in address');
+          }
+        }
+
+        if (issues.length > 0) {
+          invalidParties.push(`Party ${index + 1}: missing ${issues.join(', ')}`);
+        }
+      });
+
       if (invalidParties.length > 0) {
-        toast.error('Please provide name and address for all parties to serve');
+        toast.error(`Please complete the following:\n${invalidParties.join('\n')}`);
         setCurrentStep(1);
         return;
       }
@@ -738,101 +786,143 @@ const JobCreate = () => {
       const results = [];
       for (let index = 0; index < parties.length; index++) {
         const party = parties[index];
-        // Parse address components better
+        // Enhanced address parsing with better validation
         const addressParts = party.address.split(',').map(part => part.trim());
-        const streetAddress = addressParts[0] || party.address;
-        const cityPart = addressParts[1] || '';
-        const stateZipPart = addressParts[2] || '';
 
-        // Handle different formats: "TX 78758" or "Texas 78758" or just "Texas"
+        // Ensure we have at least street, city, state
+        if (addressParts.length < 2) {
+          throw new Error(`Invalid address format for ${party.name}. Address must include street, city, and state separated by commas.`);
+        }
+
+        const streetAddress = addressParts[0];
+        const cityPart = addressParts[1];
+        const stateZipPart = addressParts[2] || addressParts[1]; // If no third part, state might be in city part
+
+        // Extract state and ZIP from the last part
         let state = '';
         let zipCode = '';
 
-        if (stateZipPart) {
-          const stateZipMatch = stateZipPart.match(/^(.+?)\s+(\d{5}(?:-\d{4})?)$/);
-          if (stateZipMatch) {
-            state = stateZipMatch[1];
+        // Look for patterns like "TX 78758", "Texas 78758", "78758", etc.
+        const stateZipMatch = stateZipPart.match(/^(.+?)\s+(\d{5}(?:-\d{4})?)$/) ||
+                             stateZipPart.match(/^(\d{5}(?:-\d{4})?)$/) ||
+                             stateZipPart.match(/^([A-Za-z\s]+)\s+(\d{5}(?:-\d{4})?)$/);
+
+        if (stateZipMatch) {
+          if (stateZipMatch[2]) {
+            // Format: "State ZIP"
+            state = stateZipMatch[1].trim();
             zipCode = stateZipMatch[2];
           } else {
-            state = stateZipPart;
+            // Format: "ZIP" only
+            zipCode = stateZipMatch[1];
+            // Try to extract state from city part
+            const cityStateMatch = cityPart.match(/^(.+?)\s+([A-Z]{2})$/);
+            if (cityStateMatch) {
+              state = cityStateMatch[2];
+            }
           }
+        } else {
+          // No ZIP found, treat as state only
+          state = stateZipPart;
         }
 
-        // Always try to extract ZIP from anywhere in the address as fallback
-        // Look for 5-digit ZIP codes, but avoid house numbers by requiring it to be at the end or followed by space/dash
+        // If no ZIP found yet, search the entire address
         if (!zipCode) {
           const zipMatches = party.address.match(/\b(\d{5}(?:-\d{4})?)\b/g);
           if (zipMatches) {
-            // Filter out likely house numbers (typically 4 digits or less, or at the beginning)
-            const likelyZips = zipMatches.filter(zip => {
-              const zipNum = parseInt(zip.split('-')[0]);
-              return zipNum >= 10000 && zipNum <= 99999; // Valid 5-digit ZIP range
-            });
-            if (likelyZips.length > 0) {
-              zipCode = likelyZips[likelyZips.length - 1]; // Take the last valid ZIP found
-            }
+            // Take the last ZIP code found (most likely to be correct)
+            zipCode = zipMatches[zipMatches.length - 1];
           }
         }
 
         // Convert full state names to abbreviations
         const stateAbbreviations: {[key: string]: string} = {
-          'texas': 'TX', 'california': 'CA', 'new york': 'NY', 'florida': 'FL',
-          'illinois': 'IL', 'pennsylvania': 'PA', 'ohio': 'OH', 'georgia': 'GA',
-          'north carolina': 'NC', 'michigan': 'MI', 'new jersey': 'NJ', 'virginia': 'VA',
-          'washington': 'WA', 'arizona': 'AZ', 'massachusetts': 'MA', 'tennessee': 'TN',
-          'indiana': 'IN', 'missouri': 'MO', 'maryland': 'MD', 'wisconsin': 'WI'
+          'alabama': 'AL', 'alaska': 'AK', 'arizona': 'AZ', 'arkansas': 'AR', 'california': 'CA',
+          'colorado': 'CO', 'connecticut': 'CT', 'delaware': 'DE', 'florida': 'FL', 'georgia': 'GA',
+          'hawaii': 'HI', 'idaho': 'ID', 'illinois': 'IL', 'indiana': 'IN', 'iowa': 'IA',
+          'kansas': 'KS', 'kentucky': 'KY', 'louisiana': 'LA', 'maine': 'ME', 'maryland': 'MD',
+          'massachusetts': 'MA', 'michigan': 'MI', 'minnesota': 'MN', 'mississippi': 'MS', 'missouri': 'MO',
+          'montana': 'MT', 'nebraska': 'NE', 'nevada': 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ',
+          'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', 'ohio': 'OH',
+          'oklahoma': 'OK', 'oregon': 'OR', 'pennsylvania': 'PA', 'rhode island': 'RI', 'south carolina': 'SC',
+          'south dakota': 'SD', 'tennessee': 'TN', 'texas': 'TX', 'utah': 'UT', 'vermont': 'VT',
+          'virginia': 'VA', 'washington': 'WA', 'west virginia': 'WV', 'wisconsin': 'WI', 'wyoming': 'WY'
         };
 
-        const stateKey = state.toLowerCase();
+        const stateKey = state.toLowerCase().trim();
         if (stateAbbreviations[stateKey]) {
           state = stateAbbreviations[stateKey];
+        } else if (state.length > 2) {
+          // If state is not recognized and longer than 2 chars, default to TX
+          console.warn(`Unrecognized state name: ${state}, defaulting to TX`);
+          state = 'TX';
+        }
+
+        // Validate required components
+        if (!streetAddress?.trim()) {
+          throw new Error(`Missing street address for ${party.name}`);
+        }
+        if (!cityPart?.trim()) {
+          throw new Error(`Missing city for ${party.name}`);
+        }
+        if (!state?.trim()) {
+          throw new Error(`Missing state for ${party.name}`);
+        }
+        if (!zipCode?.trim()) {
+          throw new Error(`Missing ZIP code for ${party.name}`);
+        }
+
+        // Validate ZIP code format
+        if (!/^\d{5}(-\d{4})?$/.test(zipCode)) {
+          throw new Error(`Invalid ZIP code format for ${party.name}: ${zipCode}`);
         }
 
         console.log('Address parsing result:', {
           original: party.address,
-          addressParts,
-          streetAddress,
-          cityPart,
-          state,
-          zipCode,
-          stateZipPart,
-          finalJobData: {
-            address1: streetAddress,
-            city: cityPart || "Unknown",
-            state: state || "TX",
-            postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701"
+          parsed: {
+            street: streetAddress,
+            city: cityPart,
+            state: state,
+            zip: zipCode
           }
         });
 
-        // Use EXACT format from ServeManager documentation that works
+        // Use validated components to build job data with all required fields
+        const currentDate = new Date();
+        const dueDateObj = new Date(currentDate);
+        dueDateObj.setDate(currentDate.getDate() + (party.serviceOptions.speed === 'rush' ? 3 : 7));
+        const dueDate = dueDateObj.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+
         const jobData = {
           "type": "job",
           "client_job_number": `WEB-${Date.now()}-${index + 1}`,
-          "due_date": "2025-01-10", // Use near-future date
-          "service_instructions": party.specialHandling || "Serve during business hours",
-          "rush": serviceDetails.serviceSpeed === 'rush',
+          "due_date": dueDate,
+          "service_instructions": party.specialHandling?.trim() || "Standard service during business hours",
+          "rush": party.serviceOptions.speed === 'rush',
+          "job_type_id": 1, // Default job type ID for standard service
           "recipient_attributes": {
-            "name": party.name,
-            "description": party.physicalDescription || "No description"
+            "name": party.name.trim(),
+            "description": party.physicalDescription?.trim() || "No physical description provided"
           },
           "addresses_attributes": [
             {
               "label": "Service Address",
-              "address1": streetAddress,
+              "address1": streetAddress.trim(),
               "address2": "",
-              "city": cityPart || "Austin",
-              "state": state || "TX",
-              "postal_code": zipCode && zipCode !== "00000" ? zipCode : "78701",
+              "city": cityPart.trim(),
+              "state": state.trim(),
+              "postal_code": zipCode.trim(),
               "primary": true
             }
           ],
           // Include client contact info for automatic company creation
           "client_contact_attributes": {
-            "first_name": contactInfo.firstName,
-            "last_name": contactInfo.lastName,
-            "company_name": contactInfo.company || `${contactInfo.firstName} ${contactInfo.lastName}`,
-            "email": contactInfo.email,
-            "phone": contactInfo.phone
+            "first_name": contactInfo.firstName.trim(),
+            "last_name": contactInfo.lastName.trim(),
+            "company_name": (contactInfo.company?.trim() || `${contactInfo.firstName.trim()} ${contactInfo.lastName.trim()}`),
+            "email": contactInfo.email.trim().toLowerCase(),
+            "phone": contactInfo.phone.trim(),
+            "mailing_address": contactInfo.mailingAddress.trim()
           }
         };
 
@@ -1118,15 +1208,21 @@ const JobCreate = () => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label htmlFor="partyName">Name of Individual or Business</Label>
+                          <Label htmlFor="partyName">Name of Individual or Business *</Label>
                           <Input
                             id="partyName"
                             value={parties[activePartyIndex]?.name || ''}
                             onChange={(e) => updateParty(activePartyIndex, 'name', e.target.value)}
+                            placeholder="Enter full name or business name"
+                            required
+                            className={!parties[activePartyIndex]?.name?.trim() ? 'border-red-300 bg-red-50' : ''}
                           />
+                          {!parties[activePartyIndex]?.name?.trim() && (
+                            <p className="text-sm text-red-600 mt-1">Party name is required</p>
+                          )}
                         </div>
                         <div>
-                          <Label htmlFor="partyAddress">Address to Serve Documents</Label>
+                          <Label htmlFor="partyAddress">Address to Serve Documents *</Label>
                           <div className="relative" data-address-autocomplete>
                             <Input
                               id="partyAddress"
@@ -1147,10 +1243,14 @@ const JobCreate = () => {
                                   setShowSuggestions(false);
                                 }
                               }}
-                              placeholder="Start typing address for suggestions..."
-                              className="pr-10"
+                              placeholder="Street, City, State ZIP (e.g., 123 Main St, Austin, TX 78701)"
+                              required
+                              className={`pr-10 ${!parties[activePartyIndex]?.address?.trim() ? 'border-red-300 bg-red-50' : ''}`}
                             />
                             <MapPin className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            {!parties[activePartyIndex]?.address?.trim() && (
+                              <p className="text-sm text-red-600 mt-1">Complete address with city, state, and ZIP code is required</p>
+                            )}
 
                             {showSuggestions && addressSuggestions.length > 0 && (
                               <div className="absolute z-50 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-auto">
@@ -1484,10 +1584,14 @@ const JobCreate = () => {
                             id="mailingAddress"
                             value={contactInfo.mailingAddress}
                             onChange={(e) => setContactInfo(prev => ({ ...prev, mailingAddress: e.target.value }))}
-                            placeholder="Full mailing address for legal documents"
+                            placeholder="Full mailing address (street, city, state, ZIP)"
                             required
+                            className={!contactInfo.mailingAddress?.trim() ? 'border-red-300 bg-red-50' : ''}
                           />
-                          <p className="text-sm text-slate-500 mt-1">Required for mailing legal documents</p>
+                          {!contactInfo.mailingAddress?.trim() && (
+                            <p className="text-sm text-red-600 mt-1">Mailing address is required for legal document delivery</p>
+                          )}
+                          <p className="text-sm text-slate-500 mt-1">Complete address including city, state, and ZIP code</p>
                         </div>
                       </div>
                     </div>
