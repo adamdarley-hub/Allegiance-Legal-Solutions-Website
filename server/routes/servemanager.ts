@@ -351,32 +351,43 @@ export const getJobs: RequestHandler = async (req, res) => {
     console.log(`Finished fetching jobs. Total jobs collected: ${allJobs.length}`);;
 
     // Transform ServeManager data to our format
-    const transformedJobs = allJobs.map(job => ({
-      id: job.id.toString(),
-      clientJobNumber: job.client_job_number || job.servemanager_job_number || job.id.toString(),
-      status: (job.job_status || 'unknown').toLowerCase().replace(' ', '_'),
-      priority: job.priority || 'medium',
-      serviceType: job.job_type_id ? 'Service' : 'Service', // Could map job types later
-      recipient: {
-        name: job.recipient?.name || 'Unknown',
-        address: job.addresses?.[0] ?
-          `${job.addresses[0].address1 || ''} ${job.addresses[0].city || ''} ${job.addresses[0].state || ''} ${job.addresses[0].postal_code || ''}`.trim() :
-          'Address not available'
-      },
-      client: {
-        id: job.client_company?.id || 'unknown',
-        name: job.client_company?.name || 'Unknown Client'
-      },
-      server: job.employee_process_server ? {
-        id: job.employee_process_server.id,
-        name: `${job.employee_process_server.first_name || ''} ${job.employee_process_server.last_name || ''}`.trim()
-      } : null,
-      attemptCount: job.attempt_count || 0,
-      createdAt: job.created_at,
-      updatedAt: job.updated_at,
-      dueDate: job.due_date,
-      amount: parseFloat(job.invoice?.total || '0')
-    }));
+    const transformedJobs = allJobs.map(job => {
+      // Determine status: archived jobs should be treated as completed
+      let status = (job.job_status || 'unknown').toLowerCase().replace(/\s+/g, '_');
+
+      // If job is archived, treat it as completed regardless of job_status
+      if (job.archived_at) {
+        status = 'completed';
+      }
+
+      return {
+        id: job.id.toString(),
+        clientJobNumber: job.client_job_number || job.servemanager_job_number || job.id.toString(),
+        status: status,
+        priority: job.priority || 'medium',
+        serviceType: job.job_type_id ? 'Service' : 'Service', // Could map job types later
+        recipient: {
+          name: job.recipient?.name || 'Unknown',
+          address: job.addresses?.[0] ?
+            `${job.addresses[0].address1 || ''} ${job.addresses[0].city || ''} ${job.addresses[0].state || ''} ${job.addresses[0].postal_code || ''}`.trim() :
+            'Address not available'
+        },
+        client: {
+          id: job.client_company?.id || 'unknown',
+          name: job.client_company?.name || 'Unknown Client'
+        },
+        server: job.employee_process_server ? {
+          id: job.employee_process_server.id,
+          name: `${job.employee_process_server.first_name || ''} ${job.employee_process_server.last_name || ''}`.trim()
+        } : null,
+        attemptCount: job.attempt_count || 0,
+        createdAt: job.created_at,
+        updatedAt: job.updated_at,
+        dueDate: job.due_date,
+        amount: parseFloat(job.invoice?.total || '0'),
+        isArchived: !!job.archived_at // Track if originally archived
+      };
+    });
 
     res.json({
       success: true,
