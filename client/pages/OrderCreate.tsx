@@ -318,15 +318,59 @@ const OrderCreate = () => {
 
         console.log(`Creating job ${i + 1} for ${party.name}:`, jobData);
 
+        console.log(`Submitting job ${i + 1} to ServeManager API...`);
+        console.log('Job data being sent:', JSON.stringify(jobData, null, 2));
+
         const jobResponse = await fetch('/api/servemanager/jobs', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(jobData)
         });
 
+        console.log(`Job ${i + 1} response status:`, jobResponse.status, jobResponse.statusText);
+
         if (!jobResponse.ok) {
-          const errorData = await jobResponse.json().catch(() => ({}));
-          throw new Error(`Failed to create job for ${party.name}: ${errorData.error || jobResponse.statusText}`);
+          let errorDetails = '';
+          try {
+            const errorData = await jobResponse.json();
+            console.error(`Job ${i + 1} error response:`, errorData);
+
+            // Extract detailed error information
+            if (errorData.error) {
+              errorDetails = errorData.error;
+            } else if (errorData.serveManagerError) {
+              // Handle nested ServeManager errors
+              const smError = errorData.serveManagerError;
+              if (smError.errors && Array.isArray(smError.errors)) {
+                const validationErrors = smError.errors.map(err => {
+                  if (err.source && err.source.pointer) {
+                    return `${err.source.pointer}: ${err.detail || err.title}`;
+                  }
+                  return err.detail || err.title || JSON.stringify(err);
+                }).join('; ');
+                errorDetails = `ServeManager validation errors: ${validationErrors}`;
+              } else if (smError.error) {
+                errorDetails = smError.error;
+              } else {
+                errorDetails = JSON.stringify(smError);
+              }
+            } else {
+              errorDetails = JSON.stringify(errorData);
+            }
+          } catch (parseError) {
+            console.error('Failed to parse error response:', parseError);
+            errorDetails = await jobResponse.text().catch(() => `HTTP ${jobResponse.status} ${jobResponse.statusText}`);
+          }
+
+          console.error(`Failed to create job ${i + 1} for ${party.name}:`, {
+            status: jobResponse.status,
+            statusText: jobResponse.statusText,
+            errorDetails,
+            jobData,
+            addressComponents: parseAddress(party.address)
+          });
+
+          throw new Error(`Failed to create job for ${party.name}: ${errorDetails}`);
         }
 
         const jobResult = await jobResponse.json();
