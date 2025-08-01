@@ -47,7 +47,7 @@ const App = () => (
                 <Route index element={<Navigate to="/dashboard" replace />} />
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="jobs" element={<Jobs />} />
-                <Route path="jobs/new" element={<JobCreate />} />
+                <Route path="jobs/new" element={<OrderCreate />} />
                 <Route path="jobs/:jobId" element={<JobDetails />} />
                 <Route path="invoices" element={<Invoices />} />
                 <Route path="profile" element={<Profile />} />
