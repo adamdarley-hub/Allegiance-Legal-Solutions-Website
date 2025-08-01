@@ -130,11 +130,25 @@ const Login = () => {
                 </Button>
               </form>
 
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-blue-800 font-medium">Demo Access</p>
-                <p className="text-xs text-blue-700 mt-1">
-                  Use any email and password to access the demo dashboard
-                </p>
+              <div className="mt-4 space-y-3">
+                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-800 font-medium">Client Demo Access</p>
+                  <p className="text-xs text-blue-700 mt-1">
+                    Email: demo@lawfirm.com (or any email)
+                  </p>
+                  <p className="text-xs text-blue-700">
+                    Password: password (or any password)
+                  </p>
+                </div>
+                <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                  <p className="text-sm text-purple-800 font-medium">Admin Demo Access</p>
+                  <p className="text-xs text-purple-700 mt-1">
+                    Email: admin@servemanager.com
+                  </p>
+                  <p className="text-xs text-purple-700">
+                    Password: any password
+                  </p>
+                </div>
               </div>
             </TabsContent>
 
