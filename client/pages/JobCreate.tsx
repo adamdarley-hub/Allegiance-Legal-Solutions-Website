@@ -467,16 +467,13 @@ const JobCreate = () => {
 
       // Fallback: geocode.xyz (simpler, faster response)
       try {
-        const fallbackController = new AbortController();
-        const fallbackTimeoutId = setTimeout(() => fallbackController.abort(), 2000);
-
         const encodedQuery = encodeURIComponent(query);
-        const geocodeResponse = await fetch(
-          `https://geocode.xyz/${encodedQuery}?json=1&region=US&limit=6`,
-          { signal: fallbackController.signal }
-        );
-
-        clearTimeout(fallbackTimeoutId);
+        const geocodeResponse = await Promise.race([
+          fetch(`https://geocode.xyz/${encodedQuery}?json=1&region=US&limit=6`),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Timeout')), 3000)
+          )
+        ]) as Response;
 
         if (geocodeResponse.ok) {
           const data = await geocodeResponse.json();
