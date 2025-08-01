@@ -2,6 +2,19 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
+import {
+  testServeManagerConnection,
+  saveApiConfig,
+  getApiConfig,
+  getJobs,
+  getJob,
+  getClients,
+  getServers,
+  getInvoices,
+  createJob,
+  updateJob,
+  getAnalytics
+} from "./routes/servemanager";
 
 export function createServer() {
   const app = express();
