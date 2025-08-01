@@ -29,7 +29,10 @@ interface PricingZone {
   id: string;
   name: string;
   description: string;
+  parentZoneId?: string;
+  stateCode?: string;
   zipCodes: string[];
+  zipRanges?: string[];
   baseFee: number;
   rushFee: number;
   skiptraceFee: number;
@@ -71,11 +74,28 @@ const AdminPricing = () => {
       // TODO: Implement API call to load pricing configuration
       // For now, use mock data
       const mockZones: PricingZone[] = [
+        // State-level zones
         {
-          id: '1',
-          name: 'Urban Metro',
-          description: 'Major metropolitan areas',
-          zipCodes: ['90210', '90028', '90069', '94102', '94114', '78701', '78704', '10001', '10019', '60601'],
+          id: 'ca-state',
+          name: 'California (Statewide)',
+          description: 'All California addresses',
+          stateCode: 'CA',
+          zipCodes: [],
+          zipRanges: ['90000-96199'],
+          baseFee: 110.00,
+          rushFee: 60.00,
+          skiptraceFee: 30.00,
+          mailingFee: 18.00,
+          witnessFee: 120.00,
+          efileFee: 12.00
+        },
+        {
+          id: 'tx-state',
+          name: 'Texas (Statewide)',
+          description: 'All Texas addresses',
+          stateCode: 'TX',
+          zipCodes: [],
+          zipRanges: ['73301-88595'],
           baseFee: 95.00,
           rushFee: 50.00,
           skiptraceFee: 25.00,
@@ -83,17 +103,63 @@ const AdminPricing = () => {
           witnessFee: 100.00,
           efileFee: 10.00
         },
+        // Regional zones within California
         {
-          id: '2',
-          name: 'Rural Areas',
-          description: 'Remote and rural areas',
-          zipCodes: ['78758', '78738', '78620', '78645', '93514', '96150', '99301'],
+          id: 'ca-la-metro',
+          name: 'Los Angeles Metro',
+          description: 'Los Angeles metropolitan area',
+          parentZoneId: 'ca-state',
+          stateCode: 'CA',
+          zipCodes: ['90210', '90028', '90069', '90024', '90212'],
           baseFee: 125.00,
-          rushFee: 75.00,
+          rushFee: 70.00,
           skiptraceFee: 35.00,
           mailingFee: 20.00,
-          witnessFee: 150.00,
+          witnessFee: 130.00,
           efileFee: 15.00
+        },
+        {
+          id: 'ca-sf-bay',
+          name: 'San Francisco Bay Area',
+          description: 'San Francisco Bay Area',
+          parentZoneId: 'ca-state',
+          stateCode: 'CA',
+          zipCodes: ['94102', '94114', '94133', '94105', '95112'],
+          baseFee: 130.00,
+          rushFee: 75.00,
+          skiptraceFee: 40.00,
+          mailingFee: 22.00,
+          witnessFee: 140.00,
+          efileFee: 18.00
+        },
+        // Regional zones within Texas
+        {
+          id: 'tx-austin',
+          name: 'Austin Metro',
+          description: 'Austin metropolitan area',
+          parentZoneId: 'tx-state',
+          stateCode: 'TX',
+          zipCodes: ['78701', '78704', '78705', '78717'],
+          baseFee: 105.00,
+          rushFee: 55.00,
+          skiptraceFee: 28.00,
+          mailingFee: 17.00,
+          witnessFee: 110.00,
+          efileFee: 12.00
+        },
+        {
+          id: 'tx-rural',
+          name: 'Texas Rural Areas',
+          description: 'Remote Texas areas',
+          parentZoneId: 'tx-state',
+          stateCode: 'TX',
+          zipCodes: ['78758', '78738', '78620', '78645'],
+          baseFee: 140.00,
+          rushFee: 80.00,
+          skiptraceFee: 40.00,
+          mailingFee: 25.00,
+          witnessFee: 160.00,
+          efileFee: 20.00
         }
       ];
       setPricingZones(mockZones);
@@ -396,7 +462,7 @@ const AdminPricing = () => {
                   value={editingZone.zipCodes.join(', ')}
                   onChange={(e) => setEditingZone(prev => prev ? {
                     ...prev,
-                    zipCodes: e.target.value.split(',').map(c => c.trim()).filter(c => c && /^\d{5}$/.test(c))
+                    zipCodes: e.target.value.split(',').map(c => c.trim()).filter(c => c)
                   } : null)}
                 />
               </div>
