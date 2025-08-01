@@ -326,10 +326,10 @@ export const getJobs: RequestHandler = async (req, res) => {
       console.log(`Fetching page ${page} with params:`, pageParams.toString());
 
       const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
-      console.log('ServeManager response:', JSON.stringify(response, null, 2));
+      console.log('ServeManager response structure:', Object.keys(response));
 
-      // ServeManager returns data in response.data.data array
-      const pageJobs = response.data?.data || [];
+      // ServeManager returns jobs directly in response.data array
+      const pageJobs = response.data || [];
       console.log(`Page ${page} returned ${pageJobs.length} jobs`);
       allJobs.push(...pageJobs);
 
