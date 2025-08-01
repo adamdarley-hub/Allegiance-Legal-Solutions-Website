@@ -291,14 +291,14 @@ const JobCreate = () => {
     }
   ];
 
-  // Default pricing for ZIP codes not in any zone
+  // Default pricing for ZIP codes not in any zone (should match AdminPricing default)
   const defaultPricing = {
-    baseFee: 85.00,
-    rushFee: 45.00,
-    skiptraceFee: 20.00,
-    mailingFee: 12.00,
-    witnessFee: 90.00,
-    efileFee: 8.00
+    baseFee: 95.00,
+    rushFee: 50.00,
+    skiptraceFee: 25.00,
+    mailingFee: 15.00,
+    witnessFee: 100.00,
+    efileFee: 10.00
   };
 
   // Extract ZIP code and state from address
