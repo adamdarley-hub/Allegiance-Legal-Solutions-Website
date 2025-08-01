@@ -78,10 +78,13 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 second timeout per endpoint
 
+        // Use Basic Auth with API key as username, empty password
+        const credentials = Buffer.from(`${apiKey}:`).toString('base64');
+
         const response = await fetch(testUrl, {
           method: 'GET',
           headers: {
-            'Authorization': `Bearer ${apiKey}`,
+            'Authorization': `Basic ${credentials}`,
             'Content-Type': 'application/json',
           },
           signal: controller.signal,
