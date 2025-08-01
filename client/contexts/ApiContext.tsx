@@ -228,6 +228,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
             // Set connection state to reflect this
             setIsConnected(false);
             setConnectionError(errorMessage);
+            // Set empty jobs array and return instead of throwing
+            setJobs([]);
+            return;
           }
         } catch (jsonError) {
           // If we can't parse error response, use default message
@@ -237,16 +240,19 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
 
       const data = await response.json();
-      if (data.jobs) {
-        setJobs(data.jobs);
+      if (data && (data.jobs || data.success)) {
+        const jobsArray = data.jobs || [];
+        setJobs(jobsArray);
         // If we successfully got jobs, update connection status
         if (!isConnected) {
           setIsConnected(true);
           setConnectionError(null);
         }
-        console.log(`Successfully loaded ${data.jobs.length} jobs`);
+        console.log(`Successfully loaded ${jobsArray.length} jobs`);
       } else {
-        throw new Error(data.error || 'No jobs data received');
+        console.warn('Unexpected response structure:', data);
+        setJobs([]);
+        // Don't throw error for unexpected structure, just set empty array
       }
     } catch (error) {
       console.error('Failed to refresh jobs:', error);
