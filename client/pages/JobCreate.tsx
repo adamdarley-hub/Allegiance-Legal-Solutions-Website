@@ -20,7 +20,11 @@ import {
   MapPin,
   DollarSign,
   Clock,
-  Plus
+  Plus,
+  Trash2,
+  RefreshCw,
+  CheckCircle,
+  AlertCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 
