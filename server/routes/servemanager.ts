@@ -84,6 +84,19 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
       });
     }
 
+    // Determine which API key to use
+    let testApiKey = apiKey;
+    if (apiKey === 'USE_SAVED') {
+      if (!apiConfig.serveManagerApiKey) {
+        return res.status(400).json({
+          success: false,
+          error: 'No saved API key found. Please enter and save your API key first.'
+        });
+      }
+      testApiKey = apiConfig.serveManagerApiKey;
+      console.log('Using saved API key for test connection');
+    }
+
     // First, test if the API is reachable at all (this might help with 404s)
     try {
       const baseResponse = await fetch(baseUrl || apiConfig.serveManagerBaseUrl, {
