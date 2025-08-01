@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { toast } from 'sonner';
+import { stripeService } from '../services/stripeService';
 
 const JobDetails = () => {
   const { jobId } = useParams<{ jobId: string }>();
