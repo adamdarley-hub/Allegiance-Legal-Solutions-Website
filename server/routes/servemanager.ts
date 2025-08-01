@@ -383,9 +383,39 @@ export const getAnalytics: RequestHandler = async (req, res) => {
     res.json(data);
   } catch (error) {
     console.error('Failed to fetch analytics:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to fetch analytics' 
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch analytics'
     });
   }
 };
+
+// Mock data functions for fallback
+function getMockJobs() {
+  return [
+    {
+      id: 'SRV-2024-001',
+      clientJobNumber: 'LAW-456',
+      status: 'in_progress',
+      priority: 'high',
+      serviceType: 'Summons & Complaint',
+      recipient: {
+        name: 'John Doe',
+        address: '123 Main St, Anytown, ST 12345',
+      },
+      client: {
+        id: 'client-1',
+        name: 'Smith & Associates',
+        contactName: 'John Smith',
+      },
+      server: {
+        id: 'server-1',
+        name: 'Mike Johnson',
+      },
+      createdAt: '2024-01-05T00:00:00Z',
+      updatedAt: '2024-01-08T00:00:00Z',
+      dueDate: '2024-01-15T00:00:00Z',
+      amount: 125.00,
+    }
+  ];
+}
