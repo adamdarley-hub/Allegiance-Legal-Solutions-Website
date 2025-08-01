@@ -119,11 +119,13 @@ const AdminJobs = () => {
   };
 
   const handleRefresh = async () => {
-    toast.loading('Refreshing jobs...');
+    const toastId = toast.loading('Refreshing jobs...');
     try {
       await refreshJobs();
+      toast.dismiss(toastId);
       toast.success('Jobs refreshed successfully');
     } catch (error) {
+      toast.dismiss(toastId);
       toast.error('Failed to refresh jobs');
     }
   };
