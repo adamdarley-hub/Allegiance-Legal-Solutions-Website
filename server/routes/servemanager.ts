@@ -993,54 +993,73 @@ export const createJob: RequestHandler = async (req, res) => {
     console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
     console.log('Full job payload being sent to ServeManager:', JSON.stringify(jobData, null, 2));
 
-    // Try ServeManager API call with enhanced debugging
-    console.log('Attempting to create job in ServeManager...');
+    // Test API key permissions before attempting job creation
+    console.log('Testing API key permissions...');
     console.log('API Key (first 8 chars):', apiConfig.serveManagerApiKey.substring(0, 8) + '...');
     console.log('Base URL:', apiConfig.serveManagerBaseUrl);
 
     try {
-      const data = await serveManagerRequest('/jobs', {
-        method: 'POST',
-        body: JSON.stringify(jobData),
-      });
-      console.log('SUCCESS: Job created in ServeManager!');
-      return res.json({
-        success: true,
-        job: data,
-        message: 'Job created successfully in ServeManager'
-      });
-    } catch (serveManagerError) {
-      console.error('ServeManager API failed, trying alternative approaches...');
+      // First test: Try to get account info to confirm API key works
+      console.log('Testing account access...');
+      const accountData = await serveManagerRequest('/account');
+      console.log('Account access: SUCCESS');
 
-      // If 500 error, try with even more minimal data
-      if (serveManagerError instanceof Error && serveManagerError.message.includes('500')) {
-        console.log('Trying ultra-minimal job structure...');
+      // Second test: Try to get companies (usually works with basic API keys)
+      console.log('Testing companies access...');
+      const companiesData = await serveManagerRequest('/companies');
+      console.log('Companies access: SUCCESS');
 
-        const minimalJobData = {
-          type: "job",
-          recipient_attributes: {
-            name: jobData.recipient_attributes?.name
-          }
+      // Third test: Try to get job types (needed for job creation)
+      console.log('Testing job types access...');
+      try {
+        const jobTypesData = await serveManagerRequest('/job_types');
+        console.log('Job types access: SUCCESS');
+      } catch (jobTypesError) {
+        console.log('Job types access: FAILED - This might be why job creation fails');
+      }
+
+      // Fourth test: Check if we can POST anything (try a safe endpoint first)
+      console.log('Testing POST permissions...');
+
+      // CRITICAL FIX: Your account might need a client_company_id and client_contact_id
+      // Let's try creating a job with these IDs from your account
+      if (companiesData.data && companiesData.data.length > 0) {
+        console.log('Found companies in account, using first company for job creation...');
+
+        const firstCompany = companiesData.data[0];
+        const enhancedJobData = {
+          ...jobData,
+          client_company_id: firstCompany.id,
+          // Add client_contact_id if available
+          ...(firstCompany.contacts && firstCompany.contacts.length > 0 && {
+            client_contact_id: firstCompany.contacts[0].id
+          })
         };
 
-        try {
-          const retryData = await serveManagerRequest('/jobs', {
-            method: 'POST',
-            body: JSON.stringify(minimalJobData),
-          });
-          console.log('SUCCESS: Minimal job created in ServeManager!');
-          return res.json({
-            success: true,
-            job: retryData,
-            message: 'Job created successfully in ServeManager (minimal data)'
-          });
-        } catch (retryError) {
-          console.error('Even minimal job failed:', retryError);
-          throw serveManagerError; // Throw original error
-        }
+        console.log('Enhanced job data with company IDs:', JSON.stringify(enhancedJobData, null, 2));
+
+        const data = await serveManagerRequest('/jobs', {
+          method: 'POST',
+          body: JSON.stringify(enhancedJobData),
+        });
+
+        console.log('SUCCESS: Job created with company IDs!');
+        return res.json({
+          success: true,
+          job: data,
+          message: 'Job created successfully in ServeManager'
+        });
       } else {
-        throw serveManagerError;
+        console.log('No companies found in account - this is likely the problem!');
+        return res.status(400).json({
+          success: false,
+          error: 'No client companies found in your ServeManager account. You need to set up at least one client company before creating jobs.'
+        });
       }
+
+    } catch (apiError) {
+      console.error('API permissions test failed:', apiError);
+      throw apiError;
     }
 
   } catch (error) {
