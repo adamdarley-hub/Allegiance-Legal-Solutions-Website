@@ -50,6 +50,7 @@ export function createServer() {
   app.get("/api/servemanager/servers", getServers);
   app.get("/api/servemanager/invoices", getInvoices);
   app.get("/api/servemanager/analytics", getAnalytics);
+  app.get("/api/servemanager/documents/:documentId/download", downloadDocument);
 
   return app;
 }
