@@ -755,6 +755,11 @@ const JobCreate = () => {
             zipCode = stateZipMatch[2];
           } else {
             state = stateZipPart;
+            // Try to extract ZIP from anywhere in the address if not found in state part
+            const fullAddressZipMatch = party.address.match(/(\d{5}(?:-\d{4})?)/);
+            if (fullAddressZipMatch) {
+              zipCode = fullAddressZipMatch[1];
+            }
           }
         }
 
