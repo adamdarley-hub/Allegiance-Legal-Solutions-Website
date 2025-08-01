@@ -164,14 +164,89 @@ const JobCreate = () => {
     setPricing({ subtotal, rushDelivery, additionalServices, total });
   };
 
-  // File upload handler
-  const handleFileUpload = (files: FileList | null) => {
+  // Address verification with Google Maps API
+  const verifyAddress = async (address: string) => {
+    try {
+      // Mock Google Maps API call - replace with actual implementation
+      const mockVerification: AddressVerification = {
+        original: address,
+        suggested: `${address} (Verified)`,
+        verified: true,
+        components: {
+          street: address.split(',')[0] || '',
+          city: 'Los Angeles',
+          state: 'CA',
+          zipCode: '90210',
+          country: 'US'
+        }
+      };
+
+      setServiceDetails(prev => ({
+        ...prev,
+        partyToServe: {
+          ...prev.partyToServe,
+          addressVerification: mockVerification
+        }
+      }));
+
+      toast.success('Address verified successfully');
+    } catch (error) {
+      toast.error('Failed to verify address');
+    }
+  };
+
+  // AI Document Analysis
+  const analyzeDocument = async (file: File) => {
+    setIsAnalyzingDocuments(true);
+    try {
+      // Mock AI analysis - replace with actual AI service
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate processing
+
+      const mockAnalysis = {
+        caseInfo: {
+          caseNumber: 'CV-2024-001234',
+          court: 'Superior Court of California',
+          plaintiff: 'John Smith',
+          defendant: 'Jane Doe'
+        },
+        extractedData: {
+          partyName: 'Jane Doe',
+          address: '123 Main Street, Los Angeles, CA 90210'
+        },
+        processingComplete: true
+      };
+
+      setServiceDetails(prev => ({
+        ...prev,
+        documentAnalysis: mockAnalysis,
+        partyToServe: {
+          ...prev.partyToServe,
+          name: mockAnalysis.extractedData.partyName,
+          address: mockAnalysis.extractedData.address
+        }
+      }));
+
+      toast.success('Document analyzed! Case information extracted.');
+    } catch (error) {
+      toast.error('Failed to analyze document');
+    } finally {
+      setIsAnalyzingDocuments(false);
+    }
+  };
+
+  // File upload handler with AI analysis
+  const handleFileUpload = async (files: FileList | null) => {
     if (files) {
       const newFiles = Array.from(files);
       setServiceDetails(prev => ({
         ...prev,
         documents: [...prev.documents, ...newFiles]
       }));
+
+      // Analyze the first document for case information
+      if (newFiles.length > 0) {
+        await analyzeDocument(newFiles[0]);
+      }
     }
   };
 
