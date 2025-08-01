@@ -213,9 +213,9 @@ const AdminSettings = () => {
   };
 
   const saveApiKeys = async () => {
-    // Don't save placeholder values
-    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? '' : serveManagerApiKey;
-    const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? '' : stripeSecretKey;
+    // Only save new values, keep existing if placeholder is shown
+    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? undefined : serveManagerApiKey;
+    const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? undefined : stripeSecretKey;
 
     try {
       const loadingToastId = toast.loading('Saving API keys...');
