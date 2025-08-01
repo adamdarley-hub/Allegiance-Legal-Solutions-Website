@@ -267,6 +267,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
+
+          // If it's an API configuration error, set connection state appropriately
+          if (response.status === 400 && errorMessage.includes('API key not configured')) {
+            setIsConnected(false);
+            setConnectionError(errorMessage);
+          }
         } catch (jsonError) {
           errorMessage = `HTTP ${response.status}: ${response.statusText}`;
         }
