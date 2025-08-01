@@ -37,14 +37,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     // Check for existing token on app load
     const token = localStorage.getItem('authToken');
-    if (token) {
+    const userRole = localStorage.getItem('userRole') as 'admin' | 'client';
+
+    if (token && userRole) {
       // In a real app, validate token with API
-      // For demo purposes, we'll simulate a user
+      // For demo purposes, we'll simulate a user based on stored role
+      const isAdmin = userRole === 'admin';
       setUser({
-        id: '1',
-        email: 'demo@lawfirm.com',
-        name: 'John Smith',
-        company: 'Smith & Associates'
+        id: isAdmin ? 'admin-1' : 'client-1',
+        email: isAdmin ? 'admin@servemanager.com' : 'demo@lawfirm.com',
+        name: isAdmin ? 'Admin User' : 'John Smith',
+        company: isAdmin ? 'ServeManager System' : 'Smith & Associates',
+        role: userRole,
+        permissions: isAdmin ? [
+          'manage_users', 'manage_settings', 'view_all_jobs', 'manage_api_keys',
+          'view_analytics', 'manage_servers', 'manage_billing'
+        ] : [
+          'view_own_jobs', 'view_invoices', 'make_payments', 'upload_documents'
+        ]
       });
     }
     setIsLoading(false);
