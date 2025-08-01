@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -10,289 +11,340 @@ import {
   Calendar,
   DollarSign,
   TrendingUp,
-  Settings
+  Settings,
+  RefreshCw,
+  Plus,
+  Eye
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../contexts/ApiContext';
-
-// Mock data - in real app this would come from ServeManager API
-const mockStats = {
-  total: 24,
-  inProgress: 8,
-  served: 12,
-  archived: 4,
-};
-
-const mockRecentJobs = [
-  {
-    id: 'SRV-2024-001',
-    clientJobNumber: 'LAW-456',
-    status: 'In Progress',
-    recipient: 'John Doe',
-    dueDate: '2024-01-15',
-    priority: 'high'
-  },
-  {
-    id: 'SRV-2024-002',
-    clientJobNumber: 'LAW-457',
-    status: 'Served',
-    recipient: 'Jane Smith',
-    dueDate: '2024-01-10',
-    priority: 'medium'
-  },
-  {
-    id: 'SRV-2024-003',
-    clientJobNumber: 'LAW-458',
-    status: 'In Progress',
-    recipient: 'Bob Johnson',
-    dueDate: '2024-01-20',
-    priority: 'low'
-  },
-];
-
-const mockUpcomingDates = [
-  {
-    date: '2024-01-15',
-    type: 'Due Date',
-    jobNumber: 'SRV-2024-001',
-    description: 'Service deadline for John Doe'
-  },
-  {
-    date: '2024-01-18',
-    type: 'Court Date',
-    jobNumber: 'SRV-2024-004',
-    description: 'Hearing scheduled'
-  },
-];
-
-const mockInvoiceAlerts = [
-  {
-    invoiceNumber: 'INV-2024-001',
-    amount: 125.00,
-    status: 'Overdue',
-    dueDate: '2024-01-05'
-  },
-  {
-    invoiceNumber: 'INV-2024-002',
-    amount: 85.00,
-    status: 'Pending',
-    dueDate: '2024-01-20'
-  },
-];
+import { useAuth } from '../contexts/AuthContext';
+import { toast } from 'sonner';
 
 const Dashboard = () => {
-  const { jobs, invoices, loadingJobs, loadingInvoices } = useApi();
+  const { user } = useAuth();
+  const { jobs, servers, clients, loadingJobs, refreshJobs } = useApi();
 
   // Calculate stats from real data
-  const stats = {
-    total: jobs.length,
-    inProgress: jobs.filter(job => job.status === 'in_progress').length,
-    served: jobs.filter(job => job.status === 'served').length,
-    archived: jobs.filter(job => job.status === 'archived').length,
+  const stats = useMemo(() => {
+    const total = jobs.length;
+    const active = jobs.filter(job => !['completed', 'served'].includes(job.status)).length;
+    const inProgress = jobs.filter(job => job.status === 'in_progress' || job.status === 'assigned').length;
+    const served = jobs.filter(job => job.status === 'served' || job.status === 'completed').length;
+    const overdue = jobs.filter(job => 
+      job.dueDate && 
+      new Date(job.dueDate) < new Date() && 
+      !['served', 'completed'].includes(job.status)
+    ).length;
+
+    return { total, active, inProgress, served, overdue };
+  }, [jobs]);
+
+  // Get recent jobs (last 5)
+  const recentJobs = useMemo(() => {
+    return jobs
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+      .slice(0, 5);
+  }, [jobs]);
+
+  // Calculate revenue data
+  const revenueData = useMemo(() => {
+    const totalRevenue = jobs.reduce((sum, job) => sum + job.amount, 0);
+    const thisMonth = jobs.filter(job => {
+      const jobDate = new Date(job.createdAt);
+      const now = new Date();
+      return jobDate.getMonth() === now.getMonth() && jobDate.getFullYear() === now.getFullYear();
+    }).reduce((sum, job) => sum + job.amount, 0);
+
+    return { total: totalRevenue, thisMonth };
+  }, [jobs]);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'served':
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'in_progress':
+      case 'assigned':
+        return 'bg-blue-100 text-blue-800';
+      case 'not_served':
+        return 'bg-red-100 text-red-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
   };
 
-  const recentJobs = jobs.slice(0, 3); // Show first 3 jobs
-  const pendingInvoices = invoices.filter(inv => inv.status === 'sent' || inv.status === 'overdue').slice(0, 2);
+  const formatStatus = (status: string) => {
+    return status.split('_').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1)
+    ).join(' ');
+  };
+
+  const handleRefresh = async () => {
+    const toastId = toast.loading('Refreshing dashboard...');
+    try {
+      await refreshJobs();
+      toast.dismiss(toastId);
+      toast.success('Dashboard refreshed successfully');
+    } catch (error) {
+      toast.dismiss(toastId);
+      toast.error('Failed to refresh dashboard');
+    }
+  };
 
   return (
     <div className="space-y-6">
-      {/* Stats Cards */}
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Welcome back{user?.name ? `, ${user.name}` : ''}!
+          </h1>
+          <p className="text-slate-600">
+            Here's what's happening with your legal service operations today.
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          {user?.role === 'admin' && (
+            <Link to="/admin/settings">
+              <Button variant="outline">
+                <Settings className="h-4 w-4 mr-2" />
+                Settings
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Jobs</CardTitle>
-            <Briefcase className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">
-              All active service jobs
-            </p>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Total Jobs</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
+                <p className="text-xs text-slate-500">All time</p>
+              </div>
+              <Briefcase className="h-8 w-8 text-slate-400" />
+            </div>
           </CardContent>
         </Card>
-        
+
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">In Progress</CardTitle>
-            <Clock className="h-4 w-4 text-amber-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{stats.inProgress}</div>
-            <p className="text-xs text-muted-foreground">
-              Currently being served
-            </p>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">In Progress</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
+                <p className="text-xs text-slate-500">{stats.active} active total</p>
+              </div>
+              <Clock className="h-8 w-8 text-blue-400" />
+            </div>
           </CardContent>
         </Card>
-        
+
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Served</CardTitle>
-            <CheckCircle className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">{stats.served}</div>
-            <p className="text-xs text-muted-foreground">
-              Successfully completed
-            </p>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Completed</p>
+                <p className="text-2xl font-bold text-green-600">{stats.served}</p>
+                <p className="text-xs text-slate-500">Successfully served</p>
+              </div>
+              <CheckCircle className="h-8 w-8 text-green-400" />
+            </div>
           </CardContent>
         </Card>
-        
+
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Archived</CardTitle>
-            <Archive className="h-4 w-4 text-slate-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.archived}</div>
-            <p className="text-xs text-muted-foreground">
-              Completed jobs
-            </p>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Overdue</p>
+                <p className="text-2xl font-bold text-red-600">{stats.overdue}</p>
+                <p className="text-xs text-slate-500">Need attention</p>
+              </div>
+              <AlertTriangle className="h-8 w-8 text-red-400" />
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Jobs */}
-        <Card>
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center">
-              <Briefcase className="mr-2 h-5 w-5" />
-              Recent Jobs
-            </CardTitle>
-            <CardDescription>
-              Your latest service requests
-            </CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Recent Jobs</CardTitle>
+                <CardDescription>Latest job updates and activity</CardDescription>
+              </div>
+              <Link to="/jobs">
+                <Button variant="outline" size="sm">
+                  <Eye className="h-4 w-4 mr-2" />
+                  View All
+                </Button>
+              </Link>
+            </div>
           </CardHeader>
           <CardContent>
             {loadingJobs ? (
               <div className="flex items-center justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                <RefreshCw className="h-5 w-5 animate-spin mr-2" />
+                <span className="text-sm text-slate-600">Loading jobs...</span>
               </div>
-            ) : recentJobs.length > 0 ? (
-              <>
-                <div className="space-y-4">
-                  {recentJobs.map((job) => (
-                    <div key={job.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2">
-                          <span className="font-medium text-sm">{job.clientJobNumber}</span>
-                          <Badge
-                            variant={job.status === 'served' ? 'default' : 'secondary'}
-                            className={job.status === 'served' ? 'bg-green-100 text-green-800' : ''}
-                          >
-                            {job.status}
-                          </Badge>
-                          {job.priority === 'high' && (
-                            <AlertTriangle className="h-4 w-4 text-red-500" />
-                          )}
-                        </div>
-                        <p className="text-sm text-slate-600">{job.recipient?.name}</p>
-                        <p className="text-xs text-slate-500">Due: {job.dueDate}</p>
-                      </div>
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link to={`/jobs/${job.id}`}>View</Link>
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-4">
-                  <Button variant="outline" className="w-full" asChild>
-                    <Link to="/jobs">View All Jobs</Link>
-                  </Button>
-                </div>
-              </>
-            ) : (
+            ) : recentJobs.length === 0 ? (
               <div className="text-center py-8">
-                <Briefcase className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-                <p className="text-slate-500 mb-4">No jobs found</p>
-                <Button variant="outline" asChild>
-                  <Link to="/admin/settings">
-                    <Settings className="h-4 w-4 mr-2" />
-                    Configure API
-                  </Link>
-                </Button>
+                <Briefcase className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm text-slate-600">No jobs found</p>
+                <p className="text-xs text-slate-500">Jobs will appear here when loaded from ServeManager</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {recentJobs.map((job) => (
+                  <div key={job.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-slate-50">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3">
+                        <div>
+                          <p className="font-medium text-sm">{job.id}</p>
+                          <p className="text-xs text-slate-500">{job.clientJobNumber}</p>
+                        </div>
+                        <Badge className={getStatusColor(job.status)}>
+                          {formatStatus(job.status)}
+                        </Badge>
+                      </div>
+                      <div className="mt-1">
+                        <p className="text-sm text-slate-600">{job.recipient.name}</p>
+                        <p className="text-xs text-slate-500">{job.client.name}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-medium">${job.amount.toFixed(2)}</p>
+                      {job.dueDate && (
+                        <p className="text-xs text-slate-500">
+                          Due: {new Date(job.dueDate).toLocaleDateString()}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Upcoming Dates */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center">
-              <Calendar className="mr-2 h-5 w-5" />
-              Upcoming Dates
-            </CardTitle>
-            <CardDescription>
-              Important deadlines and court dates
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {mockUpcomingDates.map((item, index) => (
-                <div key={index} className="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
-                  <div className="flex-shrink-0">
-                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                      <Calendar className="h-4 w-4 text-blue-600" />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <span className="font-medium text-sm">{item.date}</span>
-                      <Badge variant="outline">{item.type}</Badge>
-                    </div>
-                    <p className="text-sm text-slate-600">{item.description}</p>
-                    <p className="text-xs text-slate-500">{item.jobNumber}</p>
-                  </div>
+        {/* Quick Stats & Actions */}
+        <div className="space-y-6">
+          {/* Revenue Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <DollarSign className="h-5 w-5 mr-2" />
+                Revenue
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div>
+                  <p className="text-sm text-slate-600">This Month</p>
+                  <p className="text-2xl font-bold">${revenueData.thisMonth.toLocaleString()}</p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                <div>
+                  <p className="text-sm text-slate-600">All Time</p>
+                  <p className="text-lg font-semibold text-slate-700">${revenueData.total.toLocaleString()}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-      {/* Invoice Alerts */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <DollarSign className="mr-2 h-5 w-5" />
-            Invoice Alerts
-          </CardTitle>
-          <CardDescription>
-            Pending and overdue invoices requiring attention
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {mockInvoiceAlerts.length > 0 ? (
-            <div className="space-y-3">
-              {mockInvoiceAlerts.map((invoice) => (
-                <div key={invoice.invoiceNumber} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <AlertTriangle className={`h-5 w-5 ${invoice.status === 'Overdue' ? 'text-red-500' : 'text-amber-500'}`} />
-                    <div>
-                      <p className="font-medium text-sm">{invoice.invoiceNumber}</p>
-                      <p className="text-sm text-slate-600">${invoice.amount.toFixed(2)} - Due {invoice.dueDate}</p>
-                    </div>
+          {/* System Overview */}
+          {user?.role === 'admin' && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <TrendingUp className="h-5 w-5 mr-2" />
+                  System Overview
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-600">Total Clients</span>
+                    <span className="font-semibold">{clients.length}</span>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge variant={invoice.status === 'Overdue' ? 'destructive' : 'secondary'}>
-                      {invoice.status}
-                    </Badge>
-                    <Button size="sm" asChild>
-                      <Link to="/invoices">Pay Now</Link>
-                    </Button>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-600">Active Servers</span>
+                    <span className="font-semibold">{servers.filter(s => s.status === 'active').length}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-600">Total Servers</span>
+                    <span className="font-semibold">{servers.length}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-600">Success Rate</span>
+                    <span className="font-semibold text-green-600">
+                      {stats.total > 0 ? Math.round((stats.served / stats.total) * 100) : 0}%
+                    </span>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-6 text-slate-500">
-              <DollarSign className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-              <p>No pending invoices</p>
-            </div>
+              </CardContent>
+            </Card>
           )}
-        </CardContent>
-      </Card>
+
+          {/* Quick Actions */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {user?.role === 'admin' && (
+                  <>
+                    <Link to="/admin/jobs" className="block">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Briefcase className="h-4 w-4 mr-2" />
+                        Manage Jobs
+                      </Button>
+                    </Link>
+                    <Link to="/admin/servers" className="block">
+                      <Button variant="outline" className="w-full justify-start">
+                        <TrendingUp className="h-4 w-4 mr-2" />
+                        View Servers
+                      </Button>
+                    </Link>
+                    <Link to="/admin/clients" className="block">
+                      <Button variant="outline" className="w-full justify-start">
+                        <Archive className="h-4 w-4 mr-2" />
+                        Manage Clients
+                      </Button>
+                    </Link>
+                  </>
+                )}
+                <Link to="/jobs" className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Eye className="h-4 w-4 mr-2" />
+                    View My Jobs
+                  </Button>
+                </Link>
+                <Link to="/invoices" className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    <DollarSign className="h-4 w-4 mr-2" />
+                    View Invoices
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 };
