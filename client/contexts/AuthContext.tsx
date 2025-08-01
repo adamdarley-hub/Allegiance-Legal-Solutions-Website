@@ -55,17 +55,27 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // For demo purposes, accept any email/password
+
+      // Check if this is an admin login
+      const isAdmin = email.toLowerCase().includes('admin') || email.toLowerCase().startsWith('admin@');
+
       const mockUser = {
-        id: '1',
+        id: isAdmin ? 'admin-1' : 'client-1',
         email,
-        name: 'John Smith',
-        company: 'Smith & Associates'
+        name: isAdmin ? 'Admin User' : 'John Smith',
+        company: isAdmin ? 'ServeManager System' : 'Smith & Associates',
+        role: isAdmin ? 'admin' as const : 'client' as const,
+        permissions: isAdmin ? [
+          'manage_users', 'manage_settings', 'view_all_jobs', 'manage_api_keys',
+          'view_analytics', 'manage_servers', 'manage_billing'
+        ] : [
+          'view_own_jobs', 'view_invoices', 'make_payments', 'upload_documents'
+        ]
       };
-      
-      // Store token
+
+      // Store token and user info
       localStorage.setItem('authToken', 'mock-jwt-token');
+      localStorage.setItem('userRole', mockUser.role);
       setUser(mockUser);
       return true;
     } catch (error) {
