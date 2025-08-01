@@ -548,79 +548,43 @@ const JobCreate = () => {
                         </div>
                         <div>
                           <Label htmlFor="partyAddress">Address to Serve Documents</Label>
-                          <div className="space-y-2">
-                            <div className="flex gap-2">
-                              <Input
-                                id="partyAddress"
-                                value={serviceDetails.partyToServe.address}
-                                onChange={(e) => setServiceDetails(prev => ({
+                          <div className="relative">
+                            <Input
+                              id="partyAddress"
+                              value={serviceDetails.partyToServe.address}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setServiceDetails(prev => ({
                                   ...prev,
-                                  partyToServe: { ...prev.partyToServe, address: e.target.value }
-                                }))}
-                                placeholder="Enter street address, city, state, zip"
-                              />
-                              <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => verifyAddress(serviceDetails.partyToServe.address)}
-                                disabled={!serviceDetails.partyToServe.address}
-                              >
-                                <MapPin className="h-4 w-4 mr-1" />
-                                Verify
-                              </Button>
-                            </div>
+                                  partyToServe: { ...prev.partyToServe, address: value }
+                                }));
+                                handleAddressSearch(value);
+                              }}
+                              onFocus={() => {
+                                if (serviceDetails.partyToServe.address.length >= 3) {
+                                  handleAddressSearch(serviceDetails.partyToServe.address);
+                                }
+                              }}
+                              placeholder="Start typing address for suggestions..."
+                              className="pr-10"
+                            />
+                            <MapPin className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
 
-                            {serviceDetails.partyToServe.addressVerification && (
-                              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                <div className="flex items-start space-x-3">
-                                  <CheckCircle className="h-5 w-5 text-green-600 mt-0.5" />
-                                  <div className="flex-1">
-                                    <h4 className="font-medium text-blue-900">Address Verification</h4>
-                                    <div className="mt-2 text-sm space-y-1">
-                                      <div>
-                                        <span className="text-slate-600">You entered:</span>
-                                        <p className="font-medium">{serviceDetails.partyToServe.addressVerification.original}</p>
-                                      </div>
-                                      <div>
-                                        <span className="text-slate-600">Verified address:</span>
-                                        <p className="font-medium text-green-700">{serviceDetails.partyToServe.addressVerification.suggested}</p>
-                                      </div>
+                            {showSuggestions && addressSuggestions.length > 0 && (
+                              <div className="absolute z-10 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                                {addressSuggestions.map((suggestion, index) => (
+                                  <button
+                                    key={index}
+                                    type="button"
+                                    className="w-full px-4 py-2 text-left text-sm hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
+                                    onClick={() => selectAddress(suggestion)}
+                                  >
+                                    <div className="flex items-center">
+                                      <MapPin className="h-3 w-3 mr-2 text-slate-400" />
+                                      {suggestion}
                                     </div>
-                                    <div className="mt-3 flex gap-2">
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        onClick={() => {
-                                          setServiceDetails(prev => ({
-                                            ...prev,
-                                            partyToServe: {
-                                              ...prev.partyToServe,
-                                              address: prev.partyToServe.addressVerification?.suggested || prev.partyToServe.address
-                                            }
-                                          }));
-                                        }}
-                                      >
-                                        Use Verified
-                                      </Button>
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => {
-                                          setServiceDetails(prev => ({
-                                            ...prev,
-                                            partyToServe: {
-                                              ...prev.partyToServe,
-                                              addressVerification: undefined
-                                            }
-                                          }));
-                                        }}
-                                      >
-                                        Keep Original
-                                      </Button>
-                                    </div>
-                                  </div>
-                                </div>
+                                  </button>
+                                ))}
                               </div>
                             )}
                           </div>
