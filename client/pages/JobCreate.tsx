@@ -825,7 +825,15 @@ const JobCreate = () => {
               "postal_code": zipCode && zipCode !== "00000" ? zipCode : "78701",
               "primary": true
             }
-          ]
+          ],
+          // Include client contact info for automatic company creation
+          "client_contact_attributes": {
+            "first_name": contactInfo.firstName,
+            "last_name": contactInfo.lastName,
+            "company_name": contactInfo.company || `${contactInfo.firstName} ${contactInfo.lastName}`,
+            "email": contactInfo.email,
+            "phone": contactInfo.phone
+          }
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
