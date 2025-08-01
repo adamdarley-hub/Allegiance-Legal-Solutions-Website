@@ -47,17 +47,26 @@ const Dashboard = () => {
       .slice(0, 5);
   }, [jobs]);
 
-  // Calculate revenue data
-  const revenueData = useMemo(() => {
-    const totalRevenue = jobs.reduce((sum, job) => sum + job.amount, 0);
+  // Calculate revenue data for admin, spending data for clients
+  const financialData = useMemo(() => {
+    const totalAmount = jobs.reduce((sum, job) => sum + job.amount, 0);
     const thisMonth = jobs.filter(job => {
       const jobDate = new Date(job.createdAt);
       const now = new Date();
       return jobDate.getMonth() === now.getMonth() && jobDate.getFullYear() === now.getFullYear();
     }).reduce((sum, job) => sum + job.amount, 0);
 
-    return { total: totalRevenue, thisMonth };
-  }, [jobs]);
+    // For clients, calculate outstanding balance (unpaid invoices)
+    const outstandingBalance = user?.role === 'client' ?
+      jobs.filter(job => !['served', 'completed'].includes(job.status)).reduce((sum, job) => sum + job.amount, 0) :
+      totalAmount;
+
+    return {
+      total: totalAmount,
+      thisMonth,
+      outstanding: outstandingBalance
+    };
+  }, [jobs, user?.role]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
