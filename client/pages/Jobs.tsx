@@ -71,7 +71,7 @@ const formatPriority = (priority: string) => {
 const Jobs = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { jobs, loadingJobs, refreshJobs } = useApi();
+  const { jobs, loadingJobs, refreshJobs, isConnected, connectionError } = useApi();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
