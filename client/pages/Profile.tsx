@@ -89,10 +89,8 @@ const Profile = () => {
 
         if (currentEmployee) {
           setEmployeeData(currentEmployee);
-        } else {
-          // If no exact match, use the first employee (could be admin)
-          setEmployeeData(data.employees[0] || null);
         }
+        // Don't fall back to any other employee data - only show if exact match found
       } else {
         throw new Error(data.error || 'Failed to fetch employee data');
       }
