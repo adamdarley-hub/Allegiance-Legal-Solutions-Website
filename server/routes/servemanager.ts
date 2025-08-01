@@ -430,9 +430,14 @@ export const getJob: RequestHandler = async (req, res) => {
     }
 
     const { jobId } = req.params;
-    const jobData = await serveManagerRequest(`/jobs/${jobId}`);
+    const response = await serveManagerRequest(`/jobs/${jobId}`);
 
-    console.log('Raw job data keys:', Object.keys(jobData));
+    console.log('Raw response keys:', Object.keys(response));
+    console.log('Data structure:', response.data ? Object.keys(response.data) : 'No data key');
+
+    // Extract the actual job data (ServeManager returns data in response.data)
+    const jobData = response.data || response;
+    console.log('Job data keys:', Object.keys(jobData));
 
     // Transform the job data to include detailed information
     const transformedJob = {
@@ -446,8 +451,12 @@ export const getJob: RequestHandler = async (req, res) => {
       signedAffidavits: (jobData.documents || []).filter((doc: any) =>
         doc.document_type === 'affidavit' && doc.signed === true
       ),
-      // Include attempts/service history
-      attempts: jobData.attempts || [],
+      // Include attempts/service history with attachments
+      attempts: (jobData.attempts || []).map((attempt: any) => ({
+        ...attempt,
+        // Include attempt attachments/photos
+        photos: attempt.attachments || []
+      })),
       // Court case information
       courtCase: jobData.court_case || null
     };
