@@ -114,6 +114,11 @@ const Dashboard = () => {
           <p className="text-slate-600">
             Here's what's happening with your legal service operations today.
           </p>
+          {user?.role === 'client' && (
+            <p className="text-xs text-blue-600 mt-1">
+              Client view: Showing jobs for {user.email} (Total: {jobs.length})
+            </p>
+          )}
         </div>
         <div className="flex items-center space-x-2">
           <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
