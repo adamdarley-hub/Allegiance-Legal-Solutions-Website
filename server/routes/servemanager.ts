@@ -435,10 +435,10 @@ export const getClients: RequestHandler = async (req, res) => {
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
-      console.log('Returning 400 error: No API key configured');
+      console.log('No API key configured - cannot extract clients without jobs data');
       return res.status(400).json({
         success: false,
-        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings and refresh jobs first.'
       });
     }
 
