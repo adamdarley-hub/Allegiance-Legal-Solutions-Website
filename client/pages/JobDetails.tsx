@@ -244,7 +244,7 @@ const JobDetails = () => {
         </div>
       </div>
 
-      {/* Comprehensive Job Information Card */}
+      {/* Comprehensive Job Information Card with Tabs */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -262,11 +262,16 @@ const JobDetails = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Job Information */}
-            <div className="space-y-4">
-              <h4 className="font-medium text-slate-900">Job Information</h4>
-              <div className="space-y-3">
+          <Tabs defaultValue="job-info" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="job-info">Job Information</TabsTrigger>
+              <TabsTrigger value="recipient">Recipient Information</TabsTrigger>
+              <TabsTrigger value="court-timeline">Court Case & Timeline</TabsTrigger>
+            </TabsList>
+
+            {/* Job Information Tab */}
+            <TabsContent value="job-info" className="space-y-4 mt-6">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium text-slate-700">Job ID</label>
                   <p className="text-sm text-slate-900">{job.id}</p>
@@ -292,12 +297,11 @@ const JobDetails = () => {
                   <p className="text-sm text-slate-900">{job.client.name}</p>
                 </div>
               </div>
-            </div>
+            </TabsContent>
 
-            {/* Recipient Information */}
-            <div className="space-y-4">
-              <h4 className="font-medium text-slate-900">Recipient Information</h4>
-              <div className="space-y-3">
+            {/* Recipient Information Tab */}
+            <TabsContent value="recipient" className="space-y-4 mt-6">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-sm font-medium text-slate-700">Name</label>
                   <p className="text-sm text-slate-900">{job.recipient.name}</p>
@@ -327,12 +331,11 @@ const JobDetails = () => {
                   <p className="text-sm text-slate-900">{job.server?.name || 'Not assigned'}</p>
                 </div>
               </div>
-            </div>
+            </TabsContent>
 
-            {/* Court Case & Timeline Information */}
-            <div className="space-y-4">
-              <h4 className="font-medium text-slate-900">Court Case & Timeline</h4>
-              <div className="space-y-3">
+            {/* Court Case & Timeline Tab */}
+            <TabsContent value="court-timeline" className="space-y-4 mt-6">
+              <div className="grid grid-cols-2 gap-4">
                 {jobDetails?.courtCase ? (
                   <>
                     <div>
@@ -343,19 +346,21 @@ const JobDetails = () => {
                       <label className="text-sm font-medium text-slate-700">Court</label>
                       <p className="text-sm text-slate-900">{jobDetails.courtCase.court?.branch_name || 'N/A'}</p>
                     </div>
-                    <div>
+                    <div className="col-span-2">
                       <label className="text-sm font-medium text-slate-700">Plaintiff</label>
                       <p className="text-sm text-slate-900">{jobDetails.courtCase.plaintiff}</p>
                     </div>
                     {jobDetails.courtCase.defendant && (
-                      <div>
+                      <div className="col-span-2">
                         <label className="text-sm font-medium text-slate-700">Defendant</label>
                         <p className="text-sm text-slate-900">{jobDetails.courtCase.defendant}</p>
                       </div>
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-slate-500">No court case information available</p>
+                  <div className="col-span-2">
+                    <p className="text-sm text-slate-500">No court case information available</p>
+                  </div>
                 )}
                 <div>
                   <label className="text-sm font-medium text-slate-700">Created</label>
@@ -368,8 +373,8 @@ const JobDetails = () => {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
 
