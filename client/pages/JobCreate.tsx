@@ -783,6 +783,7 @@ const JobCreate = () => {
 
         // ServeManager API format based on official documentation
         const jobData = {
+          type: "job", // Required field
           client_job_number: `WEB-${Date.now()}-${index + 1}`,
           due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
           rush: serviceDetails.serviceSpeed === 'rush',
