@@ -1061,28 +1061,60 @@ const JobCreate = () => {
     calculatePricing();
   }, [parties]);
 
+  // Check if step is complete
+  const isStepComplete = (step: number) => {
+    if (step === 1) {
+      return serviceDetails.documents.length > 0 &&
+             parties.every(party => party.name?.trim() && party.address?.trim() &&
+             party.address.split(',').length >= 2 && /\b\d{5}(?:-\d{4})?\b/.test(party.address));
+    }
+    if (step === 2) {
+      return contactInfo.firstName?.trim() && contactInfo.lastName?.trim() &&
+             contactInfo.email?.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo.email) &&
+             contactInfo.phone?.trim() && contactInfo.phone.replace(/\D/g, '').length >= 10 &&
+             contactInfo.mailingAddress?.trim();
+    }
+    return false;
+  };
+
   // Step indicator
   const StepIndicator = () => (
     <div className="flex items-center justify-center space-x-4 mb-8">
-      {[1, 2, 3].map((step) => (
-        <div key={step} className="flex items-center">
-          <div className={`
-            w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium
-            ${currentStep >= step 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-slate-200 text-slate-600'
-            }
-          `}>
-            {step}
-          </div>
-          {step < 3 && (
+      {[1, 2, 3].map((step) => {
+        const isComplete = isStepComplete(step);
+        const isCurrent = currentStep === step;
+        const isPast = currentStep > step;
+
+        return (
+          <div key={step} className="flex items-center">
             <div className={`
-              w-16 h-0.5 mx-2
-              ${currentStep > step ? 'bg-blue-600' : 'bg-slate-200'}
-            `} />
-          )}
-        </div>
-      ))}
+              w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium relative
+              ${isCurrent
+                ? 'bg-blue-600 text-white'
+                : isPast && isComplete
+                ? 'bg-green-600 text-white'
+                : isPast
+                ? 'bg-yellow-500 text-white'
+                : 'bg-slate-200 text-slate-600'
+              }
+            `}>
+              {isPast && isComplete ? (
+                <CheckCircle className="h-5 w-5" />
+              ) : isPast && !isComplete ? (
+                <AlertCircle className="h-5 w-5" />
+              ) : (
+                step
+              )}
+            </div>
+            {step < 3 && (
+              <div className={`
+                w-16 h-0.5 mx-2
+                ${isPast && isComplete ? 'bg-green-600' : isPast ? 'bg-yellow-500' : 'bg-slate-200'}
+              `} />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 
