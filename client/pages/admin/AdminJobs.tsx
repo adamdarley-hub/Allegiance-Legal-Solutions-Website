@@ -43,6 +43,7 @@ const priorityOptions = ['All', 'high', 'medium', 'low'];
 const serviceTypeOptions = ['All', 'Summons & Complaint', 'Subpoena', 'Service', 'Notice'];
 
 const AdminJobs = () => {
+  const navigate = useNavigate();
   const { jobs, loadingJobs, refreshJobs, servers } = useApi();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
