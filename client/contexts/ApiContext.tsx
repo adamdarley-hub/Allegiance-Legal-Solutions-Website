@@ -402,10 +402,14 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
 
       const data = await response.json();
-      if (data.invoices) {
-        setInvoices(data.invoices);
+      if (data && (data.invoices || data.success)) {
+        const invoicesArray = data.invoices || [];
+        setInvoices(invoicesArray);
+        console.log(`Successfully loaded ${invoicesArray.length} invoices`);
       } else {
-        throw new Error(data.error || 'No invoices data received');
+        console.warn('Unexpected invoice response structure:', data);
+        // Set empty array instead of throwing error
+        setInvoices([]);
       }
     } catch (error) {
       console.error('Failed to refresh invoices:', error);
