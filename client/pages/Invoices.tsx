@@ -1,56 +1,154 @@
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import { DollarSign, FileText, CreditCard, Calendar } from 'lucide-react';
-
-// Mock invoice data - in real app this would come from ServeManager API
-const mockInvoices = [
-  {
-    id: 'INV-2024-001',
-    jobNumber: 'SRV-2024-001',
-    status: 'Overdue',
-    amount: 125.00,
-    dueDate: '2024-01-05',
-    createdDate: '2023-12-28',
-    description: 'Process service for LAW-456'
-  },
-  {
-    id: 'INV-2024-002',
-    jobNumber: 'SRV-2024-002',
-    status: 'Pending',
-    amount: 85.00,
-    dueDate: '2024-01-20',
-    createdDate: '2024-01-10',
-    description: 'Process service for LAW-457'
-  },
-  {
-    id: 'INV-2023-045',
-    jobNumber: 'SRV-2023-089',
-    status: 'Paid',
-    amount: 95.00,
-    dueDate: '2023-12-15',
-    createdDate: '2023-12-01',
-    description: 'Process service for LAW-455'
-  },
-];
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'Paid':
-      return 'bg-green-100 text-green-800';
-    case 'Pending':
-      return 'bg-yellow-100 text-yellow-800';
-    case 'Overdue':
-      return 'bg-red-100 text-red-800';
-    default:
-      return 'bg-gray-100 text-gray-800';
-  }
-};
+import { Badge } from '../components/ui/badge';
+import { Checkbox } from '../components/ui/checkbox';
+import { 
+  DollarSign,
+  CreditCard,
+  Check,
+  Download,
+  Eye,
+  Calendar,
+  Building,
+  User,
+  FileText
+} from 'lucide-react';
+import { useApi } from '../contexts/ApiContext';
+import { toast } from 'sonner';
 
 const Invoices = () => {
-  const totalOutstanding = mockInvoices
-    .filter(inv => inv.status !== 'Paid')
-    .reduce((sum, inv) => sum + inv.amount, 0);
+  const { jobs } = useApi();
+  const [allInvoices, setAllInvoices] = useState<any[]>([]);
+  const [selectedInvoices, setSelectedInvoices] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
+  const [paymentLoading, setPaymentLoading] = useState(false);
+
+  useEffect(() => {
+    fetchAllInvoices();
+  }, [jobs]);
+
+  const fetchAllInvoices = async () => {
+    setLoading(true);
+    try {
+      const invoices: any[] = [];
+      
+      // Fetch invoices for all jobs
+      for (const job of jobs) {
+        try {
+          const response = await fetch(`/api/servemanager/jobs/${job.id}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.job.issuedInvoices?.length > 0) {
+              data.job.issuedInvoices.forEach((invoice: any) => {
+                invoices.push({
+                  ...invoice,
+                  jobId: job.id,
+                  jobNumber: job.clientJobNumber,
+                  clientName: job.client.name,
+                  recipientName: job.recipient.name
+                });
+              });
+            }
+          }
+        } catch (error) {
+          console.error(`Failed to fetch invoices for job ${job.id}:`, error);
+        }
+      }
+      
+      setAllInvoices(invoices);
+    } catch (error) {
+      console.error('Failed to fetch invoices:', error);
+      toast.error('Failed to load invoices');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getProxyDownloadUrl = (originalUrl: string) => {
+    if (!originalUrl) return null;
+    const match = originalUrl.match(/\/documents\/(\d+)\/download/);
+    if (match && match[1]) {
+      return `/api/servemanager/documents/${match[1]}/download`;
+    }
+    return originalUrl;
+  };
+
+  const handleInvoiceSelect = (invoiceId: string, checked: boolean) => {
+    const newSelected = new Set(selectedInvoices);
+    if (checked) {
+      newSelected.add(invoiceId);
+    } else {
+      newSelected.delete(invoiceId);
+    }
+    setSelectedInvoices(newSelected);
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      const unpaidInvoices = allInvoices.filter(inv => parseFloat(inv.balance_due) > 0);
+      setSelectedInvoices(new Set(unpaidInvoices.map(inv => inv.id)));
+    } else {
+      setSelectedInvoices(new Set());
+    }
+  };
+
+  const handleBulkPayment = async () => {
+    if (selectedInvoices.size === 0) {
+      toast.error('Please select invoices to pay');
+      return;
+    }
+
+    setPaymentLoading(true);
+    try {
+      const selectedInvoicesList = allInvoices.filter(inv => selectedInvoices.has(inv.id));
+      const totalAmount = selectedInvoicesList.reduce((sum, inv) => sum + parseFloat(inv.balance_due), 0);
+      
+      // TODO: Implement Stripe payment integration
+      // This would typically:
+      // 1. Create/retrieve customer payment methods
+      // 2. Create payment intent for the total amount
+      // 3. Process payment through Stripe
+      // 4. Update all invoice statuses in ServeManager
+      
+      toast.success(`Bulk payment processing for ${selectedInvoices.size} invoices ($${totalAmount.toFixed(2)})`);
+      setSelectedInvoices(new Set());
+    } catch (error) {
+      console.error('Bulk payment failed:', error);
+      toast.error('Bulk payment failed. Please try again.');
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  const handleSinglePayment = async (invoice: any) => {
+    setPaymentLoading(true);
+    try {
+      // TODO: Implement Stripe payment integration
+      toast.success(`Payment processing for Invoice #${invoice.id} ($${invoice.balance_due})`);
+    } catch (error) {
+      console.error('Payment failed:', error);
+      toast.error('Payment failed. Please try again.');
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  const unpaidInvoices = allInvoices.filter(inv => parseFloat(inv.balance_due) > 0);
+  const selectedTotal = allInvoices
+    .filter(inv => selectedInvoices.has(inv.id))
+    .reduce((sum, inv) => sum + parseFloat(inv.balance_due), 0);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+          <p className="text-sm text-slate-600">Loading invoices...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -58,136 +156,152 @@ const Invoices = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Invoices</h1>
-          <p className="text-slate-600">Manage your billing and payments</p>
+          <p className="text-slate-600">Manage and pay your invoices</p>
+        </div>
+        <div className="flex items-center space-x-4">
+          <div className="text-right">
+            <p className="text-sm text-slate-500">Total Outstanding</p>
+            <p className="text-xl font-bold">
+              ${unpaidInvoices.reduce((sum, inv) => sum + parseFloat(inv.balance_due), 0).toFixed(2)}
+            </p>
+          </div>
+          {selectedInvoices.size > 0 && (
+            <Button
+              onClick={handleBulkPayment}
+              disabled={paymentLoading}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              <CreditCard className="h-4 w-4 mr-2" />
+              {paymentLoading ? 'Processing...' : `Pay Selected ($${selectedTotal.toFixed(2)})`}
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* Bulk Actions */}
+      {unpaidInvoices.length > 0 && (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Outstanding</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${totalOutstanding.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">
-              {mockInvoices.filter(inv => inv.status !== 'Paid').length} unpaid invoices
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">This Month</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">$210.00</div>
-            <p className="text-xs text-muted-foreground">
-              2 new invoices
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Overdue</CardTitle>
-            <FileText className="h-4 w-4 text-red-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-red-600">
-              ${mockInvoices.filter(inv => inv.status === 'Overdue').reduce((sum, inv) => sum + inv.amount, 0).toFixed(2)}
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Bulk Actions</CardTitle>
+                <CardDescription>Select multiple invoices to pay at once</CardDescription>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="select-all"
+                  checked={unpaidInvoices.length > 0 && unpaidInvoices.every(inv => selectedInvoices.has(inv.id))}
+                  onCheckedChange={handleSelectAll}
+                />
+                <label htmlFor="select-all" className="text-sm font-medium">
+                  Select All Unpaid
+                </label>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {mockInvoices.filter(inv => inv.status === 'Overdue').length} overdue invoices
-            </p>
-          </CardContent>
+          </CardHeader>
         </Card>
-      </div>
+      )}
 
       {/* Invoices List */}
       <Card>
         <CardHeader>
-          <CardTitle>Invoice History</CardTitle>
-          <CardDescription>
-            View and manage all your invoices
-          </CardDescription>
+          <CardTitle>All Invoices</CardTitle>
+          <CardDescription>Complete list of invoices across all jobs</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {mockInvoices.map((invoice) => (
-              <div key={invoice.id} className="flex items-center justify-between p-4 border rounded-lg">
-                <div className="flex items-center space-x-4">
-                  <div className="flex-shrink-0">
-                    <FileText className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <h3 className="font-medium">{invoice.id}</h3>
-                      <Badge className={getStatusColor(invoice.status)}>
-                        {invoice.status}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-slate-600">{invoice.description}</p>
-                    <p className="text-xs text-slate-500">
-                      Job: {invoice.jobNumber} • Due: {invoice.dueDate}
-                    </p>
-                  </div>
-                </div>
+          {allInvoices.length > 0 ? (
+            <div className="space-y-4">
+              {allInvoices.map((invoice) => {
+                const isUnpaid = parseFloat(invoice.balance_due) > 0;
+                const isSelected = selectedInvoices.has(invoice.id);
                 
-                <div className="flex items-center space-x-4">
-                  <div className="text-right">
-                    <p className="font-medium text-lg">${invoice.amount.toFixed(2)}</p>
+                return (
+                  <div key={`${invoice.jobId}-${invoice.id}`} className={`border rounded-lg p-4 ${isSelected ? 'ring-2 ring-blue-500 bg-blue-50' : ''}`}>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        {isUnpaid && (
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={(checked) => handleInvoiceSelect(invoice.id, checked as boolean)}
+                          />
+                        )}
+                        <div>
+                          <div className="flex items-center space-x-2 mb-1">
+                            <h3 className="font-semibold">Invoice #{invoice.id}</h3>
+                            <Badge className={invoice.status === 'Issued' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                              {invoice.status}
+                            </Badge>
+                            {!isUnpaid && (
+                              <Badge className="bg-blue-100 text-blue-800">
+                                <Check className="h-3 w-3 mr-1" />
+                                Paid
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center space-x-4 text-sm text-slate-600">
+                            <div className="flex items-center">
+                              <Building className="h-4 w-4 mr-1" />
+                              {invoice.clientName}
+                            </div>
+                            <div className="flex items-center">
+                              <User className="h-4 w-4 mr-1" />
+                              {invoice.recipientName}
+                            </div>
+                            <div className="flex items-center">
+                              <FileText className="h-4 w-4 mr-1" />
+                              Job #{invoice.jobNumber}
+                            </div>
+                            <div className="flex items-center">
+                              <Calendar className="h-4 w-4 mr-1" />
+                              {invoice.issued_on ? new Date(invoice.issued_on).toLocaleDateString() : 'N/A'}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center space-x-4">
+                        <div className="text-right">
+                          <p className="text-lg font-bold">${invoice.total}</p>
+                          {isUnpaid && (
+                            <p className="text-sm text-red-600">Due: ${invoice.balance_due}</p>
+                          )}
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          {isUnpaid && (
+                            <Button
+                              size="sm"
+                              onClick={() => handleSinglePayment(invoice)}
+                              disabled={paymentLoading}
+                              className="bg-green-600 hover:bg-green-700 text-white"
+                            >
+                              <CreditCard className="h-4 w-4 mr-1" />
+                              Pay ${invoice.balance_due}
+                            </Button>
+                          )}
+                          
+                          {invoice.pdf_download_url && (
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={getProxyDownloadUrl(invoice.pdf_download_url)} target="_blank" rel="noopener noreferrer">
+                                <Download className="h-4 w-4 mr-1" />
+                                PDF
+                              </a>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Button variant="outline" size="sm">
-                      <FileText className="h-4 w-4 mr-2" />
-                      View
-                    </Button>
-                    {invoice.status !== 'Paid' && (
-                      <Button size="sm">
-                        <CreditCard className="h-4 w-4 mr-2" />
-                        Pay Now
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          {mockInvoices.length === 0 && (
-            <div className="text-center py-8 text-slate-500">
-              <FileText className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-              <p>No invoices found</p>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <DollarSign className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+              <p className="text-sm text-slate-600">No invoices found</p>
+              <p className="text-xs text-slate-500">Invoices will appear here once they are issued</p>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Payment Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Payment Information</CardTitle>
-          <CardDescription>
-            Secure payment processing powered by Stripe
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="flex items-start space-x-3">
-              <CreditCard className="h-5 w-5 text-blue-600 mt-0.5" />
-              <div>
-                <h4 className="font-medium text-blue-900">Secure Online Payments</h4>
-                <p className="text-sm text-blue-700 mt-1">
-                  Pay your invoices securely using credit card, debit card, or ACH transfer. 
-                  All payments are processed through Stripe's secure payment platform.
-                </p>
-              </div>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </div>
