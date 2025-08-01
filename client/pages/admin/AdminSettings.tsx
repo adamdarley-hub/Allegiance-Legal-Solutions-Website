@@ -90,7 +90,7 @@ const AdminSettings = () => {
 
   // Test API connections
   const testStripeConnection = async () => {
-    if (!stripeSecretKey || stripeSecretKey === '•••••••••••���••••') {
+    if (!stripeSecretKey || stripeSecretKey === '••••••••••••••••') {
       toast.error('Please enter Stripe Secret Key first');
       return;
     }
@@ -163,7 +163,7 @@ const AdminSettings = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          apiKey: isDemoMode ? 'demo' : serveManagerApiKey,
+          apiKey: isDemoMode ? 'demo' : (serveManagerApiKey === '••••••••••••••••' ? 'USE_SAVED' : serveManagerApiKey),
           baseUrl: 'https://www.servemanager.com/api',
           demoMode: isDemoMode
         }),
