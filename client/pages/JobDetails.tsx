@@ -216,58 +216,143 @@ const JobDetails = () => {
 
         {/* Overview Tab */}
         <TabsContent value="overview">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Job Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Job Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Job ID</label>
-                    <p className="text-sm text-slate-900">{job.id}</p>
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Job Information */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Job Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Job ID</label>
+                      <p className="text-sm text-slate-900">{job.id}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Client Job #</label>
+                      <p className="text-sm text-slate-900">{job.clientJobNumber}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Service Type</label>
+                      <p className="text-sm text-slate-900">{job.serviceType}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Priority</label>
+                      <Badge variant="outline">{job.priority}</Badge>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Attempts</label>
+                      <p className="text-sm text-slate-900">{job.attemptCount}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Amount</label>
+                      <p className="text-sm text-slate-900">${job.amount.toFixed(2)}</p>
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Client Job #</label>
-                    <p className="text-sm text-slate-900">{job.clientJobNumber}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Service Type</label>
-                    <p className="text-sm text-slate-900">{job.serviceType}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Priority</label>
-                    <Badge variant="outline">{job.priority}</Badge>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Attempts</label>
-                    <p className="text-sm text-slate-900">{job.attemptCount}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-slate-700">Amount</label>
-                    <p className="text-sm text-slate-900">${job.amount.toFixed(2)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            {/* Recipient Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Recipient Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-slate-700">Name</label>
-                  <p className="text-sm text-slate-900">{job.recipient.name}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-slate-700">Address</label>
-                  <p className="text-sm text-slate-900">{job.recipient.address}</p>
-                </div>
-              </CardContent>
-            </Card>
+              {/* Recipient Information */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Recipient Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Name</label>
+                    <p className="text-sm text-slate-900">{job.recipient.name}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Address</label>
+                    <p className="text-sm text-slate-900">{job.recipient.address}</p>
+                  </div>
+                  {jobDetails?.recipient && (
+                    <>
+                      {jobDetails.recipient.email && (
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Email</label>
+                          <p className="text-sm text-slate-900">{jobDetails.recipient.email}</p>
+                        </div>
+                      )}
+                      {jobDetails.recipient.phone && (
+                        <div>
+                          <label className="text-sm font-medium text-slate-700">Phone</label>
+                          <p className="text-sm text-slate-900">{jobDetails.recipient.phone}</p>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Service Attempts */}
+            {jobDetails?.attempts && jobDetails.attempts.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Service Attempts</CardTitle>
+                  <CardDescription>History of service attempts for this job</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {jobDetails.attempts.map((attempt: any) => (
+                      <div key={attempt.id} className="border rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <div>
+                            <p className="font-medium">{attempt.serve_type}</p>
+                            <p className="text-sm text-slate-500">
+                              {attempt.served_at ? new Date(attempt.served_at).toLocaleString() : 'No date'}
+                            </p>
+                          </div>
+                          <Badge className={attempt.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                            {attempt.success ? 'Successful' : 'Unsuccessful'}
+                          </Badge>
+                        </div>
+                        {attempt.description && (
+                          <p className="text-sm text-slate-700 mb-2">{attempt.description}</p>
+                        )}
+                        <div className="flex items-center text-sm text-slate-500">
+                          <User className="h-4 w-4 mr-1" />
+                          {attempt.server_name || 'Unknown Server'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Court Case Information */}
+            {jobDetails?.courtCase && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Court Case Information</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Case Number</label>
+                      <p className="text-sm text-slate-900">{jobDetails.courtCase.number}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Plaintiff</label>
+                      <p className="text-sm text-slate-900">{jobDetails.courtCase.plaintiff}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Defendant</label>
+                      <p className="text-sm text-slate-900">{jobDetails.courtCase.defendant}</p>
+                    </div>
+                    {jobDetails.courtCase.court && (
+                      <div>
+                        <label className="text-sm font-medium text-slate-700">Court</label>
+                        <p className="text-sm text-slate-900">{jobDetails.courtCase.court.branch_name}</p>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </TabsContent>
 
