@@ -180,7 +180,7 @@ const JobCreate = () => {
     }
 
     if (serviceDetails.additionalServices.witnessFee) {
-      const witnessFee = serviceDetails.additionalServices.witnessOptions?.amount || 100.00;
+      const witnessFee = serviceDetails.additionalServices.witnessOptions?.amount || 0;
       additionalServices += witnessFee;
     }
 
