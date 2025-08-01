@@ -286,6 +286,14 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
     setLoadingServers(true);
     try {
+      // First check if API is configured
+      const configResponse = await fetch('/api/servemanager/config');
+      const configData = await configResponse.json();
+
+      if (!configData.success || !configData.config.hasServeManagerKey) {
+        throw new Error('ServeManager API key not configured. Please configure your API key in Admin Settings.');
+      }
+
       const response = await fetch('/api/servemanager/servers');
 
       if (!response.ok) {
