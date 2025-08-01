@@ -144,14 +144,6 @@ const Jobs = () => {
           <p className="text-slate-600">
             {user?.role === 'admin' ? 'Manage all process service requests' : 'Track your process service requests'}
           </p>
-          {user?.role === 'client' && (
-            <p className="text-xs text-blue-600 mt-1">
-              🔍 Client Filter: {user.email} | Showing {filteredJobs.length} of {jobs.length} total jobs
-              {filteredJobs.length === jobs.length && jobs.length > 10 && (
-                <span className="text-red-600 font-medium"> ⚠️ Filter may not be working</span>
-              )}
-            </p>
-          )}
         </div>
         <div className="flex items-center space-x-2">
           <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
