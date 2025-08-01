@@ -712,48 +712,42 @@ const JobCreate = () => {
       const results = [];
       for (let index = 0; index < parties.length; index++) {
         const party = parties[index];
+        // Parse address components
+        const addressParts = party.address.split(',').map(part => part.trim());
+        const streetAddress = addressParts[0] || party.address;
+        const cityPart = addressParts[1] || '';
+        const stateZipPart = addressParts[2] || '';
+        const stateZipMatch = stateZipPart.match(/^(.+?)\s+(\d{5}(?:-\d{4})?)$/);
+        const state = stateZipMatch ? stateZipMatch[1] : stateZipPart;
+        const zipCode = stateZipMatch ? stateZipMatch[2] : '';
+
         const jobData = {
           client_company: {
-            name: contactInfo.company,
+            name: contactInfo.company || 'Unknown Company',
             email: contactInfo.email,
-            phone: contactInfo.phone
+            phone: contactInfo.phone || ''
           },
           client_contact: {
             first_name: contactInfo.firstName,
             last_name: contactInfo.lastName,
             email: contactInfo.email,
-            phone: contactInfo.phone
+            phone: contactInfo.phone || ''
           },
           recipient: {
             name: party.name,
             address: party.address
           },
           addresses: [{
-            address1: party.address.split(',')[0]?.trim() || party.address,
-            city: party.address.split(',')[1]?.trim() || '',
-            state: party.address.split(',')[2]?.trim()?.split(' ')[0] || '',
-            postal_code: party.address.split(',')[2]?.trim()?.split(' ')[1] || ''
+            address1: streetAddress,
+            city: cityPart,
+            state: state,
+            postal_code: zipCode
           }],
-          job_type_id: 1, // Standard service
+          job_type_id: 1,
           priority: serviceDetails.serviceSpeed === 'rush' ? 'rush' : 'routine',
-          special_instructions: party.specialHandling,
-          physical_description: party.physicalDescription,
-          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
-          invoice: {
-            total: pricing.total.toString(),
-            line_items: [
-              { description: 'Process Service', amount: pricing.subtotal },
-              ...(pricing.rushDelivery > 0 ? [{ description: 'Rush Service', amount: pricing.rushDelivery }] : []),
-              ...(pricing.additionalServices > 0 ? [{ description: 'Additional Services', amount: pricing.additionalServices }] : [])
-            ]
-          },
-          // Additional service flags
-          skiptracing_authorized: serviceDetails.additionalServices.skiptracing,
-          mailing_required: serviceDetails.additionalServices.mailing,
-          witness_fee_required: serviceDetails.additionalServices.witnessFee,
-          efile_return: serviceDetails.additionalServices.eFileReturn,
-          // Note: Documents will be handled separately via file upload API
-          document_count: serviceDetails.documents.length
+          special_instructions: party.specialHandling || '',
+          physical_description: party.physicalDescription || '',
+          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString()
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
