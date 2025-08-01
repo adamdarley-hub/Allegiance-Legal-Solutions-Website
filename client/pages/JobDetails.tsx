@@ -459,7 +459,7 @@ const JobDetails = () => {
                                   </div>
                                   {attachment.upload?.links?.download_url && (
                                     <Button variant="outline" size="sm" asChild>
-                                      <a href={attachment.upload.links.download_url} target="_blank" rel="noopener noreferrer">
+                                      <a href={getProxyDownloadUrl(attachment.upload.links.download_url)} target="_blank" rel="noopener noreferrer">
                                         <Download className="h-4 w-4 mr-1" />
                                         Download
                                       </a>
