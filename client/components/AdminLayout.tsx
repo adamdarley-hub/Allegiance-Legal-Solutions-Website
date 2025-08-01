@@ -9,10 +9,11 @@ import {
   UserCog,
   Settings, 
   BarChart3,
-  LogOut, 
+  LogOut,
   Shield,
   Bell,
-  Globe
+  Globe,
+  DollarSign
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import {
