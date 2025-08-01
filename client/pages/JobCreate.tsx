@@ -804,21 +804,31 @@ const JobCreate = () => {
           }
         });
 
-        // Simplified ServeManager job data - testing minimal structure
+        // ServeManager JSON API format (official specification)
         const jobData = {
-          type: "job", // Required field
-          recipient_attributes: {
-            name: party.name
-          },
-          addresses_attributes: [
-            {
-              address1: streetAddress,
-              city: cityPart || "Unknown",
-              state: state || "TX",
-              postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701", // Use Austin default ZIP
-              primary: true
+          data: {
+            type: "job",
+            attributes: {
+              client_job_number: `WEB-${Date.now()}-${index + 1}`,
+              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+              rush: serviceDetails.serviceSpeed === 'rush',
+              service_instructions: party.specialHandling || 'Standard process service',
+              job_status: 'New',
+              recipient: {
+                name: party.name,
+                description: party.physicalDescription || ''
+              },
+              addresses: [
+                {
+                  label: "Service Address",
+                  street: streetAddress,
+                  city: cityPart || "Unknown",
+                  state: state || "TX",
+                  zip: zipCode && zipCode !== "00000" ? zipCode : "78701"
+                }
+              ]
             }
-          ]
+          }
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
