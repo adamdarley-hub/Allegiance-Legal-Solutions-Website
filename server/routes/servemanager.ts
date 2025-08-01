@@ -941,23 +941,19 @@ export const createJob: RequestHandler = async (req, res) => {
 
     const jobData = req.body;
 
-    // Extract data from JSON API format
-    const attributes = jobData.data?.attributes || jobData;
+    // Validate required fields for ServeManager
+    const recipientName = jobData.recipient_attributes?.name;
+    const primaryAddress = jobData.addresses_attributes?.[0];
 
-    // Validate required fields for ServeManager - check both formats
-    const recipientName = attributes.recipient?.name || jobData.recipient?.name;
-    const address = attributes.address || jobData.addresses?.[0];
-
-    if (!recipientName || (!address?.street && !address?.address1)) {
+    if (!recipientName || !primaryAddress?.address1) {
       console.log('Validation failed:', {
         recipientName,
-        address,
-        hasDataAttributes: !!jobData.data?.attributes,
+        primaryAddress,
         fullStructure: JSON.stringify(jobData, null, 2)
       });
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: recipient.name and address are required'
+        error: 'Missing required fields: recipient_attributes.name and addresses_attributes[0].address1 are required'
       });
     }
 
