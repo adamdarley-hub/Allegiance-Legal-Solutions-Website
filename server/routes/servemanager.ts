@@ -131,9 +131,10 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
 
     // Handle authentication errors specifically
     if (testResponse.status === 401) {
+      console.log('401 Authentication failed - invalid API key');
       return res.json({
         success: false,
-        error: 'Authentication failed. Please check your ServeManager API key.'
+        error: 'Authentication failed. Please verify your ServeManager API key is correct and active. Get your API key from https://www.servemanager.com/api_keys'
       });
     }
 
