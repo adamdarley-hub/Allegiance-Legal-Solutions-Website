@@ -73,6 +73,7 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
     for (const endpoint of testEndpoints) {
       try {
         const testUrl = `${baseUrl || apiConfig.serveManagerBaseUrl}${endpoint}`;
+        console.log(`Testing ServeManager endpoint: ${testUrl}`);
 
         // Set a timeout for the fetch request
         const controller = new AbortController();
@@ -80,6 +81,7 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
 
         // Use Basic Auth with API key as username, empty password
         const credentials = Buffer.from(`${apiKey}:`).toString('base64');
+        console.log(`Using API key: ${apiKey.substring(0, 4)}...${apiKey.substring(apiKey.length - 4)}`);
 
         const response = await fetch(testUrl, {
           method: 'GET',
@@ -91,20 +93,28 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
         });
 
         clearTimeout(timeoutId);
+        console.log(`Response status: ${response.status} ${response.statusText}`);
 
         // If we get a successful response (200-299) or even a 401 (which means API exists but auth issue)
-        if (response.ok || response.status === 401) {
+        if (response.ok) {
+          testResponse = response;
+          console.log('Success! API connection working');
+          break;
+        } else if (response.status === 401) {
+          // 401 means API exists but authentication failed
+          console.log('Authentication failed - API key may be invalid');
           testResponse = response;
           break;
         }
 
         // Store the error for the most promising endpoint
-        if (endpoint === '/jobs?limit=1' || endpoint === '/health') {
+        if (endpoint.includes('/jobs') || endpoint === '/employees') {
           lastError = `${endpoint}: ${response.status} ${response.statusText}`;
         }
 
       } catch (endpointError) {
-        if (endpoint === '/health' || endpoint === '/jobs?limit=1') {
+        console.log(`Endpoint ${endpoint} failed:`, endpointError);
+        if (endpoint.includes('/jobs') || endpoint === '/employees') {
           lastError = `${endpoint}: ${endpointError instanceof Error ? endpointError.message : 'Unknown error'}`;
         }
         continue; // Try next endpoint
