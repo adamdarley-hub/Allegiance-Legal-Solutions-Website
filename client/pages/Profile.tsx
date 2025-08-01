@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -6,21 +7,140 @@ import { Label } from '../components/ui/label';
 import { Badge } from '../components/ui/badge';
 import { Avatar, AvatarFallback } from '../components/ui/avatar';
 import { Separator } from '../components/ui/separator';
-import { 
-  User, 
-  Mail, 
-  Building, 
-  Phone, 
+import {
+  User,
+  Mail,
+  Building,
+  Phone,
   MapPin,
   Shield,
   Bell,
-  Settings
+  Settings,
+  RefreshCw,
+  AlertCircle
 } from 'lucide-react';
+import { toast } from 'sonner';
+
+interface AccountData {
+  id: number;
+  company_name: string;
+  phone: string;
+  fax: string;
+  email: string;
+  website: string;
+  monthly_jobs_quota: number;
+  month_job_count: number;
+  addresses: Array<{
+    id: number;
+    label: string;
+    address1: string;
+    address2?: string;
+    city: string;
+    state: string;
+    postal_code: string;
+    county?: string;
+    primary: boolean;
+  }>;
+}
+
+interface EmployeeData {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  license_number: string;
+  permission: string;
+}
 
 const Profile = () => {
   const { user } = useAuth();
+  const [accountData, setAccountData] = useState<AccountData | null>(null);
+  const [employeeData, setEmployeeData] = useState<EmployeeData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAccountData = async () => {
+    try {
+      const response = await fetch('/api/servemanager/account');
+      const data = await response.json();
+
+      if (data.success && data.account) {
+        setAccountData(data.account);
+      } else {
+        throw new Error(data.error || 'Failed to fetch account data');
+      }
+    } catch (error) {
+      console.error('Failed to fetch account data:', error);
+      setError(error instanceof Error ? error.message : 'Failed to fetch account data');
+    }
+  };
+
+  const fetchEmployeeData = async () => {
+    try {
+      const response = await fetch('/api/servemanager/employees');
+      const data = await response.json();
+
+      if (data.success && data.employees) {
+        // Find current user's employee data by email
+        const currentEmployee = data.employees.find((emp: EmployeeData) =>
+          emp.email.toLowerCase() === user?.email.toLowerCase()
+        );
+
+        if (currentEmployee) {
+          setEmployeeData(currentEmployee);
+        } else {
+          // If no exact match, use the first employee (could be admin)
+          setEmployeeData(data.employees[0] || null);
+        }
+      } else {
+        throw new Error(data.error || 'Failed to fetch employee data');
+      }
+    } catch (error) {
+      console.error('Failed to fetch employee data:', error);
+      // Don't set error for employee data - it's optional
+    }
+  };
+
+  useEffect(() => {
+    const loadProfileData = async () => {
+      setLoading(true);
+      setError(null);
+
+      await Promise.all([
+        fetchAccountData(),
+        fetchEmployeeData()
+      ]);
+
+      setLoading(false);
+    };
+
+    loadProfileData();
+  }, [user?.email]);
+
+  const handleRefresh = async () => {
+    await fetchAccountData();
+    await fetchEmployeeData();
+    toast.success('Profile data refreshed');
+  };
 
   if (!user) return null;
+
+  const primaryAddress = accountData?.addresses?.find(addr => addr.primary) || accountData?.addresses?.[0];
+  const displayName = employeeData ? `${employeeData.first_name} ${employeeData.last_name}` : user.name;
+  const displayEmail = employeeData?.email || user.email;
+  const displayPhone = employeeData?.phone || accountData?.phone || '';
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-center">
+          <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2 text-blue-600" />
+          <p className="text-sm text-slate-600">Loading profile data...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
