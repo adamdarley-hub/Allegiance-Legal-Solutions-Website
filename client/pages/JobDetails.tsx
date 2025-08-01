@@ -426,7 +426,7 @@ const JobDetails = () => {
                                           className="opacity-0 group-hover:opacity-100 transition-opacity"
                                           asChild
                                         >
-                                          <a href={photo.upload.links.download_url} target="_blank" rel="noopener noreferrer">
+                                          <a href={getProxyDownloadUrl(photo.upload.links.download_url)} target="_blank" rel="noopener noreferrer">
                                             <Eye className="h-4 w-4 mr-1" />
                                             View
                                           </a>
