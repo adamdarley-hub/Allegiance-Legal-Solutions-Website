@@ -1803,6 +1803,41 @@ const JobCreate = () => {
                   </div>
                 )}
 
+                {/* Progress Summary */}
+                <div className="mt-6 p-4 bg-slate-50 rounded-lg">
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center space-x-4">
+                      <div className={`flex items-center ${serviceDetails.documents.length > 0 ? 'text-green-600' : 'text-slate-500'}`}>
+                        {serviceDetails.documents.length > 0 ? (
+                          <CheckCircle className="h-4 w-4 mr-1" />
+                        ) : (
+                          <div className="h-4 w-4 border border-slate-300 rounded-full mr-1" />
+                        )}
+                        Documents ({serviceDetails.documents.length})
+                      </div>
+                      <div className={`flex items-center ${parties.every(p => p.name?.trim() && p.address?.trim()) ? 'text-green-600' : 'text-slate-500'}`}>
+                        {parties.every(p => p.name?.trim() && p.address?.trim()) ? (
+                          <CheckCircle className="h-4 w-4 mr-1" />
+                        ) : (
+                          <div className="h-4 w-4 border border-slate-300 rounded-full mr-1" />
+                        )}
+                        Parties ({parties.length})
+                      </div>
+                      <div className={`flex items-center ${isStepComplete(2) ? 'text-green-600' : 'text-slate-500'}`}>
+                        {isStepComplete(2) ? (
+                          <CheckCircle className="h-4 w-4 mr-1" />
+                        ) : (
+                          <div className="h-4 w-4 border border-slate-300 rounded-full mr-1" />
+                        )}
+                        Contact Info
+                      </div>
+                    </div>
+                    <div className="text-slate-600">
+                      Step {currentStep} of 3
+                    </div>
+                  </div>
+                </div>
+
                 {/* Navigation buttons */}
                 <div className="flex justify-between pt-6 border-t">
                   <Button
@@ -1820,10 +1855,10 @@ const JobCreate = () => {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <Button 
-                      onClick={handleSubmit} 
-                      disabled={isSubmitting}
-                      className="bg-blue-600 hover:bg-blue-700"
+                    <Button
+                      onClick={handleSubmit}
+                      disabled={isSubmitting || !isStepComplete(1) || !isStepComplete(2)}
+                      className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300"
                     >
                       {isSubmitting ? 'Placing Order...' : 'Place Order'}
                     </Button>
