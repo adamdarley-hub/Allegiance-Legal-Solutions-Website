@@ -206,11 +206,13 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       const params = new URLSearchParams();
       if (user?.role === 'client') {
+        console.log(`Client filtering: sending email ${user.email} for user role ${user.role}`);
         params.append('clientEmail', user.email);
       }
       // Fetch all jobs, not just the first 100
       params.append('fetchAll', 'true');
 
+      console.log(`Fetching jobs with params: ${params.toString()}`);
       const response = await fetch(`/api/servemanager/jobs?${params.toString()}`);
 
       if (!response.ok) {
