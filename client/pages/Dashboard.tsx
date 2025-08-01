@@ -1,17 +1,19 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
-import { 
-  Briefcase, 
-  CheckCircle, 
-  Clock, 
-  Archive, 
+import {
+  Briefcase,
+  CheckCircle,
+  Clock,
+  Archive,
   AlertTriangle,
   Calendar,
   DollarSign,
-  TrendingUp
+  TrendingUp,
+  Settings
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useApi } from '../contexts/ApiContext';
 
 // Mock data - in real app this would come from ServeManager API
 const mockStats = {
