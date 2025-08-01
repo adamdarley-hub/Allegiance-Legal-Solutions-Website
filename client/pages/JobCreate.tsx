@@ -804,55 +804,38 @@ const JobCreate = () => {
           }
         });
 
-        // ServeManager API format - testing multiple structures based on documentation
+        // ServeManager API format - FLAT structure (NO data.attributes wrapper)
         const jobData = {
-          data: {
-            type: "job",
-            attributes: {
-              client_job_number: `WEB-${Date.now()}-${index + 1}`,
-              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-              rush: serviceDetails.serviceSpeed === 'rush',
-              service_instructions: party.specialHandling || 'Standard process service',
-              job_status: 'New',
-              // Try direct recipient structure (not nested attributes)
-              recipient: {
-                name: party.name,
-                description: party.physicalDescription || '',
-                email: contactInfo.email,
-                phone: contactInfo.phone
-              },
-              // Try direct addresses structure (not nested attributes)
-              addresses: [
-                {
-                  label: "Service Address",
-                  address1: streetAddress,
-                  address2: "",
-                  city: cityPart || "Unknown",
-                  state: state || "TX",
-                  postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
-                  primary: true
-                }
-              ],
-              // Also include nested attributes in case both are needed
-              recipient_attributes: {
-                name: party.name,
-                description: party.physicalDescription || '',
-                email: contactInfo.email,
-                phone: contactInfo.phone
-              },
-              addresses_attributes: [
-                {
-                  label: "Service Address",
-                  address1: streetAddress,
-                  address2: "",
-                  city: cityPart || "Unknown",
-                  state: state || "TX",
-                  postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
-                  primary: true
-                }
-              ]
+          type: "job",
+          client_job_number: `WEB-${Date.now()}-${index + 1}`,
+          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          rush: serviceDetails.serviceSpeed === 'rush',
+          service_instructions: party.specialHandling || 'Standard process service',
+          job_status: 'New',
+          recipient_attributes: {
+            name: party.name,
+            description: party.physicalDescription || '',
+            age: '',
+            ethnicity: '',
+            gender: '',
+            weight: '',
+            height1: '',
+            height2: '',
+            hair: '',
+            eyes: ''
+          },
+          addresses_attributes: [
+            {
+              label: "Service Address",
+              address1: streetAddress,
+              address2: "",
+              city: cityPart || "Unknown",
+              state: state || "TX",
+              postal_code: zipCode && zipCode !== "00000" ? zipCode : "78701",
+              county: "",
+              primary: true
             }
-          }
+          ]
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
