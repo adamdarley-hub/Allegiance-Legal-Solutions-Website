@@ -363,6 +363,16 @@ const AdminSettings = () => {
                   Save API Key
                 </Button>
               </div>
+
+              <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                <div className="flex items-start space-x-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+                  <div className="text-sm text-amber-800">
+                    <p className="font-medium">API Connection Troubleshooting</p>
+                    <p className="mt-1">If connection fails with 503/504 errors, try "Test Demo Mode" to continue with mock data while the API is configured.</p>
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
