@@ -215,8 +215,12 @@ export const createSetupIntent: RequestHandler = async (req, res) => {
 
 // Webhook endpoint for Stripe events
 export const handleWebhook: RequestHandler = async (req, res) => {
+  if (!stripe) {
+    return res.status(500).json({ error: 'Stripe not configured. Please set STRIPE_SECRET_KEY environment variable.' });
+  }
+
   const sig = req.headers['stripe-signature'];
-  
+
   if (!sig || !process.env.STRIPE_WEBHOOK_SECRET) {
     return res.status(400).json({ error: 'Missing signature or webhook secret' });
   }
