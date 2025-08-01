@@ -3,7 +3,7 @@ import { RequestHandler } from "express";
 // In-memory storage for API keys (in production, use encrypted database)
 const apiConfig = {
   serveManagerApiKey: '',
-  serveManagerBaseUrl: 'https://api.servemanager.com/v1',
+  serveManagerBaseUrl: 'https://www.servemanager.com/api',
   stripeSecretKey: '',
   stripePublishableKey: ''
 };
