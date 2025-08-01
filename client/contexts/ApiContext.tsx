@@ -244,7 +244,14 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       console.error('Failed to refresh jobs:', error);
       // Don't fallback to mock data - show the error
       setJobs([]);
-      toast.error('Failed to load jobs. Please check your ServeManager API configuration.');
+
+      // Show appropriate error message
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load jobs';
+      if (errorMessage.includes('API key not configured')) {
+        toast.error('ServeManager API not configured. Please configure your API key in Admin Settings.');
+      } else {
+        toast.error('Failed to load jobs. Please check your ServeManager API configuration.');
+      }
     } finally {
       setLoadingJobs(false);
     }
