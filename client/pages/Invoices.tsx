@@ -68,10 +68,19 @@ const Invoices = () => {
 
   const getProxyDownloadUrl = (originalUrl: string) => {
     if (!originalUrl) return null;
-    const match = originalUrl.match(/\/documents\/(\d+)\/download/);
-    if (match && match[1]) {
-      return `/api/servemanager/documents/${match[1]}/download`;
+
+    // Extract document ID from ServeManager URL
+    const docMatch = originalUrl.match(/\/documents\/(\d+)\/download/);
+    if (docMatch && docMatch[1]) {
+      return `/api/servemanager/documents/${docMatch[1]}/download`;
     }
+
+    // Extract invoice ID from ServeManager URL
+    const invoiceMatch = originalUrl.match(/\/invoices\/(\d+)\/download/);
+    if (invoiceMatch && invoiceMatch[1]) {
+      return `/api/servemanager/invoices/${invoiceMatch[1]}/download`;
+    }
+
     return originalUrl;
   };
 
