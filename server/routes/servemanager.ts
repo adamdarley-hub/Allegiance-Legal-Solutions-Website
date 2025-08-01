@@ -238,10 +238,10 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
     } = req.body;
 
     // Update in-memory config (in production, save to encrypted database)
-    if (serveManagerApiKey) apiConfig.serveManagerApiKey = serveManagerApiKey;
-    if (serveManagerBaseUrl) apiConfig.serveManagerBaseUrl = serveManagerBaseUrl;
-    if (stripeSecretKey) apiConfig.stripeSecretKey = stripeSecretKey;
-    if (stripePublishableKey) apiConfig.stripePublishableKey = stripePublishableKey;
+    if (serveManagerApiKey !== undefined) apiConfig.serveManagerApiKey = serveManagerApiKey;
+    if (serveManagerBaseUrl !== undefined) apiConfig.serveManagerBaseUrl = serveManagerBaseUrl;
+    if (stripeSecretKey !== undefined) apiConfig.stripeSecretKey = stripeSecretKey;
+    if (stripePublishableKey !== undefined) apiConfig.stripePublishableKey = stripePublishableKey;
 
     res.json({ 
       success: true, 
