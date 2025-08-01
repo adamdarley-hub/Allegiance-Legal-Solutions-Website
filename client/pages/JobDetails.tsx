@@ -1,9 +1,9 @@
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
+import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Separator } from '../components/ui/separator';
 import { 
   ArrowLeft, 
   User, 
@@ -11,301 +11,272 @@ import {
   Calendar, 
   FileText, 
   DollarSign,
-  Clock,
-  CheckCircle,
-  XCircle,
   Download,
   Eye,
-  AlertTriangle
+  Phone,
+  Mail,
+  Building,
+  Clock,
+  AlertCircle
 } from 'lucide-react';
-
-// Mock job data - in real app this would come from ServeManager API
-const mockJobData = {
-  'SRV-2024-001': {
-    id: 'SRV-2024-001',
-    clientJobNumber: 'LAW-456',
-    status: 'In Progress',
-    priority: 'High',
-    recipient: 'John Doe',
-    address: '123 Main St, Anytown, ST 12345',
-    server: 'Mike Johnson',
-    dueDate: '2024-01-15',
-    createdDate: '2024-01-05',
-    serviceType: 'Summons & Complaint',
-    instructions: 'Serve between 9 AM - 5 PM. Recipient may be difficult to locate. Try workplace if not home.',
-    attempts: [
-      {
-        id: 1,
-        date: '2024-01-06',
-        time: '10:30 AM',
-        status: 'Not Served',
-        notes: 'No answer at door. Neighbors indicated recipient works during day.',
-        server: 'Mike Johnson'
-      },
-      {
-        id: 2,
-        date: '2024-01-08',
-        time: '6:15 PM',
-        status: 'Not Served',
-        notes: 'Lights on but no answer. Vehicle in driveway. Will try again.',
-        server: 'Mike Johnson'
-      }
-    ],
-    documents: [
-      {
-        id: 1,
-        name: 'Summons.pdf',
-        type: 'Summons',
-        size: '245 KB',
-        uploadDate: '2024-01-05',
-        url: '#'
-      },
-      {
-        id: 2,
-        name: 'Complaint.pdf',
-        type: 'Complaint',
-        size: '892 KB',
-        uploadDate: '2024-01-05',
-        url: '#'
-      }
-    ],
-    invoices: [
-      {
-        id: 'INV-2024-001',
-        status: 'Pending',
-        amount: 125.00,
-        dueDate: '2024-01-20',
-        items: [
-          { description: 'Standard Service Fee', amount: 75.00 },
-          { description: 'Mileage (25 miles @ $2/mile)', amount: 50.00 }
-        ]
-      }
-    ]
-  }
-};
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'Served':
-      return 'bg-green-100 text-green-800';
-    case 'In Progress':
-      return 'bg-blue-100 text-blue-800';
-    case 'Not Served':
-      return 'bg-red-100 text-red-800';
-    default:
-      return 'bg-gray-100 text-gray-800';
-  }
-};
-
-const getAttemptIcon = (status: string) => {
-  switch (status) {
-    case 'Served':
-      return <CheckCircle className="h-5 w-5 text-green-600" />;
-    case 'Not Served':
-      return <XCircle className="h-5 w-5 text-red-600" />;
-    default:
-      return <Clock className="h-5 w-5 text-gray-600" />;
-  }
-};
+import { useApi } from '../contexts/ApiContext';
+import { toast } from 'sonner';
 
 const JobDetails = () => {
-  const { jobId } = useParams();
-  const job = mockJobData[jobId as keyof typeof mockJobData];
+  const { jobId } = useParams<{ jobId: string }>();
+  const { jobs } = useApi();
+  
+  const [job, setJob] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [jobDetails, setJobDetails] = useState<any>(null);
+
+  useEffect(() => {
+    if (jobId && jobs.length > 0) {
+      const foundJob = jobs.find(j => j.id === jobId);
+      if (foundJob) {
+        setJob(foundJob);
+        fetchJobDetails(jobId);
+      } else {
+        toast.error('Job not found');
+        setLoading(false);
+      }
+    }
+  }, [jobId, jobs]);
+
+  const fetchJobDetails = async (id: string) => {
+    try {
+      const response = await fetch(`/api/servemanager/jobs/${id}`);
+      if (response.ok) {
+        const data = await response.json();
+        setJobDetails(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch job details:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'served':
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'in_progress':
+      case 'assigned':
+        return 'bg-blue-100 text-blue-800';
+      case 'not_served':
+        return 'bg-red-100 text-red-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatStatus = (status: string) => {
+    return status.split('_').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1)
+    ).join(' ');
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+          <p className="text-sm text-slate-600">Loading job details...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!job) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">Job Not Found</h2>
-        <p className="text-slate-600 mb-4">The requested job could not be found.</p>
-        <Button asChild>
-          <Link to="/jobs">Back to Jobs</Link>
-        </Button>
+      <div className="flex flex-col items-center justify-center py-8">
+        <AlertCircle className="h-8 w-8 text-slate-400 mb-2" />
+        <h3 className="text-lg font-medium text-slate-900 mb-1">Job not found</h3>
+        <p className="text-sm text-slate-500 mb-4">The requested job could not be found.</p>
+        <Link to="/jobs">
+          <Button variant="outline">
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Jobs
+          </Button>
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Back Button */}
-      <div className="flex items-center space-x-4">
-        <Button variant="outline" size="sm" asChild>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
           <Link to="/jobs">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Jobs
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Jobs
+            </Button>
           </Link>
-        </Button>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Job Details</h1>
+            <p className="text-slate-600">{job.id} - {job.clientJobNumber}</p>
+          </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Badge className={getStatusColor(job.status)}>
+            {formatStatus(job.status)}
+          </Badge>
+          <Button variant="outline" size="sm">
+            <FileText className="h-4 w-4 mr-2" />
+            Print Job
+          </Button>
+        </div>
       </div>
 
-      {/* Job Header */}
+      {/* Job Summary Card */}
       <Card>
         <CardHeader>
-          <div className="flex items-start justify-between">
+          <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-2xl">{job.clientJobNumber}</CardTitle>
-              <CardDescription className="text-lg mt-1">
-                {job.serviceType}
-              </CardDescription>
+              <CardTitle className="flex items-center">
+                <FileText className="h-5 w-5 mr-2" />
+                {job.recipient.name}
+              </CardTitle>
+              <CardDescription>{job.serviceType}</CardDescription>
             </div>
-            <div className="flex items-center space-x-2">
-              <Badge className={getStatusColor(job.status)}>
-                {job.status}
-              </Badge>
-              <Badge variant="outline" className={
-                job.priority === 'High' ? 'border-red-200 text-red-800' :
-                job.priority === 'Medium' ? 'border-yellow-200 text-yellow-800' :
-                'border-green-200 text-green-800'
-              }>
-                {job.priority} Priority
-              </Badge>
+            <div className="text-right">
+              <p className="text-2xl font-bold">${job.amount.toFixed(2)}</p>
+              <p className="text-sm text-slate-500">Service Fee</p>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <User className="h-5 w-5 text-slate-400 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-slate-900">Recipient</p>
-                  <p className="text-sm text-slate-600">{job.recipient}</p>
-                </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-slate-400 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-slate-900">Address</p>
-                  <p className="text-sm text-slate-600">{job.address}</p>
+            <div className="space-y-3">
+              <h4 className="font-medium text-slate-900">Client Information</h4>
+              <div className="space-y-2">
+                <div className="flex items-center text-sm">
+                  <Building className="h-4 w-4 mr-2 text-slate-400" />
+                  {job.client.name}
                 </div>
               </div>
             </div>
             
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <Calendar className="h-5 w-5 text-slate-400 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-slate-900">Due Date</p>
-                  <p className="text-sm text-slate-600">{job.dueDate}</p>
-                  {new Date(job.dueDate) < new Date() && job.status !== 'Served' && (
-                    <p className="text-sm text-red-600 flex items-center mt-1">
-                      <AlertTriangle className="h-4 w-4 mr-1" />
-                      Overdue
-                    </p>
-                  )}
+            <div className="space-y-3">
+              <h4 className="font-medium text-slate-900">Service Details</h4>
+              <div className="space-y-2">
+                <div className="flex items-center text-sm">
+                  <MapPin className="h-4 w-4 mr-2 text-slate-400" />
+                  {job.recipient.address}
                 </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <User className="h-5 w-5 text-slate-400 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-slate-900">Server</p>
-                  <p className="text-sm text-slate-600">{job.server}</p>
-                </div>
+                {job.server && (
+                  <div className="flex items-center text-sm">
+                    <User className="h-4 w-4 mr-2 text-slate-400" />
+                    {job.server.name}
+                  </div>
+                )}
               </div>
             </div>
             
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm font-medium text-slate-900">Service Instructions</p>
-                <p className="text-sm text-slate-600 mt-1">{job.instructions}</p>
+            <div className="space-y-3">
+              <h4 className="font-medium text-slate-900">Timeline</h4>
+              <div className="space-y-2">
+                <div className="flex items-center text-sm">
+                  <Calendar className="h-4 w-4 mr-2 text-slate-400" />
+                  Created: {new Date(job.createdAt).toLocaleDateString()}
+                </div>
+                {job.dueDate && (
+                  <div className="flex items-center text-sm">
+                    <Clock className="h-4 w-4 mr-2 text-slate-400" />
+                    Due: {new Date(job.dueDate).toLocaleDateString()}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Tabs */}
-      <Tabs defaultValue="attempts" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="attempts">Attempts ({job.attempts.length})</TabsTrigger>
-          <TabsTrigger value="documents">Documents ({job.documents.length})</TabsTrigger>
-          <TabsTrigger value="invoices">Invoices ({job.invoices.length})</TabsTrigger>
+      {/* Tabbed Content */}
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="documents">Documents</TabsTrigger>
+          <TabsTrigger value="invoices">Invoices</TabsTrigger>
+          <TabsTrigger value="affidavit">Affidavit</TabsTrigger>
         </TabsList>
 
-        {/* Attempts Tab */}
-        <TabsContent value="attempts">
-          <Card>
-            <CardHeader>
-              <CardTitle>Service Attempts</CardTitle>
-              <CardDescription>
-                Chronological log of all service attempts for this job
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {job.attempts.length > 0 ? (
-                <div className="space-y-4">
-                  {job.attempts.map((attempt, index) => (
-                    <div key={attempt.id} className="flex items-start space-x-4 p-4 border rounded-lg">
-                      <div className="flex-shrink-0">
-                        {getAttemptIcon(attempt.status)}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center space-x-2">
-                            <span className="font-medium">Attempt {attempt.id}</span>
-                            <Badge variant="outline" className={getStatusColor(attempt.status)}>
-                              {attempt.status}
-                            </Badge>
-                          </div>
-                          <span className="text-sm text-slate-500">
-                            {attempt.date} at {attempt.time}
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-600 mb-2">{attempt.notes}</p>
-                        <p className="text-xs text-slate-500">Server: {attempt.server}</p>
-                      </div>
-                    </div>
-                  ))}
+        {/* Overview Tab */}
+        <TabsContent value="overview">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Job Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Job Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Job ID</label>
+                    <p className="text-sm text-slate-900">{job.id}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Client Job #</label>
+                    <p className="text-sm text-slate-900">{job.clientJobNumber}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Service Type</label>
+                    <p className="text-sm text-slate-900">{job.serviceType}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Priority</label>
+                    <Badge variant="outline">{job.priority}</Badge>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Attempts</label>
+                    <p className="text-sm text-slate-900">{job.attemptCount}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Amount</label>
+                    <p className="text-sm text-slate-900">${job.amount.toFixed(2)}</p>
+                  </div>
                 </div>
-              ) : (
-                <div className="text-center py-8 text-slate-500">
-                  <Clock className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-                  <p>No service attempts yet</p>
+              </CardContent>
+            </Card>
+
+            {/* Recipient Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recipient Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Name</label>
+                  <p className="text-sm text-slate-900">{job.recipient.name}</p>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Address</label>
+                  <p className="text-sm text-slate-900">{job.recipient.address}</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         {/* Documents Tab */}
         <TabsContent value="documents">
           <Card>
             <CardHeader>
-              <CardTitle>Documents</CardTitle>
-              <CardDescription>
-                All documents related to this service job
-              </CardDescription>
+              <CardTitle>Service Documents</CardTitle>
+              <CardDescription>Documents to be served and related attachments</CardDescription>
             </CardHeader>
             <CardContent>
-              {job.documents.length > 0 ? (
-                <div className="space-y-3">
-                  {job.documents.map((doc) => (
-                    <div key={doc.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <FileText className="h-8 w-8 text-blue-600" />
-                        <div>
-                          <p className="font-medium">{doc.name}</p>
-                          <p className="text-sm text-slate-600">{doc.type} • {doc.size}</p>
-                          <p className="text-xs text-slate-500">Uploaded {doc.uploadDate}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-2" />
-                          View
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          <Download className="h-4 w-4 mr-2" />
-                          Download
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-slate-500">
-                  <FileText className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-                  <p>No documents available</p>
-                </div>
-              )}
+              <div className="text-center py-8">
+                <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm text-slate-600">Document details will be loaded from ServeManager API</p>
+                <p className="text-xs text-slate-500">This section will show documents_to_be_served and misc_attachments</p>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -315,59 +286,31 @@ const JobDetails = () => {
           <Card>
             <CardHeader>
               <CardTitle>Invoices</CardTitle>
-              <CardDescription>
-                Billing information for this service job
-              </CardDescription>
+              <CardDescription>Issued invoices for this job</CardDescription>
             </CardHeader>
             <CardContent>
-              {job.invoices.length > 0 ? (
-                <div className="space-y-4">
-                  {job.invoices.map((invoice) => (
-                    <div key={invoice.id} className="border rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center space-x-2">
-                          <h3 className="font-medium">{invoice.id}</h3>
-                          <Badge variant={invoice.status === 'Paid' ? 'default' : 'secondary'}>
-                            {invoice.status}
-                          </Badge>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-medium text-lg">${invoice.amount.toFixed(2)}</p>
-                          <p className="text-sm text-slate-600">Due {invoice.dueDate}</p>
-                        </div>
-                      </div>
-                      
-                      <Separator className="my-4" />
-                      
-                      <div className="space-y-2">
-                        <h4 className="font-medium text-sm">Line Items</h4>
-                        {invoice.items.map((item, index) => (
-                          <div key={index} className="flex justify-between text-sm">
-                            <span className="text-slate-600">{item.description}</span>
-                            <span>${item.amount.toFixed(2)}</span>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      {invoice.status === 'Pending' && (
-                        <div className="mt-4 pt-4 border-t">
-                          <Button className="w-full" asChild>
-                            <Link to="/invoices">
-                              <DollarSign className="h-4 w-4 mr-2" />
-                              Pay Invoice
-                            </Link>
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-slate-500">
-                  <DollarSign className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-                  <p>No invoices available</p>
-                </div>
-              )}
+              <div className="text-center py-8">
+                <DollarSign className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm text-slate-600">Invoice details will be loaded from ServeManager API</p>
+                <p className="text-xs text-slate-500">This section will show only issued invoices with PDF preview</p>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Affidavit Tab */}
+        <TabsContent value="affidavit">
+          <Card>
+            <CardHeader>
+              <CardTitle>Affidavit of Service</CardTitle>
+              <CardDescription>Signed affidavits and service documentation</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8">
+                <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm text-slate-600">Affidavit details will be loaded from ServeManager API</p>
+                <p className="text-xs text-slate-500">This section will show only signed affidavits with PDF preview</p>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
