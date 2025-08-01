@@ -1680,6 +1680,7 @@ const JobCreate = () => {
                 {/* Step 3: Place Order */}
                 {currentStep === 3 && (
                   <div className="space-y-6">
+                    <ValidationSummary />
                     <div>
                       <h3 className="text-lg font-medium mb-4">Place Your Order</h3>
                       
