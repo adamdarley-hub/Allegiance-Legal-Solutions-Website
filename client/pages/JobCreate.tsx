@@ -1035,8 +1035,68 @@ const JobCreate = () => {
   // Step titles
   const stepTitles = {
     1: 'Service Details',
-    2: 'Contact Information', 
+    2: 'Contact Information',
     3: 'Place Order'
+  };
+
+  // Validation summary component
+  const ValidationSummary = () => {
+    const issues = [];
+
+    // Check documents
+    if (serviceDetails.documents.length === 0) {
+      issues.push('Upload at least one document');
+    }
+
+    // Check contact info
+    if (!contactInfo.firstName?.trim()) issues.push('Enter first name');
+    if (!contactInfo.lastName?.trim()) issues.push('Enter last name');
+    if (!contactInfo.email?.trim()) issues.push('Enter email address');
+    if (contactInfo.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo.email)) {
+      issues.push('Enter valid email address');
+    }
+    if (!contactInfo.phone?.trim()) issues.push('Enter phone number');
+    if (contactInfo.phone && contactInfo.phone.replace(/\D/g, '').length < 10) {
+      issues.push('Enter valid phone number (10+ digits)');
+    }
+    if (!contactInfo.mailingAddress?.trim()) issues.push('Enter mailing address');
+
+    // Check parties
+    parties.forEach((party, index) => {
+      if (!party.name?.trim()) issues.push(`Enter name for Party ${index + 1}`);
+      if (!party.address?.trim()) issues.push(`Enter address for Party ${index + 1}`);
+      if (party.address?.trim()) {
+        const addressParts = party.address.split(',');
+        if (addressParts.length < 2) {
+          issues.push(`Complete address for Party ${index + 1} (must include city and state)`);
+        }
+        const hasZip = /\b\d{5}(?:-\d{4})?\b/.test(party.address);
+        if (!hasZip) {
+          issues.push(`Include ZIP code in address for Party ${index + 1}`);
+        }
+      }
+    });
+
+    if (issues.length === 0) return null;
+
+    return (
+      <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+        <div className="flex items-start">
+          <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 mr-3 flex-shrink-0" />
+          <div>
+            <h4 className="text-red-800 font-medium mb-2">Please complete the following to proceed:</h4>
+            <ul className="text-sm text-red-700 space-y-1">
+              {issues.map((issue, index) => (
+                <li key={index} className="flex items-start">
+                  <span className="mr-2">•</span>
+                  <span>{issue}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
