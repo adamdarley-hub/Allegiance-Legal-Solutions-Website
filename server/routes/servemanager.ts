@@ -533,6 +533,15 @@ export const getClients: RequestHandler = async (req, res) => {
 
   } catch (error) {
     console.error('Failed to fetch clients from ServeManager:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace',
+      type: typeof error,
+      apiKeyExists: !!apiConfig.serveManagerApiKey,
+      baseUrl: apiConfig.serveManagerBaseUrl
+    });
+
+    // Return 500 instead of 400 for actual errors
     res.status(500).json({
       success: false,
       error: error instanceof Error ? error.message : 'Failed to fetch clients from ServeManager API'
