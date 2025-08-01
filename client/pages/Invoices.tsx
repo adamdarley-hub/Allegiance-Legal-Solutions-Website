@@ -171,6 +171,10 @@ const Invoices = () => {
     }
   };
 
+  const handleRefresh = async () => {
+    await refreshJobs();
+  };
+
   const unpaidInvoices = allInvoices.filter(inv => parseFloat(inv.balance_due) > 0);
   const selectedTotal = allInvoices
     .filter(inv => selectedInvoices.has(inv.id))
