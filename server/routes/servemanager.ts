@@ -48,29 +48,72 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
       return res.status(400).json({ success: false, error: 'API key is required' });
     }
 
-    // Try different endpoints to test the API
-    const testUrl = `${baseUrl || apiConfig.serveManagerBaseUrl}/health`;
+    // Try different endpoints to test the API (ServeManager might not have /health)
+    const testEndpoints = [
+      '/health',
+      '/status',
+      '/api/health',
+      '/v1/health',
+      '/ping',
+      '/jobs?limit=1', // Try to fetch a limited number of jobs
+      '/me', // Try to get user info
+      '/' // Root endpoint
+    ];
 
-    // Set a timeout for the fetch request
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+    let lastError = '';
+    let testResponse = null;
 
-    const response = await fetch(testUrl, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      signal: controller.signal,
-    });
+    for (const endpoint of testEndpoints) {
+      try {
+        const testUrl = `${baseUrl || apiConfig.serveManagerBaseUrl}${endpoint}`;
 
-    clearTimeout(timeoutId);
+        // Set a timeout for the fetch request
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 second timeout per endpoint
 
-    if (!response.ok) {
-      // Don't try to read the body if the response failed
+        const response = await fetch(testUrl, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        // If we get a successful response (200-299) or even a 401 (which means API exists but auth issue)
+        if (response.ok || response.status === 401) {
+          testResponse = response;
+          break;
+        }
+
+        // Store the error for the most promising endpoint
+        if (endpoint === '/jobs?limit=1' || endpoint === '/health') {
+          lastError = `${endpoint}: ${response.status} ${response.statusText}`;
+        }
+
+      } catch (endpointError) {
+        if (endpoint === '/health' || endpoint === '/jobs?limit=1') {
+          lastError = `${endpoint}: ${endpointError instanceof Error ? endpointError.message : 'Unknown error'}`;
+        }
+        continue; // Try next endpoint
+      }
+    }
+
+    // If no endpoint worked, return the last meaningful error
+    if (!testResponse) {
       return res.json({
         success: false,
-        error: `API returned ${response.status}: ${response.statusText}`
+        error: `Unable to connect to ServeManager API. Last error: ${lastError || 'All test endpoints failed'}. Please verify your API URL and key.`
+      });
+    }
+
+    // Handle authentication errors specifically
+    if (testResponse.status === 401) {
+      return res.json({
+        success: false,
+        error: 'Authentication failed. Please check your ServeManager API key.'
       });
     }
 
