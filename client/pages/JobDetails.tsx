@@ -244,7 +244,7 @@ const JobDetails = () => {
         </div>
       </div>
 
-      {/* Job Summary Card */}
+      {/* Comprehensive Job Information Card */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -262,44 +262,109 @@ const JobDetails = () => {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="space-y-3">
-              <h4 className="font-medium text-slate-900">Client Information</h4>
-              <div className="space-y-2">
-                <div className="flex items-center text-sm">
-                  <Building className="h-4 w-4 mr-2 text-slate-400" />
-                  {job.client.name}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Job Information */}
+            <div className="space-y-4">
+              <h4 className="font-medium text-slate-900">Job Information</h4>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Job ID</label>
+                  <p className="text-sm text-slate-900">{job.id}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Client Job #</label>
+                  <p className="text-sm text-slate-900">{job.clientJobNumber}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Service Type</label>
+                  <p className="text-sm text-slate-900">{job.serviceType}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Priority</label>
+                  <Badge variant="outline">{job.priority === 'medium' ? 'routine' : job.priority}</Badge>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Attempts</label>
+                  <p className="text-sm text-slate-900">{job.attemptCount}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Client</label>
+                  <p className="text-sm text-slate-900">{job.client.name}</p>
                 </div>
               </div>
             </div>
-            
-            <div className="space-y-3">
-              <h4 className="font-medium text-slate-900">Service Details</h4>
-              <div className="space-y-2">
-                <div className="flex items-center text-sm">
-                  <MapPin className="h-4 w-4 mr-2 text-slate-400" />
-                  {job.recipient.address}
+
+            {/* Recipient Information */}
+            <div className="space-y-4">
+              <h4 className="font-medium text-slate-900">Recipient Information</h4>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Name</label>
+                  <p className="text-sm text-slate-900">{job.recipient.name}</p>
                 </div>
-                {job.server && (
-                  <div className="flex items-center text-sm">
-                    <User className="h-4 w-4 mr-2 text-slate-400" />
-                    {job.server.name}
-                  </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Address</label>
+                  <p className="text-sm text-slate-900">{job.recipient.address}</p>
+                </div>
+                {jobDetails?.recipient && (
+                  <>
+                    {jobDetails.recipient.email && (
+                      <div>
+                        <label className="text-sm font-medium text-slate-700">Email</label>
+                        <p className="text-sm text-slate-900">{jobDetails.recipient.email}</p>
+                      </div>
+                    )}
+                    {jobDetails.recipient.phone && (
+                      <div>
+                        <label className="text-sm font-medium text-slate-700">Phone</label>
+                        <p className="text-sm text-slate-900">{jobDetails.recipient.phone}</p>
+                      </div>
+                    )}
+                  </>
                 )}
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Server</label>
+                  <p className="text-sm text-slate-900">{job.server?.name || 'Not assigned'}</p>
+                </div>
               </div>
             </div>
-            
-            <div className="space-y-3">
-              <h4 className="font-medium text-slate-900">Timeline</h4>
-              <div className="space-y-2">
-                <div className="flex items-center text-sm">
-                  <Calendar className="h-4 w-4 mr-2 text-slate-400" />
-                  Created: {new Date(job.createdAt).toLocaleDateString()}
+
+            {/* Court Case & Timeline Information */}
+            <div className="space-y-4">
+              <h4 className="font-medium text-slate-900">Court Case & Timeline</h4>
+              <div className="space-y-3">
+                {jobDetails?.courtCase ? (
+                  <>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Case Number</label>
+                      <p className="text-sm text-slate-900 font-mono">{jobDetails.courtCase.number}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Court</label>
+                      <p className="text-sm text-slate-900">{jobDetails.courtCase.court?.branch_name || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-slate-700">Plaintiff</label>
+                      <p className="text-sm text-slate-900">{jobDetails.courtCase.plaintiff}</p>
+                    </div>
+                    {jobDetails.courtCase.defendant && (
+                      <div>
+                        <label className="text-sm font-medium text-slate-700">Defendant</label>
+                        <p className="text-sm text-slate-900">{jobDetails.courtCase.defendant}</p>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-slate-500">No court case information available</p>
+                )}
+                <div>
+                  <label className="text-sm font-medium text-slate-700">Created</label>
+                  <p className="text-sm text-slate-900">{new Date(job.createdAt).toLocaleDateString()}</p>
                 </div>
                 {job.dueDate && (
-                  <div className="flex items-center text-sm">
-                    <Clock className="h-4 w-4 mr-2 text-slate-400" />
-                    Due: {new Date(job.dueDate).toLocaleDateString()}
+                  <div>
+                    <label className="text-sm font-medium text-slate-700">Due Date</label>
+                    <p className="text-sm text-slate-900">{new Date(job.dueDate).toLocaleDateString()}</p>
                   </div>
                 )}
               </div>
