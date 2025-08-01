@@ -164,36 +164,55 @@ const Dashboard = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {mockRecentJobs.map((job) => (
-                <div key={job.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <span className="font-medium text-sm">{job.clientJobNumber}</span>
-                      <Badge 
-                        variant={job.status === 'Served' ? 'default' : 'secondary'}
-                        className={job.status === 'Served' ? 'bg-green-100 text-green-800' : ''}
-                      >
-                        {job.status}
-                      </Badge>
-                      {job.priority === 'high' && (
-                        <AlertTriangle className="h-4 w-4 text-red-500" />
-                      )}
+            {loadingJobs ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : recentJobs.length > 0 ? (
+              <>
+                <div className="space-y-4">
+                  {recentJobs.map((job) => (
+                    <div key={job.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <span className="font-medium text-sm">{job.clientJobNumber}</span>
+                          <Badge
+                            variant={job.status === 'served' ? 'default' : 'secondary'}
+                            className={job.status === 'served' ? 'bg-green-100 text-green-800' : ''}
+                          >
+                            {job.status}
+                          </Badge>
+                          {job.priority === 'high' && (
+                            <AlertTriangle className="h-4 w-4 text-red-500" />
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-600">{job.recipient?.name}</p>
+                        <p className="text-xs text-slate-500">Due: {job.dueDate}</p>
+                      </div>
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link to={`/jobs/${job.id}`}>View</Link>
+                      </Button>
                     </div>
-                    <p className="text-sm text-slate-600">{job.recipient}</p>
-                    <p className="text-xs text-slate-500">Due: {job.dueDate}</p>
-                  </div>
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link to={`/jobs/${job.id}`}>View</Link>
+                  ))}
+                </div>
+                <div className="mt-4">
+                  <Button variant="outline" className="w-full" asChild>
+                    <Link to="/jobs">View All Jobs</Link>
                   </Button>
                 </div>
-              ))}
-            </div>
-            <div className="mt-4">
-              <Button variant="outline" className="w-full" asChild>
-                <Link to="/jobs">View All Jobs</Link>
-              </Button>
-            </div>
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <Briefcase className="h-12 w-12 mx-auto mb-2 text-slate-300" />
+                <p className="text-slate-500 mb-4">No jobs found</p>
+                <Button variant="outline" asChild>
+                  <Link to="/admin/settings">
+                    <Settings className="h-4 w-4 mr-2" />
+                    Configure API
+                  </Link>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
