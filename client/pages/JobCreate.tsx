@@ -1537,7 +1537,12 @@ const JobCreate = () => {
                             value={contactInfo.firstName}
                             onChange={(e) => setContactInfo(prev => ({ ...prev, firstName: e.target.value }))}
                             required
+                            className={!contactInfo.firstName?.trim() ? 'border-red-300 bg-red-50' : ''}
+                            placeholder="Enter your first name"
                           />
+                          {!contactInfo.firstName?.trim() && (
+                            <p className="text-sm text-red-600 mt-1">First name is required</p>
+                          )}
                         </div>
                         <div>
                           <Label htmlFor="lastName">Last Name *</Label>
@@ -1546,7 +1551,12 @@ const JobCreate = () => {
                             value={contactInfo.lastName}
                             onChange={(e) => setContactInfo(prev => ({ ...prev, lastName: e.target.value }))}
                             required
+                            className={!contactInfo.lastName?.trim() ? 'border-red-300 bg-red-50' : ''}
+                            placeholder="Enter your last name"
                           />
+                          {!contactInfo.lastName?.trim() && (
+                            <p className="text-sm text-red-600 mt-1">Last name is required</p>
+                          )}
                         </div>
                         <div>
                           <Label htmlFor="company">Company or firm</Label>
@@ -1564,9 +1574,13 @@ const JobCreate = () => {
                             type="tel"
                             value={contactInfo.phone}
                             onChange={(e) => setContactInfo(prev => ({ ...prev, phone: e.target.value }))}
-                            placeholder="(555) 000-0000"
+                            placeholder="(555) 123-4567 - Enter 10+ digits"
                             required
+                            className={!contactInfo.phone?.trim() || (contactInfo.phone && contactInfo.phone.replace(/\D/g, '').length < 10) ? 'border-red-300 bg-red-50' : ''}
                           />
+                          {(!contactInfo.phone?.trim() || (contactInfo.phone && contactInfo.phone.replace(/\D/g, '').length < 10)) && (
+                            <p className="text-sm text-red-600 mt-1">Valid phone number (at least 10 digits) is required</p>
+                          )}
                         </div>
                         <div className="md:col-span-2">
                           <Label htmlFor="email">Email Address *</Label>
@@ -1576,7 +1590,12 @@ const JobCreate = () => {
                             value={contactInfo.email}
                             onChange={(e) => setContactInfo(prev => ({ ...prev, email: e.target.value }))}
                             required
+                            placeholder="your.email@company.com"
+                            className={!contactInfo.email?.trim() || (contactInfo.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo.email)) ? 'border-red-300 bg-red-50' : ''}
                           />
+                          {(!contactInfo.email?.trim() || (contactInfo.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo.email))) && (
+                            <p className="text-sm text-red-600 mt-1">Valid email address is required</p>
+                          )}
                         </div>
                         <div className="md:col-span-2">
                           <Label htmlFor="mailingAddress">Mailing Address *</Label>
