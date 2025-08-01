@@ -24,12 +24,41 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+interface AddressVerification {
+  original: string;
+  suggested: string;
+  verified: boolean;
+  components: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  };
+}
+
+interface MailingOptions {
+  timing: 'successful' | 'unsuccessful' | 'always';
+  method: 'first_class' | 'certified';
+}
+
+interface WitnessOptions {
+  amount: number;
+  description: string;
+}
+
 interface ServiceDetails {
   clientType: 'law_firm' | 'business' | 'individual';
   documents: File[];
+  documentAnalysis?: {
+    caseInfo: any;
+    extractedData: any;
+    processingComplete: boolean;
+  };
   partyToServe: {
     name: string;
     address: string;
+    addressVerification?: AddressVerification;
     specialHandling: string;
     physicalDescription: string;
   };
@@ -37,7 +66,9 @@ interface ServiceDetails {
   additionalServices: {
     skiptracing: boolean;
     mailing: boolean;
+    mailingOptions?: MailingOptions;
     witnessFee: boolean;
+    witnessOptions?: WitnessOptions;
     eFileReturn: boolean;
   };
   digitalServices: {
