@@ -1048,28 +1048,79 @@ export const createJob: RequestHandler = async (req, res) => {
           message: 'Job created successfully in ServeManager'
         });
       } else {
-        console.log('No companies found in account. Need to create a company first or try without company IDs...');
+        console.log('No companies found in account. Creating client company automatically...');
 
-        // Try creating job without company IDs as fallback
-        console.log('Attempting job creation without company IDs...');
+        // Extract client info from job data or contact info in the request
+        const clientData = {
+          data: {
+            type: "company",
+            attributes: {
+              name: jobData.client_contact_attributes?.company_name ||
+                    `${jobData.client_contact_attributes?.first_name || ''} ${jobData.client_contact_attributes?.last_name || ''}`.trim() ||
+                    `Client-${Date.now()}`,
+              email: jobData.client_contact_attributes?.email || '',
+              phone: jobData.client_contact_attributes?.phone || '',
+              // Add other required fields with defaults
+              company_type: 'Law Firm',
+              active: true
+            }
+          }
+        };
+
+        console.log('Creating new client company:', JSON.stringify(clientData, null, 2));
+
         try {
-          const data = await serveManagerRequest('/jobs', {
+          const newCompany = await serveManagerRequest('/companies', {
             method: 'POST',
-            body: JSON.stringify(jobData),
+            body: JSON.stringify(clientData),
           });
 
-          console.log('SUCCESS: Job created without company IDs!');
+          console.log('SUCCESS: Client company created!', newCompany);
+
+          // Now create the job with the new company ID
+          const enhancedJobData = {
+            ...jobData,
+            client_company_id: newCompany.data?.id || newCompany.id
+          };
+
+          console.log('Creating job with new company ID:', enhancedJobData.client_company_id);
+
+          const jobResult = await serveManagerRequest('/jobs', {
+            method: 'POST',
+            body: JSON.stringify(enhancedJobData),
+          });
+
+          console.log('SUCCESS: Job created with new company!');
           return res.json({
             success: true,
-            job: data,
-            message: 'Job created successfully in ServeManager'
+            job: jobResult,
+            message: `Job created successfully! Created new client company: ${clientData.data.attributes.name}`
           });
-        } catch (noCompanyError) {
-          console.error('Job creation failed without company IDs:', noCompanyError);
-          return res.status(400).json({
-            success: false,
-            error: 'Cannot create jobs: Your ServeManager account has no client companies configured. You must create at least one client company in ServeManager before creating jobs via API. Please log into ServeManager and add a client company under Companies → Add New Company.'
-          });
+
+        } catch (companyCreationError) {
+          console.error('Failed to create client company:', companyCreationError);
+
+          // Fallback: Try creating job without company IDs
+          console.log('Company creation failed, trying job creation without company IDs...');
+          try {
+            const data = await serveManagerRequest('/jobs', {
+              method: 'POST',
+              body: JSON.stringify(jobData),
+            });
+
+            console.log('SUCCESS: Job created without company IDs!');
+            return res.json({
+              success: true,
+              job: data,
+              message: 'Job created successfully in ServeManager'
+            });
+          } catch (noCompanyError) {
+            console.error('Job creation failed completely:', noCompanyError);
+            return res.status(400).json({
+              success: false,
+              error: `Failed to create client company and job. Company error: ${companyCreationError instanceof Error ? companyCreationError.message : 'Unknown'}. Job error: ${noCompanyError instanceof Error ? noCompanyError.message : 'Unknown'}`
+            });
+          }
         }
       }
 
