@@ -363,64 +363,72 @@ const JobCreate = () => {
         }
       }
 
-      // Create job data for ServeManager API
-      const jobData = {
-        client_company: {
-          name: contactInfo.company,
-          email: contactInfo.email,
-          phone: contactInfo.phone
-        },
-        client_contact: {
-          first_name: contactInfo.firstName,
-          last_name: contactInfo.lastName,
-          email: contactInfo.email,
-          phone: contactInfo.phone
-        },
-        recipient: {
-          name: serviceDetails.partyToServe.name,
-          address: serviceDetails.partyToServe.address
-        },
-        addresses: [{
-          address1: serviceDetails.partyToServe.address,
-          city: '', // Parse from address
-          state: '', // Parse from address
-          postal_code: '' // Parse from address
-        }],
-        job_type_id: 1, // Standard service
-        priority: serviceDetails.serviceSpeed === 'rush' ? 'rush' : 'routine',
-        special_instructions: serviceDetails.partyToServe.specialHandling,
-        physical_description: serviceDetails.partyToServe.physicalDescription,
-        due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
-        invoice: {
-          total: pricing.total.toString(),
-          line_items: [
-            { description: 'Process Service', amount: pricing.subtotal },
-            ...(pricing.rushDelivery > 0 ? [{ description: 'Rush Service', amount: pricing.rushDelivery }] : []),
-            ...(pricing.additionalServices > 0 ? [{ description: 'Additional Services', amount: pricing.additionalServices }] : [])
-          ]
-        },
-        // Additional service flags
-        skiptracing_authorized: serviceDetails.additionalServices.skiptracing,
-        mailing_required: serviceDetails.additionalServices.mailing,
-        witness_fee_required: serviceDetails.additionalServices.witnessFee,
-        efile_return: serviceDetails.additionalServices.eFileReturn
-      };
+      // Create separate jobs for each party
+      const jobPromises = parties.map(async (party, index) => {
+        const jobData = {
+          client_company: {
+            name: contactInfo.company,
+            email: contactInfo.email,
+            phone: contactInfo.phone
+          },
+          client_contact: {
+            first_name: contactInfo.firstName,
+            last_name: contactInfo.lastName,
+            email: contactInfo.email,
+            phone: contactInfo.phone
+          },
+          recipient: {
+            name: party.name,
+            address: party.address
+          },
+          addresses: [{
+            address1: party.address,
+            city: '', // Parse from address
+            state: '', // Parse from address
+            postal_code: '' // Parse from address
+          }],
+          job_type_id: 1, // Standard service
+          priority: serviceDetails.serviceSpeed === 'rush' ? 'rush' : 'routine',
+          special_instructions: party.specialHandling,
+          physical_description: party.physicalDescription,
+          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
+          invoice: {
+            total: pricing.total.toString(),
+            line_items: [
+              { description: 'Process Service', amount: pricing.subtotal },
+              ...(pricing.rushDelivery > 0 ? [{ description: 'Rush Service', amount: pricing.rushDelivery }] : []),
+              ...(pricing.additionalServices > 0 ? [{ description: 'Additional Services', amount: pricing.additionalServices }] : [])
+            ]
+          },
+          // Additional service flags
+          skiptracing_authorized: serviceDetails.additionalServices.skiptracing,
+          mailing_required: serviceDetails.additionalServices.mailing,
+          witness_fee_required: serviceDetails.additionalServices.witnessFee,
+          efile_return: serviceDetails.additionalServices.eFileReturn,
+          // Documents shared across all jobs
+          documents: serviceDetails.documents
+        };
 
-      console.log('Submitting job to ServeManager:', jobData);
+        console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
 
-      const response = await fetch('/api/servemanager/jobs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(jobData)
+        const response = await fetch('/api/servemanager/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(jobData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || `Failed to create job for ${party.name}`);
+        }
+
+        return result;
       });
 
-      const result = await response.json();
+      const results = await Promise.all(jobPromises);
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Failed to create job');
-      }
-
-      toast.success('Service request created successfully!');
+      toast.success(`${parties.length} service request${parties.length > 1 ? 's' : ''} created successfully!`);
       navigate(user?.role === 'admin' ? '/admin/jobs' : '/jobs');
     } catch (error) {
       console.error('Failed to create job:', error);
