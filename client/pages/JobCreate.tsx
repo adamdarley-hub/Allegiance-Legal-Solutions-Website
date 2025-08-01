@@ -781,28 +781,29 @@ const JobCreate = () => {
           stateZipPart
         });
 
-        // ServeManager API requires specific JSON API format with relationships
+        // ServeManager API format based on official documentation
         const jobData = {
-          data: {
-            type: "job",
-            attributes: {
-              client_job_number: `WEB-${Date.now()}-${index + 1}`,
-              due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
-              rush: serviceDetails.serviceSpeed === 'rush',
-              service_instructions: party.specialHandling || 'Standard process service',
-              job_status: 'New',
-              recipient: {
-                name: party.name,
-                description: party.physicalDescription || ''
-              },
-              address: {
-                street: streetAddress,
-                city: cityPart,
-                state: state,
-                zip: zipCode
-              }
+          client_job_number: `WEB-${Date.now()}-${index + 1}`,
+          due_date: new Date(Date.now() + (serviceDetails.serviceSpeed === 'rush' ? 1 : 7) * 24 * 60 * 60 * 1000).toISOString(),
+          rush: serviceDetails.serviceSpeed === 'rush',
+          service_instructions: party.specialHandling || 'Standard process service',
+          job_status: 'New',
+          recipient_attributes: {
+            name: party.name,
+            description: party.physicalDescription || ''
+          },
+          addresses_attributes: [
+            {
+              label: "Service Address",
+              address1: streetAddress,
+              address2: "",
+              city: cityPart,
+              state: state,
+              postal_code: zipCode,
+              county: "", // Will be populated by ServeManager
+              primary: true
             }
-          }
+          ]
         };
 
         console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
