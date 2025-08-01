@@ -90,9 +90,22 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
     });
   } catch (error) {
     console.error('ServeManager API test failed:', error);
+
+    let errorMessage = 'Connection test failed';
+
+    if (error instanceof Error) {
+      if (error.name === 'AbortError') {
+        errorMessage = 'Connection timeout - please check your API endpoint';
+      } else if (error.message.includes('fetch')) {
+        errorMessage = 'Network error - unable to reach ServeManager API';
+      } else {
+        errorMessage = error.message;
+      }
+    }
+
     res.json({
       success: false,
-      error: error instanceof Error ? error.message : 'Connection test failed'
+      error: errorMessage
     });
   }
 };
