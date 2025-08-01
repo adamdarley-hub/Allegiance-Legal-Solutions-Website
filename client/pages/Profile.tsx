@@ -185,21 +185,29 @@ const Profile = () => {
             <div className="flex flex-col items-center text-center space-y-4">
               <Avatar className="h-20 w-20">
                 <AvatarFallback className="bg-blue-100 text-blue-700 text-lg">
-                  {user.name?.split(' ').map(n => n[0]).join('') || 'U'}
+                  {displayName?.split(' ').map(n => n[0]).join('') || 'U'}
                 </AvatarFallback>
               </Avatar>
-              
+
               <div>
-                <h3 className="font-medium text-lg">{user.name}</h3>
-                <p className="text-slate-600">{user.email}</p>
-                <p className="text-sm text-slate-500">{user.company}</p>
+                <h3 className="font-medium text-lg">{displayName}</h3>
+                <p className="text-slate-600">{displayEmail}</p>
+                <p className="text-sm text-slate-500">{accountData?.company_name || user.company}</p>
+                {employeeData?.license_number && (
+                  <p className="text-xs text-slate-500">License: {employeeData.license_number}</p>
+                )}
               </div>
-              
+
               <div className="flex items-center space-x-2">
                 <Badge variant="outline" className="bg-green-50 text-green-700">
                   <Shield className="h-3 w-3 mr-1" />
-                  Verified
+                  {employeeData?.permission || 'Verified'}
                 </Badge>
+                {accountData && (
+                  <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                    Jobs: {accountData.month_job_count}/{accountData.monthly_jobs_quota}
+                  </Badge>
+                )}
               </div>
             </div>
           </CardContent>
