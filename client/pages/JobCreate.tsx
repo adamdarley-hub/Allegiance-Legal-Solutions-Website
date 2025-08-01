@@ -658,8 +658,62 @@ const JobCreate = () => {
     }
   };
 
-  // Step navigation
+  // Step navigation with validation
   const nextStep = () => {
+    if (currentStep === 1) {
+      // Validate step 1: documents and parties
+      if (serviceDetails.documents.length === 0) {
+        toast.error('Please upload at least one document before proceeding');
+        return;
+      }
+
+      const incompleteParties = parties.filter(party => !party.name?.trim() || !party.address?.trim());
+      if (incompleteParties.length > 0) {
+        toast.error('Please complete name and address for all parties before proceeding');
+        return;
+      }
+
+      // Validate address format
+      const invalidAddresses = parties.filter(party => {
+        if (!party.address?.trim()) return false;
+        const addressParts = party.address.split(',');
+        const hasZip = /\b\d{5}(?:-\d{4})?\b/.test(party.address);
+        return addressParts.length < 2 || !hasZip;
+      });
+
+      if (invalidAddresses.length > 0) {
+        toast.error('Please ensure all addresses include city, state, and ZIP code (e.g., "123 Main St, Austin, TX 78701")');
+        return;
+      }
+    }
+
+    if (currentStep === 2) {
+      // Validate step 2: contact information
+      const missingFields = [];
+      if (!contactInfo.firstName?.trim()) missingFields.push('First Name');
+      if (!contactInfo.lastName?.trim()) missingFields.push('Last Name');
+      if (!contactInfo.email?.trim()) missingFields.push('Email');
+      if (!contactInfo.phone?.trim()) missingFields.push('Phone');
+      if (!contactInfo.mailingAddress?.trim()) missingFields.push('Mailing Address');
+
+      if (missingFields.length > 0) {
+        toast.error(`Please complete these required fields: ${missingFields.join(', ')}`);
+        return;
+      }
+
+      // Validate email format
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo.email)) {
+        toast.error('Please enter a valid email address');
+        return;
+      }
+
+      // Validate phone format
+      if (contactInfo.phone.replace(/\D/g, '').length < 10) {
+        toast.error('Please enter a valid phone number (at least 10 digits)');
+        return;
+      }
+    }
+
     if (currentStep < 3) {
       setCurrentStep(currentStep + 1);
     }
