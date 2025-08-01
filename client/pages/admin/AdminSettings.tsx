@@ -350,7 +350,7 @@ const AdminSettings = () => {
               </div>
               
               <div className="flex items-center space-x-2 pt-2">
-                <Button onClick={testServeManagerConnection} variant="outline" size="sm">
+                <Button onClick={() => testServeManagerConnection(false)} variant="outline" size="sm">
                   <TestTube className="h-4 w-4 mr-2" />
                   Test Connection
                 </Button>
