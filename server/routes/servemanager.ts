@@ -962,10 +962,10 @@ export const createJob: RequestHandler = async (req, res) => {
 
     const jobData = req.body;
 
-    // Validate required fields for ServeManager JSON API format
+    // Validate required fields for ServeManager JSON API format with nested attributes
     const attributes = jobData.data?.attributes;
-    const recipientName = attributes?.recipient?.name;
-    const primaryAddress = attributes?.addresses?.[0];
+    const recipientName = attributes?.recipient_attributes?.name;
+    const primaryAddress = attributes?.addresses_attributes?.[0];
 
     if (!jobData.data?.type || jobData.data.type !== 'job') {
       console.log('Validation failed: Missing or invalid type field');
@@ -975,17 +975,19 @@ export const createJob: RequestHandler = async (req, res) => {
       });
     }
 
-    if (!recipientName || !primaryAddress?.street) {
+    if (!recipientName || !primaryAddress?.address1) {
       console.log('Validation failed:', {
         recipientName,
         primaryAddress,
         hasData: !!jobData.data,
         hasAttributes: !!attributes,
+        hasRecipientAttributes: !!attributes?.recipient_attributes,
+        hasAddressesAttributes: !!attributes?.addresses_attributes,
         fullStructure: JSON.stringify(jobData, null, 2)
       });
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: recipient.name and addresses[0].street are required'
+        error: 'Missing required fields: recipient_attributes.name and addresses_attributes[0].address1 are required'
       });
     }
 
