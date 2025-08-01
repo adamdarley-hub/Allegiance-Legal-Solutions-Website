@@ -137,8 +137,14 @@ const AdminSettings = () => {
     // Ensure demoMode is a boolean to prevent circular reference errors
     const isDemoMode = Boolean(demoMode);
 
-    if (!isDemoMode && (!serveManagerApiKey || serveManagerApiKey === '••••••••��•••••••')) {
+    if (!isDemoMode && (!serveManagerApiKey || serveManagerApiKey === '••••••••••••••••')) {
       toast.error('Please enter ServeManager API Key first');
+      return;
+    }
+
+    // Basic API key format validation
+    if (!isDemoMode && serveManagerApiKey && serveManagerApiKey.length < 10) {
+      toast.error('API key appears to be too short. Please check your ServeManager API key.');
       return;
     }
 
