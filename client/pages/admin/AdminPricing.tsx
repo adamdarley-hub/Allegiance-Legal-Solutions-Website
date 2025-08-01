@@ -378,9 +378,21 @@ const AdminPricing = () => {
                 {pricingZones.map((zone) => (
                   <TableRow key={zone.id}>
                     <TableCell>
-                      <div>
-                        <div className="font-medium">{zone.name}</div>
-                        <div className="text-sm text-slate-500">{zone.description}</div>
+                      <div className={zone.parentZoneId ? "ml-4" : ""}>
+                        <div className="flex items-center">
+                          {zone.parentZoneId && <span className="text-slate-400 mr-2">└─</span>}
+                          <div>
+                            <div className="font-medium flex items-center">
+                              {zone.name}
+                              {zone.stateCode && (
+                                <Badge variant="secondary" className="ml-2 text-xs">
+                                  {zone.stateCode}
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="text-sm text-slate-500">{zone.description}</div>
+                          </div>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
