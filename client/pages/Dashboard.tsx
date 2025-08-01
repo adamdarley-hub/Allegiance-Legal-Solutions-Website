@@ -143,7 +143,7 @@ const Dashboard = () => {
             <Archive className="h-4 w-4 text-slate-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockStats.archived}</div>
+            <div className="text-2xl font-bold">{stats.archived}</div>
             <p className="text-xs text-muted-foreground">
               Completed jobs
             </p>
