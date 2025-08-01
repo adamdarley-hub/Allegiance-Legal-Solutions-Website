@@ -1019,6 +1019,70 @@ export const downloadDocument: RequestHandler = async (req, res) => {
   }
 };
 
+// Get account information from ServeManager
+export const getAccount: RequestHandler = async (req, res) => {
+  try {
+    console.log('getAccount called, checking API key...');
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    const response = await serveManagerRequest('/account');
+    console.log('Account response:', response);
+
+    res.json({
+      success: true,
+      account: response.data || response,
+      source: 'servemanager'
+    });
+  } catch (error) {
+    console.error('Failed to fetch account:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch account from ServeManager API'
+    });
+  }
+};
+
+// Get employees from ServeManager
+export const getEmployees: RequestHandler = async (req, res) => {
+  try {
+    console.log('getEmployees called, checking API key...');
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    const response = await serveManagerRequest('/employees');
+    console.log('Employees response structure:', Object.keys(response));
+
+    const employees = response.data || [];
+    console.log(`Found ${employees.length} employees`);
+
+    res.json({
+      success: true,
+      employees: employees,
+      total: employees.length,
+      source: 'servemanager'
+    });
+  } catch (error) {
+    console.error('Failed to fetch employees:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch employees from ServeManager API'
+    });
+  }
+};
+
 // Mock data functions for fallback
 function getMockJobs() {
   return [
