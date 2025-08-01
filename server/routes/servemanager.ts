@@ -430,14 +430,19 @@ export const getJob: RequestHandler = async (req, res) => {
 export const getClients: RequestHandler = async (req, res) => {
   try {
     console.log('getClients called - extracting clients from job data...');
+    console.log('API key exists:', !!apiConfig.serveManagerApiKey);
+    console.log('Base URL:', apiConfig.serveManagerBaseUrl);
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
+      console.log('Returning 400 error: No API key configured');
       return res.status(400).json({
         success: false,
         error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
       });
     }
+
+    console.log('API key is configured, proceeding to fetch jobs...');
 
     // First, fetch all jobs to extract client data
     const params = new URLSearchParams();
