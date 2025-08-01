@@ -146,6 +146,10 @@ const AdminJobs = () => {
     }
   };
 
+  const handleJobClick = (jobId: string) => {
+    navigate(`/admin/jobs/${jobId}`);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
