@@ -182,23 +182,104 @@ const Login = () => {
 
       // Step 3: Create company in ServeManager
       console.log('Creating company in ServeManager...');
+
+      // Parse the address into components
+      const parseAddress = (fullAddress: string) => {
+        const parts = fullAddress.split(/[,\s]+/).filter(part => part.length > 0);
+        let address1 = '';
+        let city = '';
+        let state = '';
+        let postal_code = '';
+
+        // Extract ZIP code first
+        const zipMatch = fullAddress.match(/\b(\d{5}(?:-\d{4})?)\b/);
+        if (zipMatch) {
+          postal_code = zipMatch[1];
+        }
+
+        // Remove ZIP from address for easier parsing
+        const addressWithoutZip = fullAddress.replace(/\b\d{5}(?:-\d{4})?\b/, '').trim();
+        const cleanParts = addressWithoutZip.split(/[,]+/).map(p => p.trim()).filter(p => p.length > 0);
+
+        if (cleanParts.length >= 3) {
+          // Format: "123 Main St, Austin, TX"
+          address1 = cleanParts[0];
+          city = cleanParts[1];
+          state = cleanParts[2];
+        } else if (cleanParts.length === 2) {
+          // Format: "123 Main St Austin TX" (split by spaces)
+          const spaceParts = cleanParts[1].split(/\s+/);
+          address1 = cleanParts[0];
+          if (spaceParts.length >= 2) {
+            state = spaceParts[spaceParts.length - 1]; // Last part is state
+            city = spaceParts.slice(0, -1).join(' '); // Everything else is city
+          } else {
+            city = cleanParts[1];
+          }
+        } else {
+          // Try to parse from space-separated parts
+          const spaceParts = fullAddress.replace(/\b\d{5}(?:-\d{4})?\b/, '').trim().split(/\s+/);
+          if (spaceParts.length >= 4) {
+            // Assume first 2-3 parts are address, last 2 are city/state
+            address1 = spaceParts.slice(0, -2).join(' ');
+            city = spaceParts[spaceParts.length - 2];
+            state = spaceParts[spaceParts.length - 1];
+          } else {
+            address1 = fullAddress;
+          }
+        }
+
+        // Clean up state (convert to uppercase if it's an abbreviation)
+        if (state && state.length === 2) {
+          state = state.toUpperCase();
+        }
+
+        return { address1, city, state, postal_code };
+      };
+
+      const addressComponents = parseAddress(regCompanyAddress.trim());
+      console.log('Parsed address components:', addressComponents);
+
+      // Use ServeManager's expected structure based on the API example
       const companyData = {
         data: {
           type: "company",
-          attributes: {
-            name: regCompanyName.trim(),
-            address: regCompanyAddress.trim(),
-            phone: regCompanyPhone.trim() || regPhone.trim(),
-            email: regEmail.trim().toLowerCase(),
-            website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
-            contact_attributes: {
+          name: regCompanyName.trim(),
+          website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
+          company_type: "Law Firm", // Default type
+          phone_numbers: [
+            {
+              label: "Office",
+              number: regCompanyPhone.trim() || regPhone.trim()
+            }
+          ],
+          email_addresses: [
+            {
+              label: "Work",
+              email: regEmail.trim().toLowerCase()
+            }
+          ],
+          addresses: [
+            {
+              label: "Corporate",
+              address1: addressComponents.address1 || regCompanyAddress.trim(),
+              address2: "",
+              city: addressComponents.city || "Unknown",
+              state: addressComponents.state || "TX",
+              postal_code: addressComponents.postal_code || "00000",
+              primary: true
+            }
+          ],
+          contacts: [
+            {
               first_name: regFirstName.trim(),
               last_name: regLastName.trim(),
+              title: regTitle.trim() || "Primary Contact",
               email: regEmail.trim().toLowerCase(),
               phone: regPhone.trim(),
-              title: regTitle.trim() || 'Primary Contact'
+              primary: true
             }
-          }
+          ]
         }
       };
 
