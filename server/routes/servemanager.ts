@@ -1541,24 +1541,36 @@ export const createCompany: RequestHandler = async (req, res) => {
     } catch (jsonApiError) {
       console.log('JSON API format failed, trying flat format...', jsonApiError);
 
-      // Fallback to flat format - extract from the new structure
-      const primaryContact = companyData.data.contacts?.[0];
-      const primaryEmail = companyData.data.email_addresses?.[0];
-      const primaryPhone = companyData.data.phone_numbers?.[0];
+      // Fallback to flat format - extract from attributes structure
+      const attrs = companyData.data.attributes || companyData.data;
+      const primaryContact = attrs.contacts_attributes?.[0] || attrs.contacts?.[0];
+      const primaryEmail = attrs.email_addresses_attributes?.[0] || attrs.email_addresses?.[0];
+      const primaryPhone = attrs.phone_numbers_attributes?.[0] || attrs.phone_numbers?.[0];
+      const primaryAddress = attrs.addresses_attributes?.[0] || attrs.addresses?.[0];
 
       const flatCompanyData = {
         type: "company",
-        name: companyData.data.name,
+        name: attrs.name,
         email: primaryEmail?.email,
         phone: primaryPhone?.number,
-        website: companyData.data.website,
+        website: attrs.website,
+        // Include address in flat format
+        address: primaryAddress ?
+          `${primaryAddress.address1}, ${primaryAddress.city}, ${primaryAddress.state} ${primaryAddress.postal_code}` :
+          undefined,
+        // Include contact attributes
         contact_attributes: primaryContact ? {
           first_name: primaryContact.first_name,
           last_name: primaryContact.last_name,
           email: primaryContact.email,
           phone: primaryContact.phone,
           title: primaryContact.title
-        } : undefined
+        } : undefined,
+        // Try including nested attributes in flat format too
+        phone_numbers_attributes: attrs.phone_numbers_attributes,
+        email_addresses_attributes: attrs.email_addresses_attributes,
+        addresses_attributes: attrs.addresses_attributes,
+        contacts_attributes: attrs.contacts_attributes
       };
 
       console.log('Trying flat format:', JSON.stringify(flatCompanyData, null, 2));
