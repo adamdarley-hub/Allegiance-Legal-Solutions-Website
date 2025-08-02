@@ -1112,7 +1112,7 @@ export const createJob: RequestHandler = async (req, res) => {
           console.log('SUCCESS: Job created with JSON API format!', data);
           return res.json({
             success: true,
-            job: data,
+            data: data,
             message: 'Job created successfully in ServeManager'
           });
         } catch (jsonApiError) {
@@ -1157,7 +1157,7 @@ export const createJob: RequestHandler = async (req, res) => {
             console.log('SUCCESS: Job created with flat format!', data);
             return res.json({
               success: true,
-              job: data,
+              data: data,
               message: 'Job created successfully in ServeManager'
             });
           } catch (flatFormatError) {
@@ -1225,7 +1225,7 @@ export const createJob: RequestHandler = async (req, res) => {
             console.log('SUCCESS: Job created without company IDs!');
             return res.json({
               success: true,
-              job: data,
+              data: data,
               message: 'Job created successfully in ServeManager'
             });
           } catch (noCompanyError) {
