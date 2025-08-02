@@ -150,13 +150,18 @@ const AdminClients = () => {
         return;
       }
 
-      // Step 3: Create company in ServeManager
+      // Step 3: Create company in ServeManager using JSON API format
       const companyData = {
-        type: "company",
-        name: clientForm.companyName.trim(),
-        email: clientForm.email.trim().toLowerCase(),
-        phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
-        website: clientForm.website.trim() ? getFullWebsiteUrl(clientForm.website) : ''
+        data: {
+          type: "company",
+          attributes: {
+            name: clientForm.companyName.trim(),
+            email: clientForm.email.trim().toLowerCase(),
+            phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
+            website: clientForm.website.trim() ? getFullWebsiteUrl(clientForm.website) : '',
+            company_type: "Law Firm"
+          }
+        }
       };
 
       console.log('Creating company with data:', JSON.stringify(companyData, null, 2));
