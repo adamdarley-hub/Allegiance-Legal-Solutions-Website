@@ -78,16 +78,19 @@ const JobDetails = () => {
     return originalUrl; // Fallback to original URL if we can't parse it
   };
 
-  // Helper function for preview URLs that removes download disposition
+  // Helper function for preview URLs that adds preview parameter
   const getPreviewUrl = (originalUrl: string) => {
     if (!originalUrl) return null;
 
-    // Always use the proxy for documents to avoid CORS and access issues
+    // Get the proxy URL
     const proxyUrl = getProxyDownloadUrl(originalUrl);
+    if (!proxyUrl) return null;
 
-    // If the proxy URL includes response-content-disposition=attachment,
-    // we need to handle this at the proxy level, not here
-    return proxyUrl;
+    // Add preview=true parameter to get inline disposition instead of attachment
+    const url = new URL(proxyUrl, window.location.origin);
+    url.searchParams.set('preview', 'true');
+
+    return url.toString();
   };
 
   useEffect(() => {
