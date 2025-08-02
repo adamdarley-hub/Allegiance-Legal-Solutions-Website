@@ -1122,6 +1122,13 @@ const JobCreate = () => {
         }
 
         // Upload documents using the uploads endpoint if job creation was successful
+        console.log('Checking document upload conditions:', {
+          hasJobId: !!result.data?.id,
+          jobId: result.data?.id,
+          documentsLength: serviceDetails.documents.length,
+          documentsArray: serviceDetails.documents
+        });
+
         if (result.data?.id && serviceDetails.documents.length > 0) {
           console.log(`Uploading ${serviceDetails.documents.length} documents to job ${result.data.id}...`);
 
