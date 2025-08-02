@@ -28,7 +28,6 @@ import AdminServers from "./pages/admin/AdminServers";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminPricing from "./pages/admin/AdminPricing";
-import AdminMigration from "./pages/admin/AdminMigration";
 
 const queryClient = new QueryClient();
 
