@@ -1514,9 +1514,8 @@ export const createCompany: RequestHandler = async (req, res) => {
 
     const companyData = req.body;
 
-    // Validate required fields - handle multiple formats
-    const companyName = companyData.name || companyData.data?.name || companyData.data?.attributes?.name;
-    if (!companyName) {
+    // Validate required fields for flat structure
+    if (!companyData.name) {
       console.error('Validation failed: No company name found in request');
       console.error('Request structure:', JSON.stringify(companyData, null, 2));
       return res.status(400).json({
@@ -1525,7 +1524,7 @@ export const createCompany: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log('Validation passed, company name:', companyName);
+    console.log('Validation passed, company name:', companyData.name);
 
     console.log('Creating company in ServeManager:', JSON.stringify(companyData, null, 2));
 
