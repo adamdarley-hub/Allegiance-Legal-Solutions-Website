@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import multer from "multer";
 import { handleDemo } from "./routes/demo";
 import {
   validateApiKey,
@@ -20,7 +21,7 @@ import {
   getEmployees,
   getCompanies,
   createCompany,
-  uploadJobDocuments
+  uploadDocuments
 } from "./routes/servemanager";
 import {
   getCustomer,
@@ -38,6 +39,9 @@ export function createServer() {
   app.use(cors());
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+
+  // Multer for handling multipart/form-data uploads
+  const upload = multer({ storage: multer.memoryStorage() });
 
   // Example API routes
   app.get("/api/ping", (_req, res) => {
@@ -58,7 +62,7 @@ export function createServer() {
   app.get("/api/servemanager/jobs/:jobId", getJob);
   app.post("/api/servemanager/jobs", createJob);
   app.patch("/api/servemanager/jobs/:jobId", updateJob);
-  app.post("/api/servemanager/jobs/:jobId/uploads", uploadJobDocuments);
+  app.post("/api/servemanager/uploads", upload.single('file'), uploadDocuments);
 
   app.get("/api/servemanager/clients", getClients);
   app.get("/api/servemanager/servers", getServers);
