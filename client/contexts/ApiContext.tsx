@@ -68,6 +68,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const [api, setApi] = useState<ServeManagerAPI | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [isLocalMode, setIsLocalMode] = useState(false);
+  const [migrationCompleted, setMigrationCompleted] = useState(false);
 
   // Data state
   const [jobs, setJobs] = useState<Job[]>([]);
