@@ -898,12 +898,14 @@ const JobCreate = () => {
       const results = [];
       for (let index = 0; index < parties.length; index++) {
         const party = parties[index];
-        // Enhanced address parsing with better validation
+        // Enhanced address parsing with better validation and error recovery
         const addressParts = party.address.split(',').map(part => part.trim());
 
         // Ensure we have at least street, city, state
         if (addressParts.length < 2) {
-          throw new Error(`Invalid address format for ${party.name}. Address must include street, city, and state separated by commas.`);
+          toast.error(`Invalid address format for ${party.name}. Please enter a complete address with street, city, and state separated by commas.`);
+          setIsSubmitting(false);
+          return;
         }
 
         const streetAddress = addressParts[0];
