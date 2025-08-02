@@ -5,9 +5,17 @@ import fs from 'fs';
 // Simple file upload that saves to public directory and returns URL
 export const uploadDocument: RequestHandler = async (req, res) => {
   try {
-    console.log('Document upload request received');
-    
+    console.log('=== DOCUMENT UPLOAD REQUEST ===');
+    console.log('File info:', req.file ? {
+      originalname: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+      fieldname: req.file.fieldname
+    } : 'No file');
+    console.log('Body:', req.body);
+
     if (!req.file) {
+      console.log('ERROR: No file provided in request');
       return res.status(400).json({
         success: false,
         error: 'No file provided'
