@@ -129,6 +129,8 @@ export const createLocalServer: RequestHandler = async (req, res) => {
     servers.push(newServer);
     await writeServers(servers);
 
+    console.log('Server created successfully:', newServer.id);
+
     res.json({
       success: true,
       server: newServer,
