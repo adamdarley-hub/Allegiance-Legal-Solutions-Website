@@ -20,17 +20,16 @@ export const uploadDocument: RequestHandler = async (req, res) => {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
-    // Generate unique filename
-    const timestamp = Date.now();
-    const randomSuffix = Math.random().toString(36).substring(2, 8);
-    const fileExtension = path.extname(req.file.originalname);
-    const filename = `${timestamp}_${randomSuffix}${fileExtension}`;
+    // Generate unique filename exactly like the working PHP code
+    const timestamp = Math.floor(Date.now() / 1000); // Unix timestamp like PHP time()
+    const originalName = req.file.originalname;
+    const filename = `${timestamp}_${originalName}`;
     const filePath = path.join(uploadsDir, filename);
 
     // Save file
     fs.writeFileSync(filePath, req.file.buffer);
 
-    // Return the URL that can be accessed
+    // Return the URL that can be accessed (matching PHP $projectUrl . '/uploads/' pattern)
     const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${filename}`;
     
     console.log(`File uploaded successfully: ${req.file.originalname} -> ${fileUrl}`);
