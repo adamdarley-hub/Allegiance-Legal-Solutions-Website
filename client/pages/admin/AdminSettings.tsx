@@ -877,6 +877,11 @@ const AdminSettings = () => {
           </Card>
         </TabsContent>
 
+        {/* Migration Tab */}
+        <TabsContent value="migration" className="space-y-6">
+          <AdminMigration />
+        </TabsContent>
+
         {/* Security Tab */}
         <TabsContent value="security" className="space-y-6">
           <Card>
