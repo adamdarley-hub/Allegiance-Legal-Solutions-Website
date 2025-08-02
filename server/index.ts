@@ -60,6 +60,20 @@ import {
   deleteLocalClient,
   getLocalClient,
 } from "./routes/localClients";
+import {
+  getLocalJobs,
+  createLocalJob,
+  updateLocalJob,
+  deleteLocalJob,
+  getLocalJob,
+} from "./routes/localJobs";
+import {
+  getLocalServers,
+  createLocalServer,
+  updateLocalServer,
+  deleteLocalServer,
+  getLocalServer,
+} from "./routes/localServers";
 
 export function createServer() {
   const app = express();
