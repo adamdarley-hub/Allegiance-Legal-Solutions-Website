@@ -41,6 +41,9 @@ export function createServer() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
+  // Serve static files from uploads directory
+  app.use('/uploads', express.static('public/uploads'));
+
   // Multer for handling multipart/form-data uploads
   const upload = multer({ storage: multer.memoryStorage() });
 
