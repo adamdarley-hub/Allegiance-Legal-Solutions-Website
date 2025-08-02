@@ -80,6 +80,158 @@ const getActivityBgColor = (severity: string) => {
 };
 
 const AdminDashboard = () => {
+  const { jobs, clients, servers, invoices, loadingJobs, loadingClients, loadingServers, loadingInvoices, refreshJobs, refreshClients, refreshServers, refreshInvoices } = useApi();
+  const [stats, setStats] = useState<DashboardStats>({
+    totalClients: 0,
+    activeJobs: 0,
+    pendingJobs: 0,
+    completedJobs: 0,
+    overdueJobs: 0,
+    totalRevenue: 0,
+    totalServers: 0,
+    activeServers: 0,
+    avgCompletionTime: 0,
+  });
+  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [topClients, setTopClients] = useState<TopClient[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Auto-refresh when page loads
+  useAutoRefresh();
+
+  // Calculate stats from real data
+  useEffect(() => {
+    if (!loadingJobs && !loadingClients && !loadingServers && !loadingInvoices) {
+      // Calculate job statistics
+      const activeJobs = jobs.filter(job => ['pending', 'in_progress', 'assigned'].includes(job.status)).length;
+      const pendingJobs = jobs.filter(job => job.status === 'pending').length;
+      const completedJobs = jobs.filter(job => ['completed', 'served'].includes(job.status)).length;
+
+      // Calculate overdue jobs (jobs past due date)
+      const now = new Date();
+      const overdueJobs = jobs.filter(job => {
+        if (!job.dueDate) return false;
+        const dueDate = new Date(job.dueDate);
+        return dueDate < now && !['completed', 'served'].includes(job.status);
+      }).length;
+
+      // Calculate revenue from invoices
+      const totalRevenue = invoices.reduce((sum, invoice) => {
+        if (invoice.status === 'paid' || invoice.status === 'issued') {
+          return sum + parseFloat(invoice.total || '0');
+        }
+        return sum;
+      }, 0);
+
+      // Calculate server statistics
+      const activeServers = servers.filter(server => server.status === 'active').length;
+
+      // Calculate average completion time (simplified)
+      const completedJobsWithDates = jobs.filter(job =>
+        ['completed', 'served'].includes(job.status) && job.createdAt && job.updatedAt
+      );
+
+      const avgCompletionTime = completedJobsWithDates.length > 0
+        ? completedJobsWithDates.reduce((sum, job) => {
+            const created = new Date(job.createdAt!);
+            const completed = new Date(job.updatedAt!);
+            const diffDays = (completed.getTime() - created.getTime()) / (1000 * 3600 * 24);
+            return sum + diffDays;
+          }, 0) / completedJobsWithDates.length
+        : 0;
+
+      setStats({
+        totalClients: clients.length,
+        activeJobs,
+        pendingJobs,
+        completedJobs,
+        overdueJobs,
+        totalRevenue,
+        totalServers: servers.length,
+        activeServers,
+        avgCompletionTime: Math.round(avgCompletionTime * 10) / 10,
+      });
+
+      // Generate recent activity from real data
+      const activities: RecentActivity[] = [];
+
+      // Add recent jobs
+      const recentJobs = jobs
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(0, 3);
+
+      recentJobs.forEach(job => {
+        const timeAgo = getTimeAgo(job.createdAt);
+        activities.push({
+          id: `job-${job.id}`,
+          type: 'job_created',
+          message: `New job ${job.clientJobNumber || job.id} created for ${job.client.name}`,
+          timestamp: timeAgo,
+          severity: 'info'
+        });
+      });
+
+      // Add completed jobs
+      const recentCompleted = jobs
+        .filter(job => ['completed', 'served'].includes(job.status))
+        .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+        .slice(0, 2);
+
+      recentCompleted.forEach(job => {
+        const timeAgo = getTimeAgo(job.updatedAt);
+        activities.push({
+          id: `completed-${job.id}`,
+          type: 'job_completed',
+          message: `Job ${job.clientJobNumber || job.id} completed${job.server ? ` by ${job.server.name}` : ''}`,
+          timestamp: timeAgo,
+          severity: 'success'
+        });
+      });
+
+      // Add overdue notifications
+      if (overdueJobs > 0) {
+        activities.push({
+          id: 'overdue-alert',
+          type: 'job_overdue',
+          message: `${overdueJobs} job${overdueJobs > 1 ? 's are' : ' is'} now overdue`,
+          timestamp: 'Current',
+          severity: 'warning'
+        });
+      }
+
+      setRecentActivity(activities.slice(0, 5));
+
+      // Calculate top clients by job count and revenue
+      const clientStats = clients.map(client => {
+        const clientJobs = jobs.filter(job => job.client.id === client.id);
+        const clientInvoices = invoices.filter(invoice =>
+          clientJobs.some(job => job.id === invoice.job_id)
+        );
+        const revenue = clientInvoices.reduce((sum, inv) => sum + parseFloat(inv.total || '0'), 0);
+
+        return {
+          name: client.name,
+          jobs: clientJobs.length,
+          revenue,
+          status: clientJobs.some(job => ['pending', 'in_progress'].includes(job.status)) ? 'Active' : 'Inactive'
+        };
+      }).sort((a, b) => b.jobs - a.jobs).slice(0, 5);
+
+      setTopClients(clientStats);
+      setIsLoading(false);
+    }
+  }, [jobs, clients, servers, invoices, loadingJobs, loadingClients, loadingServers, loadingInvoices]);
+
+  const handleRefresh = async () => {
+    setIsLoading(true);
+    await Promise.all([
+      refreshJobs(),
+      refreshClients(),
+      refreshServers(),
+      refreshInvoices()
+    ]);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -89,6 +241,15 @@ const AdminDashboard = () => {
           <p className="text-slate-600">Monitor and manage your ServeManager system</p>
         </div>
         <div className="flex items-center space-x-3">
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="flex items-center"
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
           <Button variant="outline" asChild>
             <Link to="/admin/jobs">View All Jobs</Link>
           </Button>
@@ -106,52 +267,55 @@ const AdminDashboard = () => {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockAdminStats.totalClients}</div>
-            <div className="flex items-center text-xs text-green-600 mt-1">
-              <TrendingUp className="h-3 w-3 mr-1" />
-              +3 this month
+            <div className="text-2xl font-bold">{stats.totalClients}</div>
+            <div className="flex items-center text-xs text-slate-600 mt-1">
+              <Calendar className="h-3 w-3 mr-1" />
+              Active clients
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Jobs</CardTitle>
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockAdminStats.activeJobs}</div>
+            <div className="text-2xl font-bold">{stats.activeJobs}</div>
             <div className="flex items-center text-xs text-slate-600 mt-1">
               <Clock className="h-3 w-3 mr-1" />
-              {mockAdminStats.pendingJobs} pending
+              {stats.pendingJobs} pending
+              {stats.overdueJobs > 0 && (
+                <span className="ml-2 text-red-600">• {stats.overdueJobs} overdue</span>
+              )}
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${mockAdminStats.totalRevenue.toLocaleString()}</div>
-            <div className="flex items-center text-xs text-green-600 mt-1">
+            <div className="text-2xl font-bold">${stats.totalRevenue.toLocaleString()}</div>
+            <div className="flex items-center text-xs text-slate-600 mt-1">
               <TrendingUp className="h-3 w-3 mr-1" />
-              +{mockAdminStats.monthlyGrowth}% from last month
+              From {invoices.length} invoices
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Servers</CardTitle>
             <Server className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{mockAdminStats.activeServers}/{mockAdminStats.totalServers}</div>
+            <div className="text-2xl font-bold">{stats.activeServers}/{stats.totalServers}</div>
             <div className="flex items-center text-xs text-slate-600 mt-1">
               <Zap className="h-3 w-3 mr-1" />
-              {Math.round((mockAdminStats.activeServers / mockAdminStats.totalServers) * 100)}% online
+              {stats.totalServers > 0 ? Math.round((stats.activeServers / stats.totalServers) * 100) : 0}% online
             </div>
           </CardContent>
         </Card>
@@ -171,7 +335,7 @@ const AdminDashboard = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {mockRecentActivity.map((activity) => (
+              {recentActivity.length > 0 ? recentActivity.map((activity) => (
                 <div key={activity.id} className={`flex items-start space-x-3 p-3 rounded-lg border ${getActivityBgColor(activity.severity)}`}>
                   <div className="flex-shrink-0 mt-0.5">
                     {getActivityIcon(activity.type)}
@@ -181,10 +345,17 @@ const AdminDashboard = () => {
                     <p className="text-xs text-slate-500 mt-1">{activity.timestamp}</p>
                   </div>
                 </div>
-              ))}
+              )) : (
+                <div className="text-center py-8 text-slate-500">
+                  <Activity className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p>No recent activity</p>
+                </div>
+              )}
             </div>
             <div className="mt-4">
-              <Button variant="outline" className="w-full">View All Activity</Button>
+              <Button variant="outline" className="w-full" asChild>
+                <Link to="/admin/jobs">View All Jobs</Link>
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -197,12 +368,12 @@ const AdminDashboard = () => {
               Top Clients
             </CardTitle>
             <CardDescription>
-              Highest volume clients this month
+              Highest volume clients by job count
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {mockTopClients.map((client, index) => (
+              {topClients.length > 0 ? topClients.map((client, index) => (
                 <div key={index} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                   <div className="flex-1">
                     <div className="flex items-center space-x-2">
@@ -217,7 +388,12 @@ const AdminDashboard = () => {
                     <Link to="/admin/clients">View</Link>
                   </Button>
                 </div>
-              ))}
+              )) : (
+                <div className="text-center py-8 text-slate-500">
+                  <Users className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <p>No clients found</p>
+                </div>
+              )}
             </div>
             <div className="mt-4">
               <Button variant="outline" className="w-full" asChild>
@@ -240,32 +416,42 @@ const AdminDashboard = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {mockServerStatus.map((server, index) => (
-              <div key={index} className="p-4 border rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-medium">{server.name}</h4>
-                  <Badge variant={server.status === 'Active' ? 'default' : 'secondary'}>
-                    {server.status}
-                  </Badge>
-                </div>
-                <div className="space-y-1 text-sm text-slate-600">
-                  <div className="flex items-center">
-                    <MapPin className="h-3 w-3 mr-1" />
-                    {server.location}
+          {servers.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {servers.map((server, index) => {
+                const serverJobs = jobs.filter(job => job.server?.id === server.id && ['pending', 'in_progress'].includes(job.status));
+                return (
+                  <div key={index} className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium">{server.name}</h4>
+                      <Badge variant={server.status === 'active' ? 'default' : 'secondary'}>
+                        {server.status}
+                      </Badge>
+                    </div>
+                    <div className="space-y-1 text-sm text-slate-600">
+                      <div className="flex items-center">
+                        <MapPin className="h-3 w-3 mr-1" />
+                        {server.location || 'Not specified'}
+                      </div>
+                      <div className="flex items-center">
+                        <Briefcase className="h-3 w-3 mr-1" />
+                        {serverJobs.length} active jobs
+                      </div>
+                      <div className="flex items-center">
+                        <CheckCircle className="h-3 w-3 mr-1" />
+                        {server.completionRate || 0}% completion rate
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center">
-                    <Briefcase className="h-3 w-3 mr-1" />
-                    {server.activeJobs} active jobs
-                  </div>
-                  <div className="flex items-center">
-                    <CheckCircle className="h-3 w-3 mr-1" />
-                    {server.completionRate}% completion rate
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-slate-500">
+              <Server className="h-12 w-12 mx-auto mb-2 opacity-50" />
+              <p>No servers found</p>
+            </div>
+          )}
           <div className="mt-4">
             <Button variant="outline" className="w-full" asChild>
               <Link to="/admin/servers">Manage Servers</Link>
@@ -291,7 +477,7 @@ const AdminDashboard = () => {
               </Link>
             </Button>
             <Button variant="outline" className="h-20 flex-col space-y-2" asChild>
-              <Link to="/admin/jobs">
+              <Link to="/job-create">
                 <Briefcase className="h-6 w-6" />
                 <span>Create Job</span>
               </Link>
