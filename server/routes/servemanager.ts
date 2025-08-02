@@ -1749,86 +1749,51 @@ export const createInvoice: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log('Attempting to create invoice using various ServeManager API approaches...');
+    console.log('Creating invoice using documented ServeManager API endpoint...');
 
-    // Try different invoice creation approaches since /invoices endpoint returns 404
-    const approaches = [
-      {
-        name: 'Jobs-based invoice creation',
-        endpoint: `/jobs/${invoiceData.job_id}/invoice`,
-        data: {
-          data: {
-            type: "invoice",
-            terms: invoiceData.terms || "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
-            line_items_attributes: invoiceData.line_items.map((item: any) => ({
-              name: item.name,
-              description: item.description,
-              unit_cost: item.unit_cost.toString(),
-              quantity: (item.quantity || 1).toString()
-            }))
-          }
-        }
-      },
-      {
-        name: 'Direct invoices endpoint with job association',
-        endpoint: '/invoices',
-        data: {
-          data: {
-            type: "invoice",
-            job_id: invoiceData.job_id,
-            terms: invoiceData.terms || "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
-            line_items_attributes: invoiceData.line_items.map((item: any) => ({
-              name: item.name,
-              description: item.description,
-              unit_cost: item.unit_cost.toString(),
-              quantity: (item.quantity || 1).toString()
-            }))
-          }
-        }
-      },
-      {
-        name: 'V2 invoices endpoint',
-        endpoint: '/v2/invoices',
-        data: {
-          invoice: {
-            job_id: invoiceData.job_id,
-            terms: invoiceData.terms || "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
-            line_items: invoiceData.line_items.map((item: any) => ({
-              name: item.name,
-              description: item.description,
-              unit_cost: item.unit_cost.toString(),
-              quantity: (item.quantity || 1).toString()
-            }))
-          }
-        }
+    // Use the correct endpoint from ServeManager API documentation: POST /api/jobs/:id/invoices
+    const invoiceRequestData = {
+      data: {
+        type: "invoice",
+        terms: invoiceData.terms || "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
+        issued_on: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+        line_items_attributes: invoiceData.line_items.map((item: any) => ({
+          name: item.name,
+          description: item.description,
+          unit_cost: parseInt(item.unit_cost.toString()), // Must be integer per API docs
+          quantity: parseInt((item.quantity || 1).toString()) // Must be integer per API docs
+        }))
       }
-    ];
+    };
 
-    let lastError: any;
-    let response: any;
+    console.log('Using correct endpoint:', `/jobs/${invoiceData.job_id}/invoices`);
+    console.log('Invoice request data:', JSON.stringify(invoiceRequestData, null, 2));
 
-    for (const approach of approaches) {
-      try {
-        console.log(`Trying ${approach.name} with endpoint: ${approach.endpoint}`);
-        console.log('Data:', JSON.stringify(approach.data, null, 2));
+    try {
+      const response = await serveManagerRequest(`/jobs/${invoiceData.job_id}/invoices`, {
+        method: 'POST',
+        body: JSON.stringify(invoiceRequestData),
+      });
 
-        response = await serveManagerRequest(approach.endpoint, {
-          method: 'POST',
-          body: JSON.stringify(approach.data),
-        });
+      console.log('Invoice created successfully:', response);
 
-        console.log(`SUCCESS with ${approach.name}:`, response);
-        break; // Exit loop on success
+      res.json({
+        success: true,
+        data: response.data || response,
+        message: 'Invoice created successfully in ServeManager'
+      });
+      return;
 
-      } catch (error) {
-        console.log(`${approach.name} failed:`, error instanceof Error ? error.message : error);
-        lastError = error;
-        continue; // Try next approach
+    } catch (error) {
+      console.error('Invoice creation failed with correct endpoint:', error);
+
+      // Check if it's a validation error or other API issue
+      if (error instanceof Error && error.message.includes('validation')) {
+        throw new Error(`Invoice validation failed: ${error.message}`);
       }
-    }
 
-    // If all approaches failed, check if invoice creation is not supported
-    if (!response) {
+      // Fall back to checking if invoice already exists
+      console.log('Invoice creation failed, checking if invoice already exists...');
       console.log('All invoice creation approaches failed. Checking if invoices are created automatically...');
 
       // Check if an invoice was created automatically by fetching the job again
