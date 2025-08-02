@@ -291,22 +291,39 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         // Don't throw error for unexpected structure, just set empty array
       }
     } catch (error) {
-      console.error('Failed to refresh jobs:', error);
+      // Handle different types of errors appropriately
+      let errorMessage = 'Failed to load jobs';
+      let shouldShowToast = false;
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          errorMessage = 'Request timed out. Please check your network connection.';
+          console.warn('Jobs request timed out');
+        } else if (error.message.includes('Failed to fetch')) {
+          errorMessage = 'Unable to connect to server. Please check your internet connection.';
+          console.warn('Network error while fetching jobs:', error.message);
+        } else {
+          errorMessage = error.message;
+          console.error('Failed to refresh jobs:', error);
+          shouldShowToast = true;
+        }
+      } else {
+        console.error('Unknown error refreshing jobs:', error);
+        shouldShowToast = true;
+      }
+
       setJobs([]);
 
-      // Show appropriate error message only if not already handled
-      const errorMessage = error instanceof Error ? error.message : 'Failed to load jobs';
-      if (errorMessage.includes('API key not configured') || errorMessage.includes('Failed to fetch')) {
+      // Update connection state based on error type
+      if (errorMessage.includes('API key not configured')) {
         setIsConnected(false);
-        setConnectionError(errorMessage.includes('API key not configured')
-          ? errorMessage
-          : 'Unable to connect to ServeManager API. Please check your configuration.');
-        // Don't show toast error if it's just API config issue - UI will show the alert
-      } else {
-        // Only show toast error for unexpected errors, not connection issues
-        if (!errorMessage.includes('fetch')) {
-          toast.error('Failed to load jobs. Please check your ServeManager API configuration.');
-        }
+        setConnectionError(errorMessage);
+      } else if (errorMessage.includes('connect') || errorMessage.includes('fetch') || errorMessage.includes('timeout')) {
+        setIsConnected(false);
+        setConnectionError('Unable to connect to ServeManager API. Please check your network connection and API configuration.');
+      } else if (shouldShowToast) {
+        // Only show toast for unexpected errors
+        toast.error(errorMessage);
       }
     } finally {
       setLoadingJobs(false);
