@@ -1699,6 +1699,51 @@ export const createCompany: RequestHandler = async (req, res) => {
   }
 };
 
+// Upload documents to existing job
+export const uploadJobDocuments: RequestHandler = async (req, res) => {
+  try {
+    const { jobId } = req.params;
+    const uploadsData = req.body;
+
+    console.log(`uploadJobDocuments called for job ${jobId} with data:`, JSON.stringify(uploadsData, null, 2));
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    console.log(`Uploading documents to job ${jobId} in ServeManager`);
+
+    const response = await serveManagerRequest(`/jobs/${jobId}/uploads`, {
+      method: 'POST',
+      body: JSON.stringify(uploadsData),
+    });
+
+    console.log('Document uploads created successfully:', JSON.stringify(response, null, 2));
+
+    res.json({
+      success: true,
+      data: response.data || response,
+      message: 'Document attachments created successfully'
+    });
+
+  } catch (error) {
+    console.error('Failed to upload documents to job:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace'
+    });
+
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to upload documents to ServeManager'
+    });
+  }
+};
+
 // Mock data functions for fallback
 function getMockJobs() {
   return [
