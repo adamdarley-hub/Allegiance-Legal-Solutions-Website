@@ -14,12 +14,23 @@ const Login = () => {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
-  // Registration state
+  // Registration state - Enhanced for ServeManager integration
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
-  const [regName, setRegName] = useState('');
-  const [regCompany, setRegCompany] = useState('');
+  const [regFirstName, setRegFirstName] = useState('');
+  const [regLastName, setRegLastName] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regTitle, setRegTitle] = useState('');
+
+  // Company information
+  const [regCompanyName, setRegCompanyName] = useState('');
+  const [regCompanyAddress, setRegCompanyAddress] = useState('');
+  const [regCompanyPhone, setRegCompanyPhone] = useState('');
+  const [regCompanyWebsite, setRegCompanyWebsite] = useState('');
+
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const { user, login, isLoading } = useAuth();
 
