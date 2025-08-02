@@ -1404,7 +1404,7 @@ const JobCreate = () => {
                       </Label>
                       <div className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
                         serviceDetails.documents.length === 0
-                          ? 'border-red-300 bg-red-50'
+                          ? 'border-slate-300'
                           : 'border-green-300 bg-green-50'
                       }`}>
                         <Upload className={`h-8 w-8 mx-auto mb-2 ${
@@ -1523,7 +1523,7 @@ const JobCreate = () => {
                             onChange={(e) => updateParty(activePartyIndex, 'name', e.target.value)}
                             placeholder="Enter full name or business name"
                             required
-                            className={!parties[activePartyIndex]?.name?.trim() ? 'border-red-300 bg-red-50' : ''}
+                            className=""
                           />
                           {!parties[activePartyIndex]?.name?.trim() && (
                             <p className="text-sm text-red-600 mt-1">Party name is required</p>
@@ -1553,7 +1553,7 @@ const JobCreate = () => {
                               }}
                               placeholder="Street, City, State ZIP (e.g., 123 Main St, Austin, TX 78701)"
                               required
-                              className={`pr-10 ${!parties[activePartyIndex]?.address?.trim() ? 'border-red-300 bg-red-50' : ''}`}
+                              className="pr-10"
                             />
                             <MapPin className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
                             {!parties[activePartyIndex]?.address?.trim() && (
