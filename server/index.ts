@@ -113,6 +113,14 @@ import {
   getAssignedHiveJobs,
   completeHiveJob,
 } from "./routes/hive";
+import {
+  getUsers,
+  createUser,
+  authenticateUser,
+  updateUser,
+  deleteUser,
+  getUser,
+} from "./routes/users";
 
 export function createServer() {
   const app = express();
