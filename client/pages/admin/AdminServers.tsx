@@ -87,6 +87,8 @@ const AdminServers = () => {
 
   // Handle server creation
   const handleCreateServer = async () => {
+    console.log('Server form state before validation:', serverForm);
+
     if (!validateServerForm()) {
       toast.error("Please correct the errors in the form");
       return;
@@ -109,6 +111,8 @@ const AdminServers = () => {
         totalJobs: 0,
         earnings: 0
       };
+
+      console.log('Server data being sent:', newServer);
 
       const response = await fetch("/api/servers/create", {
         method: "POST",
