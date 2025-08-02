@@ -1525,12 +1525,16 @@ export const createCompany: RequestHandler = async (req, res) => {
 
     try {
       // Try JSON API format first
+      console.log('Attempting JSON API format with ServeManager...');
+      console.log('Request URL:', `${apiConfig.serveManagerBaseUrl}/companies`);
+      console.log('Request body:', JSON.stringify(companyData, null, 2));
+
       const response = await serveManagerRequest('/companies', {
         method: 'POST',
         body: JSON.stringify(companyData),
       });
 
-      console.log('Company created successfully:', JSON.stringify(response, null, 2));
+      console.log('Company created successfully with JSON API format:', JSON.stringify(response, null, 2));
 
       res.json({
         success: true,
