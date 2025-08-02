@@ -1566,19 +1566,24 @@ export const createCompany: RequestHandler = async (req, res) => {
         console.log('Using flat format, sourceData:', JSON.stringify(sourceData, null, 2));
       }
 
-      // Use flat format that matches ServeManager's existing company structure
+      // ServeManager requires JSON API format with proper type field
       const requestData = {
-        name: sourceData.name || "Unnamed Company",
-        company_type: sourceData.company_type || "Law Firm"
+        data: {
+          type: "company",
+          attributes: {
+            name: sourceData.name || "Unnamed Company",
+            company_type: sourceData.company_type || "Law Firm"
+          }
+        }
       };
 
-      // Add optional fields if they exist
-      if (sourceData.email) requestData.email = sourceData.email;
-      if (sourceData.phone) requestData.phone = sourceData.phone;
-      if (sourceData.website) requestData.website = sourceData.website;
+      // Add optional fields to attributes if they exist
+      if (sourceData.email) requestData.data.attributes.email = sourceData.email;
+      if (sourceData.phone) requestData.data.attributes.phone = sourceData.phone;
+      if (sourceData.website) requestData.data.attributes.website = sourceData.website;
 
       // Ensure name is not empty or null
-      if (!requestData.name || requestData.name.trim() === '') {
+      if (!requestData.data.attributes.name || requestData.data.attributes.name.trim() === '') {
         console.error('ERROR: Company name is empty or null');
         return res.status(400).json({
           success: false,
