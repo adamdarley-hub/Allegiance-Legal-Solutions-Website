@@ -968,8 +968,8 @@ const JobDetails = () => {
               ) : (
                 <div className="text-center py-8">
                   <DollarSign className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                  <p className="text-sm text-slate-600">No issued invoices</p>
-                  <p className="text-xs text-slate-500">Invoices will appear here once they are issued</p>
+                  <p className="text-sm text-slate-600">No invoices</p>
+                  <p className="text-xs text-slate-500">Invoices will appear here once they are created (drafts are hidden)</p>
                 </div>
               )}
             </CardContent>
