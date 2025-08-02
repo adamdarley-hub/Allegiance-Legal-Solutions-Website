@@ -63,11 +63,16 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
     setZoom(Math.max(25, Math.min(200, newZoom)));
   };
 
-  if (documents.length === 0) {
+  if (validDocuments.length === 0) {
     return (
       <div className="text-center py-12">
         <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
         <p className="text-slate-600">No documents available to preview</p>
+        {documents.length > 0 && (
+          <p className="text-sm text-slate-500 mt-2">
+            {documents.length} document{documents.length > 1 ? 's' : ''} found but {documents.length > 1 ? 'none have' : 'it has no'} valid download URLs
+          </p>
+        )}
       </div>
     );
   }
