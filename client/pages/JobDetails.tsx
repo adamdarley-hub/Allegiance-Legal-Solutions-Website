@@ -82,17 +82,14 @@ const JobDetails = () => {
   const getPreviewUrl = (originalUrl: string) => {
     if (!originalUrl) return null;
 
-    // Check if this is a direct S3 URL (which we can't proxy)
-    if (originalUrl.includes('s3.amazonaws.com')) {
-      // For S3 URLs, remove the response-content-disposition=attachment to show inline
-      const url = new URL(originalUrl);
-      url.searchParams.delete('response-content-disposition');
-      // Try to set it to inline instead
-      url.searchParams.set('response-content-disposition', 'inline');
-      return url.toString();
+    // Check if this is a direct S3 URL or other external URL
+    if (originalUrl.includes('s3.amazonaws.com') || originalUrl.startsWith('http')) {
+      // Use our generic proxy for external URLs
+      const proxyUrl = `/api/proxy?url=${encodeURIComponent(originalUrl)}&preview=true`;
+      return proxyUrl;
     }
 
-    // For ServeManager API URLs, use our proxy
+    // For ServeManager API URLs, use the specific document proxy
     const proxyUrl = getProxyDownloadUrl(originalUrl);
     if (!proxyUrl) return null;
 
