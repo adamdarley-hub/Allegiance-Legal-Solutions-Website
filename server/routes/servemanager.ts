@@ -1029,13 +1029,36 @@ export const createJob: RequestHandler = async (req, res) => {
       console.log('Companies data:', JSON.stringify(companiesData, null, 2));
 
       if (companiesData.data && companiesData.data.length > 0) {
-        console.log('Found companies in account, using first company for job creation...');
+        console.log('Found companies in account, finding logged in user\'s company...');
 
-        const firstCompany = companiesData.data[0];
-        console.log('Using company:', JSON.stringify(firstCompany, null, 2));
+        // Find the company that matches the logged in user
+        let clientCompany = null;
+        let clientContact = null;
 
-        // Remove client_contact_attributes and job_type_id, use minimal valid structure
-        const {client_contact_attributes, job_type_id, ...jobDataWithoutContact} = jobData;
+        // Look for company with matching user email in contacts
+        for (const company of companiesData.data) {
+          if (company.contacts && company.contacts.length > 0) {
+            const matchingContact = company.contacts.find((contact: any) =>
+              contact.email && contact.email.toLowerCase() === jobData.userEmail?.toLowerCase()
+            );
+            if (matchingContact) {
+              clientCompany = company;
+              clientContact = matchingContact;
+              console.log(`Found matching company: ${company.name} with contact: ${matchingContact.email}`);
+              break;
+            }
+          }
+        }
+
+        // Fallback to first company if no email match found
+        if (!clientCompany) {
+          clientCompany = companiesData.data[0];
+          clientContact = clientCompany.contacts?.[0];
+          console.log('No email match found, using first company:', clientCompany.name);
+        }
+
+        console.log('Using company:', JSON.stringify(clientCompany, null, 2));
+        console.log('Using contact:', JSON.stringify(clientContact, null, 2));
 
         // Fix the due date - make it reasonable (7 days from now)
         const currentDate = new Date();
@@ -1047,20 +1070,31 @@ export const createJob: RequestHandler = async (req, res) => {
           data: {
             type: "job",
             attributes: {
-              client_company_id: firstCompany.id,
-              client_job_number: jobDataWithoutContact.client_job_number,
+              client_company_id: clientCompany.id,
+              client_contact_id: clientContact?.id,
+              client_job_number: jobData.client_job_number || `JOB-${Date.now()}`,
               due_date: formattedDueDate,
-              service_instructions: jobDataWithoutContact.service_instructions || "Standard service during business hours",
-              rush: jobDataWithoutContact.rush || false,
+              service_instructions: jobData.service_instructions || "Standard service during business hours",
+              rush: Boolean(jobData.rush),
+              job_status: "pending",
               recipient_attributes: {
-                name: jobDataWithoutContact.recipient_attributes?.name
+                name: jobData.recipient_attributes?.name,
+                description: jobData.recipient_attributes?.description || "",
+                age: jobData.recipient_attributes?.age || "",
+                gender: jobData.recipient_attributes?.gender || "",
+                ethnicity: jobData.recipient_attributes?.ethnicity || "",
+                height1: jobData.recipient_attributes?.height1 || "",
+                height2: jobData.recipient_attributes?.height2 || "",
+                weight: jobData.recipient_attributes?.weight || "",
+                hair: jobData.recipient_attributes?.hair || "",
+                eyes: jobData.recipient_attributes?.eyes || ""
               },
               addresses_attributes: [
                 {
-                  address1: jobDataWithoutContact.addresses_attributes?.[0]?.address1,
-                  city: jobDataWithoutContact.addresses_attributes?.[0]?.city,
-                  state: jobDataWithoutContact.addresses_attributes?.[0]?.state,
-                  postal_code: jobDataWithoutContact.addresses_attributes?.[0]?.postal_code,
+                  address1: jobData.addresses_attributes?.[0]?.address1,
+                  city: jobData.addresses_attributes?.[0]?.city,
+                  state: jobData.addresses_attributes?.[0]?.state,
+                  postal_code: jobData.addresses_attributes?.[0]?.postal_code,
                   primary: true
                 }
               ]
