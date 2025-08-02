@@ -1714,9 +1714,17 @@ export const uploadJobDocuments: RequestHandler = async (req, res) => {
 
     console.log(`Uploading documents to job ${jobId} in ServeManager`);
 
+    // Format the data correctly for ServeManager API
+    // According to API docs, it expects flat fields not nested in 'data' object
+    const serveManagerPayload = {
+      data: uploadsData
+    };
+
+    console.log('Sending to ServeManager:', JSON.stringify(serveManagerPayload, null, 2));
+
     const response = await serveManagerRequest(`/jobs/${jobId}/uploads`, {
       method: 'POST',
-      body: JSON.stringify(uploadsData),
+      body: JSON.stringify(serveManagerPayload),
     });
 
     console.log('Document uploads created successfully:', JSON.stringify(response, null, 2));
