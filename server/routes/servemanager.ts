@@ -1578,11 +1578,11 @@ export const createCompany: RequestHandler = async (req, res) => {
       if (sourceData.email) requestData.data.email = sourceData.email;
       if (sourceData.phone) requestData.data.phone = sourceData.phone;
 
-      // Add address fields with defaults if not provided
-      requestData.data.address = sourceData.address || "";
-      requestData.data.city = sourceData.city || "";
-      requestData.data.state = sourceData.state || "";
-      requestData.data.zip = sourceData.zip || "";
+      // Add address fields only if they have values
+      if (sourceData.address) requestData.data.address = sourceData.address;
+      if (sourceData.city) requestData.data.city = sourceData.city;
+      if (sourceData.state) requestData.data.state = sourceData.state;
+      if (sourceData.zip) requestData.data.zip = sourceData.zip;
 
       // Ensure name is not empty or null
       if (!requestData.data.name || requestData.data.name.trim() === '') {
