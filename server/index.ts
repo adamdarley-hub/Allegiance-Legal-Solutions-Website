@@ -149,6 +149,13 @@ export function createServer() {
   app.get("/api/documents/job/:jobId", getDocumentsByJob);
   app.delete("/api/documents/:documentId", deleteDocument);
 
+  // Local client management routes
+  app.get("/api/clients", getLocalClients);
+  app.post("/api/clients/create", createLocalClient);
+  app.get("/api/clients/:clientId", getLocalClient);
+  app.put("/api/clients/:clientId", updateLocalClient);
+  app.delete("/api/clients/:clientId", deleteLocalClient);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
