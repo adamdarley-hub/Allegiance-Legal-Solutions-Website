@@ -1557,11 +1557,13 @@ export const createCompany: RequestHandler = async (req, res) => {
       // Handle both flat format and JSON API format from client
       let sourceData;
       if (companyData.data && companyData.data.attributes) {
-        // JSON API format from client
+        // JSON API format from client - use the attributes directly
         sourceData = companyData.data.attributes;
+        console.log('Using JSON API format, sourceData:', JSON.stringify(sourceData, null, 2));
       } else {
         // Flat format from client
         sourceData = companyData;
+        console.log('Using flat format, sourceData:', JSON.stringify(sourceData, null, 2));
       }
 
       // Use proper JSON API format for ServeManager
@@ -1569,7 +1571,7 @@ export const createCompany: RequestHandler = async (req, res) => {
         data: {
           type: "company",
           attributes: {
-            name: sourceData.name || sourceData.companyName || "Unnamed Company",
+            name: sourceData.name || "Unnamed Company",
             company_type: sourceData.company_type || "Law Firm"
           }
         }
