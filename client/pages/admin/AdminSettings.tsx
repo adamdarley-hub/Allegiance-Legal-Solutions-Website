@@ -44,6 +44,7 @@ const AdminSettings = () => {
   // System Settings State
   const [companyName, setCompanyName] = useState('ServeManager Solutions');
   const [companyLogo, setCompanyLogo] = useState('');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [supportEmail, setSupportEmail] = useState('support@servemanager.com');
   const [defaultTimeZone, setDefaultTimeZone] = useState('America/New_York');
   const [autoAssignJobs, setAutoAssignJobs] = useState(true);
