@@ -27,6 +27,7 @@ import {
 import { Link } from "react-router-dom";
 import { useApi } from "../../contexts/ApiContext";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
+import MigrationStatusBanner from "../../components/MigrationStatusBanner";
 
 interface DashboardStats {
   totalClients: number;
