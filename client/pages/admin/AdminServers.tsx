@@ -51,6 +51,18 @@ const AdminServers = () => {
   const { servers, loadingServers, refreshServers } = useApi();
   const [searchTerm, setSearchTerm] = useState('');
 
+  // Server creation state
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [serverForm, setServerForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    location: '',
+    status: 'active'
+  });
+  const [formErrors, setFormErrors] = useState<{[key: string]: string}>({});
+
   // Filter servers based on search
   const filteredServers = useMemo(() => {
     return servers.filter(server => 
