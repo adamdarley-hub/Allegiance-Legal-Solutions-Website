@@ -180,10 +180,6 @@ const AdminSettings = () => {
 
   const saveApiKeys = async () => {
     // Only save new values, keep existing if placeholder is shown
-    const actualServeManagerKey =
-      serveManagerApiKey === "••••••••••••••••"
-        ? undefined
-        : serveManagerApiKey;
     const actualStripeSecretKey =
       stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
 
@@ -196,10 +192,6 @@ const AdminSettings = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          ...(actualServeManagerKey !== undefined && {
-            serveManagerApiKey: actualServeManagerKey,
-          }),
-          serveManagerBaseUrl: "https://www.servemanager.com/api",
           ...(actualStripeSecretKey !== undefined && {
             stripeSecretKey: actualStripeSecretKey,
           }),
