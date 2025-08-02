@@ -566,16 +566,33 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         setInvoices([]);
       }
     } catch (error) {
-      console.error('Failed to refresh invoices:', error);
+      // Handle different error types appropriately
+      let errorMessage = 'Failed to load invoices';
+      let shouldShowToast = !silent;
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          console.warn('Invoices request timed out');
+          shouldShowToast = false;
+        } else if (error.message.includes('Failed to fetch')) {
+          console.warn('Network error while fetching invoices:', error.message);
+          shouldShowToast = false;
+        } else {
+          console.error('Failed to refresh invoices:', error);
+          errorMessage = error.message;
+        }
+      } else {
+        console.error('Unknown error refreshing invoices:', error);
+      }
+
       setInvoices([]);
 
-      // Show appropriate error message only if not already handled
-      const errorMessage = error instanceof Error ? error.message : 'Failed to load invoices';
+      // Show appropriate error message only if not silenced and for appropriate errors
       if (errorMessage.includes('API key not configured')) {
         setIsConnected(false);
         setConnectionError(errorMessage);
         // Don't show toast error if it's just API config issue - UI will show the alert
-      } else {
+      } else if (shouldShowToast) {
         toast.error('Failed to load invoices. Please check your ServeManager API configuration.');
       }
     } finally {
