@@ -657,7 +657,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
       // Use local data if migration is completed, otherwise use ServeManager API
       const apiEndpoint = isLocalMode
-        ? `/api/local/invoices?${params.toString()}`
+        ? `/api/invoices?${params.toString()}`
         : `/api/servemanager/invoices?${params.toString()}`;
 
       // Use Promise.race for timeout instead of AbortController
