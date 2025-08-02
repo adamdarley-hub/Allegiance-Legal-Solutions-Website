@@ -43,9 +43,7 @@ const AdminSettings = () => {
   // API Keys State
   const [stripeSecretKey, setStripeSecretKey] = useState("");
   const [stripePublishableKey, setStripePublishableKey] = useState("");
-  const [serveManagerApiKey, setServeManagerApiKey] = useState("");
   const [showStripeSecret, setShowStripeSecret] = useState(false);
-  const [showServeManagerKey, setShowServeManagerKey] = useState(false);
 
   // Load existing settings on mount
   useEffect(() => {
