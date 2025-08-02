@@ -140,120 +140,50 @@ const AdminClients = () => {
     setIsCreating(true);
 
     try {
-      // Step 1: Check API configuration
-      const configResponse = await fetch("/api/servemanager/config");
-      const configData = await configResponse.json();
+      // Create new client locally
+      const newClient = {
+        id: `client_${Date.now()}`,
+        name: clientForm.companyName.trim(),
+        contactName: `${clientForm.firstName.trim()} ${clientForm.lastName.trim()}`,
+        email: clientForm.email.trim().toLowerCase(),
+        phone: clientForm.phone.trim() || clientForm.companyPhone.trim(),
+        address: [
+          clientForm.companyAddress.trim(),
+          clientForm.companyCity.trim(),
+          clientForm.companyState.trim(),
+          clientForm.companyZip.trim()
+        ].filter(Boolean).join(', '),
+        status: 'active',
+        billingAddress: [
+          clientForm.companyAddress.trim(),
+          clientForm.companyCity.trim(),
+          clientForm.companyState.trim(),
+          clientForm.companyZip.trim()
+        ].filter(Boolean).join(', '),
+        paymentMethods: [],
+        // Additional form data
+        firstName: clientForm.firstName.trim(),
+        lastName: clientForm.lastName.trim(),
+        companyPhone: clientForm.companyPhone.trim(),
+        companyAddress: clientForm.companyAddress.trim(),
+        companyCity: clientForm.companyCity.trim(),
+        companyState: clientForm.companyState.trim(),
+        companyZip: clientForm.companyZip.trim()
+      };
 
-      if (!configData.success || !configData.config?.hasServeManagerKey) {
-        toast.error(
-          "ServeManager API not configured. Please check admin settings.",
-        );
-        return;
+      const response = await fetch("/api/clients/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newClient)
+      });
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error || "Failed to create client");
       }
 
-      // Step 2: Check if company already exists by name or email
-      const existingClientResponse = await fetch(
-        `/api/servemanager/companies?clientEmail=${encodeURIComponent(clientForm.email)}`,
-      );
-      const existingClientData = await existingClientResponse.json();
-
-      // Check all companies for name match too
-      const allCompaniesResponse = await fetch("/api/servemanager/companies");
-      const allCompaniesData = await allCompaniesResponse.json();
-
-      let existingCompany = null;
-
-      if (
-        existingClientData.success &&
-        existingClientData.companies &&
-        existingClientData.companies.length > 0
-      ) {
-        existingCompany = existingClientData.companies[0];
-        toast.error(
-          "A client with this email already exists. Please use a different email.",
-        );
-        return;
-      }
-
-      // Check if company name already exists
-      if (allCompaniesData.success && allCompaniesData.companies) {
-        const nameMatch = allCompaniesData.companies.find(
-          (company: any) =>
-            company.name &&
-            company.name.toLowerCase().trim() ===
-              clientForm.companyName.toLowerCase().trim(),
-        );
-
-        if (nameMatch) {
-          console.log("Found existing company with same name:", nameMatch);
-          // Use the existing company instead of creating a new one
-          existingCompany = nameMatch;
-          toast.success(`Using existing company: ${nameMatch.name}`);
-        }
-      }
-
-      // Step 3: Create or use existing company
-      let companyResult;
-
-      if (existingCompany) {
-        // Use existing company
-        companyResult = { data: existingCompany };
-        console.log("Using existing company:", existingCompany);
-      } else {
-        // Create new company in ServeManager with complete contact and address data
-        const companyData = {
-          name: clientForm.companyName.trim(),
-          firstName: clientForm.firstName.trim(),
-          lastName: clientForm.lastName.trim(),
-          email: clientForm.email.trim().toLowerCase(),
-          phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
-          address: clientForm.companyAddress.trim(),
-          city: clientForm.companyCity.trim(),
-          state: clientForm.companyState.trim(),
-          zip: clientForm.companyZip.trim(),
-        };
-
-        console.log(
-          "Creating new company with data:",
-          JSON.stringify(companyData, null, 2),
-        );
-
-        const companyResponse = await fetch("/api/servemanager/companies", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(companyData),
-        });
-
-        console.log(
-          "Company response status:",
-          companyResponse.status,
-          companyResponse.statusText,
-        );
-
-        if (!companyResponse.ok) {
-          const errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
-          console.error(
-            "Company creation failed:",
-            JSON.stringify(
-              {
-                status: companyResponse.status,
-                statusText: companyResponse.statusText,
-                companyData,
-              },
-              null,
-              2,
-            ),
-          );
-          throw new Error(
-            `Failed to create company in ServeManager: ${errorDetails}`,
-          );
-        }
-
-        companyResult = await companyResponse.json();
-        console.log("Company created successfully:", companyResult);
-      }
-
-      // Generate password if needed
+      // Generate password if needed for user credentials
       let generatedPassword = "";
       if (clientForm.setPassword) {
         generatedPassword = clientForm.password;
@@ -267,7 +197,7 @@ const AdminClients = () => {
         ).join("");
       }
 
-      // Step 4: Send credentials if requested
+      // Show success message
       if (clientForm.sendCredentials) {
         // TODO: Implement email sending functionality
         toast.success(
