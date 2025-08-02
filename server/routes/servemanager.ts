@@ -625,7 +625,7 @@ export const getJob: RequestHandler = async (req, res) => {
     console.log('Transformed job data:', {
       documentsToBeServed: transformedJob.documentsToBeServed.length,
       miscAttachments: transformedJob.miscAttachments.length,
-      issuedInvoices: transformedJob.issuedInvoices.length,
+      invoices: transformedJob.invoices.length,
       signedAffidavits: transformedJob.signedAffidavits.length,
       attempts: transformedJob.attempts.length
     });
