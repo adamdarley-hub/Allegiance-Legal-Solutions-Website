@@ -332,13 +332,16 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         );
         params.append("clientEmail", user.email);
       }
-      // Fetch all jobs, not just the first 100
-      params.append("fetchAll", "true");
 
-      console.log(`Fetching jobs with params: ${params.toString()}`);
+      // Use local data if migration is completed, otherwise use ServeManager API
+      const apiEndpoint = isLocalMode
+        ? `/api/local/jobs?${params.toString()}`
+        : `/api/servemanager/jobs?${params.toString()}&fetchAll=true`;
+
+      console.log(`Fetching jobs from: ${apiEndpoint}`);
 
       // Use Promise.race for timeout instead of AbortController to avoid conflicts
-      const fetchPromise = fetch(`/api/servemanager/jobs?${params.toString()}`);
+      const fetchPromise = fetch(apiEndpoint);
       const timeoutPromise = new Promise((_, reject) => {
         setTimeout(() => reject(new Error("Request timeout")), 30000);
       });
