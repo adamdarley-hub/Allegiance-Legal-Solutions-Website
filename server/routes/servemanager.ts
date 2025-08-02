@@ -1540,12 +1540,14 @@ export const createCompany: RequestHandler = async (req, res) => {
     } catch (jsonApiError) {
       console.log('JSON API format failed, trying flat format...', jsonApiError);
 
-      // Fallback to flat format
+      // Fallback to flat format with all attributes
       const flatCompanyData = {
         type: "company",
         name: companyData.data.attributes.name,
+        address: companyData.data.attributes.address,
         email: companyData.data.attributes.email,
         phone: companyData.data.attributes.phone,
+        website: companyData.data.attributes.website,
         contact_attributes: companyData.data.attributes.contact_attributes
       };
 
