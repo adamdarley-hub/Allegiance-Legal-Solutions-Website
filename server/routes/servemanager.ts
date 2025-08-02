@@ -1554,21 +1554,31 @@ export const createCompany: RequestHandler = async (req, res) => {
       console.log('Attempting simple flat format with ServeManager...');
       console.log('Request URL:', `${apiConfig.serveManagerBaseUrl}/companies`);
 
-      // Use proper JSON API format as per ServeManager docs
+      // Handle both flat format and JSON API format from client
+      let sourceData;
+      if (companyData.data && companyData.data.attributes) {
+        // JSON API format from client
+        sourceData = companyData.data.attributes;
+      } else {
+        // Flat format from client
+        sourceData = companyData;
+      }
+
+      // Use proper JSON API format for ServeManager
       const requestData = {
         data: {
           type: "company",
           attributes: {
-            name: companyData.name || "Unnamed Company",
-            company_type: "Law Firm" // This might be required
+            name: sourceData.name || "Unnamed Company",
+            company_type: sourceData.company_type || "Law Firm"
           }
         }
       };
 
-      // Add optional fields to attributes
-      if (companyData.email) requestData.data.attributes.email = companyData.email;
-      if (companyData.phone) requestData.data.attributes.phone = companyData.phone;
-      if (companyData.website) requestData.data.attributes.website = companyData.website;
+      // Add optional fields to attributes if they exist
+      if (sourceData.email) requestData.data.attributes.email = sourceData.email;
+      if (sourceData.phone) requestData.data.attributes.phone = sourceData.phone;
+      if (sourceData.website) requestData.data.attributes.website = sourceData.website;
 
       // Ensure name is not empty or null
       if (!requestData.data.attributes.name || requestData.data.attributes.name.trim() === '') {
