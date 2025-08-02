@@ -696,52 +696,49 @@ export const getClients: RequestHandler = async (req, res) => {
       }
     }
 
-    console.log(`Extracted ${allJobs.length} jobs, now extracting unique clients...`);
+    console.log(`Fetched ${allCompanies.length} companies, now transforming to client format...`);
 
-    // Extract unique clients from job data
-    const clientMap = new Map();
-    let clients: any[] = []; // Declare in proper scope
+    // Transform companies to client format
+    let clients: any[] = [];
 
     try {
-      allJobs.forEach((job, index) => {
-        try {
-          if (job.client_company && job.client_company.id) {
-            const clientId = job.client_company.id.toString();
-            if (!clientMap.has(clientId)) {
-              clientMap.set(clientId, {
-                id: clientId,
-                name: job.client_company.name || 'Unknown Client',
-                contactName: job.client_contact?.first_name && job.client_contact?.last_name
-                  ? `${job.client_contact.first_name} ${job.client_contact.last_name}`
-                  : 'Unknown Contact',
-                email: job.client_contact?.email || '',
-                phone: job.client_contact?.phone || '',
-                address: '', // Not available in job data
-                status: 'active', // Default status
-                paymentMethods: [], // Not available in job data
-                createdAt: job.created_at,
-                updatedAt: job.updated_at
-              });
-              console.log(`Added client: ${job.client_company.name} (ID: ${clientId})`);
-            }
-          } else {
-            console.log(`Job ${index} has no client_company data:`, {
-              hasClientCompany: !!job.client_company,
-              clientCompanyId: job.client_company?.id,
-              jobId: job.id
-            });
-          }
-        } catch (jobProcessError) {
-          console.error(`Error processing job ${index}:`, jobProcessError);
-          console.error('Job data:', JSON.stringify(job, null, 2));
+      clients = allCompanies.map((company, index) => {
+        // Get primary contact info
+        const primaryContact = company.contacts?.find((contact: any) => contact.primary) || company.contacts?.[0];
+        const primaryAddress = company.addresses?.find((address: any) => address.primary) || company.addresses?.[0];
+
+        // Format address string
+        let addressString = '';
+        if (primaryAddress) {
+          const parts = [
+            primaryAddress.address1,
+            primaryAddress.city,
+            primaryAddress.state,
+            primaryAddress.postal_code
+          ].filter(part => part && part.trim());
+          addressString = parts.join(', ');
         }
+
+        return {
+          id: company.id.toString(),
+          name: company.name || 'Unknown Client',
+          contactName: primaryContact?.first_name && primaryContact?.last_name
+            ? `${primaryContact.first_name} ${primaryContact.last_name}`
+            : 'No Contact',
+          email: primaryContact?.email || '',
+          phone: primaryContact?.phone || '',
+          address: addressString,
+          status: 'active', // Default status
+          paymentMethods: [], // Not available in company data
+          createdAt: company.created_at,
+          updatedAt: company.updated_at
+        };
       });
 
-      clients = Array.from(clientMap.values());
-      console.log(`Found ${clients.length} unique clients`);
-    } catch (extractionError) {
-      console.error('Error during client extraction:', extractionError);
-      throw extractionError;
+      console.log(`Transformed ${clients.length} companies to client format`);
+    } catch (transformError) {
+      console.error('Error during company transformation:', transformError);
+      throw transformError;
     }
 
     res.json({
