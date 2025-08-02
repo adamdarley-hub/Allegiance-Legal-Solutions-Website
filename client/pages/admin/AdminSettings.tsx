@@ -252,6 +252,33 @@ const AdminSettings = () => {
     }
   };
 
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select an image file');
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image must be smaller than 5MB');
+        return;
+      }
+
+      setLogoFile(file);
+
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        setCompanyLogo(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const saveSystemSettings = () => {
     // Save company settings to localStorage (in real app, save to backend)
     const companySettings = {
