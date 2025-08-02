@@ -1366,10 +1366,8 @@ const JobCreate = () => {
           <div className="lg:col-span-3">
             <Card>
               <CardHeader>
-                <StepIndicator />
-                <CardTitle className="text-center">
-                  {currentStep}. {stepTitles[currentStep as keyof typeof stepTitles]}
-                </CardTitle>
+                <CardTitle>Service Details</CardTitle>
+                <CardDescription>Upload documents and specify parties to be served</CardDescription>
                 {/* API Configuration Warning */}
                 <div className="mt-4">
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
