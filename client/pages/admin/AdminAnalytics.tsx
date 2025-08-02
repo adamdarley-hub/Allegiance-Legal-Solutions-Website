@@ -86,11 +86,16 @@ const AdminAnalytics = () => {
 
       // Calculate revenue by client
       const clientRevenue = clients.map(client => {
-        const clientJobs = filteredJobs.filter(job => job.client.id === client.id);
-        const clientInvoices = filteredInvoices.filter(invoice =>
-          clientJobs.some(job => job.id === invoice.job_id)
-        );
-        const revenue = clientInvoices.reduce((sum, inv) => sum + parseFloat(inv.total || '0'), 0);
+        // Match jobs using multiple strategies for better accuracy
+        const clientJobs = filteredJobs.filter(job => {
+          return job.client.id === client.id ||
+                 job.client.id?.toString() === client.id?.toString() ||
+                 job.client.name === client.name;
+        });
+
+        // Calculate revenue from job amounts directly
+        const revenue = clientJobs.reduce((sum, job) => sum + (job.amount || 0), 0);
+
         return { name: client.name, revenue };
       }).filter(client => client.revenue > 0)
         .sort((a, b) => b.revenue - a.revenue)
