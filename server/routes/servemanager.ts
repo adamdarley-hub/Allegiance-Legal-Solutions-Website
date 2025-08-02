@@ -1700,6 +1700,96 @@ export const createCompany: RequestHandler = async (req, res) => {
   }
 };
 
+// Create invoice in ServeManager
+export const createInvoice: RequestHandler = async (req, res) => {
+  try {
+    console.log('createInvoice called with data:', JSON.stringify(req.body, null, 2));
+
+    // If no API key is configured, return error
+    if (!apiConfig.serveManagerApiKey) {
+      return res.status(400).json({
+        success: false,
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
+      });
+    }
+
+    const invoiceData = req.body;
+
+    // Validate required fields
+    if (!invoiceData.job_id) {
+      return res.status(400).json({
+        success: false,
+        error: 'job_id is required for invoice creation'
+      });
+    }
+
+    if (!invoiceData.line_items || !Array.isArray(invoiceData.line_items) || invoiceData.line_items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'line_items array is required for invoice creation'
+      });
+    }
+
+    console.log('Creating invoice in ServeManager for job:', invoiceData.job_id);
+
+    // Format invoice data for ServeManager API
+    const formattedInvoiceData = {
+      data: {
+        type: "invoice",
+        job_id: invoiceData.job_id,
+        terms: invoiceData.terms || "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
+        line_items_attributes: invoiceData.line_items.map((item: any) => ({
+          name: item.name,
+          description: item.description,
+          unit_cost: item.unit_cost.toString(),
+          quantity: (item.quantity || 1).toString()
+        }))
+      }
+    };
+
+    console.log('Formatted invoice data:', JSON.stringify(formattedInvoiceData, null, 2));
+
+    const response = await serveManagerRequest('/invoices', {
+      method: 'POST',
+      body: JSON.stringify(formattedInvoiceData),
+    });
+
+    console.log('Invoice created successfully:', response);
+
+    res.json({
+      success: true,
+      data: response.data || response,
+      message: 'Invoice created successfully in ServeManager'
+    });
+
+  } catch (error) {
+    console.error('Failed to create invoice:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace',
+      serveManagerError: (error as any).serveManagerError,
+      status: (error as any).status
+    });
+
+    let errorMessage = 'Failed to create invoice';
+    if (error instanceof Error) {
+      if (error.message.includes('API key not configured')) {
+        errorMessage = 'ServeManager API key not configured. Please configure your API key in Admin Settings.';
+      } else if (error.message.includes('401')) {
+        errorMessage = 'Authentication failed. Please verify your ServeManager API key.';
+      } else {
+        errorMessage = error.message;
+      }
+    }
+
+    res.status(500).json({
+      success: false,
+      error: errorMessage,
+      serveManagerError: (error as any).serveManagerError
+    });
+  }
+};
+
 // Upload documents directly to ServeManager using multipart/form-data
 export const uploadDocuments: RequestHandler = async (req, res) => {
   try {
