@@ -57,36 +57,139 @@ const Login = () => {
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateRegistrationForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
 
-    if (!regEmail || !regPassword || !regConfirmPassword || !regName || !regCompany) {
-      toast.error('Please fill in all fields');
-      return;
+    // Required fields validation
+    if (!regFirstName.trim()) newErrors.firstName = 'First name is required';
+    if (!regLastName.trim()) newErrors.lastName = 'Last name is required';
+    if (!regEmail.trim()) newErrors.email = 'Email is required';
+    if (!regPhone.trim()) newErrors.phone = 'Phone number is required';
+    if (!regCompanyName.trim()) newErrors.companyName = 'Company name is required';
+    if (!regCompanyAddress.trim()) newErrors.companyAddress = 'Company address is required';
+    if (!regPassword) newErrors.password = 'Password is required';
+    if (!regConfirmPassword) newErrors.confirmPassword = 'Password confirmation is required';
+
+    // Email format validation
+    if (regEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regEmail)) {
+      newErrors.email = 'Please enter a valid email address';
+    }
+
+    // Phone format validation (basic US phone number)
+    if (regPhone && !/^[\d\s\(\)\-\.\+]+$/.test(regPhone)) {
+      newErrors.phone = 'Please enter a valid phone number';
+    }
+
+    // Password validation
+    if (regPassword && regPassword.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
     }
 
     if (regPassword !== regConfirmPassword) {
-      toast.error('Passwords do not match');
+      newErrors.confirmPassword = 'Passwords do not match';
+    }
+
+    // Address validation (should include city, state)
+    if (regCompanyAddress && regCompanyAddress.split(',').length < 2) {
+      newErrors.companyAddress = 'Please include city and state in address';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateRegistrationForm()) {
+      toast.error('Please correct the errors in the form');
       return;
     }
 
-    if (regPassword.length < 6) {
-      toast.error('Password must be at least 6 characters');
-      return;
+    setIsRegistering(true);
+
+    try {
+      // Step 1: Check if API key is configured
+      console.log('Checking ServeManager API configuration...');
+      const configResponse = await fetch('/api/servemanager/config');
+      const configData = await configResponse.json();
+
+      if (!configData.success || !configData.config.hasServeManagerKey) {
+        toast.error('ServeManager API not configured. Please contact administrator.');
+        return;
+      }
+
+      // Step 2: Check if company already exists
+      console.log('Checking if company already exists...');
+      const existingCompanyResponse = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(regEmail)}`);
+      const existingCompanyData = await existingCompanyResponse.json();
+
+      if (existingCompanyData.success && existingCompanyData.companies && existingCompanyData.companies.length > 0) {
+        toast.error('A company with this email already exists. Please use a different email or contact support.');
+        return;
+      }
+
+      // Step 3: Create company in ServeManager
+      console.log('Creating company in ServeManager...');
+      const companyData = {
+        data: {
+          type: "company",
+          attributes: {
+            name: regCompanyName.trim(),
+            address: regCompanyAddress.trim(),
+            phone: regCompanyPhone.trim() || regPhone.trim(),
+            email: regEmail.trim().toLowerCase(),
+            website: regCompanyWebsite.trim(),
+            contact_attributes: {
+              first_name: regFirstName.trim(),
+              last_name: regLastName.trim(),
+              email: regEmail.trim().toLowerCase(),
+              phone: regPhone.trim(),
+              title: regTitle.trim() || 'Primary Contact'
+            }
+          }
+        }
+      };
+
+      const companyResponse = await fetch('/api/servemanager/companies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(companyData)
+      });
+
+      if (!companyResponse.ok) {
+        const errorData = await companyResponse.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to create company in ServeManager');
+      }
+
+      const companyResult = await companyResponse.json();
+      console.log('Company created successfully:', companyResult);
+
+      toast.success('Account and company created successfully! You can now sign in.');
+
+      // Clear form and switch to login
+      setRegFirstName('');
+      setRegLastName('');
+      setRegEmail('');
+      setRegPhone('');
+      setRegTitle('');
+      setRegCompanyName('');
+      setRegCompanyAddress('');
+      setRegCompanyPhone('');
+      setRegCompanyWebsite('');
+      setRegPassword('');
+      setRegConfirmPassword('');
+      setErrors({});
+
+      // Pre-fill login form
+      setLoginEmail(regEmail);
+
+    } catch (error) {
+      console.error('Registration failed:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to create account. Please try again.');
+    } finally {
+      setIsRegistering(false);
     }
-
-    // Simulate registration process
-    toast.success('Account created successfully! Please sign in.');
-
-    // Clear registration form and switch to login tab
-    setRegEmail('');
-    setRegPassword('');
-    setRegConfirmPassword('');
-    setRegName('');
-    setRegCompany('');
-
-    // Pre-fill login form
-    setLoginEmail(regEmail);
   };
 
   return (
