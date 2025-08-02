@@ -270,6 +270,14 @@ export function createServer() {
   app.get("/api/hive/servers/:serverId/jobs", getAssignedHiveJobs);
   app.post("/api/hive/jobs/:hiveJobId/complete", completeHiveJob);
 
+  // User management routes
+  app.get("/api/users", getUsers);
+  app.post("/api/users/create", createUser);
+  app.post("/api/auth/login", authenticateUser);
+  app.get("/api/users/:userId", getUser);
+  app.put("/api/users/:userId", updateUser);
+  app.delete("/api/users/:userId", deleteUser);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
