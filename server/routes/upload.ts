@@ -1,0 +1,53 @@
+import { RequestHandler } from 'express';
+import path from 'path';
+import fs from 'fs';
+
+// Simple file upload that saves to public directory and returns URL
+export const uploadDocument: RequestHandler = async (req, res) => {
+  try {
+    console.log('Document upload request received');
+    
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        error: 'No file provided'
+      });
+    }
+
+    // Create uploads directory if it doesn't exist
+    const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+
+    // Generate unique filename
+    const timestamp = Date.now();
+    const randomSuffix = Math.random().toString(36).substring(2, 8);
+    const fileExtension = path.extname(req.file.originalname);
+    const filename = `${timestamp}_${randomSuffix}${fileExtension}`;
+    const filePath = path.join(uploadsDir, filename);
+
+    // Save file
+    fs.writeFileSync(filePath, req.file.buffer);
+
+    // Return the URL that can be accessed
+    const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${filename}`;
+    
+    console.log(`File uploaded successfully: ${req.file.originalname} -> ${fileUrl}`);
+
+    res.json({
+      success: true,
+      url: fileUrl,
+      filename: filename,
+      originalName: req.file.originalname,
+      size: req.file.size
+    });
+
+  } catch (error) {
+    console.error('Upload error:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Upload failed'
+    });
+  }
+};
