@@ -288,6 +288,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     setClients([]);
     setServers([]);
     setInvoices([]);
+    setCourts([]);
   };
 
   const testConnection = async (): Promise<boolean> => {
