@@ -23,6 +23,9 @@ import { stripeService } from '../services/stripeService';
 
 const Invoices = () => {
   const { user } = useAuth();
+
+  // Auto-refresh data when this page loads
+  useAutoRefresh();
   const { jobs, loadingJobs, refreshJobs } = useApi();
   const [allInvoices, setAllInvoices] = useState<any[]>([]);
   const [selectedInvoices, setSelectedInvoices] = useState<Set<string>>(new Set());
