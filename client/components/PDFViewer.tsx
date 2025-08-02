@@ -21,7 +21,6 @@ interface PDFViewerProps {
 const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl }) => {
   const [selectedDocument, setSelectedDocument] = useState<string>('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [zoom, setZoom] = useState(100);
   const [isLoading, setIsLoading] = useState(false);
 
   // Filter documents with valid URLs and group them by filename
