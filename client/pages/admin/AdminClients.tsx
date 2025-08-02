@@ -88,16 +88,11 @@ const AdminClients = () => {
       newErrors.phone = 'Please enter a valid phone number';
     }
 
-    // Address validation
+    // Street address validation - just check for basic format since we have separate city/state fields
     if (clientForm.companyAddress && clientForm.companyAddress.trim()) {
-      const addressParts = clientForm.companyAddress.split(/[,\s]+/).filter(part => part.length > 0);
       const hasNumbers = /\d/.test(clientForm.companyAddress);
-      const hasState = /\b[A-Z]{2}\b|\b(texas|california|florida|new york|illinois)\b/i.test(clientForm.companyAddress);
-
       if (!hasNumbers) {
         newErrors.companyAddress = 'Please include a street number';
-      } else if (!hasState && addressParts.length < 4) {
-        newErrors.companyAddress = 'Please include city and state (e.g., "123 Main St Austin TX")';
       }
     }
 
