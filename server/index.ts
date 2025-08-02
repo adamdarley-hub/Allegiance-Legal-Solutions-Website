@@ -84,6 +84,10 @@ import {
   createSampleData,
   getSampleDataStatus,
 } from "./routes/sampleData";
+import {
+  clearAllData,
+  checkEmails,
+} from "./routes/cleanup";
 
 export function createServer() {
   const app = express();
