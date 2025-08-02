@@ -1017,6 +1017,12 @@ const JobCreate = () => {
               "primary": true
             }
           ],
+          // Add documents to be served
+          "documents_to_be_served_attributes": serviceDetails.documents.map((doc, docIndex) => ({
+            "title": doc.name || `Document ${docIndex + 1}`,
+            "file_name": doc.name,
+            "received_at": new Date().toISOString()
+          })),
           // Include client contact info for automatic company creation
           "client_contact_attributes": {
             "first_name": contactInfo.firstName.trim(),
