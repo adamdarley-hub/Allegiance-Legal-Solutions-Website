@@ -1131,8 +1131,8 @@ export const createJob: RequestHandler = async (req, res) => {
           // Fallback to flat format
           const flatJobData = {
             type: "job",
-            client_company_id: firstCompany.id,
-            client_job_number: jobDataWithoutContact.client_job_number,
+            client_company_id: clientCompany.id,
+            client_job_number: jobData.client_job_number,
             due_date: formattedDueDate,
             service_instructions: jobDataWithoutContact.service_instructions || "Standard service during business hours",
             rush: jobDataWithoutContact.rush || false,
