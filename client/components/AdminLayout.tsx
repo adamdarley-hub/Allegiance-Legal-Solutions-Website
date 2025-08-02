@@ -87,10 +87,19 @@ const AdminLayout = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 shadow-lg">
+      <div
+        className="fixed inset-y-0 left-0 z-50 w-64 shadow-lg"
+        style={{ backgroundColor: themeSettings.sidebarColor }}
+      >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="flex h-16 items-center px-6 border-b border-slate-800">
+          <div
+            className="flex h-16 items-center px-6 border-b"
+            style={{
+              borderBottomColor: `${themeSettings.sidebarTextColor}20`, // 20% opacity
+              color: themeSettings.sidebarTextColor
+            }}
+          >
             {companySettings.logo ? (
               <img
                 src={companySettings.logo}
