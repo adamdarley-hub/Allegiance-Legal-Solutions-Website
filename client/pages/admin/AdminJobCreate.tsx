@@ -240,7 +240,8 @@ const AdminJobCreate = () => {
   useEffect(() => {
     refreshClients();
     refreshServers();
-  }, [refreshClients, refreshServers]);
+    refreshCourts();
+  }, [refreshClients, refreshServers, refreshCourts]);
 
   // Address search functionality
   const handleAddressSearch = (query: string) => {
