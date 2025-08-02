@@ -1580,18 +1580,47 @@ export const createCompany: RequestHandler = async (req, res) => {
 
       console.log('Trying flat format:', JSON.stringify(flatCompanyData, null, 2));
 
-      const response = await serveManagerRequest('/companies', {
-        method: 'POST',
-        body: JSON.stringify(flatCompanyData),
-      });
+      try {
+        const response = await serveManagerRequest('/companies', {
+          method: 'POST',
+          body: JSON.stringify(flatCompanyData),
+        });
 
-      console.log('Company created with flat format:', JSON.stringify(response, null, 2));
+        console.log('Company created with flat format:', JSON.stringify(response, null, 2));
 
-      res.json({
-        success: true,
-        data: response.data || response,
-        message: 'Company created successfully in ServeManager'
-      });
+        res.json({
+          success: true,
+          data: response.data || response,
+          message: 'Company created successfully in ServeManager'
+        });
+
+      } catch (flatFormatError) {
+        console.log('Flat format also failed, trying minimal format...');
+        console.log('Flat format error:', flatFormatError);
+
+        // Try absolute minimal format
+        const minimalCompanyData = {
+          type: "company",
+          name: attrs.name,
+          email: primaryEmail?.email || attrs.email,
+          phone: primaryPhone?.number || attrs.phone
+        };
+
+        console.log('Trying minimal format:', JSON.stringify(minimalCompanyData, null, 2));
+
+        const response = await serveManagerRequest('/companies', {
+          method: 'POST',
+          body: JSON.stringify(minimalCompanyData),
+        });
+
+        console.log('Company created with minimal format:', JSON.stringify(response, null, 2));
+
+        res.json({
+          success: true,
+          data: response.data || response,
+          message: 'Company created successfully in ServeManager (minimal format)'
+        });
+      }
     }
 
   } catch (error) {
