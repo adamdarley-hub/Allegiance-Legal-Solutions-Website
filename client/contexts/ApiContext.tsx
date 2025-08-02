@@ -240,7 +240,16 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       params.append('fetchAll', 'true');
 
       console.log(`Fetching jobs with params: ${params.toString()}`);
-      const response = await fetch(`/api/servemanager/jobs?${params.toString()}`);
+
+      // Add timeout and better error handling for network issues
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
+
+      const response = await fetch(`/api/servemanager/jobs?${params.toString()}`, {
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         // Try to get error message from response
