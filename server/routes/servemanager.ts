@@ -1551,14 +1551,14 @@ export const createCompany: RequestHandler = async (req, res) => {
         contact_attributes: companyData.data.attributes.contact_attributes
       };
 
-      console.log('Trying flat format:', flatCompanyData);
+      console.log('Trying flat format:', JSON.stringify(flatCompanyData, null, 2));
 
       const response = await serveManagerRequest('/companies', {
         method: 'POST',
         body: JSON.stringify(flatCompanyData),
       });
 
-      console.log('Company created with flat format:', response);
+      console.log('Company created with flat format:', JSON.stringify(response, null, 2));
 
       res.json({
         success: true,
