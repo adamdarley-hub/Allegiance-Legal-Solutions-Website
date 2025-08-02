@@ -24,8 +24,10 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
   const [zoom, setZoom] = useState(100);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Group documents by filename for better organization
-  const groupedDocuments = documents.reduce((groups, doc) => {
+  // Filter documents with valid URLs and group them by filename
+  const validDocuments = documents.filter(doc => doc.downloadUrl && doc.downloadUrl.trim() !== '');
+
+  const groupedDocuments = validDocuments.reduce((groups, doc) => {
     const baseFilename = doc.title.replace(/\.(pdf|PDF)$/, '');
     if (!groups[baseFilename]) {
       groups[baseFilename] = [];
