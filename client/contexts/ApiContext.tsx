@@ -397,7 +397,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       let shouldShowToast = !silent;
 
       if (error instanceof Error) {
-        if (error.name === 'AbortError') {
+        if (error.message === 'Request timeout') {
           console.warn('Clients request timed out');
           errorMessage = 'Request timed out';
           shouldShowToast = false; // Don't show toast for timeouts during auto-refresh
