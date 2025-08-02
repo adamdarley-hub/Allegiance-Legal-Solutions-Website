@@ -15,6 +15,9 @@ import {
   Bell,
   Globe,
   DollarSign,
+  Building,
+  Crown,
+  Activity,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import {
