@@ -1569,7 +1569,7 @@ export const createCompany: RequestHandler = async (req, res) => {
         data: {
           type: "company",
           attributes: {
-            name: sourceData.name || "Unnamed Company",
+            name: sourceData.name || sourceData.companyName || "Unnamed Company",
             company_type: sourceData.company_type || "Law Firm"
           }
         }
