@@ -970,23 +970,33 @@ const JobCreate = () => {
           state = 'TX';
         }
 
-        // Validate required components
+        // Validate required components with user-friendly warnings
+        const addressIssues = [];
+
         if (!streetAddress?.trim()) {
-          throw new Error(`Missing street address for ${party.name}`);
+          addressIssues.push(`Missing street address for ${party.name}`);
         }
         if (!cityPart?.trim()) {
-          throw new Error(`Missing city for ${party.name}`);
+          addressIssues.push(`Missing city for ${party.name}`);
         }
         if (!state?.trim()) {
-          throw new Error(`Missing state for ${party.name}`);
+          addressIssues.push(`Missing state for ${party.name}`);
         }
         if (!zipCode?.trim()) {
-          throw new Error(`Missing ZIP code for ${party.name}`);
+          addressIssues.push(`Missing ZIP code for ${party.name}`);
         }
 
         // Validate ZIP code format
-        if (!/^\d{5}(-\d{4})?$/.test(zipCode)) {
-          throw new Error(`Invalid ZIP code format for ${party.name}: ${zipCode}`);
+        if (zipCode && !/^\d{5}(-\d{4})?$/.test(zipCode)) {
+          addressIssues.push(`Invalid ZIP code format for ${party.name}: ${zipCode}`);
+        }
+
+        // If there are address issues, show user-friendly warnings
+        if (addressIssues.length > 0) {
+          addressIssues.forEach(issue => toast.error(issue));
+          console.error('Address validation failed:', addressIssues);
+          setIsSubmitting(false);
+          return;
         }
 
         console.log('Address parsing result:', {
