@@ -1039,7 +1039,7 @@ const JobDetails = () => {
                         {currentAffidavit.pdf_download_url ? (
                           <div className="border rounded-lg overflow-hidden bg-slate-50">
                             <iframe
-                              src={getProxyDownloadUrl(currentAffidavit.pdf_download_url)}
+                              src={getPreviewUrl(currentAffidavit.pdf_download_url)}
                               className="w-full h-[600px] border-0"
                               title={`Affidavit: ${currentAffidavit.title}`}
                               onError={(e) => {
