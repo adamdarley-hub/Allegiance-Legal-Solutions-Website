@@ -41,6 +41,7 @@ const JobDetails = () => {
   const [jobDetails, setJobDetails] = useState<any>(null);
   const [currentAffidavitIndex, setCurrentAffidavitIndex] = useState(0);
   const [currentInvoiceIndex, setCurrentInvoiceIndex] = useState(0);
+  const [currentDocumentIndex, setCurrentDocumentIndex] = useState(0);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<any>(null);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<string>>(new Set());
