@@ -88,7 +88,6 @@ const AdminLayout = () => {
             {!companySettings.logo && (
               <span className="ml-2 text-xl font-bold text-white">{companySettings.name}</span>
             )}
-            <span className="ml-2 text-xs bg-blue-600 text-white px-2 py-1 rounded">Admin</span>
           </div>
           
           {/* Navigation */}
