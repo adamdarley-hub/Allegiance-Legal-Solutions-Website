@@ -765,6 +765,60 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     }
   };
 
+  const refreshCourts = async (silent: boolean = false): Promise<void> => {
+    if (user?.role !== "admin") return;
+
+    setLoadingCourts(true);
+    try {
+      // Use local data for courts (no ServeManager equivalent)
+      const apiEndpoint = "/api/courts";
+
+      const response = await fetch(apiEndpoint);
+
+      if (!response.ok) {
+        let errorMessage = "Failed to fetch courts";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch (jsonError) {
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      if (data.courts) {
+        setCourts(data.courts);
+      } else {
+        throw new Error(data.error || "No courts data received");
+      }
+    } catch (error) {
+      let shouldShowToast = !silent;
+
+      if (error instanceof Error) {
+        if (error.message === "Request timeout") {
+          console.warn("Courts request timed out");
+          shouldShowToast = false;
+        } else if (error.message.includes("Failed to fetch")) {
+          console.warn("Network error while fetching courts:", error.message);
+          shouldShowToast = false;
+        } else {
+          console.error("Failed to refresh courts:", error);
+        }
+      } else {
+        console.error("Unknown error refreshing courts:", error);
+      }
+
+      setCourts([]);
+
+      if (shouldShowToast) {
+        toast.error("Failed to load courts.");
+      }
+    } finally {
+      setLoadingCourts(false);
+    }
+  };
+
   const value = {
     api,
     isConnected,
