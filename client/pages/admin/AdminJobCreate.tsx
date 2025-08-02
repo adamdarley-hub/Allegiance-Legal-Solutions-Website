@@ -454,25 +454,35 @@ const AdminJobCreate = () => {
         return;
       }
 
-      // For now, just add to form data (in a real system, this would save to database)
-      setFormData(prev => ({
-        ...prev,
-        courtLocation: {
-          ...newCourt,
-          id: Date.now().toString()
-        }
-      }));
-      
-      toast.success('Court location added');
-      setShowCourtDialog(false);
-      setNewCourt({
-        courtName: '',
-        address: '',
-        cityStateZip: '',
-        county: ''
+      const response = await fetch('/api/courts/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newCourt)
       });
+
+      if (response.ok) {
+        const result = await response.json();
+        toast.success('Court location created successfully');
+        setFormData(prev => ({
+          ...prev,
+          courtLocation: {
+            ...result.court
+          }
+        }));
+        setShowCourtDialog(false);
+        setNewCourt({
+          courtName: '',
+          address: '',
+          cityStateZip: '',
+          county: ''
+        });
+        refreshCourts();
+      } else {
+        const error = await response.json();
+        toast.error(error.error || 'Failed to create court location');
+      }
     } catch (error) {
-      toast.error('Failed to add court location');
+      toast.error('Failed to create court location');
     }
   };
 
@@ -740,7 +750,7 @@ const AdminJobCreate = () => {
                                 <span className="text-blue-600 underline">Choose file</span> or drag & drop
                               </Label>
                               {document.file && (
-                                <p className="text-sm text-green-600 mt-2">✓ {document.file.name}</p>
+                                <p className="text-sm text-green-600 mt-2">��� {document.file.name}</p>
                               )}
                             </div>
                           </div>
