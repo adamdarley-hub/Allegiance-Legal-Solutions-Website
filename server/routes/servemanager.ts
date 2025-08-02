@@ -1566,7 +1566,7 @@ export const createCompany: RequestHandler = async (req, res) => {
         console.log('Using flat format, sourceData:', JSON.stringify(sourceData, null, 2));
       }
 
-      // ServeManager API expects simple format according to their docs
+      // ServeManager API format matching their official documentation
       const requestData = {
         data: {
           type: "company",
@@ -1574,11 +1574,15 @@ export const createCompany: RequestHandler = async (req, res) => {
         }
       };
 
-      // Add optional fields directly to data object if they exist
-      if (sourceData.company_type) requestData.data.company_type = sourceData.company_type;
+      // Add fields exactly as shown in ServeManager docs
       if (sourceData.email) requestData.data.email = sourceData.email;
       if (sourceData.phone) requestData.data.phone = sourceData.phone;
-      if (sourceData.website) requestData.data.website = sourceData.website;
+
+      // Add address fields with defaults if not provided
+      requestData.data.address = sourceData.address || "";
+      requestData.data.city = sourceData.city || "";
+      requestData.data.state = sourceData.state || "";
+      requestData.data.zip = sourceData.zip || "";
 
       // Ensure name is not empty or null
       if (!requestData.data.name || requestData.data.name.trim() === '') {
