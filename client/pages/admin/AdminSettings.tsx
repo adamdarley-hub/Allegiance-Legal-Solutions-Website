@@ -37,6 +37,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import AdminMigration from "./AdminMigration";
 
 const AdminSettings = () => {
   // API Keys State
@@ -289,7 +290,7 @@ const AdminSettings = () => {
         ? undefined
         : serveManagerApiKey;
     const actualStripeSecretKey =
-      stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
+      stripeSecretKey === "•••••••••••••••��" ? undefined : stripeSecretKey;
 
     try {
       const loadingToastId = toast.loading("Saving API keys...");
