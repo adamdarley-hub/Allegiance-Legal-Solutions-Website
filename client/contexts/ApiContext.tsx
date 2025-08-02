@@ -335,7 +335,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
       // Use local data if migration is completed, otherwise use ServeManager API
       const apiEndpoint = isLocalMode
-        ? `/api/local/jobs?${params.toString()}`
+        ? `/api/jobs?${params.toString()}`
         : `/api/servemanager/jobs?${params.toString()}&fetchAll=true`;
 
       console.log(`Fetching jobs from: ${apiEndpoint}`);
