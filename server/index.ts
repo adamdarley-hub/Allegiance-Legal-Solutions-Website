@@ -58,6 +58,7 @@ export function createServer() {
   app.get("/api/servemanager/jobs/:jobId", getJob);
   app.post("/api/servemanager/jobs", createJob);
   app.patch("/api/servemanager/jobs/:jobId", updateJob);
+  app.post("/api/servemanager/jobs/:jobId/uploads", uploadJobDocuments);
 
   app.get("/api/servemanager/clients", getClients);
   app.get("/api/servemanager/servers", getServers);
