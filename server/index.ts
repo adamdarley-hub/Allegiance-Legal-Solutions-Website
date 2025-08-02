@@ -31,6 +31,7 @@ import {
   createSetupIntent,
   handleWebhook
 } from "./routes/payments";
+import { uploadDocument } from "./routes/upload";
 
 export function createServer() {
   const app = express();
