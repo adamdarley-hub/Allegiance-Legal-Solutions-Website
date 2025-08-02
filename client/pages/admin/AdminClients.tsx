@@ -61,20 +61,7 @@ const AdminClients = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  // Auto-format website URL (reuse from registration)
-  const formatWebsiteUrl = (input: string): string => {
-    if (!input.trim()) return input;
-    let url = input.trim().toLowerCase();
-    url = url.replace(/^https?:\/\//, '');
-    url = url.replace(/^www\./, '');
-    return url;
-  };
 
-  const getFullWebsiteUrl = (input: string): string => {
-    if (!input.trim()) return '';
-    const cleanUrl = formatWebsiteUrl(input);
-    return `https://${cleanUrl}`;
-  };
 
   // Form validation
   const validateClientForm = (): boolean => {
