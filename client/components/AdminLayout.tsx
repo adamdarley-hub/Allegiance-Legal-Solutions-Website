@@ -94,7 +94,7 @@ const AdminLayout = () => {
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div
-            className="flex h-16 items-center px-6 border-b"
+            className="flex h-20 items-center px-3 border-b"
             style={{
               borderBottomColor: `${themeSettings.sidebarTextColor}20`, // 20% opacity
               color: themeSettings.sidebarTextColor
@@ -104,7 +104,7 @@ const AdminLayout = () => {
               <img
                 src={companySettings.logo}
                 alt={`${companySettings.name} logo`}
-                className="h-14 w-full object-contain px-2"
+                className="h-18 w-full object-contain"
                 onError={(e) => {
                   // Fallback to default icon if logo fails to load
                   (e.target as HTMLImageElement).style.display = 'none';
