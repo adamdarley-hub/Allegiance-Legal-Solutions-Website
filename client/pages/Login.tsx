@@ -300,39 +300,48 @@ const Login = () => {
         let responseText = '';
 
         try {
-          // Read the response body only once
-          responseText = await companyResponse.text();
+          // Clone the response so we can read it multiple times if needed
+          const responseClone = companyResponse.clone();
+          responseText = await responseClone.text();
           console.log('Raw error response:', responseText);
 
-          // Try to parse as JSON
-          const errorData = JSON.parse(responseText);
-          console.error('Company creation error response:', JSON.stringify(errorData, null, 2));
+          if (responseText.trim()) {
+            try {
+              // Try to parse as JSON
+              const errorData = JSON.parse(responseText);
+              console.error('Company creation error response:', JSON.stringify(errorData, null, 2));
 
-          if (errorData.error) {
-            errorDetails = errorData.error;
-          } else if (errorData.serveManagerError) {
-            // Handle nested ServeManager errors
-            const smError = errorData.serveManagerError;
-            if (smError.errors && Array.isArray(smError.errors)) {
-              const validationErrors = smError.errors.map(err => {
-                if (err.source && err.source.pointer) {
-                  return `${err.source.pointer}: ${err.detail || err.title}`;
+              if (errorData.error) {
+                errorDetails = errorData.error;
+              } else if (errorData.serveManagerError) {
+                // Handle nested ServeManager errors
+                const smError = errorData.serveManagerError;
+                if (smError.errors && Array.isArray(smError.errors)) {
+                  const validationErrors = smError.errors.map(err => {
+                    if (err.source && err.source.pointer) {
+                      return `${err.source.pointer}: ${err.detail || err.title}`;
+                    }
+                    return err.detail || err.title || JSON.stringify(err);
+                  }).join('; ');
+                  errorDetails = `ServeManager validation errors: ${validationErrors}`;
+                } else if (smError.error) {
+                  errorDetails = smError.error;
+                } else {
+                  errorDetails = JSON.stringify(smError);
                 }
-                return err.detail || err.title || JSON.stringify(err);
-              }).join('; ');
-              errorDetails = `ServeManager validation errors: ${validationErrors}`;
-            } else if (smError.error) {
-              errorDetails = smError.error;
-            } else {
-              errorDetails = JSON.stringify(smError);
+              } else {
+                errorDetails = JSON.stringify(errorData);
+              }
+            } catch (jsonParseError) {
+              console.error('Response is not valid JSON:', jsonParseError);
+              errorDetails = responseText;
             }
           } else {
-            errorDetails = JSON.stringify(errorData);
+            errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
           }
-        } catch (parseError) {
-          console.error('Failed to parse error response:', parseError);
-          // Use the raw response text if JSON parsing fails
-          errorDetails = responseText || `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
+        } catch (readError) {
+          console.error('Failed to read error response:', readError);
+          errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
         }
 
         console.error('Failed to create company:', JSON.stringify({
