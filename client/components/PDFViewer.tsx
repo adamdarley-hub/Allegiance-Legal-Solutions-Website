@@ -159,41 +159,39 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
 
       {/* PDF Viewer */}
       {currentDocument && (
-        <Card>
-          <CardContent className="p-0">
-            <div className="relative bg-slate-100 min-h-[600px] rounded-lg overflow-hidden">
-              {isLoading && (
-                <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                    <p className="text-sm text-slate-600">Loading document...</p>
-                  </div>
+        <div className="bg-white border rounded-lg overflow-hidden">
+          <div className="relative bg-gray-100 min-h-[700px]">
+            {isLoading && (
+              <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                  <p className="text-sm text-slate-600">Loading document...</p>
                 </div>
-              )}
-              
-              {currentDocument.downloadUrl ? (
-                <iframe
-                  src={`${getProxyDownloadUrl(currentDocument.downloadUrl)}#page=${currentPage}&zoom=${zoom}`}
-                  className="w-full h-[800px] border-0"
-                  title={`${selectedDocument} - Page ${currentPage}`}
-                  onLoad={() => setIsLoading(false)}
-                  onError={() => {
-                    setIsLoading(false);
-                    console.error('Failed to load PDF:', currentDocument.downloadUrl);
-                  }}
-                />
-              ) : (
-                <div className="flex items-center justify-center h-[800px] bg-slate-50">
-                  <div className="text-center">
-                    <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                    <p className="text-slate-600 font-medium">Document not available for preview</p>
-                    <p className="text-sm text-slate-500 mt-2">This document doesn't have a valid download URL</p>
-                  </div>
+              </div>
+            )}
+
+            {currentDocument.downloadUrl ? (
+              <iframe
+                src={`${getProxyDownloadUrl(currentDocument.downloadUrl)}#page=${currentPage}&zoom=${zoom}&view=FitH`}
+                className="w-full h-[700px] border-0"
+                title={`${selectedDocument} - Page ${currentPage}`}
+                onLoad={() => setIsLoading(false)}
+                onError={() => {
+                  setIsLoading(false);
+                  console.error('Failed to load PDF:', currentDocument.downloadUrl);
+                }}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-[700px] bg-slate-50">
+                <div className="text-center">
+                  <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+                  <p className="text-slate-600 font-medium">Document not available for preview</p>
+                  <p className="text-sm text-slate-500 mt-2">This document doesn't have a valid download URL</p>
                 </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Document List */}
