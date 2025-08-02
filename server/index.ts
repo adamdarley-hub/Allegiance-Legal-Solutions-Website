@@ -44,6 +44,15 @@ import {
   getLocalInvoices,
   serveLocalDocument,
 } from "./routes/migration";
+import {
+  upload,
+  uploadDocument,
+  getDocument,
+  serveDocument,
+  getDocumentsByJob,
+  deleteDocument,
+  listDocuments,
+} from "./routes/documents";
 
 export function createServer() {
   const app = express();
