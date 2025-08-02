@@ -2,14 +2,15 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from './ui/button';
 import { Avatar, AvatarFallback } from './ui/avatar';
-import { 
-  LayoutDashboard, 
-  Briefcase, 
-  FileText, 
-  User, 
-  LogOut, 
+import {
+  LayoutDashboard,
+  Briefcase,
+  FileText,
+  User,
+  LogOut,
   Scale,
-  Bell
+  Bell,
+  ShoppingCart
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import {
