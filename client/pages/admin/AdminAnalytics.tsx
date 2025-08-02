@@ -109,9 +109,16 @@ const AdminAnalytics = () => {
 
       // Calculate server performance
       const serverPerformance = servers.map(server => {
-        const serverJobs = filteredJobs.filter(job => job.server?.id === server.id);
+        // Match jobs by server ID with better matching logic
+        const serverJobs = filteredJobs.filter(job => {
+          return job.server?.id === server.id ||
+                 job.server?.id?.toString() === server.id?.toString() ||
+                 job.server?.name === server.name;
+        });
+
         const completedServerJobs = serverJobs.filter(job => ['completed', 'served'].includes(job.status));
         const rate = serverJobs.length > 0 ? Math.round((completedServerJobs.length / serverJobs.length) * 100) : 0;
+
         return {
           name: server.name,
           rate,
