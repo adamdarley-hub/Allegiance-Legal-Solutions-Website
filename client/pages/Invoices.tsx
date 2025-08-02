@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { toast } from 'sonner';
 import { stripeService } from '../services/stripeService';
 
