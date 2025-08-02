@@ -1696,13 +1696,12 @@ export const createCompany: RequestHandler = async (req, res) => {
   }
 };
 
-// Upload documents to existing job
-export const uploadJobDocuments: RequestHandler = async (req, res) => {
+// Upload documents directly to ServeManager using multipart/form-data
+export const uploadDocuments: RequestHandler = async (req, res) => {
   try {
-    const { jobId } = req.params;
-    const uploadsData = req.body;
+    const formData = req.body;
 
-    console.log(`uploadJobDocuments called for job ${jobId} with data:`, JSON.stringify(uploadsData, null, 2));
+    console.log('uploadDocuments called with form data');
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
@@ -1712,31 +1711,37 @@ export const uploadJobDocuments: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log(`Uploading documents to job ${jobId} in ServeManager`);
+    console.log('Uploading document to ServeManager via direct uploads endpoint');
 
-    // Format the data correctly for ServeManager API
-    // According to API docs, it expects flat fields not nested in 'data' object
-    const serveManagerPayload = {
-      data: uploadsData
-    };
+    // Forward the FormData directly to ServeManager
+    const credentials = Buffer.from(`${apiConfig.serveManagerApiKey}:`).toString('base64');
 
-    console.log('Sending to ServeManager:', JSON.stringify(serveManagerPayload, null, 2));
-
-    const response = await serveManagerRequest(`/jobs/${jobId}/uploads`, {
+    const response = await fetch(`${apiConfig.serveManagerBaseUrl}/uploads`, {
       method: 'POST',
-      body: JSON.stringify(serveManagerPayload),
+      headers: {
+        'Authorization': `Basic ${credentials}`,
+        // Note: Do NOT set Content-Type for FormData - let the browser handle it
+      },
+      body: formData,
     });
 
-    console.log('Document uploads created successfully:', JSON.stringify(response, null, 2));
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('ServeManager upload failed:', response.status, response.statusText, errorText);
+      throw new Error(`ServeManager upload failed: ${response.status} ${response.statusText} - ${errorText}`);
+    }
+
+    const result = await response.json();
+    console.log('Document uploaded successfully to ServeManager:', result);
 
     res.json({
       success: true,
-      data: response.data || response,
-      message: 'Document attachments created successfully'
+      data: result,
+      message: 'Document uploaded successfully'
     });
 
   } catch (error) {
-    console.error('Failed to upload documents to job:', error);
+    console.error('Failed to upload document:', error);
     console.error('Error details:', {
       message: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : 'No stack trace'
@@ -1744,7 +1749,7 @@ export const uploadJobDocuments: RequestHandler = async (req, res) => {
 
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to upload documents to ServeManager'
+      error: error instanceof Error ? error.message : 'Failed to upload document to ServeManager'
     });
   }
 };
