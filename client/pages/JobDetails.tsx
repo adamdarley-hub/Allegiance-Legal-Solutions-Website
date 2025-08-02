@@ -43,7 +43,7 @@ const JobDetails = () => {
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<any>(null);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<string>>(new Set());
-  const [showPDFViewer, setShowPDFViewer] = useState(false);
+  const [previewDocument, setPreviewDocument] = useState<any>(null);
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
