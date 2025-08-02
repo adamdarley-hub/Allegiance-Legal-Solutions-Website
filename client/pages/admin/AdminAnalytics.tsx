@@ -365,19 +365,19 @@ const AdminAnalytics = () => {
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="text-center p-4 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-700">94.2%</div>
+                  <div className="text-2xl font-bold text-green-700">{analytics.successRate}%</div>
                   <div className="text-sm text-green-600">Success Rate</div>
-                  <div className="text-xs text-slate-500 mt-1">+2.1% vs last month</div>
+                  <div className="text-xs text-slate-500 mt-1">Based on completed jobs</div>
                 </div>
                 <div className="text-center p-4 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-700">2.8 days</div>
+                  <div className="text-2xl font-bold text-blue-700">{analytics.avgCompletionTime} days</div>
                   <div className="text-sm text-blue-600">Avg Completion</div>
-                  <div className="text-xs text-slate-500 mt-1">-0.2 days vs last month</div>
+                  <div className="text-xs text-slate-500 mt-1">From creation to completion</div>
                 </div>
                 <div className="text-center p-4 bg-purple-50 rounded-lg">
-                  <div className="text-2xl font-bold text-purple-700">4.7/5</div>
-                  <div className="text-sm text-purple-600">Client Rating</div>
-                  <div className="text-xs text-slate-500 mt-1">+0.1 vs last month</div>
+                  <div className="text-2xl font-bold text-purple-700">{analytics.activeClients}</div>
+                  <div className="text-sm text-purple-600">Active Clients</div>
+                  <div className="text-xs text-slate-500 mt-1">With ongoing jobs</div>
                 </div>
               </div>
             </CardContent>
