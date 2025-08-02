@@ -73,6 +73,7 @@ export function createServer() {
   app.get("/api/servemanager/clients", getClients);
   app.get("/api/servemanager/servers", getServers);
   app.get("/api/servemanager/invoices", getInvoices);
+  app.post("/api/servemanager/invoices", createInvoice);
   app.get("/api/servemanager/analytics", getAnalytics);
   app.get("/api/servemanager/account", getAccount);
   app.get("/api/servemanager/employees", getEmployees);
