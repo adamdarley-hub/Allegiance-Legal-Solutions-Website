@@ -240,49 +240,13 @@ const Login = () => {
       const addressComponents = parseAddress(regCompanyAddress.trim());
       console.log('Parsed address components:', addressComponents);
 
-      // Try JSON API format with attributes structure
+      // Start with minimal format to see if basic company creation works
       const companyData = {
-        data: {
-          type: "company",
-          attributes: {
-            name: regCompanyName.trim(),
-            website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
-            company_type: "Law Firm",
-            phone_numbers_attributes: [
-              {
-                label: "Office",
-                number: regCompanyPhone.trim() || regPhone.trim()
-              }
-            ],
-            email_addresses_attributes: [
-              {
-                label: "Work",
-                email: regEmail.trim().toLowerCase()
-              }
-            ],
-            addresses_attributes: [
-              {
-                label: "Corporate",
-                address1: addressComponents.address1 || regCompanyAddress.trim(),
-                address2: "",
-                city: addressComponents.city || "Unknown",
-                state: addressComponents.state || "TX",
-                postal_code: addressComponents.postal_code || "00000",
-                primary: true
-              }
-            ],
-            contacts_attributes: [
-              {
-                first_name: regFirstName.trim(),
-                last_name: regLastName.trim(),
-                title: regTitle.trim() || "Primary Contact",
-                email: regEmail.trim().toLowerCase(),
-                phone: regPhone.trim(),
-                primary: true
-              }
-            ]
-          }
-        }
+        type: "company",
+        name: regCompanyName.trim(),
+        email: regEmail.trim().toLowerCase(),
+        phone: regCompanyPhone.trim() || regPhone.trim(),
+        website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : ''
       };
 
       console.log('Sending company data to ServeManager:', JSON.stringify(companyData, null, 2));
