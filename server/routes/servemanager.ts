@@ -1700,7 +1700,7 @@ export const createCompany: RequestHandler = async (req, res) => {
   }
 };
 
-// Create invoice in ServeManager
+// Create invoice in ServeManager (Note: ServeManager API does not support manual invoice creation)
 export const createInvoice: RequestHandler = async (req, res) => {
   try {
     console.log('createInvoice called with data:', JSON.stringify(req.body, null, 2));
@@ -1723,14 +1723,33 @@ export const createInvoice: RequestHandler = async (req, res) => {
       });
     }
 
-    if (!invoiceData.line_items || !Array.isArray(invoiceData.line_items) || invoiceData.line_items.length === 0) {
-      return res.status(400).json({
+    console.log('Attempting invoice creation for ServeManager job:', invoiceData.job_id);
+
+    // Check if job exists and has invoice information
+    try {
+      const jobResponse = await serveManagerRequest(`/jobs/${invoiceData.job_id}`);
+      const jobData = jobResponse.data || jobResponse;
+
+      if (jobData.invoice) {
+        console.log('Job already has an invoice:', jobData.invoice);
+        return res.json({
+          success: true,
+          data: jobData.invoice,
+          message: 'Invoice already exists for this job',
+          source: 'servemanager_automatic'
+        });
+      }
+
+      console.log('Job exists but no invoice created yet. Checking if ServeManager supports manual invoice creation...');
+    } catch (jobError) {
+      console.error('Failed to fetch job details:', jobError);
+      return res.status(404).json({
         success: false,
-        error: 'line_items array is required for invoice creation'
+        error: `Job ${invoiceData.job_id} not found`
       });
     }
 
-    console.log('Creating invoice in ServeManager for job:', invoiceData.job_id);
+    console.log('Attempting to create invoice using various ServeManager API approaches...');
 
     // Try different invoice creation approaches since /invoices endpoint returns 404
     const approaches = [
