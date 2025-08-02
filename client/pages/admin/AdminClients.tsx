@@ -295,10 +295,224 @@ const AdminClients = () => {
             <RefreshCw className={`h-4 w-4 mr-2 ${loadingClients ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Client
-          </Button>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Client
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Add New Client</DialogTitle>
+                <DialogDescription>
+                  Create a new client account and company profile in ServeManager
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-6 py-4">
+                {/* Personal Information */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Personal Information</h4>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="client-first-name">First Name *</Label>
+                      <Input
+                        id="client-first-name"
+                        value={clientForm.firstName}
+                        onChange={(e) => {
+                          setClientForm(prev => ({ ...prev, firstName: e.target.value }));
+                          if (formErrors.firstName) setFormErrors(prev => ({ ...prev, firstName: '' }));
+                        }}
+                        className={formErrors.firstName ? 'border-red-300' : ''}
+                        placeholder="John"
+                      />
+                      {formErrors.firstName && <p className="text-xs text-red-600">{formErrors.firstName}</p>}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="client-last-name">Last Name *</Label>
+                      <Input
+                        id="client-last-name"
+                        value={clientForm.lastName}
+                        onChange={(e) => {
+                          setClientForm(prev => ({ ...prev, lastName: e.target.value }));
+                          if (formErrors.lastName) setFormErrors(prev => ({ ...prev, lastName: '' }));
+                        }}
+                        className={formErrors.lastName ? 'border-red-300' : ''}
+                        placeholder="Smith"
+                      />
+                      {formErrors.lastName && <p className="text-xs text-red-600">{formErrors.lastName}</p>}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="client-email">Email Address *</Label>
+                    <Input
+                      id="client-email"
+                      type="email"
+                      value={clientForm.email}
+                      onChange={(e) => {
+                        setClientForm(prev => ({ ...prev, email: e.target.value }));
+                        if (formErrors.email) setFormErrors(prev => ({ ...prev, email: '' }));
+                      }}
+                      className={formErrors.email ? 'border-red-300' : ''}
+                      placeholder="john.smith@lawfirm.com"
+                    />
+                    {formErrors.email && <p className="text-xs text-red-600">{formErrors.email}</p>}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="client-phone">Phone Number *</Label>
+                    <Input
+                      id="client-phone"
+                      type="tel"
+                      value={clientForm.phone}
+                      onChange={(e) => {
+                        setClientForm(prev => ({ ...prev, phone: e.target.value }));
+                        if (formErrors.phone) setFormErrors(prev => ({ ...prev, phone: '' }));
+                      }}
+                      className={formErrors.phone ? 'border-red-300' : ''}
+                      placeholder="(555) 123-4567"
+                    />
+                    {formErrors.phone && <p className="text-xs text-red-600">{formErrors.phone}</p>}
+                  </div>
+                </div>
+
+                {/* Company Information */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Company Information</h4>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="client-company-name">Company Name *</Label>
+                    <Input
+                      id="client-company-name"
+                      value={clientForm.companyName}
+                      onChange={(e) => {
+                        setClientForm(prev => ({ ...prev, companyName: e.target.value }));
+                        if (formErrors.companyName) setFormErrors(prev => ({ ...prev, companyName: '' }));
+                      }}
+                      className={formErrors.companyName ? 'border-red-300' : ''}
+                      placeholder="Smith & Associates Law Firm"
+                    />
+                    {formErrors.companyName && <p className="text-xs text-red-600">{formErrors.companyName}</p>}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="client-company-address">Company Address *</Label>
+                    <Input
+                      id="client-company-address"
+                      value={clientForm.companyAddress}
+                      onChange={(e) => {
+                        setClientForm(prev => ({ ...prev, companyAddress: e.target.value }));
+                        if (formErrors.companyAddress) setFormErrors(prev => ({ ...prev, companyAddress: '' }));
+                      }}
+                      className={formErrors.companyAddress ? 'border-red-300' : ''}
+                      placeholder="123 Main Street Austin TX 78701"
+                    />
+                    {formErrors.companyAddress && <p className="text-xs text-red-600">{formErrors.companyAddress}</p>}
+                    <p className="text-xs text-slate-500">
+                      Examples: "123 Main St Austin TX" or "123 Main Street, Austin, TX 78701"
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="client-company-phone">Company Phone</Label>
+                      <Input
+                        id="client-company-phone"
+                        type="tel"
+                        value={clientForm.companyPhone}
+                        onChange={(e) => setClientForm(prev => ({ ...prev, companyPhone: e.target.value }))}
+                        placeholder="(555) 987-6543"
+                      />
+                      <p className="text-xs text-slate-500">Leave blank to use personal phone</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="client-website">Website</Label>
+                      <Input
+                        id="client-website"
+                        value={clientForm.website}
+                        onChange={(e) => setClientForm(prev => ({ ...prev, website: formatWebsiteUrl(e.target.value) }))}
+                        placeholder="lawfirm.com (no www or https needed)"
+                      />
+                      {clientForm.website && (
+                        <p className="text-xs text-slate-500">
+                          Will be saved as: {getFullWebsiteUrl(clientForm.website)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Account Settings */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Account Settings</h4>
+
+                  <div className="space-y-4">
+                    <div className="flex items-start space-x-3">
+                      <Checkbox
+                        id="set-password"
+                        checked={clientForm.setPassword}
+                        onCheckedChange={(checked) =>
+                          setClientForm(prev => ({ ...prev, setPassword: !!checked, password: '' }))
+                        }
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="set-password" className="font-medium">Set password for user</Label>
+                        <p className="text-sm text-slate-600">
+                          Check this to set a specific password, otherwise a random password will be generated
+                        </p>
+                      </div>
+                    </div>
+
+                    {clientForm.setPassword && (
+                      <div className="space-y-2 ml-6">
+                        <Label htmlFor="client-password">Password *</Label>
+                        <Input
+                          id="client-password"
+                          type="password"
+                          value={clientForm.password}
+                          onChange={(e) => {
+                            setClientForm(prev => ({ ...prev, password: e.target.value }));
+                            if (formErrors.password) setFormErrors(prev => ({ ...prev, password: '' }));
+                          }}
+                          className={formErrors.password ? 'border-red-300' : ''}
+                          placeholder="Minimum 8 characters"
+                        />
+                        {formErrors.password && <p className="text-xs text-red-600">{formErrors.password}</p>}
+                      </div>
+                    )}
+
+                    <div className="flex items-start space-x-3">
+                      <Checkbox
+                        id="send-credentials"
+                        checked={clientForm.sendCredentials}
+                        onCheckedChange={(checked) =>
+                          setClientForm(prev => ({ ...prev, sendCredentials: !!checked }))
+                        }
+                      />
+                      <div className="flex-1">
+                        <Label htmlFor="send-credentials" className="font-medium">Send login credentials to user</Label>
+                        <p className="text-sm text-slate-600">
+                          Email the user their login credentials and access instructions
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4 border-t">
+                <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateClient} disabled={isCreating}>
+                  {isCreating ? 'Creating...' : 'Create Client'}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
