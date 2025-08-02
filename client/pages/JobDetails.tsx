@@ -900,10 +900,10 @@ const JobDetails = () => {
               </div>
             </CardHeader>
             <CardContent>
-              {jobDetails?.issuedInvoices?.length > 0 ? (
+              {jobDetails?.invoices?.length > 0 ? (
                 <div className="space-y-6">
                   {(() => {
-                    const currentInvoice = jobDetails.issuedInvoices[currentInvoiceIndex];
+                    const currentInvoice = jobDetails.invoices[currentInvoiceIndex];
                     return (
                       <div key={currentInvoice.id}>
                         {/* Invoice Header */}
