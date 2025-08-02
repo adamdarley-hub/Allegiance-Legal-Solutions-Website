@@ -89,12 +89,14 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const [clients, setClients] = useState<Client[]>([]);
   const [servers, setServers] = useState<Server[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [courts, setCourts] = useState<Court[]>([]);
 
   // Loading states
   const [loadingJobs, setLoadingJobs] = useState(false);
   const [loadingClients, setLoadingClients] = useState(false);
   const [loadingServers, setLoadingServers] = useState(false);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
+  const [loadingCourts, setLoadingCourts] = useState(false);
 
   // Check for stored API configuration and migration status on load
   useEffect(() => {
