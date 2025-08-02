@@ -830,16 +830,19 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     clients,
     servers,
     invoices,
+    courts,
 
     loadingJobs,
     loadingClients,
     loadingServers,
     loadingInvoices,
+    loadingCourts,
 
     refreshJobs,
     refreshClients,
     refreshServers,
     refreshInvoices,
+    refreshCourts,
 
     connectApi,
     disconnectApi,
