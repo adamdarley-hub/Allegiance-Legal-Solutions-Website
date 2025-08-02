@@ -452,11 +452,8 @@ export const getJobs: RequestHandler = async (req, res) => {
 
       // Map priority from ServeManager to our system (rush/routine)
       let priority = 'routine'; // Default to routine
-      if (job.priority) {
-        const priorityStr = job.priority.toString().toLowerCase();
-        if (priorityStr.includes('rush') || priorityStr.includes('urgent') || priorityStr.includes('expedite') || priorityStr.includes('high')) {
-          priority = 'rush';
-        }
+      if (job.rush === true) {
+        priority = 'rush';
       }
 
       return {
