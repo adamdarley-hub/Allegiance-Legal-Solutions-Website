@@ -74,6 +74,9 @@ const formatPriority = (priority: string) => {
 
 const Jobs = () => {
   const navigate = useNavigate();
+
+  // Auto-refresh data when this page loads
+  useAutoRefresh();
   const { user } = useAuth();
   const { jobs, loadingJobs, refreshJobs, isConnected, connectionError } = useApi();
 
