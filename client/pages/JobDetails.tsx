@@ -635,25 +635,9 @@ const JobDetails = () => {
               <div>
                 <h3 className="text-lg font-semibold">Documents</h3>
                 <p className="text-sm text-slate-600">
-                  {!showPDFViewer ? 'Legal documents and attachments for this job' : 'PDF Viewer - Click a document to switch'}
+                  Legal documents and attachments for this job
                 </p>
               </div>
-              <Button
-                variant={showPDFViewer ? "default" : "outline"}
-                onClick={() => setShowPDFViewer(!showPDFViewer)}
-              >
-                {showPDFViewer ? (
-                  <>
-                    <FileText className="h-4 w-4 mr-2" />
-                    Document List
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-4 w-4 mr-2" />
-                    PDF Viewer
-                  </>
-                )}
-              </Button>
             </div>
 
             {showPDFViewer ? (
