@@ -24,7 +24,8 @@ import {
   Trash2,
   RefreshCw,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  Zap
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -1628,8 +1629,8 @@ const JobCreate = () => {
                             </div>
                             <div className="flex items-center space-x-2 p-3 border rounded-lg bg-white">
                               <RadioGroupItem value="rush" id={`rush-${activePartyIndex}`} />
-                              <Label htmlFor={`rush-${activePartyIndex}`} className="flex items-center text-red-600">
-                                <Clock className="h-4 w-4 mr-2" />
+                              <Label htmlFor={`rush-${activePartyIndex}`} className="flex items-center text-blue-600">
+                                <Zap className="h-4 w-4 mr-2" />
                                 Rush (+$50)
                               </Label>
                             </div>
