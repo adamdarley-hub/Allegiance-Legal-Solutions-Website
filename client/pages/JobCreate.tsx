@@ -1121,39 +1121,81 @@ const JobCreate = () => {
           throw new Error(result.error || `Failed to create job for ${party.name}`);
         }
 
-        // Upload actual document files if job creation was successful and has documents
-        if (result.data?.documents_to_be_served && serviceDetails.documents.length > 0) {
-          console.log('Uploading document files to ServeManager...');
+        // Upload documents using the uploads endpoint if job creation was successful
+        if (result.data?.id && serviceDetails.documents.length > 0) {
+          console.log(`Uploading ${serviceDetails.documents.length} documents to job ${result.data.id}...`);
 
-          for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
-            const file = serviceDetails.documents[docIndex];
-            const documentData = result.data.documents_to_be_served[docIndex];
-
-            if (documentData?.upload?.links?.put_url) {
-              try {
-                console.log(`Uploading file ${file.name} to ServeManager...`);
-
-                const uploadResponse = await fetch(documentData.upload.links.put_url, {
-                  method: 'PUT',
-                  body: file,
-                  headers: {
-                    'Content-Type': file.type || 'application/octet-stream'
-                  }
-                });
-
-                if (!uploadResponse.ok) {
-                  console.error(`Failed to upload file ${file.name}:`, uploadResponse.status, uploadResponse.statusText);
-                  throw new Error(`Failed to upload document ${file.name}`);
-                }
-
-                console.log(`Successfully uploaded file ${file.name}`);
-              } catch (uploadError) {
-                console.error(`Error uploading file ${file.name}:`, uploadError);
-                throw new Error(`Failed to upload document ${file.name}: ${uploadError}`);
+          try {
+            // Create attachments for the job
+            const uploadsPayload = {
+              data: {
+                type: "document_to_be_served",
+                visibility: ["client", "server"],
+                attachments_attributes: serviceDetails.documents.map((file, docIndex) => ({
+                  title: file.name || `Document ${docIndex + 1}`,
+                  file_name: file.name,
+                  upload_type: "document_to_be_served",
+                  affidavit: false,
+                  signed: false,
+                  received_at: new Date().toISOString()
+                }))
               }
-            } else {
-              console.warn(`No put_url found for document ${file.name}`);
+            };
+
+            console.log('Creating document attachments:', uploadsPayload);
+
+            const uploadsResponse = await fetch(`/api/servemanager/jobs/${result.data.id}/uploads`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(uploadsPayload)
+            });
+
+            if (!uploadsResponse.ok) {
+              const uploadsError = await uploadsResponse.text();
+              console.error('Failed to create document attachments:', uploadsError);
+              throw new Error(`Failed to create document attachments: ${uploadsResponse.status} ${uploadsResponse.statusText}`);
             }
+
+            const uploadsResult = await uploadsResponse.json();
+            console.log('Document attachments created:', uploadsResult);
+
+            // Now upload the actual files to the put_urls
+            if (uploadsResult.data && Array.isArray(uploadsResult.data)) {
+              for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
+                const file = serviceDetails.documents[docIndex];
+                const attachmentData = uploadsResult.data[docIndex];
+
+                if (attachmentData?.upload?.links?.put_url) {
+                  try {
+                    console.log(`Uploading file ${file.name} to ServeManager...`);
+
+                    const fileUploadResponse = await fetch(attachmentData.upload.links.put_url, {
+                      method: 'PUT',
+                      body: file,
+                      headers: {
+                        'Content-Type': file.type || 'application/octet-stream'
+                      }
+                    });
+
+                    if (!fileUploadResponse.ok) {
+                      console.error(`Failed to upload file ${file.name}:`, fileUploadResponse.status, fileUploadResponse.statusText);
+                      throw new Error(`Failed to upload file ${file.name}`);
+                    }
+
+                    console.log(`Successfully uploaded file ${file.name}`);
+                  } catch (uploadError) {
+                    console.error(`Error uploading file ${file.name}:`, uploadError);
+                    throw new Error(`Failed to upload file ${file.name}: ${uploadError}`);
+                  }
+                } else {
+                  console.warn(`No put_url found for document ${file.name}`);
+                }
+              }
+            }
+          } catch (documentError) {
+            console.error('Error during document upload process:', documentError);
+            // Don't fail the entire job creation if document upload fails
+            toast.error(`Job created but document upload failed: ${documentError}`);
           }
         }
 
