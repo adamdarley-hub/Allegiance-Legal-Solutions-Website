@@ -282,6 +282,10 @@ export function createServer() {
   app.put("/api/users/:userId", updateUser);
   app.delete("/api/users/:userId", deleteUser);
 
+  // System initialization routes
+  app.post("/api/system/initialize", initializeSystem);
+  app.get("/api/system/status", getSystemStatus);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
