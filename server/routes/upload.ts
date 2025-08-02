@@ -40,30 +40,38 @@ export const uploadDocument: RequestHandler = async (req, res) => {
     // Return the URL exactly like PHP: $projectUrl . '/uploads/' . $uniqueFileName
     // CRITICAL: ServeManager needs to access this URL, so use public URL not localhost
     const host = req.get('host');
-    const protocol = req.protocol;
 
     let baseUrl;
 
-    // Always use the public URL if available
-    if (host?.includes('fly.dev') || req.get('X-Forwarded-Host')) {
-      // We're on Fly.dev or behind a proxy
-      const forwardedHost = req.get('X-Forwarded-Host') || host;
-      baseUrl = `https://${forwardedHost}`;
+    // Check if we're running on Fly.dev (look for the fly.dev domain)
+    if (host?.includes('fly.dev')) {
+      baseUrl = `https://${host}`;
+      console.log('Using Fly.dev URL:', baseUrl);
     } else if (host?.includes('localhost') || host?.includes('127.0.0.1')) {
-      // For localhost, we need to find a way to make it publicly accessible
-      // Check if there's a public tunnel URL or use a placeholder
-      console.log('WARNING: Using localhost URL - ServeManager may not be able to access this');
-      baseUrl = `${protocol}://${host}`;
+      // For development, try to use a publicly accessible URL
+      // From the error logs, I can see the app URL is something like:
+      // https://388fcafb66cb4d02a740655afd0e41dd-ad49714b2cd64723ac864d903.fly.dev
 
-      // Log the issue for debugging
-      console.log('IMPORTANT: File uploaded to localhost but ServeManager needs public URL access');
-      console.log('Consider using a service like ngrok or deploying to a public server');
+      // Try to get the public URL from environment or headers
+      const publicUrl = process.env.PUBLIC_URL ||
+                       process.env.FLY_APP_URL ||
+                       req.get('X-Forwarded-Host');
+
+      if (publicUrl) {
+        baseUrl = publicUrl.startsWith('http') ? publicUrl : `https://${publicUrl}`;
+        console.log('Using environment public URL:', baseUrl);
+      } else {
+        // Fallback to localhost (will likely fail with ServeManager)
+        baseUrl = `http://${host}`;
+        console.log('WARNING: Using localhost URL - ServeManager cannot access this!');
+        console.log('File will be uploaded but ServeManager job creation will fail');
+      }
     } else {
-      baseUrl = `${protocol}://${host}`;
+      baseUrl = `https://${host}`;
     }
 
     const fileUrl = `${baseUrl}/uploads/${filename}`;
-    console.log('Generated file URL (for ServeManager access):', fileUrl);
+    console.log('Final file URL for ServeManager:', fileUrl);
     
     console.log(`File uploaded successfully: ${req.file.originalname} -> ${fileUrl}`);
 
