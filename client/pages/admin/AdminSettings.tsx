@@ -61,6 +61,12 @@ const AdminSettings = () => {
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [smsNotifications, setSmsNotifications] = useState(false);
 
+  // Theme Settings State
+  const [sidebarColor, setSidebarColor] = useState('#0f172a'); // slate-900
+  const [sidebarTextColor, setSidebarTextColor] = useState('#ffffff');
+  const [primaryColor, setPrimaryColor] = useState('#3b82f6'); // blue-500
+  const [accentColor, setAccentColor] = useState('#60a5fa'); // blue-400
+
   // Check API status and load saved configuration on mount
   useEffect(() => {
     loadSavedConfiguration();
