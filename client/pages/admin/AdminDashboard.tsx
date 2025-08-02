@@ -337,6 +337,9 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-6">
+      {/* System Initialization Banner */}
+      <SystemInitializationBanner />
+
       {/* Migration Status Banner */}
       <MigrationStatusBanner />
 
