@@ -184,11 +184,11 @@ const JobDetails = () => {
   };
 
   const handleBulkPayment = async () => {
-    if (!jobDetails?.issuedInvoices?.length) return;
-    
+    if (!jobDetails?.invoices?.length) return;
+
     setPaymentLoading(true);
     try {
-      const unpaidInvoices = jobDetails.issuedInvoices.filter((inv: any) => parseFloat(inv.balance_due) > 0);
+      const unpaidInvoices = jobDetails.invoices.filter((inv: any) => parseFloat(inv.balance_due) > 0);
       const totalAmount = unpaidInvoices.reduce((sum: number, inv: any) => sum + parseFloat(inv.balance_due), 0);
       
       if (totalAmount === 0) {
