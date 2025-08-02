@@ -464,8 +464,7 @@ const AdminClients = () => {
               <DialogHeader>
                 <DialogTitle>Add New Client</DialogTitle>
                 <DialogDescription>
-                  Create a new client account and company profile in
-                  ServeManager
+                  Create a new client account and company profile in your system
                 </DialogDescription>
               </DialogHeader>
 
