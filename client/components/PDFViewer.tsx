@@ -191,13 +191,26 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
                 </div>
               )}
               
-              <iframe
-                src={`${getProxyDownloadUrl(currentDocument.downloadUrl)}#page=${currentPage}&zoom=${zoom}`}
-                className="w-full h-[800px] border-0"
-                title={`${selectedDocument} - Page ${currentPage}`}
-                onLoad={() => setIsLoading(false)}
-                onError={() => setIsLoading(false)}
-              />
+              {currentDocument.downloadUrl ? (
+                <iframe
+                  src={`${getProxyDownloadUrl(currentDocument.downloadUrl)}#page=${currentPage}&zoom=${zoom}`}
+                  className="w-full h-[800px] border-0"
+                  title={`${selectedDocument} - Page ${currentPage}`}
+                  onLoad={() => setIsLoading(false)}
+                  onError={() => {
+                    setIsLoading(false);
+                    console.error('Failed to load PDF:', currentDocument.downloadUrl);
+                  }}
+                />
+              ) : (
+                <div className="flex items-center justify-center h-[800px] bg-slate-50">
+                  <div className="text-center">
+                    <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+                    <p className="text-slate-600 font-medium">Document not available for preview</p>
+                    <p className="text-sm text-slate-500 mt-2">This document doesn't have a valid download URL</p>
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
