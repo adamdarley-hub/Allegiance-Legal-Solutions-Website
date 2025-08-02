@@ -111,10 +111,18 @@ const AdminLayout = () => {
                 }}
               />
             ) : (
-              <Shield className="h-8 w-8 text-blue-400" />
+              <Shield
+                className="h-8 w-8"
+                style={{ color: themeSettings.accentColor }}
+              />
             )}
             {!companySettings.logo && (
-              <span className="ml-2 text-xl font-bold text-white">{companySettings.name}</span>
+              <span
+                className="ml-2 text-xl font-bold"
+                style={{ color: themeSettings.sidebarTextColor }}
+              >
+                {companySettings.name}
+              </span>
             )}
           </div>
           
