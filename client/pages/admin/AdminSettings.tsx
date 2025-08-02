@@ -22,7 +22,6 @@ import { Separator } from "../../components/ui/separator";
 import {
   Settings,
   CreditCard,
-  Database,
   Mail,
   Bell,
   Shield,
