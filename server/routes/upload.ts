@@ -37,26 +37,24 @@ export const uploadDocument: RequestHandler = async (req, res) => {
     // Save file
     fs.writeFileSync(filePath, req.file.buffer);
 
-    // Return the URL that can be accessed (matching PHP $projectUrl . '/uploads/' pattern)
-    // For development, we need to use a publicly accessible URL, not localhost
+    // Return the URL exactly like PHP: $projectUrl . '/uploads/' . $uniqueFileName
     const host = req.get('host');
-    let fileUrl;
+    const protocol = req.protocol;
 
-    if (host?.includes('localhost') || host?.includes('127.0.0.1')) {
-      // In development, use the fly.dev URL if available, otherwise fall back to a placeholder approach
-      const flyHost = process.env.FLY_PUBLIC_URL || req.get('X-Forwarded-Host');
-      if (flyHost) {
-        fileUrl = `https://${flyHost}/uploads/${filename}`;
-      } else {
-        // For now, create a URL that points to our server but may need manual hosting
-        fileUrl = `${req.protocol}://${host}/uploads/${filename}`;
-        console.log('WARNING: Using localhost URL that ServeManager may not be able to access:', fileUrl);
-      }
+    // Check if we're running on Fly.dev or other cloud platform
+    const forwardedHost = req.get('X-Forwarded-Host');
+    const forwardedProto = req.get('X-Forwarded-Proto');
+
+    let baseUrl;
+    if (forwardedHost) {
+      // We're behind a proxy (like Fly.dev)
+      baseUrl = `${forwardedProto || 'https'}://${forwardedHost}`;
     } else {
-      fileUrl = `${req.protocol}://${host}/uploads/${filename}`;
+      baseUrl = `${protocol}://${host}`;
     }
 
-    console.log('Generated file URL:', fileUrl);
+    const fileUrl = `${baseUrl}/uploads/${filename}`;
+    console.log('Generated file URL (matching PHP pattern):', fileUrl);
     
     console.log(`File uploaded successfully: ${req.file.originalname} -> ${fileUrl}`);
 
