@@ -563,7 +563,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       let shouldShowToast = !silent;
 
       if (error instanceof Error) {
-        if (error.name === 'AbortError') {
+        if (error.message === 'Request timeout') {
           console.warn('Invoices request timed out');
           shouldShowToast = false;
         } else if (error.message.includes('Failed to fetch')) {
