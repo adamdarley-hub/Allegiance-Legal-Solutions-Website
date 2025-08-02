@@ -1752,11 +1752,12 @@ export const createInvoice: RequestHandler = async (req, res) => {
     console.log('Creating invoice using documented ServeManager API endpoint...');
 
     // Use the correct endpoint from ServeManager API documentation: POST /api/jobs/:id/invoices
+    // Note: Omitting issued_on field creates invoice as draft status
     const invoiceRequestData = {
       data: {
         type: "invoice",
         terms: invoiceData.terms || "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
-        issued_on: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+        // issued_on: omitted to create as draft
         line_items_attributes: invoiceData.line_items.map((item: any) => ({
           name: item.name,
           description: item.description,
