@@ -1558,7 +1558,8 @@ export const createCompany: RequestHandler = async (req, res) => {
         data: {
           type: "company",
           attributes: {
-            name: companyData.name
+            name: companyData.name || "Unnamed Company",
+            company_type: "Law Firm" // This might be required
           }
         }
       };
@@ -1567,6 +1568,15 @@ export const createCompany: RequestHandler = async (req, res) => {
       if (companyData.email) requestData.data.attributes.email = companyData.email;
       if (companyData.phone) requestData.data.attributes.phone = companyData.phone;
       if (companyData.website) requestData.data.attributes.website = companyData.website;
+
+      // Ensure name is not empty or null
+      if (!requestData.data.attributes.name || requestData.data.attributes.name.trim() === '') {
+        console.error('ERROR: Company name is empty or null');
+        return res.status(400).json({
+          success: false,
+          error: 'Company name cannot be empty'
+        });
+      }
 
       console.log('=== COMPANY CREATION REQUEST ===');
       console.log('Input companyData:', JSON.stringify(companyData, null, 2));
