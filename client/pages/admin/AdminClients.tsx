@@ -39,6 +39,25 @@ import { toast } from 'sonner';
 const AdminClients = () => {
   const { clients, loadingClients, refreshClients, jobs } = useApi();
   const [searchTerm, setSearchTerm] = useState('');
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+
+  // Client form state
+  const [clientForm, setClientForm] = useState({
+    firstName: '',
+    lastName: '',
+    companyName: '',
+    email: '',
+    phone: '',
+    companyAddress: '',
+    companyPhone: '',
+    website: '',
+    setPassword: false,
+    password: '',
+    sendCredentials: false
+  });
+
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Filter clients based on search
   const filteredClients = useMemo(() => {
