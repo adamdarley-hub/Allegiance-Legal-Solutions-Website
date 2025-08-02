@@ -122,6 +122,108 @@ const AdminClients = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Handle client creation
+  const handleCreateClient = async () => {
+    if (!validateClientForm()) {
+      toast.error('Please correct the errors in the form');
+      return;
+    }
+
+    setIsCreating(true);
+
+    try {
+      // Step 1: Check API configuration
+      const configResponse = await fetch('/api/servemanager/config');
+      const configData = await configResponse.json();
+
+      if (!configData.success || !configData.config?.hasServeManagerKey) {
+        toast.error('ServeManager API not configured. Please check admin settings.');
+        return;
+      }
+
+      // Step 2: Check if client already exists
+      const existingClientResponse = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(clientForm.email)}`);
+      const existingClientData = await existingClientResponse.json();
+
+      if (existingClientData.success && existingClientData.companies && existingClientData.companies.length > 0) {
+        toast.error('A client with this email already exists. Please use a different email.');
+        return;
+      }
+
+      // Step 3: Create company in ServeManager
+      const companyData = {
+        type: "company",
+        name: clientForm.companyName.trim(),
+        email: clientForm.email.trim().toLowerCase(),
+        phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
+        website: clientForm.website.trim() ? getFullWebsiteUrl(clientForm.website) : ''
+      };
+
+      const companyResponse = await fetch('/api/servemanager/companies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(companyData)
+      });
+
+      if (!companyResponse.ok) {
+        const errorData = await companyResponse.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to create company in ServeManager');
+      }
+
+      const companyResult = await companyResponse.json();
+      console.log('Company created successfully:', companyResult);
+
+      // Generate password if needed
+      let generatedPassword = '';
+      if (clientForm.setPassword) {
+        generatedPassword = clientForm.password;
+      } else {
+        // Generate random password
+        const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+        generatedPassword = Array.from({ length: 12 }, () => charset[Math.floor(Math.random() * charset.length)]).join('');
+      }
+
+      // Step 4: Send credentials if requested
+      if (clientForm.sendCredentials) {
+        // TODO: Implement email sending functionality
+        toast.success(`Client created successfully! Credentials would be sent to ${clientForm.email}`);
+        console.log('Generated credentials:', {
+          email: clientForm.email,
+          password: generatedPassword,
+          loginUrl: window.location.origin + '/login'
+        });
+      } else {
+        toast.success('Client created successfully!');
+      }
+
+      // Reset form and close dialog
+      setClientForm({
+        firstName: '',
+        lastName: '',
+        companyName: '',
+        email: '',
+        phone: '',
+        companyAddress: '',
+        companyPhone: '',
+        website: '',
+        setPassword: false,
+        password: '',
+        sendCredentials: false
+      });
+      setFormErrors({});
+      setShowAddDialog(false);
+
+      // Refresh clients list
+      await refreshClients();
+
+    } catch (error) {
+      console.error('Client creation failed:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to create client');
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
   // Filter clients based on search
   const filteredClients = useMemo(() => {
     return clients.filter(client => 
