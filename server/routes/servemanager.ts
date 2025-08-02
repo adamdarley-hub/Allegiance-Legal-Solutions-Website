@@ -1512,8 +1512,9 @@ export const createCompany: RequestHandler = async (req, res) => {
 
     const companyData = req.body;
 
-    // Validate required fields
-    if (!companyData.data?.name) {
+    // Validate required fields - handle both formats
+    const companyName = companyData.data?.name || companyData.data?.attributes?.name;
+    if (!companyName) {
       return res.status(400).json({
         success: false,
         error: 'Company name is required'
