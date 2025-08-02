@@ -1,0 +1,22 @@
+[
+  {
+    "id": "client_1754175460007",
+    "name": "Action Civil Process",
+    "contactName": "Adam Darley",
+    "email": "adam@actioncivilprocess.com",
+    "phone": "5126590421",
+    "address": "119 Ravello Street, Liberty Hill, TX, 78642",
+    "status": "active",
+    "billingAddress": "119 Ravello Street, Liberty Hill, TX, 78642",
+    "paymentMethods": [],
+    "createdAt": "2025-08-02T22:57:39.568Z",
+    "updatedAt": "2025-08-02T22:57:39.568Z",
+    "firstName": "Adam",
+    "lastName": "Darley",
+    "companyPhone": "5126590421",
+    "companyAddress": "119 Ravello Street",
+    "companyCity": "Liberty Hill",
+    "companyState": "TX",
+    "companyZip": "78642"
+  }
+]

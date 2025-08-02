@@ -1,0 +1,23 @@
+[
+  {
+    "id": "server_1754175519908",
+    "name": "Adam Darley",
+    "email": "adam@actioncivilprocess.com",
+    "phone": "5126590421",
+    "status": "active",
+    "location": "Houston, Texas",
+    "coverageAreas": [
+      "Houston, Texas"
+    ],
+    "skills": [
+      "Standard Service"
+    ],
+    "rating": 5,
+    "completionRate": 100,
+    "activeJobs": 0,
+    "totalJobs": 0,
+    "earnings": 0,
+    "createdAt": "2025-08-02T22:58:39.908Z",
+    "lastActiveAt": "2025-08-02T22:58:39.908Z"
+  }
+]
