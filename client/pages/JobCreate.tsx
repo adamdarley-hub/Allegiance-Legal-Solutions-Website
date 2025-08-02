@@ -1300,7 +1300,9 @@ const JobCreate = () => {
               line_items: lineItems
             };
 
-            console.log('Creating invoice with data:', invoiceData);
+            console.log('Creating invoice with data:', JSON.stringify(invoiceData, null, 2));
+            console.log('Line items count:', lineItems.length);
+            console.log('Total invoice amount:', lineItems.reduce((sum, item) => sum + parseFloat(item.unit_cost.toString()), 0));
 
             const invoiceResponse = await fetch('/api/servemanager/invoices', {
               method: 'POST',
@@ -1311,11 +1313,12 @@ const JobCreate = () => {
             if (invoiceResponse.ok) {
               const invoiceResult = await invoiceResponse.json();
               console.log(`Invoice created successfully for job ${jobId}:`, invoiceResult);
+              toast.success(`Invoice created for ${party.name}`);
             } else {
               const invoiceError = await invoiceResponse.text();
-              console.error(`Failed to create invoice for job ${jobId}:`, invoiceError);
+              console.error(`Failed to create invoice for job ${jobId}. Status: ${invoiceResponse.status}, Error:`, invoiceError);
               // Don't fail the entire job creation if invoice fails
-              toast.warning(`Job created successfully but invoice creation failed for ${party.name}`);
+              toast.warning(`Job created successfully but invoice creation failed for ${party.name}: ${invoiceResponse.status} error`);
             }
           } catch (invoiceError) {
             console.error(`Error creating invoice for job:`, invoiceError);
