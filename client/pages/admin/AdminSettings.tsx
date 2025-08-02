@@ -150,7 +150,7 @@ const AdminSettings = () => {
       }
 
       // Basic API key format validation (only for new keys, not saved ones)
-      if (hasApiKey && serveManagerApiKey !== '••••••••••••••••' && serveManagerApiKey.length < 10) {
+      if (hasApiKey && serveManagerApiKey !== '•••••••••••••��••' && serveManagerApiKey.length < 10) {
         toast.error('API key appears to be too short. Please check your ServeManager API key.');
         return;
       }
@@ -216,7 +216,7 @@ const AdminSettings = () => {
 
   const saveApiKeys = async () => {
     // Only save new values, keep existing if placeholder is shown
-    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? undefined : serveManagerApiKey;
+    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••��•' ? undefined : serveManagerApiKey;
     const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? undefined : stripeSecretKey;
 
     try {
@@ -556,15 +556,39 @@ const AdminSettings = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="company-logo">Company Logo URL</Label>
-                <Input
-                  id="company-logo"
-                  type="url"
-                  placeholder="https://example.com/logo.png"
-                  value={companyLogo}
-                  onChange={(e) => setCompanyLogo(e.target.value)}
-                />
-                <p className="text-xs text-slate-500">Enter a URL to your company logo. Recommended size: 200x50px</p>
+                <Label htmlFor="company-logo">Company Logo</Label>
+                <div className="space-y-4">
+                  <Input
+                    id="company-logo"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  {companyLogo && (
+                    <div className="flex items-center space-x-4">
+                      <img
+                        src={companyLogo}
+                        alt="Logo preview"
+                        className="h-12 w-auto max-w-[200px] object-contain border rounded"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setCompanyLogo('');
+                          setLogoFile(null);
+                          // Reset file input
+                          const fileInput = document.getElementById('company-logo') as HTMLInputElement;
+                          if (fileInput) fileInput.value = '';
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500">Upload an image file. Recommended size: 200x50px, max 5MB</p>
               </div>
 
               <div className="space-y-2">
