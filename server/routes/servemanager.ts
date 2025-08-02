@@ -1534,14 +1534,13 @@ export const createCompany: RequestHandler = async (req, res) => {
       console.log('Attempting simple flat format with ServeManager...');
       console.log('Request URL:', `${apiConfig.serveManagerBaseUrl}/companies`);
 
-      // Ensure we have the right structure - handle if data comes wrapped
-      const simpleData = companyData.data || companyData;
+      // Handle the flat structure we're now sending
       const requestData = {
         type: "company",
-        name: simpleData.name || simpleData.attributes?.name,
-        email: simpleData.email || simpleData.attributes?.email,
-        phone: simpleData.phone || simpleData.attributes?.phone,
-        website: simpleData.website || simpleData.attributes?.website
+        name: companyData.name,
+        email: companyData.email,
+        phone: companyData.phone,
+        website: companyData.website
       };
 
       console.log('Request body:', JSON.stringify(requestData, null, 2));
