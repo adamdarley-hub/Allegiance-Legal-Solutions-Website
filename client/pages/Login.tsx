@@ -418,7 +418,7 @@ const Login = () => {
                     <Input
                       id="reg-company-address"
                       type="text"
-                      placeholder="123 Main Street, Austin, TX 78701"
+                      placeholder="123 Main Street Austin TX 78701"
                       value={regCompanyAddress}
                       onChange={(e) => {
                         setRegCompanyAddress(e.target.value);
@@ -428,7 +428,9 @@ const Login = () => {
                       required
                     />
                     {errors.companyAddress && <p className="text-xs text-red-600">{errors.companyAddress}</p>}
-                    <p className="text-xs text-slate-500">Include street, city, state, and ZIP code</p>
+                    <p className="text-xs text-slate-500">
+                      Examples: "123 Main St Austin TX" or "123 Main Street, Austin, TX 78701"
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
