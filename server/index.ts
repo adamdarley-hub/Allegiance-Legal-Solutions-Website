@@ -170,6 +170,20 @@ export function createServer() {
   app.put("/api/clients/:clientId", updateLocalClient);
   app.delete("/api/clients/:clientId", deleteLocalClient);
 
+  // Local job management routes
+  app.get("/api/jobs", getLocalJobs);
+  app.post("/api/jobs/create", createLocalJob);
+  app.get("/api/jobs/:jobId", getLocalJob);
+  app.put("/api/jobs/:jobId", updateLocalJob);
+  app.delete("/api/jobs/:jobId", deleteLocalJob);
+
+  // Local server management routes
+  app.get("/api/servers", getLocalServers);
+  app.post("/api/servers/create", createLocalServer);
+  app.get("/api/servers/:serverId", getLocalServer);
+  app.put("/api/servers/:serverId", updateLocalServer);
+  app.delete("/api/servers/:serverId", deleteLocalServer);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
