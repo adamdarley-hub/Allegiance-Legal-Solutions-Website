@@ -34,6 +34,16 @@ import {
   handleWebhook,
 } from "./routes/payments";
 import { uploadDocument } from "./routes/upload";
+import {
+  startMigration,
+  getMigrationStatus,
+  checkMigrationCompleted,
+  getLocalJobs,
+  getLocalClients,
+  getLocalServers,
+  getLocalInvoices,
+  serveLocalDocument,
+} from "./routes/migration";
 
 export function createServer() {
   const app = express();
