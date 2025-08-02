@@ -171,9 +171,11 @@ const AdminClients = () => {
         companyResult = { data: existingCompany };
         console.log('Using existing company:', existingCompany);
       } else {
-        // Create new company in ServeManager using exact API format
+        // Create new company in ServeManager with complete contact and address data
         const companyData = {
           name: clientForm.companyName.trim(),
+          firstName: clientForm.firstName.trim(),
+          lastName: clientForm.lastName.trim(),
           email: clientForm.email.trim().toLowerCase(),
           phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
           address: clientForm.companyAddress.trim(),
