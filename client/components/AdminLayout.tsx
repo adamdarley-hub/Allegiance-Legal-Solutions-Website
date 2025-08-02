@@ -39,6 +39,20 @@ const AdminLayout = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
 
+  // Company settings - in a real app, this would come from a context or API
+  const [companySettings, setCompanySettings] = useState({
+    name: 'ServeManager',
+    logo: ''
+  });
+
+  // Load company settings from localStorage or API
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('companySettings');
+    if (savedSettings) {
+      setCompanySettings(JSON.parse(savedSettings));
+    }
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Sidebar */}
@@ -46,8 +60,22 @@ const AdminLayout = () => {
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-16 items-center px-6 border-b border-slate-800">
-            <Shield className="h-8 w-8 text-blue-400" />
-            <span className="ml-2 text-xl font-bold text-white">ServeManager</span>
+            {companySettings.logo ? (
+              <img
+                src={companySettings.logo}
+                alt={`${companySettings.name} logo`}
+                className="h-8 w-auto max-w-[120px] object-contain"
+                onError={(e) => {
+                  // Fallback to default icon if logo fails to load
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            ) : (
+              <Shield className="h-8 w-8 text-blue-400" />
+            )}
+            {!companySettings.logo && (
+              <span className="ml-2 text-xl font-bold text-white">{companySettings.name}</span>
+            )}
             <span className="ml-2 text-xs bg-blue-600 text-white px-2 py-1 rounded">Admin</span>
           </div>
           
