@@ -1126,6 +1126,42 @@ const JobCreate = () => {
           throw new Error(result.error || `Failed to create job for ${party.name}`);
         }
 
+        // Upload actual document files if job creation was successful and has documents
+        if (result.data?.documents_to_be_served && serviceDetails.documents.length > 0) {
+          console.log('Uploading document files to ServeManager...');
+
+          for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
+            const file = serviceDetails.documents[docIndex];
+            const documentData = result.data.documents_to_be_served[docIndex];
+
+            if (documentData?.upload?.links?.put_url) {
+              try {
+                console.log(`Uploading file ${file.name} to ServeManager...`);
+
+                const uploadResponse = await fetch(documentData.upload.links.put_url, {
+                  method: 'PUT',
+                  body: file,
+                  headers: {
+                    'Content-Type': file.type || 'application/octet-stream'
+                  }
+                });
+
+                if (!uploadResponse.ok) {
+                  console.error(`Failed to upload file ${file.name}:`, uploadResponse.status, uploadResponse.statusText);
+                  throw new Error(`Failed to upload document ${file.name}`);
+                }
+
+                console.log(`Successfully uploaded file ${file.name}`);
+              } catch (uploadError) {
+                console.error(`Error uploading file ${file.name}:`, uploadError);
+                throw new Error(`Failed to upload document ${file.name}: ${uploadError}`);
+              }
+            } else {
+              console.warn(`No put_url found for document ${file.name}`);
+            }
+          }
+        }
+
         results.push(result);
       }
 
