@@ -19,7 +19,8 @@ import {
   getAccount,
   getEmployees,
   getCompanies,
-  createCompany
+  createCompany,
+  uploadJobDocuments
 } from "./routes/servemanager";
 import {
   getCustomer,
