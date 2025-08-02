@@ -863,10 +863,10 @@ const JobDetails = () => {
                       All Invoices
                     </Link>
                   </Button>
-                  {jobDetails?.issuedInvoices?.length > 1 && (
+                  {jobDetails?.invoices?.length > 1 && (
                     <>
                       <span className="text-sm text-slate-600">
-                        {currentInvoiceIndex + 1} of {jobDetails.issuedInvoices.length}
+                        {currentInvoiceIndex + 1} of {jobDetails.invoices.length}
                       </span>
                       <Button
                         variant="outline"
@@ -879,14 +879,14 @@ const JobDetails = () => {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setCurrentInvoiceIndex(Math.min(jobDetails.issuedInvoices.length - 1, currentInvoiceIndex + 1))}
-                        disabled={currentInvoiceIndex === jobDetails.issuedInvoices.length - 1}
+                        onClick={() => setCurrentInvoiceIndex(Math.min(jobDetails.invoices.length - 1, currentInvoiceIndex + 1))}
+                        disabled={currentInvoiceIndex === jobDetails.invoices.length - 1}
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </>
                   )}
-                  {jobDetails?.issuedInvoices?.length > 0 && (
+                  {jobDetails?.invoices?.length > 0 && (
                     <Button
                       onClick={() => handleBulkPayment()}
                       disabled={paymentLoading}
