@@ -21,6 +21,7 @@ import {
   getEmployees,
   getCompanies,
   createCompany,
+  createInvoice,
   uploadDocuments
 } from "./routes/servemanager";
 import {
