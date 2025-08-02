@@ -200,9 +200,16 @@ const Login = () => {
 
       if (!companyResponse.ok) {
         let errorDetails = '';
+        let responseText = '';
+
         try {
-          const errorData = await companyResponse.json();
-          console.error('Company creation error response:', errorData);
+          // Read the response body only once
+          responseText = await companyResponse.text();
+          console.log('Raw error response:', responseText);
+
+          // Try to parse as JSON
+          const errorData = JSON.parse(responseText);
+          console.error('Company creation error response:', JSON.stringify(errorData, null, 2));
 
           if (errorData.error) {
             errorDetails = errorData.error;
@@ -227,15 +234,17 @@ const Login = () => {
           }
         } catch (parseError) {
           console.error('Failed to parse error response:', parseError);
-          errorDetails = await companyResponse.text().catch(() => `HTTP ${companyResponse.status} ${companyResponse.statusText}`);
+          // Use the raw response text if JSON parsing fails
+          errorDetails = responseText || `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
         }
 
-        console.error('Failed to create company:', {
+        console.error('Failed to create company:', JSON.stringify({
           status: companyResponse.status,
           statusText: companyResponse.statusText,
           errorDetails,
+          responseText,
           companyData
-        });
+        }, null, 2));
 
         throw new Error(`Failed to create company in ServeManager: ${errorDetails}`);
       }
