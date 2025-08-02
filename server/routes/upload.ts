@@ -38,23 +38,32 @@ export const uploadDocument: RequestHandler = async (req, res) => {
     fs.writeFileSync(filePath, req.file.buffer);
 
     // Return the URL exactly like PHP: $projectUrl . '/uploads/' . $uniqueFileName
+    // CRITICAL: ServeManager needs to access this URL, so use public URL not localhost
     const host = req.get('host');
     const protocol = req.protocol;
 
-    // Check if we're running on Fly.dev or other cloud platform
-    const forwardedHost = req.get('X-Forwarded-Host');
-    const forwardedProto = req.get('X-Forwarded-Proto');
-
     let baseUrl;
-    if (forwardedHost) {
-      // We're behind a proxy (like Fly.dev)
-      baseUrl = `${forwardedProto || 'https'}://${forwardedHost}`;
+
+    // Always use the public URL if available
+    if (host?.includes('fly.dev') || req.get('X-Forwarded-Host')) {
+      // We're on Fly.dev or behind a proxy
+      const forwardedHost = req.get('X-Forwarded-Host') || host;
+      baseUrl = `https://${forwardedHost}`;
+    } else if (host?.includes('localhost') || host?.includes('127.0.0.1')) {
+      // For localhost, we need to find a way to make it publicly accessible
+      // Check if there's a public tunnel URL or use a placeholder
+      console.log('WARNING: Using localhost URL - ServeManager may not be able to access this');
+      baseUrl = `${protocol}://${host}`;
+
+      // Log the issue for debugging
+      console.log('IMPORTANT: File uploaded to localhost but ServeManager needs public URL access');
+      console.log('Consider using a service like ngrok or deploying to a public server');
     } else {
       baseUrl = `${protocol}://${host}`;
     }
 
     const fileUrl = `${baseUrl}/uploads/${filename}`;
-    console.log('Generated file URL (matching PHP pattern):', fileUrl);
+    console.log('Generated file URL (for ServeManager access):', fileUrl);
     
     console.log(`File uploaded successfully: ${req.file.originalname} -> ${fileUrl}`);
 
