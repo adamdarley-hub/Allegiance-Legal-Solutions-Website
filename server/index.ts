@@ -74,6 +74,10 @@ import {
   deleteLocalServer,
   getLocalServer,
 } from "./routes/localServers";
+import {
+  createSampleData,
+  getSampleDataStatus,
+} from "./routes/sampleData";
 
 export function createServer() {
   const app = express();
