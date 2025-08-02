@@ -197,6 +197,56 @@ const JobCreate = () => {
     mailingAddress: ''
   });
 
+  // Auto-populate contact info from ServeManager
+  useEffect(() => {
+    const fetchUserCompanyData = async () => {
+      if (!user?.email) return;
+
+      try {
+        const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user.email)}`);
+        const data = await response.json();
+
+        if (data.success && data.companies && data.companies.length > 0) {
+          const company = data.companies[0];
+
+          // Find the current user's contact in the company
+          const userContact = company.contacts?.find((contact: any) =>
+            contact.email.toLowerCase() === user.email.toLowerCase()
+          );
+
+          if (userContact) {
+            // Get the primary address
+            const primaryAddress = company.addresses?.find((addr: any) => addr.primary) || company.addresses?.[0];
+            let addressString = '';
+            if (primaryAddress) {
+              const parts = [
+                primaryAddress.address1,
+                primaryAddress.city,
+                primaryAddress.state,
+                primaryAddress.postal_code
+              ].filter(part => part && part.trim());
+              addressString = parts.join(', ');
+            }
+
+            setContactInfo({
+              firstName: userContact.first_name || user.name.split(' ')[0] || '',
+              lastName: userContact.last_name || user.name.split(' ').slice(1).join(' ') || '',
+              company: company.name || user.company || '',
+              email: userContact.email || user.email || '',
+              phone: userContact.phone || '',
+              mailingAddress: addressString
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch user company data for auto-population:', error);
+        // Keep default values if fetch fails
+      }
+    };
+
+    fetchUserCompanyData();
+  }, [user]);
+
   const [pricing, setPricing] = useState<PricingBreakdown>({
     subtotal: 95.00,
     rushDelivery: 0,
