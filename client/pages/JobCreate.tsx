@@ -1064,10 +1064,15 @@ const JobCreate = () => {
               "primary": true
             }
           ],
-          // TEMPORARILY REMOVED DOCUMENTS TO TEST BASIC JOB CREATION
-          // ...(documentUrls.length > 0 && {
-          //   "documents_to_be_served_attributes": documentUrls
-          // }),
+          // Add documents exactly like the working PHP code
+          ...(uploadedDocuments.length > 0 && {
+            "documents_to_be_served_attributes": uploadedDocuments.map(doc => ({
+              title: doc.name,
+              external_url: doc.url,
+              received_at: new Date().toISOString(),
+              document_type: "Document to be Served"
+            }))
+          }),
 
           // Include client contact info for automatic company creation
           "client_contact_attributes": {
