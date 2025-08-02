@@ -459,24 +459,23 @@ const AdminAnalytics = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {[
-                    { name: 'Sarah Davis', rate: 97, jobs: 189 },
-                    { name: 'Mike Johnson', rate: 94, jobs: 245 },
-                    { name: 'Lisa Chen', rate: 92, jobs: 134 },
-                    { name: 'Tom Wilson', rate: 89, jobs: 156 },
-                    { name: 'Mark Roberts', rate: 87, jobs: 98 }
-                  ].map((server, index) => (
+                  {analytics.serverPerformance.length > 0 ? analytics.serverPerformance.map((server, index) => (
                     <div key={index} className="flex items-center justify-between p-3 border rounded">
                       <div>
                         <p className="font-medium">{server.name}</p>
-                        <p className="text-sm text-slate-500">{server.jobs} jobs completed</p>
+                        <p className="text-sm text-slate-500">{server.jobs} jobs handled</p>
                       </div>
                       <div className="text-right">
                         <p className="font-semibold">{server.rate}%</p>
                         <p className="text-sm text-slate-500">Success rate</p>
                       </div>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="text-center py-8 text-slate-500">
+                      <Briefcase className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                      <p>No server performance data available</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -488,13 +487,7 @@ const AdminAnalytics = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {[
-                    { type: 'Subpoena', rate: 96, count: 145 },
-                    { type: 'Summons & Complaint', rate: 93, count: 267 },
-                    { type: 'Eviction Notice', rate: 91, count: 89 },
-                    { type: 'Notice to Quit', rate: 89, count: 78 },
-                    { type: 'Other Documents', rate: 87, count: 123 }
-                  ].map((service, index) => (
+                  {analytics.serviceTypePerformance.length > 0 ? analytics.serviceTypePerformance.map((service, index) => (
                     <div key={index} className="flex items-center justify-between p-3 border rounded">
                       <div>
                         <p className="font-medium">{service.type}</p>
@@ -505,7 +498,12 @@ const AdminAnalytics = () => {
                         <p className="text-sm text-slate-500">Success rate</p>
                       </div>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="text-center py-8 text-slate-500">
+                      <PieChart className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                      <p>No service type data available</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -517,15 +515,30 @@ const AdminAnalytics = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Client Growth</CardTitle>
-                <CardDescription>New client acquisition over time</CardDescription>
+                <CardTitle>Client Metrics</CardTitle>
+                <CardDescription>Client engagement and activity</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-64 flex items-center justify-center bg-slate-50 rounded-lg">
-                  <div className="text-center text-slate-500">
-                    <TrendingUp className="h-12 w-12 mx-auto mb-2" />
-                    <p>Client Growth Chart</p>
-                    <p className="text-sm">+3 new clients this month</p>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+                    <span>Total Clients</span>
+                    <span className="font-semibold text-green-600">{clients.length}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-blue-50 rounded">
+                    <span>Active Clients</span>
+                    <span className="font-semibold text-blue-600">{analytics.activeClients}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-purple-50 rounded">
+                    <span>Avg Jobs per Client</span>
+                    <span className="font-semibold text-purple-600">
+                      {clients.length > 0 ? Math.round((jobs.length / clients.length) * 10) / 10 : 0}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-3 bg-orange-50 rounded">
+                    <span>Avg Revenue per Client</span>
+                    <span className="font-semibold text-orange-600">
+                      ${clients.length > 0 ? Math.round(analytics.totalRevenue / clients.length) : 0}
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -533,27 +546,31 @@ const AdminAnalytics = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Client Retention</CardTitle>
-                <CardDescription>Client activity and retention metrics</CardDescription>
+                <CardTitle>Top Clients by Jobs</CardTitle>
+                <CardDescription>Clients with most activity</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between items-center p-3 bg-green-50 rounded">
-                    <span>Active Clients</span>
-                    <span className="font-semibold text-green-600">43/47</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-slate-50 rounded">
-                    <span>Retention Rate</span>
-                    <span className="font-semibold">91.5%</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-blue-50 rounded">
-                    <span>Avg Jobs per Client</span>
-                    <span className="font-semibold text-blue-600">18.9</span>
-                  </div>
-                  <div className="flex justify-between items-center p-3 bg-purple-50 rounded">
-                    <span>Avg Client Value</span>
-                    <span className="font-semibold text-purple-600">$962</span>
-                  </div>
+                <div className="space-y-3">
+                  {analytics.revenueByClient.length > 0 ? analytics.revenueByClient.slice(0, 5).map((client, index) => {
+                    const clientJobs = jobs.filter(job => job.client.name === client.name);
+                    return (
+                      <div key={index} className="flex items-center justify-between p-3 border rounded">
+                        <div>
+                          <p className="font-medium">{client.name}</p>
+                          <p className="text-sm text-slate-500">{clientJobs.length} jobs</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold">${client.revenue.toLocaleString()}</p>
+                          <p className="text-sm text-slate-500">Revenue</p>
+                        </div>
+                      </div>
+                    );
+                  }) : (
+                    <div className="text-center py-8 text-slate-500">
+                      <Users className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                      <p>No client data available</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
