@@ -188,6 +188,10 @@ export function createServer() {
   app.put("/api/servers/:serverId", updateLocalServer);
   app.delete("/api/servers/:serverId", deleteLocalServer);
 
+  // Sample data routes
+  app.post("/api/sample-data/create", createSampleData);
+  app.get("/api/sample-data/status", getSampleDataStatus);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
