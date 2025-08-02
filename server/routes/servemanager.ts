@@ -1568,7 +1568,11 @@ export const createCompany: RequestHandler = async (req, res) => {
       if (companyData.phone) requestData.data.attributes.phone = companyData.phone;
       if (companyData.website) requestData.data.attributes.website = companyData.website;
 
-      console.log('Request body:', JSON.stringify(requestData, null, 2));
+      console.log('=== COMPANY CREATION REQUEST ===');
+      console.log('Input companyData:', JSON.stringify(companyData, null, 2));
+      console.log('Formatted requestData:', JSON.stringify(requestData, null, 2));
+      console.log('JSON string being sent:', JSON.stringify(requestData));
+      console.log('================================');
 
       const response = await serveManagerRequest('/companies', {
         method: 'POST',
