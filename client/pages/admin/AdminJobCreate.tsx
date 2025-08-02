@@ -151,7 +151,7 @@ interface JobFormData {
 
 const AdminJobCreate = () => {
   const navigate = useNavigate();
-  const { clients, servers, refreshClients, refreshServers } = useApi();
+  const { clients, servers, courts, refreshClients, refreshServers, refreshCourts } = useApi();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('jobType');
   
