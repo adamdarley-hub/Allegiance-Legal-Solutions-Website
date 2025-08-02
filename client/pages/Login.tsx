@@ -274,70 +274,207 @@ const Login = () => {
 
             <TabsContent value="register" className="space-y-4 mt-6">
               <form onSubmit={handleRegister} className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
+                {/* Personal Information */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Personal Information</h4>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="reg-first-name">First Name *</Label>
+                      <Input
+                        id="reg-first-name"
+                        type="text"
+                        placeholder="John"
+                        value={regFirstName}
+                        onChange={(e) => {
+                          setRegFirstName(e.target.value);
+                          if (errors.firstName) setErrors(prev => ({ ...prev, firstName: '' }));
+                        }}
+                        className={errors.firstName ? 'border-red-300' : ''}
+                        required
+                      />
+                      {errors.firstName && <p className="text-xs text-red-600">{errors.firstName}</p>}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="reg-last-name">Last Name *</Label>
+                      <Input
+                        id="reg-last-name"
+                        type="text"
+                        placeholder="Smith"
+                        value={regLastName}
+                        onChange={(e) => {
+                          setRegLastName(e.target.value);
+                          if (errors.lastName) setErrors(prev => ({ ...prev, lastName: '' }));
+                        }}
+                        className={errors.lastName ? 'border-red-300' : ''}
+                        required
+                      />
+                      {errors.lastName && <p className="text-xs text-red-600">{errors.lastName}</p>}
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
-                    <Label htmlFor="reg-name">Full Name</Label>
+                    <Label htmlFor="reg-email">Email Address *</Label>
                     <Input
-                      id="reg-name"
-                      type="text"
-                      placeholder="John Smith"
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
+                      id="reg-email"
+                      type="email"
+                      placeholder="john.smith@lawfirm.com"
+                      value={regEmail}
+                      onChange={(e) => {
+                        setRegEmail(e.target.value);
+                        if (errors.email) setErrors(prev => ({ ...prev, email: '' }));
+                      }}
+                      className={errors.email ? 'border-red-300' : ''}
                       required
                     />
+                    {errors.email && <p className="text-xs text-red-600">{errors.email}</p>}
                   </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="reg-phone">Phone Number *</Label>
+                      <Input
+                        id="reg-phone"
+                        type="tel"
+                        placeholder="(555) 123-4567"
+                        value={regPhone}
+                        onChange={(e) => {
+                          setRegPhone(e.target.value);
+                          if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
+                        }}
+                        className={errors.phone ? 'border-red-300' : ''}
+                        required
+                      />
+                      {errors.phone && <p className="text-xs text-red-600">{errors.phone}</p>}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="reg-title">Job Title</Label>
+                      <Input
+                        id="reg-title"
+                        type="text"
+                        placeholder="Attorney, Paralegal, etc."
+                        value={regTitle}
+                        onChange={(e) => setRegTitle(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Company Information */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Company Information</h4>
+
                   <div className="space-y-2">
-                    <Label htmlFor="reg-company">Company</Label>
+                    <Label htmlFor="reg-company-name">Company Name *</Label>
                     <Input
-                      id="reg-company"
+                      id="reg-company-name"
                       type="text"
-                      placeholder="Law Firm Name"
-                      value={regCompany}
-                      onChange={(e) => setRegCompany(e.target.value)}
+                      placeholder="Smith & Associates Law Firm"
+                      value={regCompanyName}
+                      onChange={(e) => {
+                        setRegCompanyName(e.target.value);
+                        if (errors.companyName) setErrors(prev => ({ ...prev, companyName: '' }));
+                      }}
+                      className={errors.companyName ? 'border-red-300' : ''}
                       required
                     />
+                    {errors.companyName && <p className="text-xs text-red-600">{errors.companyName}</p>}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-company-address">Company Address *</Label>
+                    <Input
+                      id="reg-company-address"
+                      type="text"
+                      placeholder="123 Main Street, Austin, TX 78701"
+                      value={regCompanyAddress}
+                      onChange={(e) => {
+                        setRegCompanyAddress(e.target.value);
+                        if (errors.companyAddress) setErrors(prev => ({ ...prev, companyAddress: '' }));
+                      }}
+                      className={errors.companyAddress ? 'border-red-300' : ''}
+                      required
+                    />
+                    {errors.companyAddress && <p className="text-xs text-red-600">{errors.companyAddress}</p>}
+                    <p className="text-xs text-slate-500">Include street, city, state, and ZIP code</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="reg-company-phone">Company Phone</Label>
+                      <Input
+                        id="reg-company-phone"
+                        type="tel"
+                        placeholder="(555) 987-6543"
+                        value={regCompanyPhone}
+                        onChange={(e) => setRegCompanyPhone(e.target.value)}
+                      />
+                      <p className="text-xs text-slate-500">Leave blank to use personal phone</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="reg-company-website">Website</Label>
+                      <Input
+                        id="reg-company-website"
+                        type="url"
+                        placeholder="www.lawfirm.com"
+                        value={regCompanyWebsite}
+                        onChange={(e) => setRegCompanyWebsite(e.target.value)}
+                      />
+                    </div>
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="reg-email">Email</Label>
-                  <Input
-                    id="reg-email"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    required
-                  />
+
+                {/* Security */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Account Security</h4>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-password">Password *</Label>
+                    <Input
+                      id="reg-password"
+                      type="password"
+                      placeholder="Minimum 8 characters"
+                      value={regPassword}
+                      onChange={(e) => {
+                        setRegPassword(e.target.value);
+                        if (errors.password) setErrors(prev => ({ ...prev, password: '' }));
+                      }}
+                      className={errors.password ? 'border-red-300' : ''}
+                      required
+                    />
+                    {errors.password && <p className="text-xs text-red-600">{errors.password}</p>}
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="reg-confirm-password">Confirm Password *</Label>
+                    <Input
+                      id="reg-confirm-password"
+                      type="password"
+                      placeholder="Confirm your password"
+                      value={regConfirmPassword}
+                      onChange={(e) => {
+                        setRegConfirmPassword(e.target.value);
+                        if (errors.confirmPassword) setErrors(prev => ({ ...prev, confirmPassword: '' }));
+                      }}
+                      className={errors.confirmPassword ? 'border-red-300' : ''}
+                      required
+                    />
+                    {errors.confirmPassword && <p className="text-xs text-red-600">{errors.confirmPassword}</p>}
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="reg-password">Password</Label>
-                  <Input
-                    id="reg-password"
-                    type="password"
-                    placeholder="Minimum 6 characters"
-                    value={regPassword}
-                    onChange={(e) => setRegPassword(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="reg-confirm-password">Confirm Password</Label>
-                  <Input
-                    id="reg-confirm-password"
-                    type="password"
-                    placeholder="Confirm your password"
-                    value={regConfirmPassword}
-                    onChange={(e) => setRegConfirmPassword(e.target.value)}
-                    required
-                  />
-                </div>
+
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={isLoading}
+                  disabled={isRegistering}
+                  size="lg"
                 >
-                  Create Account
+                  {isRegistering ? 'Creating Account...' : 'Create Account & Company'}
                 </Button>
+
+                <p className="text-xs text-slate-500 text-center">
+                  This will create your personal account and register your company with ServeManager
+                </p>
               </form>
             </TabsContent>
           </Tabs>
