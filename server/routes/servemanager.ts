@@ -1520,7 +1520,7 @@ export const createCompany: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log('Creating company in ServeManager:', companyData);
+    console.log('Creating company in ServeManager:', JSON.stringify(companyData, null, 2));
 
     try {
       // Try JSON API format first
