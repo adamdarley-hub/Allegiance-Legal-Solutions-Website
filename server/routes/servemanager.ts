@@ -1589,7 +1589,7 @@ export const createCompany: RequestHandler = async (req, res) => {
       // Add address information from form data
       if (sourceData.address || sourceData.city || sourceData.state || sourceData.zip) {
         requestData.data.addresses_attributes = [{
-          address_1: sourceData.address || "",
+          address1: sourceData.address || "",
           city: sourceData.city || "",
           state: sourceData.state || "",
           postal_code: sourceData.zip || "",
