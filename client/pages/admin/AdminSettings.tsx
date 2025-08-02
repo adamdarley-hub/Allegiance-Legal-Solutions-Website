@@ -99,9 +99,6 @@ const AdminSettings = () => {
         // Update connection status
         setConnectionStatus({
           stripe: data.config.hasStripeSecretKey ? "connected" : "pending",
-          serveManager: data.config.hasServeManagerKey
-            ? "connected"
-            : "pending",
         });
 
         // Restore saved values to the form
@@ -113,11 +110,6 @@ const AdminSettings = () => {
         if (data.config.hasStripeSecretKey) {
           // Show placeholder to indicate key is saved
           setStripeSecretKey("••••••••••••••••"); // Placeholder to show it's saved
-        }
-
-        if (data.config.hasServeManagerKey) {
-          // Show placeholder to indicate key is saved
-          setServeManagerApiKey("••••••••••••••••"); // Placeholder to show it's saved
         }
       }
     } catch (error) {
