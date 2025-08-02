@@ -1400,7 +1400,7 @@ const JobCreate = () => {
                     <div>
                       <Label className="text-base font-medium">
                         Please upload your service documents *
-                        <span className="text-red-500 ml-1">Required</span>
+                        <span className="text-slate-500 ml-1">Required</span>
                       </Label>
                       <div className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
                         serviceDetails.documents.length === 0
@@ -1408,7 +1408,7 @@ const JobCreate = () => {
                           : 'border-green-300 bg-green-50'
                       }`}>
                         <Upload className={`h-8 w-8 mx-auto mb-2 ${
-                          serviceDetails.documents.length === 0 ? 'text-red-400' : 'text-green-400'
+                          serviceDetails.documents.length === 0 ? 'text-slate-400' : 'text-green-400'
                         }`} />
                         <input
                           type="file"
@@ -1423,7 +1423,7 @@ const JobCreate = () => {
                         </Label>
                         <p className="text-sm text-slate-500 mt-1">PDF, DOC, DOCX, JPG, PNG up to 10MB each</p>
                         {serviceDetails.documents.length === 0 && (
-                          <p className="text-sm text-red-600 mt-2">At least one document is required to proceed</p>
+                          <p className="text-sm text-slate-600 mt-2">At least one document is required to proceed</p>
                         )}
                       </div>
 
@@ -1526,7 +1526,7 @@ const JobCreate = () => {
                             className=""
                           />
                           {!parties[activePartyIndex]?.name?.trim() && (
-                            <p className="text-sm text-red-600 mt-1">Party name is required</p>
+                            <p className="text-sm text-slate-600 mt-1">Party name is required</p>
                           )}
                         </div>
                         <div>
@@ -1557,7 +1557,7 @@ const JobCreate = () => {
                             />
                             <MapPin className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
                             {!parties[activePartyIndex]?.address?.trim() && (
-                              <p className="text-sm text-red-600 mt-1">Complete address with city, state, and ZIP code is required</p>
+                              <p className="text-sm text-slate-600 mt-1">Complete address with city, state, and ZIP code is required</p>
                             )}
 
                             {showSuggestions && addressSuggestions.length > 0 && (
@@ -1815,7 +1815,7 @@ const JobCreate = () => {
                             type="button"
                             variant="outline"
                             onClick={() => removeParty(activePartyIndex)}
-                            className="text-red-600 hover:text-red-700 border-red-200"
+                            className="text-slate-600 hover:text-slate-700 border-slate-200"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Remove Party
