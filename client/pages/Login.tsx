@@ -171,7 +171,7 @@ const Login = () => {
             address: regCompanyAddress.trim(),
             phone: regCompanyPhone.trim() || regPhone.trim(),
             email: regEmail.trim().toLowerCase(),
-            website: regCompanyWebsite.trim(),
+            website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
             contact_attributes: {
               first_name: regFirstName.trim(),
               last_name: regLastName.trim(),
