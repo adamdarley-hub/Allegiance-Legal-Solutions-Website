@@ -795,7 +795,14 @@ const JobDetails = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => setShowPDFViewer(true)}
+                                  onClick={() => setPreviewDocument({
+                                    id: attachment.id,
+                                    title: attachment.title,
+                                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url,
+                                    pageCount: attachment.upload?.page_count,
+                                    receivedAt: attachment.received_at,
+                                    upload: attachment.upload
+                                  })}
                                 >
                                   <Eye className="h-4 w-4 mr-2" />
                                   Preview
