@@ -447,7 +447,7 @@ const AdminClients = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="client-company-address">Company Address *</Label>
+                    <Label htmlFor="client-company-address">Street Address *</Label>
                     <Input
                       id="client-company-address"
                       value={clientForm.companyAddress}
@@ -456,12 +456,58 @@ const AdminClients = () => {
                         if (formErrors.companyAddress) setFormErrors(prev => ({ ...prev, companyAddress: '' }));
                       }}
                       className={formErrors.companyAddress ? 'border-red-300' : ''}
-                      placeholder="123 Main Street Austin TX 78701"
+                      placeholder="123 Main Street"
                     />
                     {formErrors.companyAddress && <p className="text-xs text-red-600">{formErrors.companyAddress}</p>}
-                    <p className="text-xs text-slate-500">
-                      Examples: "123 Main St Austin TX" or "123 Main Street, Austin, TX 78701"
-                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="client-company-city">City *</Label>
+                      <Input
+                        id="client-company-city"
+                        value={clientForm.companyCity}
+                        onChange={(e) => {
+                          setClientForm(prev => ({ ...prev, companyCity: e.target.value }));
+                          if (formErrors.companyCity) setFormErrors(prev => ({ ...prev, companyCity: '' }));
+                        }}
+                        className={formErrors.companyCity ? 'border-red-300' : ''}
+                        placeholder="Austin"
+                      />
+                      {formErrors.companyCity && <p className="text-xs text-red-600">{formErrors.companyCity}</p>}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="client-company-state">State *</Label>
+                      <Input
+                        id="client-company-state"
+                        value={clientForm.companyState}
+                        onChange={(e) => {
+                          setClientForm(prev => ({ ...prev, companyState: e.target.value }));
+                          if (formErrors.companyState) setFormErrors(prev => ({ ...prev, companyState: '' }));
+                        }}
+                        className={formErrors.companyState ? 'border-red-300' : ''}
+                        placeholder="TX"
+                        maxLength={2}
+                      />
+                      {formErrors.companyState && <p className="text-xs text-red-600">{formErrors.companyState}</p>}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="client-company-zip">ZIP Code *</Label>
+                      <Input
+                        id="client-company-zip"
+                        value={clientForm.companyZip}
+                        onChange={(e) => {
+                          setClientForm(prev => ({ ...prev, companyZip: e.target.value }));
+                          if (formErrors.companyZip) setFormErrors(prev => ({ ...prev, companyZip: '' }));
+                        }}
+                        className={formErrors.companyZip ? 'border-red-300' : ''}
+                        placeholder="78701"
+                        maxLength={10}
+                      />
+                      {formErrors.companyZip && <p className="text-xs text-red-600">{formErrors.companyZip}</p>}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
