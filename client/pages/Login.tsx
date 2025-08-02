@@ -146,10 +146,10 @@ const Login = () => {
       const configResponse = await fetch('/api/servemanager/config');
       const configData = await configResponse.json();
 
-      console.log('API configuration response:', configData);
+      console.log('API configuration response:', JSON.stringify(configData, null, 2));
 
-      if (!configData.success || !configData.config.hasServeManagerKey) {
-        console.error('ServeManager API not configured:', configData);
+      if (!configData.success || !configData.config?.hasServeManagerKey) {
+        console.error('ServeManager API not configured:', JSON.stringify(configData, null, 2));
         toast.error('ServeManager API not configured. Please contact administrator.');
         return;
       }
