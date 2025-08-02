@@ -15,6 +15,16 @@ import ServeManagerAPI, {
 import { useAuth } from "./AuthContext";
 import { toast } from "sonner";
 
+interface Court {
+  id: string;
+  courtName: string;
+  address: string;
+  cityStateZip: string;
+  county: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ApiContextType {
   api: ServeManagerAPI | null;
   isConnected: boolean;
@@ -27,18 +37,21 @@ interface ApiContextType {
   clients: Client[];
   servers: Server[];
   invoices: Invoice[];
+  courts: Court[];
 
   // Loading states
   loadingJobs: boolean;
   loadingClients: boolean;
   loadingServers: boolean;
   loadingInvoices: boolean;
+  loadingCourts: boolean;
 
   // Actions
   refreshJobs: () => Promise<void>;
   refreshClients: () => Promise<void>;
   refreshServers: () => Promise<void>;
   refreshInvoices: () => Promise<void>;
+  refreshCourts: () => Promise<void>;
 
   // API management
   connectApi: (apiKey: string, baseUrl?: string) => Promise<boolean>;
