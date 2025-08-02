@@ -1069,37 +1069,35 @@ export const createJob: RequestHandler = async (req, res) => {
         const enhancedJobData = {
           data: {
             type: "job",
-            attributes: {
-              client_company_id: clientCompany.id,
-              client_contact_id: clientContact?.id,
-              client_job_number: jobData.client_job_number || `JOB-${Date.now()}`,
-              due_date: formattedDueDate,
-              service_instructions: jobData.service_instructions || "Standard service during business hours",
-              rush: Boolean(jobData.rush),
-              job_status: "pending",
-              recipient_attributes: {
-                name: jobData.recipient_attributes?.name || "Unknown Recipient",
-                description: jobData.recipient_attributes?.description || "No description provided",
-                age: jobData.recipient_attributes?.age || "",
-                gender: jobData.recipient_attributes?.gender || "",
-                ethnicity: jobData.recipient_attributes?.ethnicity || "",
-                height1: jobData.recipient_attributes?.height1 || "",
-                height2: jobData.recipient_attributes?.height2 || "",
-                weight: jobData.recipient_attributes?.weight || "",
-                hair: jobData.recipient_attributes?.hair || "",
-                eyes: jobData.recipient_attributes?.eyes || ""
-              },
-              addresses_attributes: [
-                {
-                  label: "Service Address",
-                  address1: jobData.addresses_attributes?.[0]?.address1 || "",
-                  city: jobData.addresses_attributes?.[0]?.city || "",
-                  state: jobData.addresses_attributes?.[0]?.state || "",
-                  postal_code: jobData.addresses_attributes?.[0]?.postal_code || "",
-                  primary: true
-                }
-              ]
-            }
+            client_company_id: clientCompany.id,
+            client_contact_id: clientContact?.id,
+            client_job_number: jobData.client_job_number || `JOB-${Date.now()}`,
+            due_date: formattedDueDate,
+            service_instructions: jobData.service_instructions || "Standard service during business hours",
+            rush: Boolean(jobData.rush),
+            job_status: "pending",
+            recipient_attributes: {
+              name: jobData.recipient_attributes?.name || "Unknown Recipient",
+              description: jobData.recipient_attributes?.description || "No description provided",
+              age: jobData.recipient_attributes?.age || "",
+              gender: jobData.recipient_attributes?.gender || "",
+              ethnicity: jobData.recipient_attributes?.ethnicity || "",
+              height1: jobData.recipient_attributes?.height1 || "",
+              height2: jobData.recipient_attributes?.height2 || "",
+              weight: jobData.recipient_attributes?.weight || "",
+              hair: jobData.recipient_attributes?.hair || "",
+              eyes: jobData.recipient_attributes?.eyes || ""
+            },
+            addresses_attributes: [
+              {
+                label: "Service Address",
+                address1: jobData.addresses_attributes?.[0]?.address1 || "",
+                city: jobData.addresses_attributes?.[0]?.city || "",
+                state: jobData.addresses_attributes?.[0]?.state || "",
+                postal_code: jobData.addresses_attributes?.[0]?.postal_code || "",
+                primary: true
+              }
+            ]
           }
         };
 
