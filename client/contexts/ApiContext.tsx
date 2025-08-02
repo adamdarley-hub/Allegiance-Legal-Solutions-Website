@@ -655,10 +655,13 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         params.append("clientEmail", user.email);
       }
 
+      // Use local data if migration is completed, otherwise use ServeManager API
+      const apiEndpoint = isLocalMode
+        ? `/api/local/invoices?${params.toString()}`
+        : `/api/servemanager/invoices?${params.toString()}`;
+
       // Use Promise.race for timeout instead of AbortController
-      const fetchPromise = fetch(
-        `/api/servemanager/invoices?${params.toString()}`,
-      );
+      const fetchPromise = fetch(apiEndpoint);
       const timeoutPromise = new Promise((_, reject) => {
         setTimeout(() => reject(new Error("Request timeout")), 20000);
       });
