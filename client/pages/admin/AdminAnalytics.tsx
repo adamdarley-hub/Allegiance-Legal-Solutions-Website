@@ -201,7 +201,16 @@ const AdminAnalytics = () => {
           <p className="text-slate-600">Business insights and performance metrics</p>
         </div>
         <div className="flex items-center space-x-2">
-          <Select defaultValue="30days">
+          <Button
+            variant="outline"
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="flex items-center"
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Select value={dateRange} onValueChange={setDateRange}>
             <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
@@ -212,7 +221,7 @@ const AdminAnalytics = () => {
               <SelectItem value="1year">Last year</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline">
+          <Button variant="outline" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
@@ -227,52 +236,58 @@ const AdminAnalytics = () => {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$45,230</div>
+            <div className="text-2xl font-bold">${analytics.totalRevenue.toLocaleString()}</div>
             <div className="flex items-center text-xs">
-              <TrendingUp className="h-3 w-3 mr-1 text-green-600" />
-              <span className="text-green-600">+12.5% from last month</span>
+              {analytics.monthlyTrend.growth >= 0 ? (
+                <TrendingUp className="h-3 w-3 mr-1 text-green-600" />
+              ) : (
+                <TrendingDown className="h-3 w-3 mr-1 text-red-600" />
+              )}
+              <span className={analytics.monthlyTrend.growth >= 0 ? 'text-green-600' : 'text-red-600'}>
+                {analytics.monthlyTrend.growth >= 0 ? '+' : ''}{analytics.monthlyTrend.growth}% from last period
+              </span>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Jobs Completed</CardTitle>
             <Briefcase className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">892</div>
+            <div className="text-2xl font-bold">{analytics.jobsCompleted}</div>
             <div className="flex items-center text-xs">
-              <TrendingUp className="h-3 w-3 mr-1 text-green-600" />
-              <span className="text-green-600">+8.2% from last month</span>
+              <Clock className="h-3 w-3 mr-1 text-slate-600" />
+              <span className="text-slate-600">{analytics.successRate}% success rate</span>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Clients</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">47</div>
+            <div className="text-2xl font-bold">{analytics.activeClients}</div>
             <div className="flex items-center text-xs">
-              <TrendingUp className="h-3 w-3 mr-1 text-green-600" />
-              <span className="text-green-600">+3 new this month</span>
+              <Users className="h-3 w-3 mr-1 text-slate-600" />
+              <span className="text-slate-600">of {clients.length} total clients</span>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Completion Time</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">3.2 days</div>
+            <div className="text-2xl font-bold">{analytics.avgCompletionTime} days</div>
             <div className="flex items-center text-xs">
-              <TrendingDown className="h-3 w-3 mr-1 text-green-600" />
-              <span className="text-green-600">-0.3 days from last month</span>
+              <Calendar className="h-3 w-3 mr-1 text-slate-600" />
+              <span className="text-slate-600">average turnaround</span>
             </div>
           </CardContent>
         </Card>
