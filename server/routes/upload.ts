@@ -61,6 +61,7 @@ export const uploadDocument: RequestHandler = async (req, res) => {
     res.json({
       success: true,
       url: fileUrl,
+      path: `./uploads/${filename}`, // Match PHP response format
       filename: filename,
       originalName: req.file.originalname,
       size: req.file.size
