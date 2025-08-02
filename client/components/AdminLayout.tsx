@@ -31,6 +31,9 @@ import {
 
 const navigation = [
   { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Workspaces", href: "/admin/workspaces", icon: Building },
+  { name: "Subscription Plans", href: "/admin/subscription-plans", icon: Crown },
+  { name: "The Hive", href: "/admin/hive", icon: Activity },
   { name: "All Jobs", href: "/admin/jobs", icon: Briefcase },
   { name: "Clients", href: "/admin/clients", icon: Users },
   { name: "Servers", href: "/admin/servers", icon: UserCog },
