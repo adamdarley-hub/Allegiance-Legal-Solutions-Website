@@ -96,27 +96,44 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         try {
           // Only try to refresh if we don't have a known connection error
           if (user.role === 'admin') {
-            // Admin can see all data
-            await Promise.allSettled([
+            // Admin can see all data - use allSettled to prevent one failure from stopping others
+            const results = await Promise.allSettled([
               refreshJobs(),
               refreshClients(),
               refreshServers(),
               refreshInvoices()
             ]);
+
+            // Log any failures silently for debugging
+            results.forEach((result, index) => {
+              if (result.status === 'rejected') {
+                const apis = ['jobs', 'clients', 'servers', 'invoices'];
+                console.debug(`Auto-refresh failed for ${apis[index]}:`, result.reason?.message || result.reason);
+              }
+            });
           } else {
             // Client can only see their own data
-            await Promise.allSettled([
+            const results = await Promise.allSettled([
               refreshJobs(),
               refreshInvoices()
             ]);
+
+            // Log any failures silently for debugging
+            results.forEach((result, index) => {
+              if (result.status === 'rejected') {
+                const apis = ['jobs', 'invoices'];
+                console.debug(`Auto-refresh failed for ${apis[index]}:`, result.reason?.message || result.reason);
+              }
+            });
           }
         } catch (error) {
-        // Suppress fetch error spam during auto-refresh - these are normal when backend is unreachable
-        if (error instanceof Error && !error.message.includes('fetch')) {
-          console.error('Error during auto-refresh:', error);
+          // This catch should rarely be hit due to Promise.allSettled above
+          // Suppress fetch error spam during auto-refresh - these are normal when backend is unreachable
+          if (error instanceof Error && !error.message.includes('fetch') && !error.message.includes('AbortError')) {
+            console.debug('Unexpected error during auto-refresh:', error.message);
+          }
+          // Don't throw the error to prevent breaking the app
         }
-        // Don't throw the error to prevent breaking the app
-      }
       }
     };
 
