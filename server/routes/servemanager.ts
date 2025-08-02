@@ -1566,23 +1566,36 @@ export const createCompany: RequestHandler = async (req, res) => {
         console.log('Using flat format, sourceData:', JSON.stringify(sourceData, null, 2));
       }
 
-      // ServeManager API format matching their official documentation
+      // ServeManager API format with complete contact and address data
       const requestData = {
         data: {
           type: "company",
-          name: sourceData.name || "Unnamed Company"
+          name: sourceData.name || "Unnamed Company",
+          company_type: "Law Firm"
         }
       };
 
-      // Add fields exactly as shown in ServeManager docs
-      if (sourceData.email) requestData.data.email = sourceData.email;
-      if (sourceData.phone) requestData.data.phone = sourceData.phone;
+      // Add contact information from form data
+      if (sourceData.firstName || sourceData.lastName || sourceData.email || sourceData.phone) {
+        requestData.data.contacts_attributes = [{
+          first_name: sourceData.firstName || "",
+          last_name: sourceData.lastName || "",
+          email: sourceData.email || "",
+          phone: sourceData.phone || "",
+          primary: true
+        }];
+      }
 
-      // Add address fields only if they have values
-      if (sourceData.address) requestData.data.address = sourceData.address;
-      if (sourceData.city) requestData.data.city = sourceData.city;
-      if (sourceData.state) requestData.data.state = sourceData.state;
-      if (sourceData.zip) requestData.data.zip = sourceData.zip;
+      // Add address information from form data
+      if (sourceData.address || sourceData.city || sourceData.state || sourceData.zip) {
+        requestData.data.addresses_attributes = [{
+          address_1: sourceData.address || "",
+          city: sourceData.city || "",
+          state: sourceData.state || "",
+          postal_code: sourceData.zip || "",
+          country: "US"
+        }];
+      }
 
       // Ensure name is not empty or null
       if (!requestData.data.name || requestData.data.name.trim() === '') {
