@@ -43,6 +43,7 @@ const JobDetails = () => {
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<any>(null);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<string>>(new Set());
+  const [showPDFViewer, setShowPDFViewer] = useState(false);
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
@@ -716,7 +717,7 @@ const JobDetails = () => {
                           <div>
                             <p className="font-medium">{attachment.title}</p>
                             <p className="text-sm text-slate-500">
-                              {attachment.upload?.file_name && `${attachment.upload.file_name} • `}
+                              {attachment.upload?.file_name && `${attachment.upload.file_name} ��� `}
                               {attachment.upload?.file_size && `${Math.round(attachment.upload.file_size / 1024)} KB`}
                             </p>
                           </div>
