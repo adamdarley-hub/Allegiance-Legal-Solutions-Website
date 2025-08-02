@@ -1129,51 +1129,83 @@ const JobCreate = () => {
           throw new Error(result.error || `Failed to create job for ${party.name}`);
         }
 
-        // Upload documents using the uploads endpoint if job creation was successful
-        console.log('Checking document upload conditions:', {
-          hasJobId: !!result.data?.id,
-          jobId: result.data?.id,
-          documentsLength: serviceDetails.documents.length,
-          documentsArray: serviceDetails.documents
-        });
+        // FORCE DOCUMENT UPLOAD - debugging approach
+        console.log('=== FORCED DOCUMENT UPLOAD CHECK ===');
+        console.log('Job created with ID:', result.data?.id);
+        console.log('Documents in serviceDetails:', serviceDetails.documents);
+        console.log('Documents length:', serviceDetails.documents?.length || 0);
+        console.log('===================================');
 
-        if (result.data?.id && serviceDetails.documents.length > 0) {
-          console.log(`Uploading ${serviceDetails.documents.length} documents to job ${result.data.id}...`);
+        // Try uploading documents regardless of conditions for debugging
+        if (result.data?.id) {
+          console.log('Job ID exists, attempting document upload...');
 
-          try {
-            // Upload each document using the direct ServeManager uploads endpoint
+          // Check if documents exist
+          if (!serviceDetails.documents || serviceDetails.documents.length === 0) {
+            console.log('WARNING: No documents found in serviceDetails.documents');
+            toast.error('No documents were selected for upload. Please select documents and try again.');
+          } else {
+            console.log(`Found ${serviceDetails.documents.length} documents, starting upload...`);
+
+            let uploadedCount = 0;
+            let failedCount = 0;
+
             for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
               const file = serviceDetails.documents[docIndex];
 
-              console.log(`Uploading file ${file.name} to ServeManager...`);
+              try {
+                console.log(`=== UPLOADING DOCUMENT ${docIndex + 1}/${serviceDetails.documents.length} ===`);
+                console.log(`File name: ${file.name}`);
+                console.log(`File size: ${file.size} bytes`);
+                console.log(`File type: ${file.type}`);
+                console.log(`Job ID: ${result.data.id}`);
 
-              // Create FormData for multipart upload
-              const formData = new FormData();
-              formData.append('file', file);
-              formData.append('job_id', result.data.id.toString());
-              formData.append('category', 'document_to_be_served');
-              formData.append('description', file.name || `Document ${docIndex + 1}`);
+                // Create FormData
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('job_id', result.data.id.toString());
+                formData.append('category', 'document_to_be_served');
+                formData.append('description', file.name || `Document ${docIndex + 1}`);
 
-              const uploadResponse = await fetch(`/api/servemanager/uploads`, {
-                method: 'POST',
-                body: formData
-                // Note: No Content-Type header - browser sets it automatically for FormData
-              });
+                console.log('Sending upload request to /api/servemanager/uploads...');
 
-              if (!uploadResponse.ok) {
-                const uploadError = await uploadResponse.text();
-                console.error(`Failed to upload file ${file.name}:`, uploadError);
-                throw new Error(`Failed to upload file ${file.name}: ${uploadResponse.status} ${uploadResponse.statusText}`);
+                const uploadResponse = await fetch(`/api/servemanager/uploads`, {
+                  method: 'POST',
+                  body: formData
+                });
+
+                console.log(`Upload response status: ${uploadResponse.status} ${uploadResponse.statusText}`);
+
+                if (!uploadResponse.ok) {
+                  const uploadError = await uploadResponse.text();
+                  console.error(`Upload failed for ${file.name}:`, uploadError);
+                  failedCount++;
+                  throw new Error(`Upload failed: ${uploadResponse.status} ${uploadResponse.statusText} - ${uploadError}`);
+                }
+
+                const uploadResult = await uploadResponse.json();
+                console.log(`Upload successful for ${file.name}:`, uploadResult);
+                uploadedCount++;
+
+              } catch (uploadError) {
+                console.error(`Error uploading ${file.name}:`, uploadError);
+                failedCount++;
+                toast.error(`Failed to upload ${file.name}: ${uploadError.message}`);
               }
-
-              const uploadResult = await uploadResponse.json();
-              console.log(`Successfully uploaded file ${file.name}:`, uploadResult);
             }
-          } catch (documentError) {
-            console.error('Error during document upload process:', documentError);
-            // Don't fail the entire job creation if document upload fails
-            toast.error(`Job created but document upload failed: ${documentError}`);
+
+            console.log(`Upload summary: ${uploadedCount} succeeded, ${failedCount} failed`);
+
+            if (uploadedCount > 0) {
+              toast.success(`Successfully uploaded ${uploadedCount} document(s)!`);
+            }
+            if (failedCount > 0) {
+              toast.error(`Failed to upload ${failedCount} document(s). Check console for details.`);
+            }
           }
+        } else {
+          console.log('ERROR: No job ID found in result');
+          toast.error('Job creation succeeded but no job ID was returned. Cannot upload documents.');
         }
 
         results.push(result);
