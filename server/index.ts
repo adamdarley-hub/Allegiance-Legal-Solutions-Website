@@ -17,6 +17,7 @@ import {
   updateJob,
   getAnalytics,
   downloadDocument,
+  proxyUrl,
   getAccount,
   getEmployees,
   getCompanies,
