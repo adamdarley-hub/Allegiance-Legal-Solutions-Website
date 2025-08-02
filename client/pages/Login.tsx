@@ -143,14 +143,28 @@ const Login = () => {
     try {
       // Step 1: Check if API key is configured
       console.log('Checking ServeManager API configuration...');
-      const configResponse = await fetch('/api/servemanager/config');
-      const configData = await configResponse.json();
 
+      const configResponse = await fetch('/api/servemanager/config');
+      console.log('Config response status:', configResponse.status, configResponse.statusText);
+
+      if (!configResponse.ok) {
+        console.error('Failed to fetch API configuration:', configResponse.status, configResponse.statusText);
+        toast.error('Failed to check API configuration. Please contact administrator.');
+        return;
+      }
+
+      const configData = await configResponse.json();
       console.log('API configuration response:', JSON.stringify(configData, null, 2));
 
-      if (!configData.success || !configData.config?.hasServeManagerKey) {
-        console.error('ServeManager API not configured:', JSON.stringify(configData, null, 2));
-        toast.error('ServeManager API not configured. Please contact administrator.');
+      if (!configData.success) {
+        console.error('API configuration request failed:', JSON.stringify(configData, null, 2));
+        toast.error('ServeManager API configuration error. Please contact administrator.');
+        return;
+      }
+
+      if (!configData.config?.hasServeManagerKey) {
+        console.error('ServeManager API key not configured:', JSON.stringify(configData, null, 2));
+        toast.error('ServeManager API key not configured. Please contact administrator to set up the API key.');
         return;
       }
 
