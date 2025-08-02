@@ -51,7 +51,7 @@ const MigrationStatusBanner: React.FC = () => {
               )}
             </div>
             <Button size="sm" asChild>
-              <Link to="/admin/migration" className="flex items-center gap-2">
+              <Link to="/admin/settings?tab=migration" className="flex items-center gap-2">
                 Start Migration
                 <ArrowRight className="h-4 w-4" />
               </Link>
