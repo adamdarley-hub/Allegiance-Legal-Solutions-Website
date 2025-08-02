@@ -183,15 +183,56 @@ const Login = () => {
         }
       };
 
+      console.log('Sending company data to ServeManager:', JSON.stringify(companyData, null, 2));
+
       const companyResponse = await fetch('/api/servemanager/companies', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(companyData)
       });
 
+      console.log('Company creation response status:', companyResponse.status, companyResponse.statusText);
+
       if (!companyResponse.ok) {
-        const errorData = await companyResponse.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to create company in ServeManager');
+        let errorDetails = '';
+        try {
+          const errorData = await companyResponse.json();
+          console.error('Company creation error response:', errorData);
+
+          if (errorData.error) {
+            errorDetails = errorData.error;
+          } else if (errorData.serveManagerError) {
+            // Handle nested ServeManager errors
+            const smError = errorData.serveManagerError;
+            if (smError.errors && Array.isArray(smError.errors)) {
+              const validationErrors = smError.errors.map(err => {
+                if (err.source && err.source.pointer) {
+                  return `${err.source.pointer}: ${err.detail || err.title}`;
+                }
+                return err.detail || err.title || JSON.stringify(err);
+              }).join('; ');
+              errorDetails = `ServeManager validation errors: ${validationErrors}`;
+            } else if (smError.error) {
+              errorDetails = smError.error;
+            } else {
+              errorDetails = JSON.stringify(smError);
+            }
+          } else {
+            errorDetails = JSON.stringify(errorData);
+          }
+        } catch (parseError) {
+          console.error('Failed to parse error response:', parseError);
+          errorDetails = await companyResponse.text().catch(() => `HTTP ${companyResponse.status} ${companyResponse.statusText}`);
+        }
+
+        console.error('Failed to create company:', {
+          status: companyResponse.status,
+          statusText: companyResponse.statusText,
+          errorDetails,
+          companyData
+        });
+
+        throw new Error(`Failed to create company in ServeManager: ${errorDetails}`);
       }
 
       const companyResult = await companyResponse.json();
