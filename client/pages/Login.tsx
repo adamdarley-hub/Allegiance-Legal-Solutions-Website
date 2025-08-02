@@ -32,6 +32,27 @@ const Login = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Auto-format website URL
+  const formatWebsiteUrl = (input: string): string => {
+    if (!input.trim()) return input;
+
+    let url = input.trim().toLowerCase();
+
+    // Remove any existing protocol
+    url = url.replace(/^https?:\/\//, '');
+    url = url.replace(/^www\./, '');
+
+    // Just return the clean domain - we'll add https:// when needed
+    return url;
+  };
+
+  // Get display URL for validation
+  const getFullWebsiteUrl = (input: string): string => {
+    if (!input.trim()) return '';
+    const cleanUrl = formatWebsiteUrl(input);
+    return `https://${cleanUrl}`;
+  };
+
   const { user, login, isLoading } = useAuth();
 
   if (user) {
