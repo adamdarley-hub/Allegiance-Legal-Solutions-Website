@@ -1134,20 +1134,17 @@ const JobCreate = () => {
           console.log(`Uploading ${serviceDetails.documents.length} documents to job ${result.data.id}...`);
 
           try {
-            // Create attachments for the job
+            // Create attachments for the job using correct ServeManager format
             const uploadsPayload = {
-              data: {
-                type: "document_to_be_served",
-                visibility: ["client", "server"],
-                attachments_attributes: serviceDetails.documents.map((file, docIndex) => ({
-                  title: file.name || `Document ${docIndex + 1}`,
-                  file_name: file.name,
-                  upload_type: "document_to_be_served",
-                  affidavit: false,
-                  signed: false,
-                  received_at: new Date().toISOString()
-                }))
-              }
+              type: "document_to_be_served",
+              visibility: ["client", "server"],
+              attachments_attributes: serviceDetails.documents.map((file, docIndex) => ({
+                title: file.name || `Document ${docIndex + 1}`,
+                file_name: file.name,
+                upload_type: "document_to_be_served",
+                affidavit: false,
+                signed: false
+              }))
             };
 
             console.log('Creating document attachments:', uploadsPayload);
@@ -1368,27 +1365,7 @@ const JobCreate = () => {
               <CardHeader>
                 <CardTitle>Service Details</CardTitle>
                 <CardDescription>Upload documents and specify parties to be served</CardDescription>
-                {/* API Configuration Warning */}
-                <div className="mt-4">
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                    <div className="flex items-start">
-                      <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
-                      <div className="text-sm">
-                        <p className="text-amber-800 font-medium">API Configuration Required</p>
-                        <p className="text-amber-700 mt-1">
-                          Before creating jobs, ensure your ServeManager API key is configured in{' '}
-                          <button
-                            onClick={() => window.open('/admin/settings', '_blank')}
-                            className="underline hover:no-underline font-medium"
-                          >
-                            Admin → Settings
-                          </button>
-                          . This allows jobs to be submitted to ServeManager automatically.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+
               </CardHeader>
               <CardContent>
                 {/* Step 1: Service Details */}
