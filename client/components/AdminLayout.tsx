@@ -76,7 +76,7 @@ const AdminLayout = () => {
               <img
                 src={companySettings.logo}
                 alt={`${companySettings.name} logo`}
-                className="h-8 w-auto max-w-[120px] object-contain"
+                className="h-10 w-full object-contain"
                 onError={(e) => {
                   // Fallback to default icon if logo fails to load
                   (e.target as HTMLImageElement).style.display = 'none';
