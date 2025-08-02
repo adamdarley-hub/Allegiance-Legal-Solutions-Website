@@ -646,53 +646,53 @@ export const getJob: RequestHandler = async (req, res) => {
   }
 };
 
-// Get clients from ServeManager by extracting them from job data
+// Get clients from ServeManager companies endpoint
 export const getClients: RequestHandler = async (req, res) => {
   try {
-    console.log('getClients called - extracting clients from job data...');
+    console.log('getClients called - fetching from companies endpoint...');
     console.log('API key exists:', !!apiConfig.serveManagerApiKey);
     console.log('Base URL:', apiConfig.serveManagerBaseUrl);
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
-      console.log('No API key configured - cannot extract clients without jobs data');
+      console.log('No API key configured');
       return res.status(400).json({
         success: false,
-        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings and refresh jobs first.'
+        error: 'ServeManager API key not configured. Please configure your API key in Admin Settings.'
       });
     }
 
-    console.log('API key is configured, proceeding to fetch jobs...');
+    console.log('API key is configured, proceeding to fetch companies...');
 
-    // First, fetch all jobs to extract client data
+    // Fetch all companies directly
     const params = new URLSearchParams();
     params.append('per_page', '100');
 
-    let allJobs: any[] = [];
+    let allCompanies: any[] = [];
     let page = 1;
     let hasMorePages = true;
     const maxPages = 100;
 
-    console.log('Starting to fetch jobs for client extraction...');
+    console.log('Starting to fetch companies...');
 
-    // Fetch all jobs to get complete client list
+    // Fetch all companies
     while (hasMorePages && page <= maxPages) {
       const pageParams = new URLSearchParams(params);
       pageParams.append('page', page.toString());
 
-      console.log(`Fetching jobs page ${page} for client data...`);
+      console.log(`Fetching companies page ${page}...`);
 
       try {
-        const response = await serveManagerRequest(`/jobs?${pageParams.toString()}`);
-        const pageJobs = response.data || [];
-        console.log(`Got ${pageJobs.length} jobs from page ${page}`);
-        allJobs.push(...pageJobs);
+        const response = await serveManagerRequest(`/companies?${pageParams.toString()}`);
+        const pageCompanies = response.data || [];
+        console.log(`Got ${pageCompanies.length} companies from page ${page}`);
+        allCompanies.push(...pageCompanies);
 
-        hasMorePages = pageJobs.length === 100;
+        hasMorePages = pageCompanies.length === 100;
         page++;
-      } catch (jobError) {
-        console.error(`Failed to fetch jobs page ${page}:`, jobError);
-        throw jobError;
+      } catch (companyError) {
+        console.error(`Failed to fetch companies page ${page}:`, companyError);
+        throw companyError;
       }
     }
 
