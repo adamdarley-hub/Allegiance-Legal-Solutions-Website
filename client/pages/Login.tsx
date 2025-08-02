@@ -89,9 +89,20 @@ const Login = () => {
       newErrors.confirmPassword = 'Passwords do not match';
     }
 
-    // Address validation (should include city, state)
-    if (regCompanyAddress && regCompanyAddress.split(',').length < 2) {
-      newErrors.companyAddress = 'Please include city and state in address';
+    // Address validation - more flexible
+    if (regCompanyAddress && regCompanyAddress.trim()) {
+      const addressParts = regCompanyAddress.split(/[,\s]+/).filter(part => part.length > 0);
+      const hasNumbers = /\d/.test(regCompanyAddress);
+      const hasState = /\b[A-Z]{2}\b|\b(texas|california|florida|new york|illinois)\b/i.test(regCompanyAddress);
+      const hasZip = /\b\d{5}(-\d{4})?\b/.test(regCompanyAddress);
+
+      if (!hasNumbers) {
+        newErrors.companyAddress = 'Please include a street number';
+      } else if (!hasState) {
+        newErrors.companyAddress = 'Please include state (e.g., TX, Texas)';
+      } else if (!hasZip && addressParts.length < 4) {
+        newErrors.companyAddress = 'Please include city and state/ZIP (e.g., "123 Main St Austin TX" or "123 Main St, Austin, TX 78701")';
+      }
     }
 
     setErrors(newErrors);
