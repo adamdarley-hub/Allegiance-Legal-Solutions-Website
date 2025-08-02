@@ -19,6 +19,8 @@ interface ApiContextType {
   api: ServeManagerAPI | null;
   isConnected: boolean;
   connectionError: string | null;
+  isLocalMode: boolean;
+  migrationCompleted: boolean;
 
   // Data state
   jobs: Job[];
@@ -42,6 +44,7 @@ interface ApiContextType {
   connectApi: (apiKey: string, baseUrl?: string) => Promise<boolean>;
   disconnectApi: () => void;
   testConnection: () => Promise<boolean>;
+  checkMigrationStatus: () => Promise<void>;
 }
 
 const ApiContext = createContext<ApiContextType | undefined>(undefined);
