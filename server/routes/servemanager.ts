@@ -1134,17 +1134,17 @@ export const createJob: RequestHandler = async (req, res) => {
             client_company_id: clientCompany.id,
             client_job_number: jobData.client_job_number,
             due_date: formattedDueDate,
-            service_instructions: jobDataWithoutContact.service_instructions || "Standard service during business hours",
-            rush: jobDataWithoutContact.rush || false,
+            service_instructions: jobData.service_instructions || "Standard service during business hours",
+            rush: jobData.rush || false,
             recipient_attributes: {
-              name: jobDataWithoutContact.recipient_attributes?.name
+              name: jobData.recipient_attributes?.name
             },
             addresses_attributes: [
               {
-                address1: jobDataWithoutContact.addresses_attributes?.[0]?.address1,
-                city: jobDataWithoutContact.addresses_attributes?.[0]?.city,
-                state: jobDataWithoutContact.addresses_attributes?.[0]?.state,
-                postal_code: jobDataWithoutContact.addresses_attributes?.[0]?.postal_code,
+                address1: jobData.addresses_attributes?.[0]?.address1,
+                city: jobData.addresses_attributes?.[0]?.city,
+                state: jobData.addresses_attributes?.[0]?.state,
+                postal_code: jobData.addresses_attributes?.[0]?.postal_code,
                 primary: true
               }
             ]
