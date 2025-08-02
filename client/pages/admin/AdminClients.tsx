@@ -522,20 +522,7 @@ const AdminClients = () => {
                       />
                       <p className="text-xs text-slate-500">Leave blank to use personal phone</p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="client-website">Website</Label>
-                      <Input
-                        id="client-website"
-                        value={clientForm.website}
-                        onChange={(e) => setClientForm(prev => ({ ...prev, website: formatWebsiteUrl(e.target.value) }))}
-                        placeholder="lawfirm.com (no www or https needed)"
-                      />
-                      {clientForm.website && (
-                        <p className="text-xs text-slate-500">
-                          Will be saved as: {getFullWebsiteUrl(clientForm.website)}
-                        </p>
-                      )}
-                    </div>
+
                   </div>
                 </div>
 
