@@ -58,10 +58,6 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
     }
   };
 
-  const handleZoomChange = (newZoom: number) => {
-    setZoom(Math.max(25, Math.min(200, newZoom)));
-  };
-
   if (validDocuments.length === 0) {
     return (
       <div className="text-center py-12">
