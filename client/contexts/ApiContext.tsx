@@ -520,15 +520,13 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         params.append('clientEmail', user.email);
       }
 
-      // Add timeout for network requests
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000); // 20 second timeout
-
-      const response = await fetch(`/api/servemanager/invoices?${params.toString()}`, {
-        signal: controller.signal
+      // Use Promise.race for timeout instead of AbortController
+      const fetchPromise = fetch(`/api/servemanager/invoices?${params.toString()}`);
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), 20000);
       });
 
-      clearTimeout(timeoutId);
+      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
 
       if (!response.ok) {
         let errorMessage = 'Failed to fetch invoices';
