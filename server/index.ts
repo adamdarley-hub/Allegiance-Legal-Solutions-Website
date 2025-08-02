@@ -88,6 +88,9 @@ export function createServer() {
     downloadDocument(req, res, next);
   });
 
+  // Generic proxy for any URL (mainly S3 documents)
+  app.get("/api/proxy", proxyUrl);
+
   // Test route to verify routing works
   app.get("/api/test/invoice/:id", (req, res) => {
     res.json({ message: `Invoice test route works for ID: ${req.params.id}` });
