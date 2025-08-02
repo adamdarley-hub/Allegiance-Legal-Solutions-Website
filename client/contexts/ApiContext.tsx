@@ -396,15 +396,34 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         throw new Error(data.error || 'No clients data received');
       }
     } catch (error) {
-      console.error('Failed to refresh clients:', error);
+      // Handle different error types appropriately
+      let errorMessage = 'Failed to load clients';
+      let shouldShowToast = !silent;
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          console.warn('Clients request timed out');
+          errorMessage = 'Request timed out';
+          shouldShowToast = false; // Don't show toast for timeouts during auto-refresh
+        } else if (error.message.includes('Failed to fetch')) {
+          console.warn('Network error while fetching clients:', error.message);
+          errorMessage = 'Network connection failed';
+          shouldShowToast = false; // Don't show toast for network errors during auto-refresh
+        } else {
+          console.error('Failed to refresh clients:', error);
+          errorMessage = error.message;
+        }
+      } else {
+        console.error('Unknown error refreshing clients:', error);
+      }
+
       setClients([]);
 
-      // Only show error toasts if not in silent mode
-      if (!silent) {
-        const errorMessage = error instanceof Error ? error.message : 'Failed to load clients';
+      // Only show error toasts if not in silent mode and for appropriate errors
+      if (shouldShowToast) {
         if (errorMessage.includes('API key not configured')) {
           toast.error('ServeManager API not configured. Please configure your API key in Admin Settings.');
-        } else if (!errorMessage.includes('fetch')) {
+        } else if (!errorMessage.includes('fetch') && !errorMessage.includes('timeout') && !errorMessage.includes('Network')) {
           toast.error('Failed to load clients. Please check your ServeManager API configuration.');
         }
       }
