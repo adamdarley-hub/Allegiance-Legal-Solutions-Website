@@ -135,12 +135,25 @@ const AdminLayout = () => {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={cn(
-                    'flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-                  )}
+                  className="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors"
+                  style={{
+                    backgroundColor: isActive ? themeSettings.primaryColor : 'transparent',
+                    color: isActive
+                      ? '#ffffff'
+                      : `${themeSettings.sidebarTextColor}CC`, // 80% opacity
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = `${themeSettings.sidebarTextColor}10`; // 10% opacity
+                      e.currentTarget.style.color = themeSettings.sidebarTextColor;
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = `${themeSettings.sidebarTextColor}CC`;
+                    }
+                  }}
                 >
                   <item.icon className="mr-3 h-5 w-5" />
                   {item.name}
