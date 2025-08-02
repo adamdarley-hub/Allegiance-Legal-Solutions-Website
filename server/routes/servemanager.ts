@@ -1528,6 +1528,20 @@ export const createCompany: RequestHandler = async (req, res) => {
 
     console.log('Creating company in ServeManager:', JSON.stringify(companyData, null, 2));
 
+    // First, test basic API connectivity
+    try {
+      console.log('Testing basic ServeManager API connectivity...');
+      const testResponse = await serveManagerRequest('/account');
+      console.log('API connectivity test successful:', testResponse);
+    } catch (connectivityError) {
+      console.error('API connectivity test failed:', connectivityError);
+      return res.status(500).json({
+        success: false,
+        error: 'Cannot connect to ServeManager API. Please check API key and network connectivity.',
+        serveManagerError: connectivityError
+      });
+    }
+
     try {
       // Start with simple flat format that should work
       console.log('Attempting simple flat format with ServeManager...');
