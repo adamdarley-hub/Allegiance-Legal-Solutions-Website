@@ -146,10 +146,15 @@ const Login = () => {
       const configResponse = await fetch('/api/servemanager/config');
       const configData = await configResponse.json();
 
+      console.log('API configuration response:', configData);
+
       if (!configData.success || !configData.config.hasServeManagerKey) {
+        console.error('ServeManager API not configured:', configData);
         toast.error('ServeManager API not configured. Please contact administrator.');
         return;
       }
+
+      console.log('API configuration OK, proceeding with registration...');
 
       // Step 2: Check if company already exists
       console.log('Checking if company already exists...');
