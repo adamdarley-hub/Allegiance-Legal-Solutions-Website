@@ -290,7 +290,7 @@ const AdminSettings = () => {
         ? undefined
         : serveManagerApiKey;
     const actualStripeSecretKey =
-      stripeSecretKey === "•••••••••••••••��" ? undefined : stripeSecretKey;
+      stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
 
     try {
       const loadingToastId = toast.loading("Saving API keys...");
@@ -395,10 +395,11 @@ const AdminSettings = () => {
       </div>
 
       <Tabs defaultValue="api-keys" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="api-keys">API Keys</TabsTrigger>
           <TabsTrigger value="system">System</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
+          <TabsTrigger value="migration">Migration</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
         </TabsList>
