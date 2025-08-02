@@ -171,42 +171,46 @@ const AdminClients = () => {
         }
       }
 
-      // Step 3: Create company in ServeManager using JSON API format
-      const companyData = {
-        data: {
-          type: "company",
-          attributes: {
-            name: clientForm.companyName.trim(),
-            email: clientForm.email.trim().toLowerCase(),
-            phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
-            website: clientForm.website.trim() ? getFullWebsiteUrl(clientForm.website) : '',
-            company_type: "Law Firm"
-          }
+      // Step 3: Create or use existing company
+      let companyResult;
+
+      if (existingCompany) {
+        // Use existing company
+        companyResult = { data: existingCompany };
+        console.log('Using existing company:', existingCompany);
+      } else {
+        // Create new company in ServeManager using flat format
+        const companyData = {
+          name: clientForm.companyName.trim(),
+          email: clientForm.email.trim().toLowerCase(),
+          phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
+          website: clientForm.website.trim() ? getFullWebsiteUrl(clientForm.website) : '',
+          company_type: "Law Firm"
+        };
+
+        console.log('Creating new company with data:', JSON.stringify(companyData, null, 2));
+
+        const companyResponse = await fetch('/api/servemanager/companies', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(companyData)
+        });
+
+        console.log('Company response status:', companyResponse.status, companyResponse.statusText);
+
+        if (!companyResponse.ok) {
+          const errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
+          console.error('Company creation failed:', JSON.stringify({
+            status: companyResponse.status,
+            statusText: companyResponse.statusText,
+            companyData
+          }, null, 2));
+          throw new Error(`Failed to create company in ServeManager: ${errorDetails}`);
         }
-      };
 
-      console.log('Creating company with data:', JSON.stringify(companyData, null, 2));
-
-      const companyResponse = await fetch('/api/servemanager/companies', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(companyData)
-      });
-
-      console.log('Company response status:', companyResponse.status, companyResponse.statusText);
-
-      if (!companyResponse.ok) {
-        const errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
-        console.error('Company creation failed:', JSON.stringify({
-          status: companyResponse.status,
-          statusText: companyResponse.statusText,
-          companyData
-        }, null, 2));
-        throw new Error(`Failed to create company in ServeManager: ${errorDetails}`);
+        companyResult = await companyResponse.json();
+        console.log('Company created successfully:', companyResult);
       }
-
-      const companyResult = await companyResponse.json();
-      console.log('Company created successfully:', companyResult);
 
       // Generate password if needed
       let generatedPassword = '';
