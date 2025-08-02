@@ -116,6 +116,17 @@ const AdminServers = () => {
         body: JSON.stringify(newServer)
       });
 
+      if (!response.ok) {
+        let errorMessage = "Failed to create server";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
       const data = await response.json();
 
       if (!data.success) {
