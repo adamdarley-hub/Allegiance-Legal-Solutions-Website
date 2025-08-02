@@ -1062,10 +1062,10 @@ const JobCreate = () => {
               "primary": true
             }
           ],
-          // Add documents like the working PHP code
-          ...(documentUrls.length > 0 && {
-            "documents_to_be_served_attributes": documentUrls
-          }),
+          // TEMPORARILY REMOVED DOCUMENTS TO TEST BASIC JOB CREATION
+          // ...(documentUrls.length > 0 && {
+          //   "documents_to_be_served_attributes": documentUrls
+          // }),
 
           // Include client contact info for automatic company creation
           "client_contact_attributes": {
