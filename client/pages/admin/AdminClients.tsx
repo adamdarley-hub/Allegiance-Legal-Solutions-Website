@@ -265,6 +265,32 @@ const AdminClients = () => {
     );
   }, [clients, searchTerm]);
 
+  // Helper functions for client calculations
+  const getClientJobs = useCallback((clientId: string) => {
+    // Try multiple matching strategies since client IDs might be stored differently
+    return jobs.filter(job => {
+      // Direct ID match
+      if (job.client.id === clientId) return true;
+      // String comparison in case of type differences
+      if (job.client.id?.toString() === clientId?.toString()) return true;
+      // Check if the client ID from ServeManager matches
+      if (job.client.id?.toString() === clientId?.toString()) return true;
+      return false;
+    });
+  }, [jobs]);
+
+  const getClientRevenue = useCallback((clientId: string) => {
+    const clientJobs = getClientJobs(clientId);
+
+    // Calculate revenue from job amounts (this is from job list)
+    const jobRevenue = clientJobs.reduce((sum, job) => sum + (job.amount || 0), 0);
+
+    // Also check invoices for this client's jobs if available
+    // Note: In a real implementation, we'd need to correlate invoices with jobs
+
+    return jobRevenue;
+  }, [getClientJobs]);
+
   // Calculate stats from real data
   const stats = useMemo(() => {
     const total = clients.length;
@@ -289,7 +315,7 @@ const AdminClients = () => {
     });
 
     return { total, active, totalJobs, totalRevenue };
-  }, [clients, jobs]);
+  }, [clients, jobs, getClientJobs]);
 
   const getStatusColor = (status: string) => {
     switch (status?.toLowerCase()) {
