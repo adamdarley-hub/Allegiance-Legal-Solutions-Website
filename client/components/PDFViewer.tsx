@@ -1,8 +1,14 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent } from './ui/card';
-import { Button } from './ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { ChevronLeft, ChevronRight, Download, FileText } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "./ui/card";
+import { Button } from "./ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 
 interface Document {
   id: string;
@@ -18,25 +24,35 @@ interface PDFViewerProps {
   getProxyDownloadUrl: (url: string) => string;
 }
 
-const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl }) => {
-  const [selectedDocument, setSelectedDocument] = useState<string>('');
+const PDFViewer: React.FC<PDFViewerProps> = ({
+  documents,
+  getProxyDownloadUrl,
+}) => {
+  const [selectedDocument, setSelectedDocument] = useState<string>("");
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
 
   // Filter documents with valid URLs and group them by filename
-  const validDocuments = documents.filter(doc => doc.downloadUrl && doc.downloadUrl.trim() !== '');
+  const validDocuments = documents.filter(
+    (doc) => doc.downloadUrl && doc.downloadUrl.trim() !== "",
+  );
 
-  const groupedDocuments = validDocuments.reduce((groups, doc) => {
-    const baseFilename = doc.title.replace(/\.(pdf|PDF)$/, '');
-    if (!groups[baseFilename]) {
-      groups[baseFilename] = [];
-    }
-    groups[baseFilename].push(doc);
-    return groups;
-  }, {} as Record<string, Document[]>);
+  const groupedDocuments = validDocuments.reduce(
+    (groups, doc) => {
+      const baseFilename = doc.title.replace(/\.(pdf|PDF)$/, "");
+      if (!groups[baseFilename]) {
+        groups[baseFilename] = [];
+      }
+      groups[baseFilename].push(doc);
+      return groups;
+    },
+    {} as Record<string, Document[]>,
+  );
 
   const documentOptions = Object.keys(groupedDocuments);
-  const currentDocumentGroup = selectedDocument ? groupedDocuments[selectedDocument] : [];
+  const currentDocumentGroup = selectedDocument
+    ? groupedDocuments[selectedDocument]
+    : [];
   const currentDocument = currentDocumentGroup[0]; // For now, use the first document in group
 
   // Set initial document selection
@@ -65,7 +81,9 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
         <p className="text-slate-600">No documents available to preview</p>
         {documents.length > 0 && (
           <p className="text-sm text-slate-500 mt-2">
-            {documents.length} document{documents.length > 1 ? 's' : ''} found but {documents.length > 1 ? 'none have' : 'it has no'} valid download URLs
+            {documents.length} document{documents.length > 1 ? "s" : ""} found
+            but {documents.length > 1 ? "none have" : "it has no"} valid
+            download URLs
           </p>
         )}
       </div>
@@ -79,8 +97,13 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <label className="text-sm font-medium text-slate-700">Document</label>
-              <Select value={selectedDocument} onValueChange={handleDocumentChange}>
+              <label className="text-sm font-medium text-slate-700">
+                Document
+              </label>
+              <Select
+                value={selectedDocument}
+                onValueChange={handleDocumentChange}
+              >
                 <SelectTrigger className="w-80">
                   <SelectValue placeholder="Select a document" />
                 </SelectTrigger>
@@ -104,7 +127,9 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
 
             {currentDocument && (
               <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-slate-700">Page</label>
+                <label className="text-sm font-medium text-slate-700">
+                  Page
+                </label>
                 <div className="flex items-center space-x-1">
                   <Button
                     variant="outline"
@@ -117,7 +142,9 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
                   <input
                     type="number"
                     value={currentPage}
-                    onChange={(e) => handlePageChange(parseInt(e.target.value) || 1)}
+                    onChange={(e) =>
+                      handlePageChange(parseInt(e.target.value) || 1)
+                    }
                     className="w-16 px-2 py-1 text-center border rounded text-sm"
                     min="1"
                     max={currentDocument.pageCount || 1}
@@ -173,15 +200,22 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
                 onLoad={() => setIsLoading(false)}
                 onError={() => {
                   setIsLoading(false);
-                  console.error('Failed to load PDF:', currentDocument.downloadUrl);
+                  console.error(
+                    "Failed to load PDF:",
+                    currentDocument.downloadUrl,
+                  );
                 }}
               />
             ) : (
               <div className="flex items-center justify-center h-[700px] bg-slate-50">
                 <div className="text-center">
                   <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                  <p className="text-slate-600 font-medium">Document not available for preview</p>
-                  <p className="text-sm text-slate-500 mt-2">This document doesn't have a valid download URL</p>
+                  <p className="text-slate-600 font-medium">
+                    Document not available for preview
+                  </p>
+                  <p className="text-sm text-slate-500 mt-2">
+                    This document doesn't have a valid download URL
+                  </p>
                 </div>
               </div>
             )}
@@ -193,17 +227,26 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
       {currentDocumentGroup.length > 1 && (
         <Card>
           <CardContent className="p-4">
-            <h4 className="font-medium text-slate-900 mb-3">Related Documents</h4>
+            <h4 className="font-medium text-slate-900 mb-3">
+              Related Documents
+            </h4>
             <div className="space-y-2">
               {currentDocumentGroup.map((doc, index) => (
-                <div key={doc.id} className="flex items-center justify-between p-2 bg-slate-50 rounded">
+                <div
+                  key={doc.id}
+                  className="flex items-center justify-between p-2 bg-slate-50 rounded"
+                >
                   <div className="flex items-center space-x-2">
-                    <div className={`w-2 h-2 rounded-full ${index === 0 ? 'bg-blue-600' : 'bg-slate-400'}`} />
+                    <div
+                      className={`w-2 h-2 rounded-full ${index === 0 ? "bg-blue-600" : "bg-slate-400"}`}
+                    />
                     <span className="text-sm font-medium">{doc.title}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     {doc.pageCount && (
-                      <span className="text-xs text-slate-500">{doc.pageCount} pages</span>
+                      <span className="text-xs text-slate-500">
+                        {doc.pageCount} pages
+                      </span>
                     )}
                     <Button variant="ghost" size="sm" asChild>
                       <a

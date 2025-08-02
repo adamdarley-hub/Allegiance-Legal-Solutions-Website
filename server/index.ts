@@ -23,7 +23,7 @@ import {
   getCompanies,
   createCompany,
   createInvoice,
-  uploadDocuments
+  uploadDocuments,
 } from "./routes/servemanager";
 import {
   getCustomer,
@@ -31,7 +31,7 @@ import {
   createPaymentIntent,
   confirmPaymentIntent,
   createSetupIntent,
-  handleWebhook
+  handleWebhook,
 } from "./routes/payments";
 import { uploadDocument } from "./routes/upload";
 
@@ -44,7 +44,7 @@ export function createServer() {
   app.use(express.urlencoded({ extended: true }));
 
   // Serve static files from uploads directory
-  app.use('/uploads', express.static('public/uploads'));
+  app.use("/uploads", express.static("public/uploads"));
 
   // Multer for handling multipart/form-data uploads
   const upload = multer({ storage: multer.memoryStorage() });
@@ -68,8 +68,12 @@ export function createServer() {
   app.get("/api/servemanager/jobs/:jobId", getJob);
   app.post("/api/servemanager/jobs", createJob);
   app.patch("/api/servemanager/jobs/:jobId", updateJob);
-  app.post("/api/servemanager/uploads", upload.single('file'), uploadDocuments);
-  app.post("/api/upload-document", upload.single('fileToUpload'), uploadDocument);
+  app.post("/api/servemanager/uploads", upload.single("file"), uploadDocuments);
+  app.post(
+    "/api/upload-document",
+    upload.single("fileToUpload"),
+    uploadDocument,
+  );
 
   app.get("/api/servemanager/clients", getClients);
   app.get("/api/servemanager/servers", getServers);
@@ -81,12 +85,15 @@ export function createServer() {
   app.get("/api/servemanager/companies", getCompanies);
   app.post("/api/servemanager/companies", createCompany);
   app.get("/api/servemanager/documents/:documentId/download", downloadDocument);
-  app.get("/api/servemanager/invoices/:invoiceId/download", (req, res, next) => {
-    console.log(`Invoice download request for ID: ${req.params.invoiceId}`);
-    console.log(`Full URL: ${req.url}`);
-    console.log(`Route params:`, req.params);
-    downloadDocument(req, res, next);
-  });
+  app.get(
+    "/api/servemanager/invoices/:invoiceId/download",
+    (req, res, next) => {
+      console.log(`Invoice download request for ID: ${req.params.invoiceId}`);
+      console.log(`Full URL: ${req.url}`);
+      console.log(`Route params:`, req.params);
+      downloadDocument(req, res, next);
+    },
+  );
 
   // Generic proxy for any URL (mainly S3 documents)
   app.get("/api/proxy", proxyUrl);
@@ -98,9 +105,15 @@ export function createServer() {
 
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
-  app.get("/api/payments/customer/:customerId/payment-methods", getPaymentMethods);
+  app.get(
+    "/api/payments/customer/:customerId/payment-methods",
+    getPaymentMethods,
+  );
   app.post("/api/payments/payment-intent", createPaymentIntent);
-  app.post("/api/payments/payment-intent/:paymentIntentId/confirm", confirmPaymentIntent);
+  app.post(
+    "/api/payments/payment-intent/:paymentIntentId/confirm",
+    confirmPaymentIntent,
+  );
   app.post("/api/payments/setup-intent", createSetupIntent);
   app.post("/api/payments/webhook", handleWebhook);
 

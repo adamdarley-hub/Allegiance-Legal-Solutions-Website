@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, Download, FileText } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { Button } from "./ui/button";
+import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 
 interface Document {
   id: string;
@@ -23,15 +23,15 @@ const EmbeddedPDFViewer: React.FC<EmbeddedPDFViewerProps> = ({
   documents,
   getProxyDownloadUrl,
   selectedDocumentId,
-  onDocumentSelect
+  onDocumentSelect,
 }) => {
   const [selectedDocId, setSelectedDocId] = useState(
-    selectedDocumentId || (documents.length > 0 ? documents[0].id : '')
+    selectedDocumentId || (documents.length > 0 ? documents[0].id : ""),
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
 
-  const selectedDoc = documents.find(doc => doc.id === selectedDocId);
+  const selectedDoc = documents.find((doc) => doc.id === selectedDocId);
 
   // Update selected document when prop changes
   useEffect(() => {
@@ -75,7 +75,9 @@ const EmbeddedPDFViewer: React.FC<EmbeddedPDFViewerProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <label className="text-sm font-medium text-slate-700">Document</label>
+              <label className="text-sm font-medium text-slate-700">
+                Document
+              </label>
               <select
                 value={selectedDocId}
                 onChange={(e) => handleDocumentChange(e.target.value)}
@@ -89,38 +91,46 @@ const EmbeddedPDFViewer: React.FC<EmbeddedPDFViewerProps> = ({
               </select>
             </div>
 
-            {selectedDoc && selectedDoc.pageCount && selectedDoc.pageCount > 1 && (
-              <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-slate-700">Page</label>
-                <div className="flex items-center space-x-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage <= 1}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <input
-                    type="number"
-                    value={currentPage}
-                    onChange={(e) => handlePageChange(parseInt(e.target.value) || 1)}
-                    className="w-16 px-2 py-1 text-center border rounded text-sm"
-                    min="1"
-                    max={selectedDoc.pageCount}
-                  />
-                  <span className="text-sm text-slate-500">of {selectedDoc.pageCount}</span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage >= selectedDoc.pageCount}
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
+            {selectedDoc &&
+              selectedDoc.pageCount &&
+              selectedDoc.pageCount > 1 && (
+                <div className="flex items-center space-x-2">
+                  <label className="text-sm font-medium text-slate-700">
+                    Page
+                  </label>
+                  <div className="flex items-center space-x-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage <= 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <input
+                      type="number"
+                      value={currentPage}
+                      onChange={(e) =>
+                        handlePageChange(parseInt(e.target.value) || 1)
+                      }
+                      className="w-16 px-2 py-1 text-center border rounded text-sm"
+                      min="1"
+                      max={selectedDoc.pageCount}
+                    />
+                    <span className="text-sm text-slate-500">
+                      of {selectedDoc.pageCount}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage >= selectedDoc.pageCount}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
 
           <div className="flex items-center space-x-2">
@@ -161,15 +171,19 @@ const EmbeddedPDFViewer: React.FC<EmbeddedPDFViewerProps> = ({
                 onLoad={() => setIsLoading(false)}
                 onError={() => {
                   setIsLoading(false);
-                  console.error('Failed to load PDF:', selectedDoc.downloadUrl);
+                  console.error("Failed to load PDF:", selectedDoc.downloadUrl);
                 }}
               />
             ) : (
               <div className="flex items-center justify-center h-[700px] bg-slate-50">
                 <div className="text-center">
                   <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                  <p className="text-slate-600 font-medium">Document not available for preview</p>
-                  <p className="text-sm text-slate-500 mt-2">This document doesn't have a valid download URL</p>
+                  <p className="text-slate-600 font-medium">
+                    Document not available for preview
+                  </p>
+                  <p className="text-sm text-slate-500 mt-2">
+                    This document doesn't have a valid download URL
+                  </p>
                 </div>
               </div>
             )}

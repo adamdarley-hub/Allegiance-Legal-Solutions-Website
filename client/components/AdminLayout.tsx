@@ -1,22 +1,22 @@
-import { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { Button } from './ui/button';
-import { Avatar, AvatarFallback } from './ui/avatar';
-import { 
-  LayoutDashboard, 
-  Briefcase, 
-  Users, 
+import { useState, useEffect } from "react";
+import { Outlet, Link, useLocation } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { Button } from "./ui/button";
+import { Avatar, AvatarFallback } from "./ui/avatar";
+import {
+  LayoutDashboard,
+  Briefcase,
+  Users,
   UserCog,
-  Settings, 
+  Settings,
   BarChart3,
   LogOut,
   Shield,
   Bell,
   Globe,
-  DollarSign
-} from 'lucide-react';
-import { cn } from '../lib/utils';
+  DollarSign,
+} from "lucide-react";
+import { cn } from "../lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,16 +24,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from './ui/dropdown-menu';
+} from "./ui/dropdown-menu";
 
 const navigation = [
-  { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-  { name: 'All Jobs', href: '/admin/jobs', icon: Briefcase },
-  { name: 'Clients', href: '/admin/clients', icon: Users },
-  { name: 'Servers', href: '/admin/servers', icon: UserCog },
-  { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-  { name: 'Pricing', href: '/admin/pricing', icon: DollarSign },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
+  { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "All Jobs", href: "/admin/jobs", icon: Briefcase },
+  { name: "Clients", href: "/admin/clients", icon: Users },
+  { name: "Servers", href: "/admin/servers", icon: UserCog },
+  { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { name: "Pricing", href: "/admin/pricing", icon: DollarSign },
+  { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 const AdminLayout = () => {
@@ -42,26 +42,26 @@ const AdminLayout = () => {
 
   // Company settings - in a real app, this would come from a context or API
   const [companySettings, setCompanySettings] = useState({
-    name: 'ServeManager',
-    logo: ''
+    name: "ServeManager",
+    logo: "",
   });
 
   // Theme settings
   const [themeSettings, setThemeSettings] = useState({
-    sidebarColor: '#0f172a',
-    sidebarTextColor: '#ffffff',
-    primaryColor: '#3b82f6',
-    accentColor: '#60a5fa'
+    sidebarColor: "#0f172a",
+    sidebarTextColor: "#ffffff",
+    primaryColor: "#3b82f6",
+    accentColor: "#60a5fa",
   });
 
   // Load company and theme settings from localStorage or API
   useEffect(() => {
-    const savedSettings = localStorage.getItem('companySettings');
+    const savedSettings = localStorage.getItem("companySettings");
     if (savedSettings) {
       setCompanySettings(JSON.parse(savedSettings));
     }
 
-    const savedTheme = localStorage.getItem('themeSettings');
+    const savedTheme = localStorage.getItem("themeSettings");
     if (savedTheme) {
       setThemeSettings(JSON.parse(savedTheme));
     }
@@ -75,12 +75,24 @@ const AdminLayout = () => {
       setThemeSettings(event.detail);
     };
 
-    window.addEventListener('companySettingsUpdated', handleSettingsUpdate as EventListener);
-    window.addEventListener('themeSettingsUpdated', handleThemeUpdate as EventListener);
+    window.addEventListener(
+      "companySettingsUpdated",
+      handleSettingsUpdate as EventListener,
+    );
+    window.addEventListener(
+      "themeSettingsUpdated",
+      handleThemeUpdate as EventListener,
+    );
 
     return () => {
-      window.removeEventListener('companySettingsUpdated', handleSettingsUpdate as EventListener);
-      window.removeEventListener('themeSettingsUpdated', handleThemeUpdate as EventListener);
+      window.removeEventListener(
+        "companySettingsUpdated",
+        handleSettingsUpdate as EventListener,
+      );
+      window.removeEventListener(
+        "themeSettingsUpdated",
+        handleThemeUpdate as EventListener,
+      );
     };
   }, []);
 
@@ -97,7 +109,7 @@ const AdminLayout = () => {
             className="flex h-20 items-center px-3 border-b"
             style={{
               borderBottomColor: `${themeSettings.sidebarTextColor}20`, // 20% opacity
-              color: themeSettings.sidebarTextColor
+              color: themeSettings.sidebarTextColor,
             }}
           >
             {companySettings.logo ? (
@@ -107,7 +119,7 @@ const AdminLayout = () => {
                 className="h-18 w-full object-contain"
                 onError={(e) => {
                   // Fallback to default icon if logo fails to load
-                  (e.target as HTMLImageElement).style.display = 'none';
+                  (e.target as HTMLImageElement).style.display = "none";
                 }}
               />
             ) : (
@@ -125,32 +137,35 @@ const AdminLayout = () => {
               </span>
             )}
           </div>
-          
+
           {/* Navigation */}
           <nav className="flex-1 px-4 py-6 space-y-2">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
-              
+
               return (
                 <Link
                   key={item.name}
                   to={item.href}
                   className="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors"
                   style={{
-                    backgroundColor: isActive ? themeSettings.primaryColor : 'transparent',
+                    backgroundColor: isActive
+                      ? themeSettings.primaryColor
+                      : "transparent",
                     color: isActive
-                      ? '#ffffff'
+                      ? "#ffffff"
                       : `${themeSettings.sidebarTextColor}CC`, // 80% opacity
                   }}
                   onMouseEnter={(e) => {
                     if (!isActive) {
                       e.currentTarget.style.backgroundColor = `${themeSettings.sidebarTextColor}10`; // 10% opacity
-                      e.currentTarget.style.color = themeSettings.sidebarTextColor;
+                      e.currentTarget.style.color =
+                        themeSettings.sidebarTextColor;
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (!isActive) {
-                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.backgroundColor = "transparent";
                       e.currentTarget.style.color = `${themeSettings.sidebarTextColor}CC`;
                     }
                   }}
@@ -173,7 +188,7 @@ const AdminLayout = () => {
               style={{
                 borderColor: `${themeSettings.sidebarTextColor}40`,
                 color: `${themeSettings.sidebarTextColor}CC`,
-                backgroundColor: 'transparent'
+                backgroundColor: "transparent",
               }}
               asChild
             >
@@ -196,17 +211,20 @@ const AdminLayout = () => {
                   className="w-full justify-start px-3 py-2 h-auto"
                   style={{
                     color: `${themeSettings.sidebarTextColor}CC`,
-                    backgroundColor: 'transparent'
+                    backgroundColor: "transparent",
                   }}
                 >
                   <Avatar className="h-8 w-8 mr-3">
                     <AvatarFallback
                       style={{
                         backgroundColor: themeSettings.primaryColor,
-                        color: '#ffffff'
+                        color: "#ffffff",
                       }}
                     >
-                      {user?.name?.split(' ').map(n => n[0]).join('') || 'A'}
+                      {user?.name
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("") || "A"}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 text-left">
@@ -251,7 +269,7 @@ const AdminLayout = () => {
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
           <div className="flex items-center space-x-4">
             <h1 className="text-lg font-semibold text-slate-900 capitalize">
-              Admin {location.pathname.split('/')[2] || 'Dashboard'}
+              Admin {location.pathname.split("/")[2] || "Dashboard"}
             </h1>
           </div>
           <div className="flex items-center space-x-4">

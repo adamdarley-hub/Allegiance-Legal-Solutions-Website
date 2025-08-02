@@ -1,31 +1,43 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import ServeManagerAPI, { createServeManagerAPI, Job, Client, Server, Invoice } from '../services/serveManagerApi';
-import { useAuth } from './AuthContext';
-import { toast } from 'sonner';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import ServeManagerAPI, {
+  createServeManagerAPI,
+  Job,
+  Client,
+  Server,
+  Invoice,
+} from "../services/serveManagerApi";
+import { useAuth } from "./AuthContext";
+import { toast } from "sonner";
 
 interface ApiContextType {
   api: ServeManagerAPI | null;
   isConnected: boolean;
   connectionError: string | null;
-  
+
   // Data state
   jobs: Job[];
   clients: Client[];
   servers: Server[];
   invoices: Invoice[];
-  
+
   // Loading states
   loadingJobs: boolean;
   loadingClients: boolean;
   loadingServers: boolean;
   loadingInvoices: boolean;
-  
+
   // Actions
   refreshJobs: () => Promise<void>;
   refreshClients: () => Promise<void>;
   refreshServers: () => Promise<void>;
   refreshInvoices: () => Promise<void>;
-  
+
   // API management
   connectApi: (apiKey: string, baseUrl?: string) => Promise<boolean>;
   disconnectApi: () => void;
@@ -37,7 +49,7 @@ const ApiContext = createContext<ApiContextType | undefined>(undefined);
 export const useApi = () => {
   const context = useContext(ApiContext);
   if (context === undefined) {
-    throw new Error('useApi must be used within an ApiProvider');
+    throw new Error("useApi must be used within an ApiProvider");
   }
   return context;
 };
@@ -48,18 +60,18 @@ interface ApiProviderProps {
 
 export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const { user } = useAuth();
-  
+
   // API instance
   const [api, setApi] = useState<ServeManagerAPI | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
-  
+
   // Data state
   const [jobs, setJobs] = useState<Job[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [servers, setServers] = useState<Server[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-  
+
   // Loading states
   const [loadingJobs, setLoadingJobs] = useState(false);
   const [loadingClients, setLoadingClients] = useState(false);
@@ -70,8 +82,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   useEffect(() => {
     const initializeConnection = async () => {
       try {
-        const storedApiKey = localStorage.getItem('servemanager_api_key');
-        const storedBaseUrl = localStorage.getItem('servemanager_base_url');
+        const storedApiKey = localStorage.getItem("servemanager_api_key");
+        const storedBaseUrl = localStorage.getItem("servemanager_base_url");
 
         if (storedApiKey) {
           await connectApi(storedApiKey, storedBaseUrl || undefined);
@@ -80,9 +92,11 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
           await testConnection();
         }
       } catch (error) {
-        console.error('Error during initial connection setup:', error);
+        console.error("Error during initial connection setup:", error);
         // Don't throw the error to prevent app crash
-        setConnectionError('Failed to initialize connection to ServeManager API');
+        setConnectionError(
+          "Failed to initialize connection to ServeManager API",
+        );
       }
     };
 
@@ -96,41 +110,50 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       try {
         if (user && !connectionError) {
           // Only try to refresh if we don't have a known connection error
-          if (user.role === 'admin') {
+          if (user.role === "admin") {
             // Admin can see all data - use allSettled to prevent one failure from stopping others
             const results = await Promise.allSettled([
               refreshJobs(),
               refreshClients(true), // silent mode for auto-refresh
               refreshServers(true), // silent mode for auto-refresh
-              refreshInvoices(true) // silent mode for auto-refresh
+              refreshInvoices(true), // silent mode for auto-refresh
             ]);
 
             // Log any failures silently for debugging
             results.forEach((result, index) => {
-              if (result.status === 'rejected') {
-                const apis = ['jobs', 'clients', 'servers', 'invoices'];
-                console.debug(`Auto-refresh failed for ${apis[index]}:`, result.reason?.message || result.reason);
+              if (result.status === "rejected") {
+                const apis = ["jobs", "clients", "servers", "invoices"];
+                console.debug(
+                  `Auto-refresh failed for ${apis[index]}:`,
+                  result.reason?.message || result.reason,
+                );
               }
             });
           } else {
             // Client can only see their own data
             const results = await Promise.allSettled([
               refreshJobs(),
-              refreshInvoices(true) // silent mode for auto-refresh
+              refreshInvoices(true), // silent mode for auto-refresh
             ]);
 
             // Log any failures silently for debugging
             results.forEach((result, index) => {
-              if (result.status === 'rejected') {
-                const apis = ['jobs', 'invoices'];
-                console.debug(`Auto-refresh failed for ${apis[index]}:`, result.reason?.message || result.reason);
+              if (result.status === "rejected") {
+                const apis = ["jobs", "invoices"];
+                console.debug(
+                  `Auto-refresh failed for ${apis[index]}:`,
+                  result.reason?.message || result.reason,
+                );
               }
             });
           }
         }
       } catch (error) {
         // Ultimate fallback - catch any unexpected errors and log them silently
-        console.debug('Auto-refresh encountered an error:', error instanceof Error ? error.message : error);
+        console.debug(
+          "Auto-refresh encountered an error:",
+          error instanceof Error ? error.message : error,
+        );
         // Never throw - protect the app from breaking
       }
     };
@@ -139,41 +162,47 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       autoRefreshData();
     } catch (error) {
-      console.debug('Error calling autoRefreshData:', error instanceof Error ? error.message : error);
+      console.debug(
+        "Error calling autoRefreshData:",
+        error instanceof Error ? error.message : error,
+      );
     }
   }, [user]);
 
-  const connectApi = async (apiKey: string, baseUrl?: string): Promise<boolean> => {
+  const connectApi = async (
+    apiKey: string,
+    baseUrl?: string,
+  ): Promise<boolean> => {
     try {
       setConnectionError(null);
 
       // Test the connection through our backend
-      const response = await fetch('/api/servemanager/test-connection', {
-        method: 'POST',
+      const response = await fetch("/api/servemanager/test-connection", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           apiKey,
-          baseUrl: baseUrl || 'https://www.servemanager.com/api'
+          baseUrl: baseUrl || "https://www.servemanager.com/api",
         }),
       });
 
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error || 'Connection test failed');
+        throw new Error(data.error || "Connection test failed");
       }
 
       // If connection is successful, save the config
-      await fetch('/api/servemanager/config', {
-        method: 'POST',
+      await fetch("/api/servemanager/config", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           serveManagerApiKey: apiKey,
-          serveManagerBaseUrl: baseUrl || 'https://www.servemanager.com/api'
+          serveManagerBaseUrl: baseUrl || "https://www.servemanager.com/api",
         }),
       });
 
@@ -182,14 +211,18 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       setIsConnected(true);
 
       // Store credentials
-      localStorage.setItem('servemanager_api_key', apiKey);
+      localStorage.setItem("servemanager_api_key", apiKey);
       if (baseUrl) {
-        localStorage.setItem('servemanager_base_url', baseUrl);
+        localStorage.setItem("servemanager_base_url", baseUrl);
       }
 
       return true;
     } catch (error) {
-      setConnectionError(error instanceof Error ? error.message : 'Failed to connect to ServeManager API');
+      setConnectionError(
+        error instanceof Error
+          ? error.message
+          : "Failed to connect to ServeManager API",
+      );
       setIsConnected(false);
       return false;
     }
@@ -199,11 +232,11 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     setApi(null);
     setIsConnected(false);
     setConnectionError(null);
-    
+
     // Clear stored credentials
-    localStorage.removeItem('servemanager_api_key');
-    localStorage.removeItem('servemanager_base_url');
-    
+    localStorage.removeItem("servemanager_api_key");
+    localStorage.removeItem("servemanager_base_url");
+
     // Clear data
     setJobs([]);
     setClients([]);
@@ -213,22 +246,22 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
 
   const testConnection = async (): Promise<boolean> => {
     try {
-      const response = await fetch('/api/servemanager/config');
+      const response = await fetch("/api/servemanager/config");
       const configData = await response.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
-        setConnectionError('ServeManager API key not configured');
+        setConnectionError("ServeManager API key not configured");
         return false;
       }
 
-      const testResponse = await fetch('/api/servemanager/test-connection', {
-        method: 'POST',
+      const testResponse = await fetch("/api/servemanager/test-connection", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          apiKey: 'configured', // Backend will use stored key
-          baseUrl: configData.config.serveManagerBaseUrl
+          apiKey: "configured", // Backend will use stored key
+          baseUrl: configData.config.serveManagerBaseUrl,
         }),
       });
 
@@ -239,10 +272,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         setIsConnected(true);
         return true;
       } else {
-        throw new Error(data.error || 'Connection test failed');
+        throw new Error(data.error || "Connection test failed");
       }
     } catch (error) {
-      setConnectionError(error instanceof Error ? error.message : 'Connection test failed');
+      setConnectionError(
+        error instanceof Error ? error.message : "Connection test failed",
+      );
       setIsConnected(false);
       return false;
     }
@@ -252,33 +287,42 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     setLoadingJobs(true);
     try {
       const params = new URLSearchParams();
-      if (user?.role === 'client') {
-        console.log(`Client filtering: sending email ${user.email} for user role ${user.role}`);
-        params.append('clientEmail', user.email);
+      if (user?.role === "client") {
+        console.log(
+          `Client filtering: sending email ${user.email} for user role ${user.role}`,
+        );
+        params.append("clientEmail", user.email);
       }
       // Fetch all jobs, not just the first 100
-      params.append('fetchAll', 'true');
+      params.append("fetchAll", "true");
 
       console.log(`Fetching jobs with params: ${params.toString()}`);
 
       // Use Promise.race for timeout instead of AbortController to avoid conflicts
       const fetchPromise = fetch(`/api/servemanager/jobs?${params.toString()}`);
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout')), 30000);
+        setTimeout(() => reject(new Error("Request timeout")), 30000);
       });
 
-      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+      const response = (await Promise.race([
+        fetchPromise,
+        timeoutPromise,
+      ])) as Response;
 
       if (!response.ok) {
         // Try to get error message from response
-        let errorMessage = 'Failed to fetch jobs';
+        let errorMessage = "Failed to fetch jobs";
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
 
           // If it's an API configuration error, show a more helpful message
-          if (response.status === 400 && errorMessage.includes('API key not configured')) {
-            errorMessage = 'ServeManager API key not configured. Please configure your API key in Admin Settings to load jobs.';
+          if (
+            response.status === 400 &&
+            errorMessage.includes("API key not configured")
+          ) {
+            errorMessage =
+              "ServeManager API key not configured. Please configure your API key in Admin Settings to load jobs.";
             // Set connection state to reflect this
             setIsConnected(false);
             setConnectionError(errorMessage);
@@ -304,41 +348,49 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         }
         console.log(`Successfully loaded ${jobsArray.length} jobs`);
       } else {
-        console.warn('Unexpected response structure:', data);
+        console.warn("Unexpected response structure:", data);
         setJobs([]);
         // Don't throw error for unexpected structure, just set empty array
       }
     } catch (error) {
       // Handle different types of errors appropriately
-      let errorMessage = 'Failed to load jobs';
+      let errorMessage = "Failed to load jobs";
       let shouldShowToast = false;
 
       if (error instanceof Error) {
-        if (error.message === 'Request timeout') {
-          errorMessage = 'Request timed out. Please check your network connection.';
-          console.warn('Jobs request timed out');
-        } else if (error.message.includes('Failed to fetch')) {
-          errorMessage = 'Unable to connect to server. Please check your internet connection.';
-          console.warn('Network error while fetching jobs:', error.message);
+        if (error.message === "Request timeout") {
+          errorMessage =
+            "Request timed out. Please check your network connection.";
+          console.warn("Jobs request timed out");
+        } else if (error.message.includes("Failed to fetch")) {
+          errorMessage =
+            "Unable to connect to server. Please check your internet connection.";
+          console.warn("Network error while fetching jobs:", error.message);
         } else {
           errorMessage = error.message;
-          console.error('Failed to refresh jobs:', error);
+          console.error("Failed to refresh jobs:", error);
           shouldShowToast = true;
         }
       } else {
-        console.error('Unknown error refreshing jobs:', error);
+        console.error("Unknown error refreshing jobs:", error);
         shouldShowToast = true;
       }
 
       setJobs([]);
 
       // Update connection state based on error type
-      if (errorMessage.includes('API key not configured')) {
+      if (errorMessage.includes("API key not configured")) {
         setIsConnected(false);
         setConnectionError(errorMessage);
-      } else if (errorMessage.includes('connect') || errorMessage.includes('fetch') || errorMessage.includes('timeout')) {
+      } else if (
+        errorMessage.includes("connect") ||
+        errorMessage.includes("fetch") ||
+        errorMessage.includes("timeout")
+      ) {
         setIsConnected(false);
-        setConnectionError('Unable to connect to ServeManager API. Please check your network connection and API configuration.');
+        setConnectionError(
+          "Unable to connect to ServeManager API. Please check your network connection and API configuration.",
+        );
       } else if (shouldShowToast) {
         // Only show toast for unexpected errors
         toast.error(errorMessage);
@@ -349,36 +401,44 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   };
 
   const refreshClients = async (silent: boolean = false): Promise<void> => {
-    if (user?.role !== 'admin') return;
+    if (user?.role !== "admin") return;
 
     setLoadingClients(true);
     try {
       // First check if API is configured
-      const configResponse = await fetch('/api/servemanager/config');
+      const configResponse = await fetch("/api/servemanager/config");
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
-        console.warn('ServeManager API key not configured - skipping client refresh');
+        console.warn(
+          "ServeManager API key not configured - skipping client refresh",
+        );
         setClients([]);
         return;
       }
 
       // Use Promise.race for timeout instead of AbortController
-      const fetchPromise = fetch('/api/servemanager/clients');
+      const fetchPromise = fetch("/api/servemanager/clients");
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout')), 20000);
+        setTimeout(() => reject(new Error("Request timeout")), 20000);
       });
 
-      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+      const response = (await Promise.race([
+        fetchPromise,
+        timeoutPromise,
+      ])) as Response;
 
       if (!response.ok) {
-        let errorMessage = 'Failed to fetch clients';
+        let errorMessage = "Failed to fetch clients";
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
 
           // If it's an API configuration error, set connection state appropriately
-          if (response.status === 400 && errorMessage.includes('API key not configured')) {
+          if (
+            response.status === 400 &&
+            errorMessage.includes("API key not configured")
+          ) {
             setIsConnected(false);
             setConnectionError(errorMessage);
           }
@@ -392,38 +452,46 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       if (data.clients) {
         setClients(data.clients);
       } else {
-        throw new Error(data.error || 'No clients data received');
+        throw new Error(data.error || "No clients data received");
       }
     } catch (error) {
       // Handle different error types appropriately
-      let errorMessage = 'Failed to load clients';
+      let errorMessage = "Failed to load clients";
       let shouldShowToast = !silent;
 
       if (error instanceof Error) {
-        if (error.message === 'Request timeout') {
-          console.warn('Clients request timed out');
-          errorMessage = 'Request timed out';
+        if (error.message === "Request timeout") {
+          console.warn("Clients request timed out");
+          errorMessage = "Request timed out";
           shouldShowToast = false; // Don't show toast for timeouts during auto-refresh
-        } else if (error.message.includes('Failed to fetch')) {
-          console.warn('Network error while fetching clients:', error.message);
-          errorMessage = 'Network connection failed';
+        } else if (error.message.includes("Failed to fetch")) {
+          console.warn("Network error while fetching clients:", error.message);
+          errorMessage = "Network connection failed";
           shouldShowToast = false; // Don't show toast for network errors during auto-refresh
         } else {
-          console.error('Failed to refresh clients:', error);
+          console.error("Failed to refresh clients:", error);
           errorMessage = error.message;
         }
       } else {
-        console.error('Unknown error refreshing clients:', error);
+        console.error("Unknown error refreshing clients:", error);
       }
 
       setClients([]);
 
       // Only show error toasts if not in silent mode and for appropriate errors
       if (shouldShowToast) {
-        if (errorMessage.includes('API key not configured')) {
-          toast.error('ServeManager API not configured. Please configure your API key in Admin Settings.');
-        } else if (!errorMessage.includes('fetch') && !errorMessage.includes('timeout') && !errorMessage.includes('Network')) {
-          toast.error('Failed to load clients. Please check your ServeManager API configuration.');
+        if (errorMessage.includes("API key not configured")) {
+          toast.error(
+            "ServeManager API not configured. Please configure your API key in Admin Settings.",
+          );
+        } else if (
+          !errorMessage.includes("fetch") &&
+          !errorMessage.includes("timeout") &&
+          !errorMessage.includes("Network")
+        ) {
+          toast.error(
+            "Failed to load clients. Please check your ServeManager API configuration.",
+          );
         }
       }
     } finally {
@@ -432,36 +500,44 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   };
 
   const refreshServers = async (silent: boolean = false): Promise<void> => {
-    if (user?.role !== 'admin') return;
+    if (user?.role !== "admin") return;
 
     setLoadingServers(true);
     try {
       // First check if API is configured
-      const configResponse = await fetch('/api/servemanager/config');
+      const configResponse = await fetch("/api/servemanager/config");
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
-        console.warn('ServeManager API key not configured - skipping server refresh');
+        console.warn(
+          "ServeManager API key not configured - skipping server refresh",
+        );
         setServers([]);
         return;
       }
 
       // Use Promise.race for timeout instead of AbortController
-      const fetchPromise = fetch('/api/servemanager/servers');
+      const fetchPromise = fetch("/api/servemanager/servers");
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout')), 20000);
+        setTimeout(() => reject(new Error("Request timeout")), 20000);
       });
 
-      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+      const response = (await Promise.race([
+        fetchPromise,
+        timeoutPromise,
+      ])) as Response;
 
       if (!response.ok) {
-        let errorMessage = 'Failed to fetch servers';
+        let errorMessage = "Failed to fetch servers";
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
 
           // If it's an API configuration error, set connection state appropriately
-          if (response.status === 400 && errorMessage.includes('API key not configured')) {
+          if (
+            response.status === 400 &&
+            errorMessage.includes("API key not configured")
+          ) {
             setIsConnected(false);
             setConnectionError(errorMessage);
           }
@@ -475,30 +551,32 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       if (data.servers) {
         setServers(data.servers);
       } else {
-        throw new Error(data.error || 'No servers data received');
+        throw new Error(data.error || "No servers data received");
       }
     } catch (error) {
       // Handle different error types appropriately
       let shouldShowToast = !silent;
 
       if (error instanceof Error) {
-        if (error.message === 'Request timeout') {
-          console.warn('Servers request timed out');
+        if (error.message === "Request timeout") {
+          console.warn("Servers request timed out");
           shouldShowToast = false;
-        } else if (error.message.includes('Failed to fetch')) {
-          console.warn('Network error while fetching servers:', error.message);
+        } else if (error.message.includes("Failed to fetch")) {
+          console.warn("Network error while fetching servers:", error.message);
           shouldShowToast = false;
         } else {
-          console.error('Failed to refresh servers:', error);
+          console.error("Failed to refresh servers:", error);
         }
       } else {
-        console.error('Unknown error refreshing servers:', error);
+        console.error("Unknown error refreshing servers:", error);
       }
 
       setServers([]);
 
       if (shouldShowToast) {
-        toast.error('Failed to load servers. Please check your ServeManager API configuration.');
+        toast.error(
+          "Failed to load servers. Please check your ServeManager API configuration.",
+        );
       }
     } finally {
       setLoadingServers(false);
@@ -509,36 +587,46 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     setLoadingInvoices(true);
     try {
       // First check if API key is configured
-      const configResponse = await fetch('/api/servemanager/config');
+      const configResponse = await fetch("/api/servemanager/config");
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
-        console.warn('ServeManager API key not configured - skipping invoice refresh');
+        console.warn(
+          "ServeManager API key not configured - skipping invoice refresh",
+        );
         setInvoices([]);
         return;
       }
 
       const params = new URLSearchParams();
-      if (user?.role === 'client') {
-        params.append('clientEmail', user.email);
+      if (user?.role === "client") {
+        params.append("clientEmail", user.email);
       }
 
       // Use Promise.race for timeout instead of AbortController
-      const fetchPromise = fetch(`/api/servemanager/invoices?${params.toString()}`);
+      const fetchPromise = fetch(
+        `/api/servemanager/invoices?${params.toString()}`,
+      );
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout')), 20000);
+        setTimeout(() => reject(new Error("Request timeout")), 20000);
       });
 
-      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+      const response = (await Promise.race([
+        fetchPromise,
+        timeoutPromise,
+      ])) as Response;
 
       if (!response.ok) {
-        let errorMessage = 'Failed to fetch invoices';
+        let errorMessage = "Failed to fetch invoices";
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
 
           // If it's an API configuration error, set connection state appropriately
-          if (response.status === 400 && errorMessage.includes('API key not configured')) {
+          if (
+            response.status === 400 &&
+            errorMessage.includes("API key not configured")
+          ) {
             setIsConnected(false);
             setConnectionError(errorMessage);
             setInvoices([]);
@@ -556,39 +644,41 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         setInvoices(invoicesArray);
         console.log(`Successfully loaded ${invoicesArray.length} invoices`);
       } else {
-        console.warn('Unexpected invoice response structure:', data);
+        console.warn("Unexpected invoice response structure:", data);
         // Set empty array instead of throwing error
         setInvoices([]);
       }
     } catch (error) {
       // Handle different error types appropriately
-      let errorMessage = 'Failed to load invoices';
+      let errorMessage = "Failed to load invoices";
       let shouldShowToast = !silent;
 
       if (error instanceof Error) {
-        if (error.message === 'Request timeout') {
-          console.warn('Invoices request timed out');
+        if (error.message === "Request timeout") {
+          console.warn("Invoices request timed out");
           shouldShowToast = false;
-        } else if (error.message.includes('Failed to fetch')) {
-          console.warn('Network error while fetching invoices:', error.message);
+        } else if (error.message.includes("Failed to fetch")) {
+          console.warn("Network error while fetching invoices:", error.message);
           shouldShowToast = false;
         } else {
-          console.error('Failed to refresh invoices:', error);
+          console.error("Failed to refresh invoices:", error);
           errorMessage = error.message;
         }
       } else {
-        console.error('Unknown error refreshing invoices:', error);
+        console.error("Unknown error refreshing invoices:", error);
       }
 
       setInvoices([]);
 
       // Show appropriate error message only if not silenced and for appropriate errors
-      if (errorMessage.includes('API key not configured')) {
+      if (errorMessage.includes("API key not configured")) {
         setIsConnected(false);
         setConnectionError(errorMessage);
         // Don't show toast error if it's just API config issue - UI will show the alert
       } else if (shouldShowToast) {
-        toast.error('Failed to load invoices. Please check your ServeManager API configuration.');
+        toast.error(
+          "Failed to load invoices. Please check your ServeManager API configuration.",
+        );
       }
     } finally {
       setLoadingInvoices(false);
@@ -599,112 +689,113 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     api,
     isConnected,
     connectionError,
-    
+
     jobs,
     clients,
     servers,
     invoices,
-    
+
     loadingJobs,
     loadingClients,
     loadingServers,
     loadingInvoices,
-    
+
     refreshJobs,
     refreshClients,
     refreshServers,
     refreshInvoices,
-    
+
     connectApi,
     disconnectApi,
     testConnection,
   };
 
-  return (
-    <ApiContext.Provider value={value}>
-      {children}
-    </ApiContext.Provider>
-  );
+  return <ApiContext.Provider value={value}>{children}</ApiContext.Provider>;
 };
 
 // Mock data fallbacks
 const getMockJobs = (): Job[] => [
   {
-    id: 'SRV-2024-001',
-    clientJobNumber: 'LAW-456',
-    status: 'in_progress',
-    priority: 'high',
-    serviceType: 'Summons & Complaint',
+    id: "SRV-2024-001",
+    clientJobNumber: "LAW-456",
+    status: "in_progress",
+    priority: "high",
+    serviceType: "Summons & Complaint",
     recipient: {
-      name: 'John Doe',
-      address: '123 Main St, Anytown, ST 12345',
+      name: "John Doe",
+      address: "123 Main St, Anytown, ST 12345",
     },
     client: {
-      id: 'client-1',
-      name: 'Smith & Associates',
-      contactName: 'John Smith',
+      id: "client-1",
+      name: "Smith & Associates",
+      contactName: "John Smith",
     },
     server: {
-      id: 'server-1',
-      name: 'Mike Johnson',
+      id: "server-1",
+      name: "Mike Johnson",
     },
     documents: [],
     attempts: [],
     invoices: [],
-    createdAt: '2024-01-05T00:00:00Z',
-    updatedAt: '2024-01-08T00:00:00Z',
-    dueDate: '2024-01-15T00:00:00Z',
-    amount: 125.00,
+    createdAt: "2024-01-05T00:00:00Z",
+    updatedAt: "2024-01-08T00:00:00Z",
+    dueDate: "2024-01-15T00:00:00Z",
+    amount: 125.0,
   },
 ];
 
 const getMockClients = (): Client[] => [
   {
-    id: 'client-1',
-    name: 'Smith & Associates',
-    contactName: 'John Smith',
-    email: 'john@smithlaw.com',
-    phone: '(555) 123-4567',
-    address: '123 Legal Ave, Law City, LC 12345',
-    status: 'active',
-    paymentMethods: ['card'],
-    createdAt: '2023-06-15T00:00:00Z',
-    updatedAt: '2024-01-08T00:00:00Z',
+    id: "client-1",
+    name: "Smith & Associates",
+    contactName: "John Smith",
+    email: "john@smithlaw.com",
+    phone: "(555) 123-4567",
+    address: "123 Legal Ave, Law City, LC 12345",
+    status: "active",
+    paymentMethods: ["card"],
+    createdAt: "2023-06-15T00:00:00Z",
+    updatedAt: "2024-01-08T00:00:00Z",
   },
 ];
 
 const getMockServers = (): Server[] => [
   {
-    id: 'server-1',
-    name: 'Mike Johnson',
-    email: 'mike@servemanager.com',
-    phone: '(555) 987-6543',
-    status: 'active',
-    location: 'Downtown District',
-    coverageAreas: ['Downtown', 'Midtown'],
-    skills: ['Standard Service', 'Rush Service'],
+    id: "server-1",
+    name: "Mike Johnson",
+    email: "mike@servemanager.com",
+    phone: "(555) 987-6543",
+    status: "active",
+    location: "Downtown District",
+    coverageAreas: ["Downtown", "Midtown"],
+    skills: ["Standard Service", "Rush Service"],
     rating: 4.9,
     completionRate: 94,
     activeJobs: 8,
     totalJobs: 245,
-    earnings: 18450.00,
-    createdAt: '2023-03-15T00:00:00Z',
-    lastActiveAt: '2024-01-10T15:30:00Z',
+    earnings: 18450.0,
+    createdAt: "2023-03-15T00:00:00Z",
+    lastActiveAt: "2024-01-10T15:30:00Z",
   },
 ];
 
 const getMockInvoices = (): Invoice[] => [
   {
-    id: 'INV-2024-001',
-    jobId: 'SRV-2024-001',
-    clientId: 'client-1',
-    status: 'sent',
-    amount: 125.00,
+    id: "INV-2024-001",
+    jobId: "SRV-2024-001",
+    clientId: "client-1",
+    status: "sent",
+    amount: 125.0,
     lineItems: [
-      { description: 'Standard Service Fee', quantity: 1, rate: 75.00, amount: 75.00 },
-      { description: 'Mileage', quantity: 25, rate: 2.00, amount: 50.00 },
+      {
+        description: "Standard Service Fee",
+        quantity: 1,
+        rate: 75.0,
+        amount: 75.0,
+      },
+      { description: "Mileage", quantity: 25, rate: 2.0, amount: 50.0 },
     ],
-    dueDate: '2024-01-20T00:00:00Z',
-    createdAt: '2024-01-05T00:00:00Z',
+    dueDate: "2024-01-20T00:00:00Z",
+    createdAt: "2024-01-05T00:00:00Z",
   },
 ];

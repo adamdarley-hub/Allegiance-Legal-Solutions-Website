@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
-import { Button } from './ui/button';
-import { ChevronLeft, ChevronRight, Download, FileText } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
+import { Button } from "./ui/button";
+import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 
 interface Document {
   id: string;
@@ -23,7 +23,7 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
   isOpen,
   onClose,
   document,
-  getProxyDownloadUrl
+  getProxyDownloadUrl,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -69,12 +69,16 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
                     <input
                       type="number"
                       value={currentPage}
-                      onChange={(e) => handlePageChange(parseInt(e.target.value) || 1)}
+                      onChange={(e) =>
+                        handlePageChange(parseInt(e.target.value) || 1)
+                      }
                       className="w-16 px-2 py-1 text-center border rounded text-sm"
                       min="1"
                       max={document.pageCount}
                     />
-                    <span className="text-sm text-slate-500">of {document.pageCount}</span>
+                    <span className="text-sm text-slate-500">
+                      of {document.pageCount}
+                    </span>
                   </div>
                   <Button
                     variant="outline"
@@ -86,7 +90,7 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
                   </Button>
                 </div>
               )}
-              
+
               {/* Download Button */}
               <Button variant="outline" size="sm" asChild>
                 <a
@@ -103,7 +107,10 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
         </DialogHeader>
 
         {/* PDF Viewer */}
-        <div className="relative bg-gray-100 rounded-lg overflow-hidden" style={{ height: '75vh' }}>
+        <div
+          className="relative bg-gray-100 rounded-lg overflow-hidden"
+          style={{ height: "75vh" }}
+        >
           {isLoading && (
             <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
               <div className="text-center">
@@ -121,15 +128,19 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
               onLoad={() => setIsLoading(false)}
               onError={() => {
                 setIsLoading(false);
-                console.error('Failed to load PDF:', document.downloadUrl);
+                console.error("Failed to load PDF:", document.downloadUrl);
               }}
             />
           ) : (
             <div className="flex items-center justify-center h-full bg-slate-50">
               <div className="text-center">
                 <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                <p className="text-slate-600 font-medium">Document not available for preview</p>
-                <p className="text-sm text-slate-500 mt-2">This document doesn't have a valid download URL</p>
+                <p className="text-slate-600 font-medium">
+                  Document not available for preview
+                </p>
+                <p className="text-sm text-slate-500 mt-2">
+                  This document doesn't have a valid download URL
+                </p>
               </div>
             </div>
           )}
@@ -139,7 +150,9 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
         <div className="flex items-center justify-between text-sm text-slate-500 pt-2 border-t">
           <div>
             {document.receivedAt && (
-              <span>Received: {new Date(document.receivedAt).toLocaleDateString()}</span>
+              <span>
+                Received: {new Date(document.receivedAt).toLocaleDateString()}
+              </span>
             )}
           </div>
           <div>
