@@ -1794,7 +1794,6 @@ export const createInvoice: RequestHandler = async (req, res) => {
 
       // Fall back to checking if invoice already exists
       console.log('Invoice creation failed, checking if invoice already exists...');
-      console.log('All invoice creation approaches failed. Checking if invoices are created automatically...');
 
       // Check if an invoice was created automatically by fetching the job again
       try {
@@ -1802,56 +1801,19 @@ export const createInvoice: RequestHandler = async (req, res) => {
         const jobData = jobResponse.data || jobResponse;
 
         if (jobData.invoice) {
-          console.log('Invoice was created automatically by ServeManager:', jobData.invoice);
+          console.log('Invoice already exists for this job:', jobData.invoice);
           return res.json({
             success: true,
             data: jobData.invoice,
-            message: 'Invoice was created automatically by ServeManager',
-            note: 'ServeManager API does not support manual invoice creation - invoices are generated automatically'
-          });
-        } else {
-          // ServeManager handles invoicing automatically
-          console.log('ServeManager does not have an invoice for this job yet. Invoice will be created automatically when job is ready to bill.');
-          return res.json({
-            success: true,
-            data: null,
-            message: 'ServeManager will create invoice automatically when job is ready to bill',
-            details: {
-              job_id: invoiceData.job_id,
-              status: 'pending_invoice',
-              explanation: 'ServeManager automatically generates invoices when jobs are marked as completed or ready to bill. No manual invoice creation is needed.',
-              billing_process: 'Jobs → Completed → Auto-Invoice Generation',
-              line_items_calculated: invoiceData.line_items.map((item: any) => ({
-                service: item.name,
-                description: item.description,
-                cost: `$${item.unit_cost}`
-              }))
-            },
-            note: 'ServeManager API does not support manual invoice creation - invoices are generated automatically'
+            message: 'Invoice already exists for this job'
           });
         }
       } catch (jobCheckError) {
-        console.error('Failed to check job for automatic invoice:', jobCheckError);
-
-        // Final fallback - explain ServeManager's automatic system
-        return res.json({
-          success: true,
-          data: null,
-          message: 'ServeManager handles invoicing automatically',
-          details: {
-            job_id: invoiceData.job_id,
-            status: 'pending_auto_invoice',
-            explanation: 'ServeManager automatically creates invoices when jobs are completed. Manual invoice creation via API is not supported.',
-            next_steps: [
-              '1. Job will be processed by ServeManager',
-              '2. Upon completion, invoice will be automatically generated',
-              '3. Invoice will appear in ServeManager dashboard',
-              '4. Client will receive invoice notification'
-            ]
-          },
-          note: 'Invoice creation handled automatically by ServeManager system'
-        });
+        console.error('Failed to check job for existing invoice:', jobCheckError);
       }
+
+      // If we get here, invoice creation failed and no existing invoice found
+      throw error;
     }
 
     console.log('Invoice created successfully:', response);
