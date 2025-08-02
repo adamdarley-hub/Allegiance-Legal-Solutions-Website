@@ -481,10 +481,28 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         throw new Error(data.error || 'No servers data received');
       }
     } catch (error) {
-      console.error('Failed to refresh servers:', error);
-      // Don't fallback to mock data - show the error
+      // Handle different error types appropriately
+      let shouldShowToast = !silent;
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          console.warn('Servers request timed out');
+          shouldShowToast = false;
+        } else if (error.message.includes('Failed to fetch')) {
+          console.warn('Network error while fetching servers:', error.message);
+          shouldShowToast = false;
+        } else {
+          console.error('Failed to refresh servers:', error);
+        }
+      } else {
+        console.error('Unknown error refreshing servers:', error);
+      }
+
       setServers([]);
-      toast.error('Failed to load servers. Please check your ServeManager API configuration.');
+
+      if (shouldShowToast) {
+        toast.error('Failed to load servers. Please check your ServeManager API configuration.');
+      }
     } finally {
       setLoadingServers(false);
     }
