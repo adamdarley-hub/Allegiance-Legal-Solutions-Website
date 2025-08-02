@@ -82,18 +82,29 @@ const JobDetails = () => {
   const getPreviewUrl = (originalUrl: string) => {
     if (!originalUrl) return null;
 
-    // Check if this is a direct S3 URL or other external URL
+    // Check if this is a ServeManager API URL (needs authentication)
+    if (originalUrl.includes('servemanager.com/api')) {
+      // Use the authenticated document proxy
+      const proxyUrl = getProxyDownloadUrl(originalUrl);
+      if (!proxyUrl) return null;
+
+      // Add preview=true parameter to get inline disposition instead of attachment
+      const url = new URL(proxyUrl, window.location.origin);
+      url.searchParams.set('preview', 'true');
+
+      return url.toString();
+    }
+
+    // For S3 URLs or other external URLs, use generic proxy
     if (originalUrl.includes('s3.amazonaws.com') || originalUrl.startsWith('http')) {
-      // Use our generic proxy for external URLs
       const proxyUrl = `/api/proxy?url=${encodeURIComponent(originalUrl)}&preview=true`;
       return proxyUrl;
     }
 
-    // For ServeManager API URLs, use the specific document proxy
+    // Fallback to authenticated proxy
     const proxyUrl = getProxyDownloadUrl(originalUrl);
     if (!proxyUrl) return null;
 
-    // Add preview=true parameter to get inline disposition instead of attachment
     const url = new URL(proxyUrl, window.location.origin);
     url.searchParams.set('preview', 'true');
 
