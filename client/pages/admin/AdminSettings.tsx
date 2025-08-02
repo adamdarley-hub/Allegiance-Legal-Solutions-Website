@@ -35,6 +35,16 @@ const AdminSettings = () => {
   const [showStripeSecret, setShowStripeSecret] = useState(false);
   const [showServeManagerKey, setShowServeManagerKey] = useState(false);
 
+  // Load existing settings on mount
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('companySettings');
+    if (savedSettings) {
+      const settings = JSON.parse(savedSettings);
+      setCompanyName(settings.name || 'ServeManager Solutions');
+      setCompanyLogo(settings.logo || '');
+    }
+  }, []);
+
   // Connection Status
   const [connectionStatus, setConnectionStatus] = useState({
     stripe: 'unknown' as 'unknown' | 'connected' | 'pending' | 'error',
@@ -150,7 +160,7 @@ const AdminSettings = () => {
       }
 
       // Basic API key format validation (only for new keys, not saved ones)
-      if (hasApiKey && serveManagerApiKey !== '•••••••••••••��••' && serveManagerApiKey.length < 10) {
+      if (hasApiKey && serveManagerApiKey !== '••••••••••••••••' && serveManagerApiKey.length < 10) {
         toast.error('API key appears to be too short. Please check your ServeManager API key.');
         return;
       }
@@ -216,7 +226,7 @@ const AdminSettings = () => {
 
   const saveApiKeys = async () => {
     // Only save new values, keep existing if placeholder is shown
-    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••��•' ? undefined : serveManagerApiKey;
+    const actualServeManagerKey = serveManagerApiKey === '••••••••••••••••' ? undefined : serveManagerApiKey;
     const actualStripeSecretKey = stripeSecretKey === '••••••••••••••••' ? undefined : stripeSecretKey;
 
     try {
