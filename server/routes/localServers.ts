@@ -64,10 +64,29 @@ export const createLocalServer: RequestHandler = async (req, res) => {
     const serverData = req.body;
     
     // Validate required fields
-    if (!serverData.name || !serverData.email) {
+    const missingFields = [];
+    if (!serverData.name || !serverData.name.trim()) {
+      missingFields.push('name');
+    }
+    if (!serverData.email || !serverData.email.trim()) {
+      missingFields.push('email');
+    }
+
+    if (missingFields.length > 0) {
+      console.error('Server creation validation failed. Missing fields:', missingFields);
+      console.error('Received data:', serverData);
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name and email are required'
+        error: `Missing required fields: ${missingFields.join(', ')} are required`
+      });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(serverData.email.trim())) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid email format'
       });
     }
 
