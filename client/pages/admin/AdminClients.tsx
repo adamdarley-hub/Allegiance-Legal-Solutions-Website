@@ -4,11 +4,15 @@ import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
 import { Avatar, AvatarFallback } from '../../components/ui/avatar';
 import { Input } from '../../components/ui/input';
-import { 
-  Building, 
-  Mail, 
-  Phone, 
-  MapPin, 
+import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
+import { Checkbox } from '../../components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
+import {
+  Building,
+  Mail,
+  Phone,
+  MapPin,
   DollarSign,
   Briefcase,
   Plus,
@@ -18,7 +22,10 @@ import {
   RefreshCw,
   Search,
   AlertCircle,
-  Users
+  Users,
+  User,
+  Key,
+  Send
 } from 'lucide-react';
 import {
   DropdownMenu,
