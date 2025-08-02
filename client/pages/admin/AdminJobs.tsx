@@ -45,6 +45,9 @@ const serviceTypeOptions = ['All', 'Summons & Complaint', 'Subpoena', 'Service',
 const AdminJobs = () => {
   const navigate = useNavigate();
   const { jobs, loadingJobs, refreshJobs, servers } = useApi();
+
+  // Auto-refresh data when this page loads
+  useAutoRefresh();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
