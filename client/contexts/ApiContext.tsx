@@ -90,7 +90,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         // First check if migration has been completed
         await checkMigrationStatus();
 
-        // If migration is completed, use local mode
+        // Check migration status
         const migrationResponse = await fetch('/api/migration/completed');
         const migrationData = await migrationResponse.json();
 
@@ -103,15 +103,23 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
           return;
         }
 
-        // Otherwise, try to connect to ServeManager
+        // If no migration completed, default to local mode for independent operation
+        console.log('No migration found - using local data mode by default');
+        setIsLocalMode(true);
+        setIsConnected(true);
+        setConnectionError(null);
+
+        // Still try to connect to ServeManager if API key exists (for optional sync)
         const storedApiKey = localStorage.getItem("servemanager_api_key");
         const storedBaseUrl = localStorage.getItem("servemanager_base_url");
 
         if (storedApiKey) {
-          await connectApi(storedApiKey, storedBaseUrl || undefined);
-        } else {
-          // Check if API is configured on the server side
-          await testConnection();
+          try {
+            await connectApi(storedApiKey, storedBaseUrl || undefined);
+          } catch (error) {
+            // Ignore ServeManager connection errors when in local mode
+            console.log('ServeManager connection failed, continuing with local mode');
+          }
         }
       } catch (error) {
         console.error("Error during initial connection setup:", error);
