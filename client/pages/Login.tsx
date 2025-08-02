@@ -296,25 +296,22 @@ const Login = () => {
       console.log('Company creation response status:', companyResponse.status, companyResponse.statusText);
 
       if (!companyResponse.ok) {
-        let errorDetails = '';
+        let errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
         let responseText = '';
 
+        // Simple, single attempt to read the response
         try {
-          // Clone the response so we can read it multiple times if needed
-          const responseClone = companyResponse.clone();
-          responseText = await responseClone.text();
-          console.log('Raw error response:', responseText);
+          responseText = await companyResponse.text();
+          console.log('Raw error response text:', responseText);
 
           if (responseText.trim()) {
             try {
-              // Try to parse as JSON
               const errorData = JSON.parse(responseText);
-              console.error('Company creation error response:', JSON.stringify(errorData, null, 2));
+              console.error('Parsed error response:', JSON.stringify(errorData, null, 2));
 
               if (errorData.error) {
                 errorDetails = errorData.error;
               } else if (errorData.serveManagerError) {
-                // Handle nested ServeManager errors
                 const smError = errorData.serveManagerError;
                 if (smError.errors && Array.isArray(smError.errors)) {
                   const validationErrors = smError.errors.map(err => {
@@ -333,18 +330,16 @@ const Login = () => {
                 errorDetails = JSON.stringify(errorData);
               }
             } catch (jsonParseError) {
-              console.error('Response is not valid JSON:', jsonParseError);
+              console.error('Response is not JSON, using raw text');
               errorDetails = responseText;
             }
-          } else {
-            errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
           }
-        } catch (readError) {
-          console.error('Failed to read error response:', readError);
-          errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
+        } catch (textReadError) {
+          console.error('Could not read response text:', textReadError);
+          // errorDetails already set to HTTP status above
         }
 
-        console.error('Failed to create company:', JSON.stringify({
+        console.error('Company creation failed:', JSON.stringify({
           status: companyResponse.status,
           statusText: companyResponse.statusText,
           errorDetails,
