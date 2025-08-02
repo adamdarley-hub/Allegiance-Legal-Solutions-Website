@@ -218,19 +218,41 @@ const AdminDashboard = () => {
 
       // Calculate top clients by job count and revenue
       const clientStats = clients.map(client => {
-        const clientJobs = jobs.filter(job => job.client.id === client.id);
-        const clientInvoices = invoices.filter(invoice =>
-          clientJobs.some(job => job.id === invoice.job_id)
-        );
-        const revenue = clientInvoices.reduce((sum, inv) => sum + parseFloat(inv.total || '0'), 0);
+        // Match jobs using multiple strategies
+        const clientJobs = jobs.filter(job => {
+          return job.client.id === client.id ||
+                 job.client.id?.toString() === client.id?.toString() ||
+                 job.client.name === client.name;
+        });
+
+        // Calculate revenue from job amounts directly
+        const revenue = clientJobs.reduce((sum, job) => sum + (job.amount || 0), 0);
+
+        // Determine if client is active based on recent jobs
+        const hasActiveJobs = clientJobs.some(job => ['pending', 'in_progress', 'assigned'].includes(job.status));
 
         return {
           name: client.name,
           jobs: clientJobs.length,
           revenue,
-          status: clientJobs.some(job => ['pending', 'in_progress'].includes(job.status)) ? 'Active' : 'Inactive'
+          status: hasActiveJobs ? 'Active' : 'Inactive'
         };
       }).sort((a, b) => b.jobs - a.jobs).slice(0, 5);
+
+      console.log('Dashboard Client Stats Debug:', {
+        totalClients: clients.length,
+        totalJobs: jobs.length,
+        clientStats: clientStats.slice(0, 3),
+        sampleMatching: clients[0] ? {
+          clientId: clients[0].id,
+          clientName: clients[0].name,
+          matchingJobs: jobs.filter(job =>
+            job.client.id === clients[0].id ||
+            job.client.id?.toString() === clients[0].id?.toString() ||
+            job.client.name === clients[0].name
+          ).length
+        } : 'No clients'
+      });
 
       setTopClients(clientStats);
       setIsLoading(false);
