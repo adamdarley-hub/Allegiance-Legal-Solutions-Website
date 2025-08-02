@@ -41,14 +41,15 @@ async function serveManagerRequest(endpoint: string, options: RequestInit = {}) 
 
     try {
       errorBody = await response.text();
-      console.error('ServeManager API Error Details:', {
-        status: response.status,
-        statusText: response.statusText,
-        url: url,
-        requestMethod: config.method || 'GET',
-        requestHeaders: config.headers,
-        errorBody: errorBody
-      });
+      console.error('=== SERVEMANAGER API ERROR ===');
+      console.error('Request URL:', url);
+      console.error('Request Method:', config.method || 'GET');
+      console.error('Request Headers:', JSON.stringify(config.headers, null, 2));
+      console.error('Request Body:', typeof config.body === 'string' ? config.body : JSON.stringify(config.body, null, 2));
+      console.error('Response Status:', response.status, response.statusText);
+      console.error('Response Headers:', JSON.stringify(Object.fromEntries(response.headers.entries()), null, 2));
+      console.error('Response Body:', errorBody);
+      console.error('===========================');
 
       // Try to parse error body as JSON for better error details
       try {
