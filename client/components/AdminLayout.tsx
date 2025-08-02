@@ -34,7 +34,6 @@ const navigation = [
   { name: "Servers", href: "/admin/servers", icon: UserCog },
   { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Pricing", href: "/admin/pricing", icon: DollarSign },
-  { name: "Migration", href: "/admin/migration", icon: Database },
   { name: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
