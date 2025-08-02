@@ -46,6 +46,14 @@ const AdminLayout = () => {
     logo: ''
   });
 
+  // Theme settings
+  const [themeSettings, setThemeSettings] = useState({
+    sidebarColor: '#0f172a',
+    sidebarTextColor: '#ffffff',
+    primaryColor: '#3b82f6',
+    accentColor: '#60a5fa'
+  });
+
   // Load company settings from localStorage or API
   useEffect(() => {
     const savedSettings = localStorage.getItem('companySettings');
