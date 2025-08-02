@@ -1,0 +1,598 @@
+import { useState, useEffect, useMemo } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { Badge } from '../../components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '../../components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../../components/ui/dropdown-menu';
+import {
+  Building,
+  Plus,
+  Search,
+  MoreHorizontal,
+  Users,
+  Briefcase,
+  DollarSign,
+  Calendar,
+  Eye,
+  Edit,
+  Trash2,
+  RefreshCw,
+  Crown,
+  Activity
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+interface Workspace {
+  id: string;
+  firmName: string;
+  slug: string;
+  ownerName: string;
+  ownerEmail: string;
+  subscriptionPlanId: string;
+  subscriptionStatus: string;
+  currentJobsThisMonth: number;
+  totalJobsAllTime: number;
+  totalRevenue: number;
+  status: string;
+  createdAt: string;
+  lastActiveAt: string;
+}
+
+interface SubscriptionPlan {
+  id: string;
+  name: string;
+  price: number;
+  jobsPerMonth: number;
+}
+
+const AdminWorkspaces = () => {
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  
+  // Create workspace dialog state
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [workspaceForm, setWorkspaceForm] = useState({
+    firmName: '',
+    ownerName: '',
+    ownerEmail: '',
+    ownerPhone: '',
+    businessAddress: '',
+    businessPhone: '',
+    businessWebsite: '',
+    subscriptionPlanId: '',
+    allowHiveJobs: true
+  });
+
+  // Load data on mount
+  useEffect(() => {
+    loadWorkspaces();
+    loadSubscriptionPlans();
+  }, []);
+
+  const loadWorkspaces = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/workspaces');
+      const result = await response.json();
+      
+      if (result.success) {
+        setWorkspaces(result.workspaces);
+      } else {
+        toast.error('Failed to load workspaces');
+      }
+    } catch (error) {
+      console.error('Failed to load workspaces:', error);
+      toast.error('Failed to load workspaces');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadSubscriptionPlans = async () => {
+    try {
+      const response = await fetch('/api/subscription-plans');
+      const result = await response.json();
+      
+      if (result.success) {
+        setSubscriptionPlans(result.plans);
+      }
+    } catch (error) {
+      console.error('Failed to load subscription plans:', error);
+    }
+  };
+
+  // Filter workspaces
+  const filteredWorkspaces = useMemo(() => {
+    return workspaces.filter(workspace => {
+      const matchesSearch = !searchTerm || 
+        workspace.firmName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        workspace.ownerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        workspace.ownerEmail.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesStatus = statusFilter === 'all' || workspace.status === statusFilter;
+      
+      return matchesSearch && matchesStatus;
+    });
+  }, [workspaces, searchTerm, statusFilter]);
+
+  // Calculate statistics
+  const stats = useMemo(() => {
+    const activeWorkspaces = workspaces.filter(w => w.status === 'active').length;
+    const totalRevenue = workspaces.reduce((sum, w) => sum + w.totalRevenue, 0);
+    const totalJobs = workspaces.reduce((sum, w) => sum + w.totalJobsAllTime, 0);
+    const avgJobsPerWorkspace = workspaces.length > 0 ? Math.round(totalJobs / workspaces.length) : 0;
+    
+    return {
+      total: workspaces.length,
+      active: activeWorkspaces,
+      totalRevenue,
+      totalJobs,
+      avgJobsPerWorkspace
+    };
+  }, [workspaces]);
+
+  // Create workspace
+  const handleCreateWorkspace = async () => {
+    if (!workspaceForm.firmName || !workspaceForm.ownerName || !workspaceForm.ownerEmail || !workspaceForm.subscriptionPlanId) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      const response = await fetch('/api/workspaces/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(workspaceForm)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create workspace');
+      }
+
+      const result = await response.json();
+      if (result.success) {
+        toast.success('Workspace created successfully');
+        setWorkspaceForm({
+          firmName: '',
+          ownerName: '',
+          ownerEmail: '',
+          ownerPhone: '',
+          businessAddress: '',
+          businessPhone: '',
+          businessWebsite: '',
+          subscriptionPlanId: '',
+          allowHiveJobs: true
+        });
+        setShowCreateDialog(false);
+        loadWorkspaces();
+      } else {
+        throw new Error(result.error || 'Failed to create workspace');
+      }
+    } catch (error) {
+      console.error('Failed to create workspace:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to create workspace');
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  // Delete workspace
+  const handleDeleteWorkspace = async (workspaceId: string, firmName: string) => {
+    if (!confirm(`Are you sure you want to delete workspace "${firmName}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/workspaces/${workspaceId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        toast.success('Workspace deleted successfully');
+        loadWorkspaces();
+      } else {
+        const error = await response.json();
+        toast.error(error.error || 'Failed to delete workspace');
+      }
+    } catch (error) {
+      toast.error('Failed to delete workspace');
+    }
+  };
+
+  // Get subscription plan name
+  const getSubscriptionPlanName = (planId: string) => {
+    const plan = subscriptionPlans.find(p => p.id === planId);
+    return plan ? plan.name : planId;
+  };
+
+  // Get status color
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'suspended': return 'bg-yellow-100 text-yellow-800';
+      case 'cancelled': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getSubscriptionStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'trial': return 'bg-blue-100 text-blue-800';
+      case 'suspended': return 'bg-yellow-100 text-yellow-800';
+      case 'cancelled': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Workspace Management</h1>
+          <p className="text-slate-600">Manage process service firm workspaces and subscriptions</p>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Create Workspace
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Create New Workspace</DialogTitle>
+              <DialogDescription>
+                Create a new workspace for a process service firm
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Firm Name *</Label>
+                  <Input
+                    value={workspaceForm.firmName}
+                    onChange={(e) => setWorkspaceForm(prev => ({ ...prev, firmName: e.target.value }))}
+                    placeholder="ABC Process Services"
+                  />
+                </div>
+                <div>
+                  <Label>Owner Name *</Label>
+                  <Input
+                    value={workspaceForm.ownerName}
+                    onChange={(e) => setWorkspaceForm(prev => ({ ...prev, ownerName: e.target.value }))}
+                    placeholder="John Smith"
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Owner Email *</Label>
+                  <Input
+                    type="email"
+                    value={workspaceForm.ownerEmail}
+                    onChange={(e) => setWorkspaceForm(prev => ({ ...prev, ownerEmail: e.target.value }))}
+                    placeholder="john@abcprocess.com"
+                  />
+                </div>
+                <div>
+                  <Label>Owner Phone</Label>
+                  <Input
+                    value={workspaceForm.ownerPhone}
+                    onChange={(e) => setWorkspaceForm(prev => ({ ...prev, ownerPhone: e.target.value }))}
+                    placeholder="(555) 123-4567"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label>Business Address</Label>
+                <Input
+                  value={workspaceForm.businessAddress}
+                  onChange={(e) => setWorkspaceForm(prev => ({ ...prev, businessAddress: e.target.value }))}
+                  placeholder="123 Business St, City, State 12345"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Business Phone</Label>
+                  <Input
+                    value={workspaceForm.businessPhone}
+                    onChange={(e) => setWorkspaceForm(prev => ({ ...prev, businessPhone: e.target.value }))}
+                    placeholder="(555) 123-4567"
+                  />
+                </div>
+                <div>
+                  <Label>Business Website</Label>
+                  <Input
+                    value={workspaceForm.businessWebsite}
+                    onChange={(e) => setWorkspaceForm(prev => ({ ...prev, businessWebsite: e.target.value }))}
+                    placeholder="https://abcprocess.com"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label>Subscription Plan *</Label>
+                <Select 
+                  value={workspaceForm.subscriptionPlanId} 
+                  onValueChange={(value) => setWorkspaceForm(prev => ({ ...prev, subscriptionPlanId: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select subscription plan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {subscriptionPlans.map(plan => (
+                      <SelectItem key={plan.id} value={plan.id}>
+                        {plan.name} - ${plan.price}/month ({plan.jobsPerMonth === -1 ? 'Unlimited' : plan.jobsPerMonth} jobs)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateWorkspace} disabled={isCreating}>
+                  {isCreating ? 'Creating...' : 'Create Workspace'}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Total Workspaces</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
+              </div>
+              <Building className="h-8 w-8 text-slate-400" />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Active</p>
+                <p className="text-2xl font-bold text-green-600">{stats.active}</p>
+              </div>
+              <Activity className="h-8 w-8 text-green-400" />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Total Revenue</p>
+                <p className="text-2xl font-bold text-blue-600">${stats.totalRevenue.toLocaleString()}</p>
+              </div>
+              <DollarSign className="h-8 w-8 text-blue-400" />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Total Jobs</p>
+                <p className="text-2xl font-bold text-purple-600">{stats.totalJobs.toLocaleString()}</p>
+              </div>
+              <Briefcase className="h-8 w-8 text-purple-400" />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-slate-600">Avg Jobs/Workspace</p>
+                <p className="text-2xl font-bold text-orange-600">{stats.avgJobsPerWorkspace}</p>
+              </div>
+              <Users className="h-8 w-8 text-orange-400" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center space-x-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Search workspaces..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="suspended">Suspended</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" onClick={loadWorkspaces} disabled={loading}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Workspaces Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>All Workspaces</CardTitle>
+          <CardDescription>
+            Manage all process service firm workspaces and their subscriptions
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+              <span>Loading workspaces...</span>
+            </div>
+          ) : (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Firm</TableHead>
+                    <TableHead>Owner</TableHead>
+                    <TableHead>Plan</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Jobs This Month</TableHead>
+                    <TableHead>Total Revenue</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredWorkspaces.map((workspace) => (
+                    <TableRow key={workspace.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{workspace.firmName}</p>
+                          <p className="text-sm text-slate-500">/{workspace.slug}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{workspace.ownerName}</p>
+                          <p className="text-sm text-slate-500">{workspace.ownerEmail}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{getSubscriptionPlanName(workspace.subscriptionPlanId)}</p>
+                          <Badge className={getSubscriptionStatusColor(workspace.subscriptionStatus)}>
+                            {workspace.subscriptionStatus}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getStatusColor(workspace.status)}>
+                          {workspace.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <span className="font-medium">{workspace.currentJobsThisMonth}</span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="font-medium">${workspace.totalRevenue.toLocaleString()}</span>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <p>{new Date(workspace.createdAt).toLocaleDateString()}</p>
+                          <p className="text-sm text-slate-500">
+                            Last active: {new Date(workspace.lastActiveAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>
+                              <Eye className="mr-2 h-4 w-4" />
+                              View Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Edit Workspace
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Crown className="mr-2 h-4 w-4" />
+                              Manage Subscription
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => handleDeleteWorkspace(workspace.id, workspace.firmName)}
+                              className="text-red-600"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete Workspace
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              
+              {filteredWorkspaces.length === 0 && (
+                <div className="text-center py-8">
+                  <Building className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-slate-900 mb-2">No workspaces found</h3>
+                  <p className="text-slate-500 mb-4">
+                    {searchTerm || statusFilter !== 'all' 
+                      ? 'No workspaces match your current filters.' 
+                      : 'Get started by creating your first workspace.'}
+                  </p>
+                  {!searchTerm && statusFilter === 'all' && (
+                    <Button onClick={() => setShowCreateDialog(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create First Workspace
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default AdminWorkspaces;
