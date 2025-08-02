@@ -284,7 +284,7 @@ const JobDetails = () => {
               </CardTitle>
               <CardDescription>{job.serviceType}</CardDescription>
             </div>
-            {jobDetails?.issuedInvoices?.length > 0 && (
+            {jobDetails?.invoices?.length > 0 && (
               <div className="text-right">
                 <p className="text-2xl font-bold">${job.amount.toFixed(2)}</p>
                 <p className="text-sm text-slate-500">Service Fee</p>
