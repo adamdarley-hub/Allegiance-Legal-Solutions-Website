@@ -194,6 +194,12 @@ export function createServer() {
   app.put("/api/servers/:serverId", updateLocalServer);
   app.delete("/api/servers/:serverId", deleteLocalServer);
 
+  // Local court management routes
+  app.get("/api/courts", getLocalCourts);
+  app.post("/api/courts/create", createLocalCourt);
+  app.put("/api/courts/:courtId", updateLocalCourt);
+  app.delete("/api/courts/:courtId", deleteLocalCourt);
+
   // Sample data routes
   app.post("/api/sample-data/create", createSampleData);
   app.get("/api/sample-data/status", getSampleDataStatus);
