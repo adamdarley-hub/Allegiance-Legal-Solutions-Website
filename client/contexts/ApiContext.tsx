@@ -311,7 +311,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       let shouldShowToast = false;
 
       if (error instanceof Error) {
-        if (error.name === 'AbortError') {
+        if (error.message === 'Request timeout') {
           errorMessage = 'Request timed out. Please check your network connection.';
           console.warn('Jobs request timed out');
         } else if (error.message.includes('Failed to fetch')) {
