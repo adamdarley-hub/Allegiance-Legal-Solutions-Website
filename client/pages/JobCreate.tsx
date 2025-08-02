@@ -1005,9 +1005,44 @@ const JobCreate = () => {
         dueDateObj.setDate(currentDate.getDate() + (party.serviceOptions.speed === 'rush' ? 3 : 7));
         const dueDate = dueDateObj.toISOString().split('T')[0]; // Format: YYYY-MM-DD
 
-        // TEMPORARILY SKIP DOCUMENT UPLOAD TO TEST BASIC JOB CREATION
-        const documentUrls = [];
-        console.log('Skipping document upload for now to test basic job creation');
+        // Step 4: Process File Uploads (exactly like working PHP)
+        const uploadedDocuments = [];
+        if (serviceDetails.documents && serviceDetails.documents.length > 0) {
+          console.log(`Processing ${serviceDetails.documents.length} file uploads...`);
+
+          for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
+            const file = serviceDetails.documents[docIndex];
+
+            try {
+              console.log(`Uploading file: ${file.name}`);
+
+              const formData = new FormData();
+              formData.append('fileToUpload', file); // Use same field name as PHP
+
+              const uploadResponse = await fetch('/api/upload-document', {
+                method: 'POST',
+                body: formData
+              });
+
+              if (uploadResponse.ok) {
+                const uploadResult = await uploadResponse.json();
+                uploadedDocuments.push({
+                  name: file.name,
+                  path: uploadResult.path || uploadResult.filename,
+                  url: uploadResult.url
+                });
+                console.log(`Document ${file.name} uploaded successfully to: ${uploadResult.url}`);
+              } else {
+                const errorText = await uploadResponse.text();
+                console.error(`Failed to upload ${file.name}:`, errorText);
+                toast.error(`Failed to upload ${file.name}`);
+              }
+            } catch (uploadError) {
+              console.error(`Error uploading ${file.name}:`, uploadError);
+              toast.error(`Error uploading ${file.name}`);
+            }
+          }
+        }
 
         const jobData = {
           "type": "job",
