@@ -144,12 +144,29 @@ const AdminAnalytics = () => {
       const growth = previousMonthRevenue > 0 ? ((currentMonthRevenue - previousMonthRevenue) / previousMonthRevenue) * 100 : 0;
       const projected = currentMonthRevenue * (1 + growth / 100);
 
+      // Calculate active clients with better matching
+      const activeClientsCount = clients.filter(client => {
+        return filteredJobs.some(job => {
+          const jobMatchesClient = job.client.id === client.id ||
+                                 job.client.id?.toString() === client.id?.toString() ||
+                                 job.client.name === client.name;
+          return jobMatchesClient && ['pending', 'in_progress', 'assigned'].includes(job.status);
+        });
+      }).length;
+
+      console.log('Analytics Debug:', {
+        filteredJobs: filteredJobs.length,
+        totalRevenue,
+        completedJobs: completedJobs.length,
+        activeClientsCount,
+        clientRevenue: clientRevenue.slice(0, 3),
+        serverPerformance: serverPerformance.slice(0, 3)
+      });
+
       setAnalytics({
         totalRevenue,
         jobsCompleted: completedJobs.length,
-        activeClients: clients.filter(client =>
-          filteredJobs.some(job => job.client.id === client.id && ['pending', 'in_progress'].includes(job.status))
-        ).length,
+        activeClients: activeClientsCount,
         avgCompletionTime: Math.round(avgCompletionTime * 10) / 10,
         successRate: Math.round(successRate * 10) / 10,
         revenueByClient,
