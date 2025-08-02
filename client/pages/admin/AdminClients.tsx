@@ -59,6 +59,69 @@ const AdminClients = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  // Auto-format website URL (reuse from registration)
+  const formatWebsiteUrl = (input: string): string => {
+    if (!input.trim()) return input;
+    let url = input.trim().toLowerCase();
+    url = url.replace(/^https?:\/\//, '');
+    url = url.replace(/^www\./, '');
+    return url;
+  };
+
+  const getFullWebsiteUrl = (input: string): string => {
+    if (!input.trim()) return '';
+    const cleanUrl = formatWebsiteUrl(input);
+    return `https://${cleanUrl}`;
+  };
+
+  // Form validation
+  const validateClientForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    // Required fields
+    if (!clientForm.firstName.trim()) newErrors.firstName = 'First name is required';
+    if (!clientForm.lastName.trim()) newErrors.lastName = 'Last name is required';
+    if (!clientForm.email.trim()) newErrors.email = 'Email is required';
+    if (!clientForm.phone.trim()) newErrors.phone = 'Phone is required';
+    if (!clientForm.companyName.trim()) newErrors.companyName = 'Company name is required';
+    if (!clientForm.companyAddress.trim()) newErrors.companyAddress = 'Company address is required';
+
+    // Email format validation
+    if (clientForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientForm.email)) {
+      newErrors.email = 'Please enter a valid email address';
+    }
+
+    // Phone format validation
+    if (clientForm.phone && !/^[\d\s\(\)\-\.\+]+$/.test(clientForm.phone)) {
+      newErrors.phone = 'Please enter a valid phone number';
+    }
+
+    // Address validation
+    if (clientForm.companyAddress && clientForm.companyAddress.trim()) {
+      const addressParts = clientForm.companyAddress.split(/[,\s]+/).filter(part => part.length > 0);
+      const hasNumbers = /\d/.test(clientForm.companyAddress);
+      const hasState = /\b[A-Z]{2}\b|\b(texas|california|florida|new york|illinois)\b/i.test(clientForm.companyAddress);
+
+      if (!hasNumbers) {
+        newErrors.companyAddress = 'Please include a street number';
+      } else if (!hasState && addressParts.length < 4) {
+        newErrors.companyAddress = 'Please include city and state (e.g., "123 Main St Austin TX")';
+      }
+    }
+
+    // Password validation if setting password
+    if (clientForm.setPassword) {
+      if (!clientForm.password.trim()) {
+        newErrors.password = 'Password is required when setting password';
+      } else if (clientForm.password.length < 8) {
+        newErrors.password = 'Password must be at least 8 characters';
+      }
+    }
+
+    setFormErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   // Filter clients based on search
   const filteredClients = useMemo(() => {
     return clients.filter(client => 
