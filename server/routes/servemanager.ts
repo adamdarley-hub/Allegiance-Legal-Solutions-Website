@@ -1382,9 +1382,19 @@ export const downloadDocument: RequestHandler = async (req, res) => {
     const contentType = response.headers.get('content-type') || 'application/pdf';
     const contentDisposition = response.headers.get('content-disposition') || `attachment; filename="${resourceType}-${id}.pdf"`;
 
-    // Set appropriate headers for PDF download
+    // Set appropriate headers for PDF download or preview
     res.setHeader('Content-Type', contentType);
-    res.setHeader('Content-Disposition', contentDisposition);
+
+    // Check if this is a preview request (via query parameter)
+    const isPreview = req.query.preview === 'true';
+
+    if (isPreview) {
+      // For preview, use inline disposition so it shows in iframe
+      res.setHeader('Content-Disposition', `inline; filename="${resourceType}-${id}.pdf"`);
+    } else {
+      // For download, use attachment disposition
+      res.setHeader('Content-Disposition', contentDisposition);
+    }
 
     // Stream the PDF data to the client
     const buffer = await response.arrayBuffer();
