@@ -1094,7 +1094,11 @@ export const createJob: RequestHandler = async (req, res) => {
                 postal_code: jobData.addresses_attributes?.[0]?.postal_code || "",
                 primary: true
               }
-            ]
+            ],
+            // Add documents like the working PHP code
+            ...(jobData.documents_to_be_served_attributes && {
+              documents_to_be_served_attributes: jobData.documents_to_be_served_attributes
+            })
           }
         };
 
