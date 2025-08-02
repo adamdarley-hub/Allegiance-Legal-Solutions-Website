@@ -34,26 +34,24 @@ const MigrationStatusBanner: React.FC = () => {
     );
   }
 
-  // If not connected to ServeManager and no migration, show migration prompt
-  if (!isConnected && !migrationCompleted) {
+  // Show local mode status when operating independently
+  if (isLocalMode && !migrationCompleted) {
     return (
-      <Alert className="border-blue-200 bg-blue-50 mb-6">
-        <Database className="h-4 w-4 text-blue-600" />
-        <AlertDescription className="text-blue-800">
+      <Alert className="border-green-200 bg-green-50 mb-6">
+        <CheckCircle className="h-4 w-4 text-green-600" />
+        <AlertDescription className="text-green-800">
           <div className="flex items-center justify-between">
             <div>
-              <strong>Ready to Migrate?</strong> Import your data from ServeManager one final time, 
-              then operate independently with all data stored locally.
-              {connectionError && (
-                <div className="text-sm text-blue-600 mt-1">
-                  Current issue: {connectionError}
-                </div>
-              )}
+              <strong>Operating Independently!</strong> Your system is running with local data.
+              You can create clients, jobs, and servers directly here.
+              <Badge variant="outline" className="ml-2 text-green-700 border-green-300">
+                Local Mode
+              </Badge>
             </div>
-            <Button size="sm" asChild>
+            <Button variant="outline" size="sm" asChild>
               <Link to="/admin/settings?tab=migration" className="flex items-center gap-2">
-                Start Migration
-                <ArrowRight className="h-4 w-4" />
+                Import from ServeManager
+                <Database className="h-4 w-4" />
               </Link>
             </Button>
           </div>
