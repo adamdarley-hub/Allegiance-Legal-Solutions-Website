@@ -1134,68 +1134,33 @@ const JobCreate = () => {
           console.log(`Uploading ${serviceDetails.documents.length} documents to job ${result.data.id}...`);
 
           try {
-            // Create attachments for the job using correct ServeManager format
-            const uploadsPayload = {
-              type: "document_to_be_served",
-              visibility: ["client", "server"],
-              attachments_attributes: serviceDetails.documents.map((file, docIndex) => ({
-                title: file.name || `Document ${docIndex + 1}`,
-                file_name: file.name,
-                upload_type: "document_to_be_served",
-                affidavit: false,
-                signed: false
-              }))
-            };
+            // Upload each document using the direct ServeManager uploads endpoint
+            for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
+              const file = serviceDetails.documents[docIndex];
 
-            console.log('Creating document attachments:', uploadsPayload);
+              console.log(`Uploading file ${file.name} to ServeManager...`);
 
-            const uploadsResponse = await fetch(`/api/servemanager/jobs/${result.data.id}/uploads`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(uploadsPayload)
-            });
+              // Create FormData for multipart upload
+              const formData = new FormData();
+              formData.append('file', file);
+              formData.append('job_id', result.data.id.toString());
+              formData.append('category', 'document_to_be_served');
+              formData.append('description', file.name || `Document ${docIndex + 1}`);
 
-            if (!uploadsResponse.ok) {
-              const uploadsError = await uploadsResponse.text();
-              console.error('Failed to create document attachments:', uploadsError);
-              throw new Error(`Failed to create document attachments: ${uploadsResponse.status} ${uploadsResponse.statusText}`);
-            }
+              const uploadResponse = await fetch(`/api/servemanager/uploads`, {
+                method: 'POST',
+                body: formData
+                // Note: No Content-Type header - browser sets it automatically for FormData
+              });
 
-            const uploadsResult = await uploadsResponse.json();
-            console.log('Document attachments created:', uploadsResult);
-
-            // Now upload the actual files to the put_urls
-            if (uploadsResult.data && Array.isArray(uploadsResult.data)) {
-              for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
-                const file = serviceDetails.documents[docIndex];
-                const attachmentData = uploadsResult.data[docIndex];
-
-                if (attachmentData?.upload?.links?.put_url) {
-                  try {
-                    console.log(`Uploading file ${file.name} to ServeManager...`);
-
-                    const fileUploadResponse = await fetch(attachmentData.upload.links.put_url, {
-                      method: 'PUT',
-                      body: file,
-                      headers: {
-                        'Content-Type': file.type || 'application/octet-stream'
-                      }
-                    });
-
-                    if (!fileUploadResponse.ok) {
-                      console.error(`Failed to upload file ${file.name}:`, fileUploadResponse.status, fileUploadResponse.statusText);
-                      throw new Error(`Failed to upload file ${file.name}`);
-                    }
-
-                    console.log(`Successfully uploaded file ${file.name}`);
-                  } catch (uploadError) {
-                    console.error(`Error uploading file ${file.name}:`, uploadError);
-                    throw new Error(`Failed to upload file ${file.name}: ${uploadError}`);
-                  }
-                } else {
-                  console.warn(`No put_url found for document ${file.name}`);
-                }
+              if (!uploadResponse.ok) {
+                const uploadError = await uploadResponse.text();
+                console.error(`Failed to upload file ${file.name}:`, uploadError);
+                throw new Error(`Failed to upload file ${file.name}: ${uploadResponse.status} ${uploadResponse.statusText}`);
               }
+
+              const uploadResult = await uploadResponse.json();
+              console.log(`Successfully uploaded file ${file.name}:`, uploadResult);
             }
           } catch (documentError) {
             console.error('Error during document upload process:', documentError);
