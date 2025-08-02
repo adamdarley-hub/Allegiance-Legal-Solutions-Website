@@ -26,6 +26,9 @@ const Dashboard = () => {
   const { user } = useAuth();
   const { jobs, servers, clients, loadingJobs, refreshJobs, isConnected, connectionError } = useApi();
 
+  // Auto-refresh data when this page loads
+  useAutoRefresh();
+
   // Calculate stats from real data
   const stats = useMemo(() => {
     const total = jobs.length;
