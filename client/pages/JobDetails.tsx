@@ -641,9 +641,9 @@ const JobDetails = () => {
               </div>
             </div>
 
-            {/* Get all documents */}
-            {(() => {
-              const allDocuments = [
+            {/* Embedded PDF Viewer */}
+            <EmbeddedPDFViewer
+              documents={[
                 // Documents to be served
                 ...(jobDetails?.documentsToBeServed?.map((doc: any) => ({
                   id: doc.id,
@@ -674,86 +674,12 @@ const JobDetails = () => {
                   upload: attachment.upload,
                   type: 'attachment'
                 })) || [])
-              ].filter(doc => doc.downloadUrl);
-
-              return { allDocuments };
-            })().allDocuments}
-
-            {/* Embedded PDF Viewer */}
-            <EmbeddedPDFViewer
-              documents={(() => {
-                const allDocuments = [
-                  // Documents to be served
-                  ...(jobDetails?.documentsToBeServed?.map((doc: any) => ({
-                    id: doc.id,
-                    title: doc.title,
-                    downloadUrl: doc.upload?.links?.download_url || doc.external_url || '',
-                    pageCount: doc.upload?.page_count,
-                    receivedAt: doc.received_at,
-                    upload: doc.upload,
-                    type: 'document'
-                  })) || []),
-                  // Miscellaneous attachments
-                  ...(jobDetails?.miscAttachments?.filter((attachment: any) => {
-                    const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
-                                                 attachment.mobile_app_attempt ||
-                                                 attachment.title?.toLowerCase().includes('attempt photo');
-
-                    const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
-                                        attachment.title?.toLowerCase().includes('affidavit') ||
-                                        attachment.document_type?.toLowerCase().includes('affidavit');
-
-                    return !isMobileAttemptPhoto && !isAffidavit;
-                  }).map((attachment: any) => ({
-                    id: attachment.id,
-                    title: attachment.title,
-                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url || '',
-                    pageCount: attachment.upload?.page_count,
-                    receivedAt: attachment.received_at,
-                    upload: attachment.upload,
-                    type: 'attachment'
-                  })) || [])
-                ].filter(doc => doc.downloadUrl);
-                return allDocuments;
-              })()}
+              ].filter(doc => doc.downloadUrl)}
               getProxyDownloadUrl={getProxyDownloadUrl}
               selectedDocumentId={previewDocument?.id}
               onDocumentSelect={(docId) => {
-                const allDocuments = [
-                  ...(jobDetails?.documentsToBeServed?.map((doc: any) => ({
-                    id: doc.id,
-                    title: doc.title,
-                    downloadUrl: doc.upload?.links?.download_url || doc.external_url || '',
-                    pageCount: doc.upload?.page_count,
-                    receivedAt: doc.received_at,
-                    upload: doc.upload,
-                    type: 'document'
-                  })) || []),
-                  ...(jobDetails?.miscAttachments?.filter((attachment: any) => {
-                    const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
-                                                 attachment.mobile_app_attempt ||
-                                                 attachment.title?.toLowerCase().includes('attempt photo');
-
-                    const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
-                                        attachment.title?.toLowerCase().includes('affidavit') ||
-                                        attachment.document_type?.toLowerCase().includes('affidavit');
-
-                    return !isMobileAttemptPhoto && !isAffidavit;
-                  }).map((attachment: any) => ({
-                    id: attachment.id,
-                    title: attachment.title,
-                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url || '',
-                    pageCount: attachment.upload?.page_count,
-                    receivedAt: attachment.received_at,
-                    upload: attachment.upload,
-                    type: 'attachment'
-                  })) || [])
-                ].filter(doc => doc.downloadUrl);
-
-                const selectedDoc = allDocuments.find(d => d.id === docId);
-                if (selectedDoc) {
-                  setPreviewDocument(selectedDoc);
-                }
+                // This will be called when user selects a document from the dropdown
+                // We can add logic here if needed for tracking the selected document
               }}
             />
 
