@@ -1101,6 +1101,11 @@ export const createJob: RequestHandler = async (req, res) => {
           }
         };
 
+        // Add documents to be served if provided
+        if (jobData.documents_to_be_served_attributes && jobData.documents_to_be_served_attributes.length > 0) {
+          enhancedJobData.data.documents_to_be_served_attributes = jobData.documents_to_be_served_attributes;
+        }
+
         console.log('Enhanced job data with JSON API format:', JSON.stringify(enhancedJobData, null, 2));
 
         try {
