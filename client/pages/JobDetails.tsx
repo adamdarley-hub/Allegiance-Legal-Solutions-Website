@@ -630,123 +630,200 @@ const JobDetails = () => {
 
         {/* Documents Tab */}
         <TabsContent value="documents">
-          <div className="space-y-6">
-            {/* Documents to be Served */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Documents to be Served</CardTitle>
-                <CardDescription>Legal documents that need to be served to the recipient</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {jobDetails?.documentsToBeServed?.length > 0 ? (
-                  <div className="space-y-4">
-                    {jobDetails.documentsToBeServed.map((doc: any) => (
-                      <div key={doc.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <FileText className="h-8 w-8 text-blue-600" />
-                          <div>
-                            <p className="font-medium">{doc.title}</p>
-                            <p className="text-sm text-slate-500">
-                              {doc.upload?.page_count > 0 && `${doc.upload.page_count} pages • `}
-                              Received: {doc.received_at ? new Date(doc.received_at).toLocaleDateString() : 'N/A'}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {doc.upload?.links?.download_url && (
-                            <Button variant="outline" size="sm" asChild>
-                              <a href={getProxyDownloadUrl(doc.upload.links.download_url)} target="_blank" rel="noopener noreferrer">
-                                <Download className="h-4 w-4 mr-2" />
-                                Download
-                              </a>
-                            </Button>
-                          )}
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4 mr-2" />
-                            Preview
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold">Documents</h3>
+                <p className="text-sm text-slate-600">
+                  {!showPDFViewer ? 'Legal documents and attachments for this job' : 'PDF Viewer - Click a document to switch'}
+                </p>
+              </div>
+              <Button
+                variant={showPDFViewer ? "default" : "outline"}
+                onClick={() => setShowPDFViewer(!showPDFViewer)}
+              >
+                {showPDFViewer ? (
+                  <>
+                    <FileText className="h-4 w-4 mr-2" />
+                    Document List
+                  </>
                 ) : (
-                  <div className="text-center py-8">
-                    <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                    <p className="text-sm text-slate-600">No documents to be served</p>
-                  </div>
+                  <>
+                    <Eye className="h-4 w-4 mr-2" />
+                    PDF Viewer
+                  </>
                 )}
-              </CardContent>
-            </Card>
+              </Button>
+            </div>
 
-            {/* Miscellaneous Attachments */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Attachments</CardTitle>
-                <CardDescription>Additional documents related to this job (excluding attempt photos)</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {jobDetails?.miscAttachments?.filter((attachment: any) => {
-                  // Filter out mobile attempt photos and affidavits (they have their own tabs)
-                  const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') || 
-                                               attachment.mobile_app_attempt ||
-                                               attachment.title?.toLowerCase().includes('attempt photo');
-                  
-                  const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
-                                      attachment.title?.toLowerCase().includes('affidavit') ||
-                                      attachment.document_type?.toLowerCase().includes('affidavit');
-                  
-                  return !isMobileAttemptPhoto && !isAffidavit;
-                }).length > 0 ? (
-                  <div className="space-y-4">
-                    {jobDetails.miscAttachments
-                      .filter((attachment: any) => {
-                        const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') || 
-                                                     attachment.mobile_app_attempt ||
-                                                     attachment.title?.toLowerCase().includes('attempt photo');
-                        
-                        const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
-                                            attachment.title?.toLowerCase().includes('affidavit') ||
-                                            attachment.document_type?.toLowerCase().includes('affidavit');
-                        
-                        return !isMobileAttemptPhoto && !isAffidavit;
-                      })
-                      .map((attachment: any) => (
-                      <div key={attachment.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <FileText className="h-8 w-8 text-slate-600" />
-                          <div>
-                            <p className="font-medium">{attachment.title}</p>
-                            <p className="text-sm text-slate-500">
-                              {attachment.upload?.file_name && `${attachment.upload.file_name} ��� `}
-                              {attachment.upload?.file_size && `${Math.round(attachment.upload.file_size / 1024)} KB`}
-                            </p>
+            {showPDFViewer ? (
+              // PDF Viewer Mode
+              <PDFViewer
+                documents={[
+                  // Documents to be served
+                  ...(jobDetails?.documentsToBeServed?.map((doc: any) => ({
+                    id: doc.id,
+                    title: doc.title,
+                    downloadUrl: doc.upload?.links?.download_url || doc.external_url || '',
+                    pageCount: doc.upload?.page_count,
+                    receivedAt: doc.received_at,
+                    upload: doc.upload
+                  })) || []),
+                  // Miscellaneous attachments
+                  ...(jobDetails?.miscAttachments?.filter((attachment: any) => {
+                    const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                                                 attachment.mobile_app_attempt ||
+                                                 attachment.title?.toLowerCase().includes('attempt photo');
+
+                    const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
+                                        attachment.title?.toLowerCase().includes('affidavit') ||
+                                        attachment.document_type?.toLowerCase().includes('affidavit');
+
+                    return !isMobileAttemptPhoto && !isAffidavit;
+                  }).map((attachment: any) => ({
+                    id: attachment.id,
+                    title: attachment.title,
+                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url || '',
+                    pageCount: attachment.upload?.page_count,
+                    receivedAt: attachment.received_at,
+                    upload: attachment.upload
+                  })) || [])
+                ].filter(doc => doc.downloadUrl)} // Only include documents with download URLs
+                getProxyDownloadUrl={getProxyDownloadUrl}
+              />
+            ) : (
+              // List Mode
+              <div className="space-y-6">
+                {/* Documents to be Served */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Documents to be Served</CardTitle>
+                    <CardDescription>Legal documents that need to be served to the recipient</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {jobDetails?.documentsToBeServed?.length > 0 ? (
+                      <div className="space-y-4">
+                        {jobDetails.documentsToBeServed.map((doc: any) => (
+                          <div key={doc.id} className="flex items-center justify-between p-4 border rounded-lg">
+                            <div className="flex items-center space-x-3">
+                              <FileText className="h-8 w-8 text-blue-600" />
+                              <div>
+                                <p className="font-medium">{doc.title}</p>
+                                <p className="text-sm text-slate-500">
+                                  {doc.upload?.page_count > 0 && `${doc.upload.page_count} pages • `}
+                                  Received: {doc.received_at ? new Date(doc.received_at).toLocaleDateString() : 'N/A'}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              {(doc.upload?.links?.download_url || doc.external_url) && (
+                                <Button variant="outline" size="sm" asChild>
+                                  <a href={getProxyDownloadUrl(doc.upload?.links?.download_url || doc.external_url)} target="_blank" rel="noopener noreferrer">
+                                    <Download className="h-4 w-4 mr-2" />
+                                    Download
+                                  </a>
+                                </Button>
+                              )}
+                              {(doc.upload?.links?.download_url || doc.external_url) && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setShowPDFViewer(true)}
+                                >
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  Preview
+                                </Button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          {attachment.upload?.links?.download_url && (
-                            <Button variant="outline" size="sm" asChild>
-                              <a href={getProxyDownloadUrl(attachment.upload.links.download_url)} target="_blank" rel="noopener noreferrer">
-                                <Download className="h-4 w-4 mr-2" />
-                                Download
-                              </a>
-                            </Button>
-                          )}
-                          <Button variant="outline" size="sm">
-                            <Eye className="h-4 w-4 mr-2" />
-                            Preview
-                          </Button>
-                        </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                    <p className="text-sm text-slate-600">No attachments</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                    ) : (
+                      <div className="text-center py-8">
+                        <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                        <p className="text-sm text-slate-600">No documents to be served</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Miscellaneous Attachments */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Attachments</CardTitle>
+                    <CardDescription>Additional documents related to this job (excluding attempt photos)</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {jobDetails?.miscAttachments?.filter((attachment: any) => {
+                      // Filter out mobile attempt photos and affidavits (they have their own tabs)
+                      const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                                                   attachment.mobile_app_attempt ||
+                                                   attachment.title?.toLowerCase().includes('attempt photo');
+
+                      const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
+                                          attachment.title?.toLowerCase().includes('affidavit') ||
+                                          attachment.document_type?.toLowerCase().includes('affidavit');
+
+                      return !isMobileAttemptPhoto && !isAffidavit;
+                    }).length > 0 ? (
+                      <div className="space-y-4">
+                        {jobDetails.miscAttachments
+                          .filter((attachment: any) => {
+                            const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
+                                                         attachment.mobile_app_attempt ||
+                                                         attachment.title?.toLowerCase().includes('attempt photo');
+
+                            const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
+                                                attachment.title?.toLowerCase().includes('affidavit') ||
+                                                attachment.document_type?.toLowerCase().includes('affidavit');
+
+                            return !isMobileAttemptPhoto && !isAffidavit;
+                          })
+                          .map((attachment: any) => (
+                          <div key={attachment.id} className="flex items-center justify-between p-4 border rounded-lg">
+                            <div className="flex items-center space-x-3">
+                              <FileText className="h-8 w-8 text-slate-600" />
+                              <div>
+                                <p className="font-medium">{attachment.title}</p>
+                                <p className="text-sm text-slate-500">
+                                  {attachment.upload?.file_name && `${attachment.upload.file_name} • `}
+                                  {attachment.upload?.file_size && `${Math.round(attachment.upload.file_size / 1024)} KB`}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              {(attachment.upload?.links?.download_url || attachment.external_url) && (
+                                <Button variant="outline" size="sm" asChild>
+                                  <a href={getProxyDownloadUrl(attachment.upload?.links?.download_url || attachment.external_url)} target="_blank" rel="noopener noreferrer">
+                                    <Download className="h-4 w-4 mr-2" />
+                                    Download
+                                  </a>
+                                </Button>
+                              )}
+                              {(attachment.upload?.links?.download_url || attachment.external_url) && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setShowPDFViewer(true)}
+                                >
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  Preview
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                        <p className="text-sm text-slate-600">No attachments</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
         </TabsContent>
 
