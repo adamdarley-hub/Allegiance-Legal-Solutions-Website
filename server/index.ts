@@ -208,6 +208,10 @@ export function createServer() {
   app.post("/api/sample-data/create", createSampleData);
   app.get("/api/sample-data/status", getSampleDataStatus);
 
+  // Development cleanup routes
+  app.post("/api/dev/clear-data", clearAllData);
+  app.get("/api/dev/check-emails", checkEmails);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
