@@ -1606,6 +1606,11 @@ export const createCompany: RequestHandler = async (req, res) => {
         }
       };
 
+      // Add website if provided
+      if (sourceData.website) {
+        requestData.data.website = sourceData.website;
+      }
+
       // Add contact information from form data
       if (sourceData.firstName || sourceData.lastName || sourceData.email || sourceData.phone) {
         requestData.data.contacts_attributes = [{
