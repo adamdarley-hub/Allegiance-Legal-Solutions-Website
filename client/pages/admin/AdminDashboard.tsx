@@ -339,6 +339,9 @@ const AdminDashboard = () => {
       {/* Migration Status Banner */}
       <MigrationStatusBanner />
 
+      {/* Sample Data Banner */}
+      <SampleDataBanner />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
