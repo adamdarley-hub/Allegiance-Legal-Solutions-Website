@@ -1,0 +1,229 @@
+import { RequestHandler } from "express";
+import { promises as fs } from "fs";
+import path from "path";
+
+// Data storage paths
+const DATA_DIR = path.join(process.cwd(), 'data');
+const SERVERS_FILE = path.join(DATA_DIR, 'servers.json');
+
+// Ensure data directory exists
+const ensureDataDir = async () => {
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+  } catch (error) {
+    console.error('Failed to create data directory:', error);
+  }
+};
+
+// Helper function to read servers from file
+const readServers = async () => {
+  try {
+    await ensureDataDir();
+    const data = await fs.readFile(SERVERS_FILE, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    // File doesn't exist yet, return empty array
+    return [];
+  }
+};
+
+// Helper function to write servers to file
+const writeServers = async (servers: any[]) => {
+  try {
+    await ensureDataDir();
+    await fs.writeFile(SERVERS_FILE, JSON.stringify(servers, null, 2));
+  } catch (error) {
+    console.error('Failed to write servers file:', error);
+    throw error;
+  }
+};
+
+// Get all servers
+export const getLocalServers: RequestHandler = async (req, res) => {
+  try {
+    const servers = await readServers();
+    
+    res.json({
+      success: true,
+      servers,
+      total: servers.length,
+      source: 'local'
+    });
+  } catch (error) {
+    console.error('Failed to get local servers:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to get servers'
+    });
+  }
+};
+
+// Create new server
+export const createLocalServer: RequestHandler = async (req, res) => {
+  try {
+    const serverData = req.body;
+    
+    // Validate required fields
+    if (!serverData.name || !serverData.email) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: name and email are required'
+      });
+    }
+
+    const servers = await readServers();
+    
+    // Check if email already exists
+    const existingServer = servers.find((server: any) => 
+      server.email.toLowerCase() === serverData.email.toLowerCase()
+    );
+    
+    if (existingServer) {
+      return res.status(400).json({
+        success: false,
+        error: 'A server with this email already exists'
+      });
+    }
+
+    // Create new server with generated ID and defaults
+    const newServer = {
+      id: serverData.id || `server_${Date.now()}`,
+      name: serverData.name,
+      email: serverData.email.toLowerCase(),
+      phone: serverData.phone || '',
+      status: serverData.status || 'active',
+      location: serverData.location || '',
+      coverageAreas: serverData.coverageAreas || [],
+      skills: serverData.skills || [],
+      rating: serverData.rating || 5.0,
+      completionRate: serverData.completionRate || 100,
+      activeJobs: serverData.activeJobs || 0,
+      totalJobs: serverData.totalJobs || 0,
+      earnings: serverData.earnings || 0,
+      createdAt: new Date().toISOString(),
+      lastActiveAt: new Date().toISOString()
+    };
+
+    servers.push(newServer);
+    await writeServers(servers);
+
+    res.json({
+      success: true,
+      server: newServer,
+      message: 'Server created successfully'
+    });
+
+  } catch (error) {
+    console.error('Failed to create server:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to create server'
+    });
+  }
+};
+
+// Update server
+export const updateLocalServer: RequestHandler = async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    const updates = req.body;
+    
+    const servers = await readServers();
+    const serverIndex = servers.findIndex((server: any) => server.id === serverId);
+    
+    if (serverIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        error: 'Server not found'
+      });
+    }
+
+    // Update server while preserving ID and createdAt
+    const updatedServer = {
+      ...servers[serverIndex],
+      ...updates,
+      id: servers[serverIndex].id, // Preserve original ID
+      createdAt: servers[serverIndex].createdAt, // Preserve creation date
+      lastActiveAt: new Date().toISOString()
+    };
+
+    servers[serverIndex] = updatedServer;
+    await writeServers(servers);
+
+    res.json({
+      success: true,
+      server: updatedServer,
+      message: 'Server updated successfully'
+    });
+
+  } catch (error) {
+    console.error('Failed to update server:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to update server'
+    });
+  }
+};
+
+// Delete server
+export const deleteLocalServer: RequestHandler = async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    
+    const servers = await readServers();
+    const serverIndex = servers.findIndex((server: any) => server.id === serverId);
+    
+    if (serverIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        error: 'Server not found'
+      });
+    }
+
+    const deletedServer = servers[serverIndex];
+    servers.splice(serverIndex, 1);
+    await writeServers(servers);
+
+    res.json({
+      success: true,
+      message: 'Server deleted successfully',
+      server: deletedServer
+    });
+
+  } catch (error) {
+    console.error('Failed to delete server:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to delete server'
+    });
+  }
+};
+
+// Get single server
+export const getLocalServer: RequestHandler = async (req, res) => {
+  try {
+    const { serverId } = req.params;
+    
+    const servers = await readServers();
+    const server = servers.find((server: any) => server.id === serverId);
+    
+    if (!server) {
+      return res.status(404).json({
+        success: false,
+        error: 'Server not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      server
+    });
+
+  } catch (error) {
+    console.error('Failed to get server:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to get server'
+    });
+  }
+};
