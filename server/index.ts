@@ -53,6 +53,13 @@ import {
   deleteDocument,
   listDocuments,
 } from "./routes/documents";
+import {
+  getLocalClients,
+  createLocalClient,
+  updateLocalClient,
+  deleteLocalClient,
+  getLocalClient,
+} from "./routes/localClients";
 
 export function createServer() {
   const app = express();
