@@ -1529,7 +1529,7 @@ export const createCompany: RequestHandler = async (req, res) => {
         body: JSON.stringify(companyData),
       });
 
-      console.log('Company created successfully:', response);
+      console.log('Company created successfully:', JSON.stringify(response, null, 2));
 
       res.json({
         success: true,
