@@ -360,15 +360,13 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         return;
       }
 
-      // Add timeout for network requests
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 20000); // 20 second timeout
-
-      const response = await fetch('/api/servemanager/clients', {
-        signal: controller.signal
+      // Use Promise.race for timeout instead of AbortController
+      const fetchPromise = fetch('/api/servemanager/clients');
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), 20000);
       });
 
-      clearTimeout(timeoutId);
+      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
 
       if (!response.ok) {
         let errorMessage = 'Failed to fetch clients';
