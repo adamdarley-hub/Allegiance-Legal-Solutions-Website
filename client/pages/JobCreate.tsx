@@ -1005,42 +1005,9 @@ const JobCreate = () => {
         dueDateObj.setDate(currentDate.getDate() + (party.serviceOptions.speed === 'rush' ? 3 : 7));
         const dueDate = dueDateObj.toISOString().split('T')[0]; // Format: YYYY-MM-DD
 
-        // Upload documents first and get their URLs
+        // TEMPORARILY SKIP DOCUMENT UPLOAD TO TEST BASIC JOB CREATION
         const documentUrls = [];
-        if (serviceDetails.documents && serviceDetails.documents.length > 0) {
-          console.log(`Uploading ${serviceDetails.documents.length} documents to get URLs...`);
-
-          for (let docIndex = 0; docIndex < serviceDetails.documents.length; docIndex++) {
-            const file = serviceDetails.documents[docIndex];
-
-            try {
-              const formData = new FormData();
-              formData.append('file', file);
-
-              const uploadResponse = await fetch('/api/upload-document', {
-                method: 'POST',
-                body: formData
-              });
-
-              if (uploadResponse.ok) {
-                const uploadResult = await uploadResponse.json();
-                documentUrls.push({
-                  title: file.name || `Document ${docIndex + 1}`,
-                  external_url: uploadResult.url,
-                  received_at: new Date().toISOString(),
-                  document_type: "Document to be Served"
-                });
-                console.log(`Document ${file.name} uploaded to: ${uploadResult.url}`);
-              } else {
-                console.error(`Failed to upload ${file.name}`);
-                toast.error(`Failed to upload ${file.name}`);
-              }
-            } catch (uploadError) {
-              console.error(`Error uploading ${file.name}:`, uploadError);
-              toast.error(`Error uploading ${file.name}`);
-            }
-          }
-        }
+        console.log('Skipping document upload for now to test basic job creation');
 
         const jobData = {
           "type": "job",
