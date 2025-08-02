@@ -744,6 +744,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     api,
     isConnected,
     connectionError,
+    isLocalMode,
+    migrationCompleted,
 
     jobs,
     clients,
@@ -763,6 +765,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     connectApi,
     disconnectApi,
     testConnection,
+    checkMigrationStatus,
   };
 
   return <ApiContext.Provider value={value}>{children}</ApiContext.Provider>;
