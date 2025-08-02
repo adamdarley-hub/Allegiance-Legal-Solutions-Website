@@ -1699,9 +1699,9 @@ export const createCompany: RequestHandler = async (req, res) => {
 // Upload documents directly to ServeManager using multipart/form-data
 export const uploadDocuments: RequestHandler = async (req, res) => {
   try {
-    const formData = req.body;
-
-    console.log('uploadDocuments called with form data');
+    console.log('uploadDocuments called');
+    console.log('Request body fields:', Object.keys(req.body));
+    console.log('Request file:', req.file ? `${req.file.originalname} (${req.file.size} bytes)` : 'No file');
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
@@ -1711,16 +1711,46 @@ export const uploadDocuments: RequestHandler = async (req, res) => {
       });
     }
 
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        error: 'No file provided'
+      });
+    }
+
+    if (!req.body.job_id) {
+      return res.status(400).json({
+        success: false,
+        error: 'job_id is required'
+      });
+    }
+
     console.log('Uploading document to ServeManager via direct uploads endpoint');
 
-    // Forward the FormData directly to ServeManager
+    // Create FormData for ServeManager API
+    const FormData = (await import('form-data')).default;
+    const formData = new FormData();
+
+    formData.append('file', req.file.buffer, {
+      filename: req.file.originalname,
+      contentType: req.file.mimetype
+    });
+    formData.append('job_id', req.body.job_id);
+
+    if (req.body.category) {
+      formData.append('category', req.body.category);
+    }
+    if (req.body.description) {
+      formData.append('description', req.body.description);
+    }
+
     const credentials = Buffer.from(`${apiConfig.serveManagerApiKey}:`).toString('base64');
 
     const response = await fetch(`${apiConfig.serveManagerBaseUrl}/uploads`, {
       method: 'POST',
       headers: {
         'Authorization': `Basic ${credentials}`,
-        // Note: Do NOT set Content-Type for FormData - let the browser handle it
+        ...formData.getHeaders()
       },
       body: formData,
     });
