@@ -13,6 +13,17 @@ export const uploadDocument: RequestHandler = async (req, res) => {
       fieldname: req.file.fieldname
     } : 'No file');
     console.log('Body:', req.body);
+    console.log('Host headers:', {
+      host: req.get('host'),
+      'x-forwarded-host': req.get('X-Forwarded-Host'),
+      'x-forwarded-proto': req.get('X-Forwarded-Proto'),
+      'x-forwarded-for': req.get('X-Forwarded-For')
+    });
+    console.log('Environment URLs:', {
+      PUBLIC_URL: process.env.PUBLIC_URL,
+      FLY_APP_URL: process.env.FLY_APP_URL,
+      NODE_ENV: process.env.NODE_ENV
+    });
 
     if (!req.file) {
       console.log('ERROR: No file provided in request');
