@@ -50,8 +50,10 @@ const AdminClients = () => {
     email: '',
     phone: '',
     companyAddress: '',
+    companyCity: '',
+    companyState: '',
+    companyZip: '',
     companyPhone: '',
-    website: '',
     setPassword: false,
     password: '',
     sendCredentials: false
@@ -85,6 +87,9 @@ const AdminClients = () => {
     if (!clientForm.phone.trim()) newErrors.phone = 'Phone is required';
     if (!clientForm.companyName.trim()) newErrors.companyName = 'Company name is required';
     if (!clientForm.companyAddress.trim()) newErrors.companyAddress = 'Company address is required';
+    if (!clientForm.companyCity.trim()) newErrors.companyCity = 'City is required';
+    if (!clientForm.companyState.trim()) newErrors.companyState = 'State is required';
+    if (!clientForm.companyZip.trim()) newErrors.companyZip = 'ZIP code is required';
 
     // Email format validation
     if (clientForm.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientForm.email)) {
@@ -179,13 +184,15 @@ const AdminClients = () => {
         companyResult = { data: existingCompany };
         console.log('Using existing company:', existingCompany);
       } else {
-        // Create new company in ServeManager using flat format
+        // Create new company in ServeManager using exact API format
         const companyData = {
           name: clientForm.companyName.trim(),
           email: clientForm.email.trim().toLowerCase(),
           phone: clientForm.companyPhone.trim() || clientForm.phone.trim(),
-          website: clientForm.website.trim() ? getFullWebsiteUrl(clientForm.website) : '',
-          company_type: "Law Firm"
+          address: clientForm.companyAddress.trim(),
+          city: clientForm.companyCity.trim(),
+          state: clientForm.companyState.trim(),
+          zip: clientForm.companyZip.trim()
         };
 
         console.log('Creating new company with data:', JSON.stringify(companyData, null, 2));
@@ -243,8 +250,10 @@ const AdminClients = () => {
         email: '',
         phone: '',
         companyAddress: '',
+        companyCity: '',
+        companyState: '',
+        companyZip: '',
         companyPhone: '',
-        website: '',
         setPassword: false,
         password: '',
         sendCredentials: false
