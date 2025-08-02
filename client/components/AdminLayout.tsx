@@ -54,11 +54,16 @@ const AdminLayout = () => {
     accentColor: '#60a5fa'
   });
 
-  // Load company settings from localStorage or API
+  // Load company and theme settings from localStorage or API
   useEffect(() => {
     const savedSettings = localStorage.getItem('companySettings');
     if (savedSettings) {
       setCompanySettings(JSON.parse(savedSettings));
+    }
+
+    const savedTheme = localStorage.getItem('themeSettings');
+    if (savedTheme) {
+      setThemeSettings(JSON.parse(savedTheme));
     }
 
     // Listen for settings updates
@@ -66,10 +71,16 @@ const AdminLayout = () => {
       setCompanySettings(event.detail);
     };
 
+    const handleThemeUpdate = (event: CustomEvent) => {
+      setThemeSettings(event.detail);
+    };
+
     window.addEventListener('companySettingsUpdated', handleSettingsUpdate as EventListener);
+    window.addEventListener('themeSettingsUpdated', handleThemeUpdate as EventListener);
 
     return () => {
       window.removeEventListener('companySettingsUpdated', handleSettingsUpdate as EventListener);
+      window.removeEventListener('themeSettingsUpdated', handleThemeUpdate as EventListener);
     };
   }, []);
 
