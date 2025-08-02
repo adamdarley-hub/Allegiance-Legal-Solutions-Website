@@ -780,6 +780,13 @@ const JobCreate = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      // DEBUG: Check what's in serviceDetails.documents at the start
+      console.log('=== HANDLESUBMIT START DEBUG ===');
+      console.log('serviceDetails.documents:', serviceDetails.documents);
+      console.log('serviceDetails.documents.length:', serviceDetails.documents.length);
+      console.log('serviceDetails object:', serviceDetails);
+      console.log('================================');
+
       // Enhanced validation for all required fields
       if (serviceDetails.documents.length === 0) {
         toast.error('Please upload at least one document to proceed');
@@ -1071,7 +1078,7 @@ const JobCreate = () => {
             if (response.status === 400 && errorMessage.includes('API key not configured')) {
               errorMessage = 'ServeManager API key not configured. Please go to Admin → Settings to configure your API key before creating jobs.';
             } else if (response.status === 401 && errorMessage.includes('Authentication failed')) {
-              errorMessage = 'ServeManager API key is invalid. Please verify your API key in Admin → Settings.';
+              errorMessage = 'ServeManager API key is invalid. Please verify your API key in Admin ��� Settings.';
             } else if (response.status === 400 && errorMessage.includes('Missing required fields')) {
               errorMessage = 'Required information is missing. Please ensure all party names and addresses are complete.';
             } else if (response.status === 400 && errorMessage.includes('validation errors')) {
