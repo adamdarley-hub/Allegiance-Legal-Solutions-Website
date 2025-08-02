@@ -221,10 +221,116 @@ const AdminServers = () => {
             <RefreshCw className={`h-4 w-4 mr-2 ${loadingServers ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            Add Server
-          </Button>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Server
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Add New Server</DialogTitle>
+                <DialogDescription>
+                  Create a new process server profile in your system
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="server-name">Full Name *</Label>
+                  <Input
+                    id="server-name"
+                    value={serverForm.name}
+                    onChange={(e) => {
+                      setServerForm(prev => ({ ...prev, name: e.target.value }));
+                      if (formErrors.name) setFormErrors(prev => ({ ...prev, name: "" }));
+                    }}
+                    className={formErrors.name ? "border-red-300" : ""}
+                    placeholder="John Doe"
+                  />
+                  {formErrors.name && (
+                    <p className="text-xs text-red-600">{formErrors.name}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="server-email">Email Address *</Label>
+                  <Input
+                    id="server-email"
+                    type="email"
+                    value={serverForm.email}
+                    onChange={(e) => {
+                      setServerForm(prev => ({ ...prev, email: e.target.value }));
+                      if (formErrors.email) setFormErrors(prev => ({ ...prev, email: "" }));
+                    }}
+                    className={formErrors.email ? "border-red-300" : ""}
+                    placeholder="john@example.com"
+                  />
+                  {formErrors.email && (
+                    <p className="text-xs text-red-600">{formErrors.email}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="server-phone">Phone Number</Label>
+                  <Input
+                    id="server-phone"
+                    type="tel"
+                    value={serverForm.phone}
+                    onChange={(e) => setServerForm(prev => ({ ...prev, phone: e.target.value }))}
+                    placeholder="(555) 123-4567"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="server-location">Location/Territory *</Label>
+                  <Input
+                    id="server-location"
+                    value={serverForm.location}
+                    onChange={(e) => {
+                      setServerForm(prev => ({ ...prev, location: e.target.value }));
+                      if (formErrors.location) setFormErrors(prev => ({ ...prev, location: "" }));
+                    }}
+                    className={formErrors.location ? "border-red-300" : ""}
+                    placeholder="Dallas, TX"
+                  />
+                  {formErrors.location && (
+                    <p className="text-xs text-red-600">{formErrors.location}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="server-status">Status</Label>
+                  <Select
+                    value={serverForm.status}
+                    onValueChange={(value) => setServerForm(prev => ({ ...prev, status: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex justify-end space-x-2 pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowAddDialog(false)}
+                    disabled={isCreating}
+                  >
+                    Cancel
+                  </Button>
+                  <Button onClick={handleCreateServer} disabled={isCreating}>
+                    {isCreating ? "Creating..." : "Create Server"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
