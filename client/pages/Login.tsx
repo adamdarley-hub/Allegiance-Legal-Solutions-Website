@@ -447,11 +447,16 @@ const Login = () => {
                       <Label htmlFor="reg-company-website">Website</Label>
                       <Input
                         id="reg-company-website"
-                        type="url"
-                        placeholder="www.lawfirm.com"
+                        type="text"
+                        placeholder="lawfirm.com (no www or https needed)"
                         value={regCompanyWebsite}
-                        onChange={(e) => setRegCompanyWebsite(e.target.value)}
+                        onChange={(e) => setRegCompanyWebsite(formatWebsiteUrl(e.target.value))}
                       />
+                      {regCompanyWebsite && (
+                        <p className="text-xs text-slate-500">
+                          Will be saved as: {getFullWebsiteUrl(regCompanyWebsite)}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
