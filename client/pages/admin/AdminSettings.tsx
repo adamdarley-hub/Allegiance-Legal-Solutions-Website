@@ -252,7 +252,16 @@ const AdminSettings = () => {
   };
 
   const saveSystemSettings = () => {
-    // In real app, save to backend
+    // Save company settings to localStorage (in real app, save to backend)
+    const companySettings = {
+      name: companyName,
+      logo: companyLogo
+    };
+    localStorage.setItem('companySettings', JSON.stringify(companySettings));
+
+    // Trigger a page refresh or custom event to update the layout
+    window.dispatchEvent(new CustomEvent('companySettingsUpdated', { detail: companySettings }));
+
     toast.success('System settings saved successfully');
   };
 
