@@ -1532,7 +1532,13 @@ export const createCompany: RequestHandler = async (req, res) => {
     try {
       console.log('Testing basic ServeManager API connectivity...');
       const testResponse = await serveManagerRequest('/account');
-      console.log('API connectivity test successful:', testResponse);
+      console.log('API connectivity test successful');
+
+      // Also check what companies format looks like
+      console.log('Checking existing companies format...');
+      const companiesResponse = await serveManagerRequest('/companies?per_page=1');
+      console.log('Existing companies structure:', JSON.stringify(companiesResponse, null, 2));
+
     } catch (connectivityError) {
       console.error('API connectivity test failed:', connectivityError);
       return res.status(500).json({
