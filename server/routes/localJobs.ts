@@ -73,9 +73,12 @@ export const getLocalJobs: RequestHandler = async (req, res) => {
 export const createLocalJob: RequestHandler = async (req, res) => {
   try {
     const jobData = req.body;
-    
-    // Validate required fields
-    if (!jobData.recipient?.name || !jobData.recipient?.address) {
+
+    // Validate required fields - support both simple and complex job data
+    const recipientName = jobData.recipient?.name || jobData.partyToServe;
+    const recipientAddress = jobData.recipient?.address || jobData.address;
+
+    if (!recipientName || !recipientAddress) {
       return res.status(400).json({
         success: false,
         error: 'Missing required fields: recipient name and address are required'
@@ -83,35 +86,61 @@ export const createLocalJob: RequestHandler = async (req, res) => {
     }
 
     const jobs = await readJobs();
-    
+
     // Create new job with generated ID and defaults
+    // Support both admin form data and simple client form data
     const newJob = {
       id: jobData.id || `job_${Date.now()}`,
-      clientJobNumber: jobData.clientJobNumber || `JOB-${Date.now()}`,
+      clientJobNumber: jobData.clientJobNumber || jobData.clientJobNo || `JOB-${Date.now()}`,
       status: jobData.status || 'pending',
       priority: jobData.priority || 'routine',
-      serviceType: jobData.serviceType || 'Service',
+      serviceType: jobData.serviceType || jobData.type || 'Service',
       recipient: {
-        name: jobData.recipient.name,
-        address: jobData.recipient.address,
-        phone: jobData.recipient.phone || '',
-        email: jobData.recipient.email || ''
+        name: recipientName,
+        address: recipientAddress,
+        phone: jobData.recipient?.phone || jobData.recipient?.phoneNumber || '',
+        email: jobData.recipient?.email || jobData.recipient?.emailAddress || '',
+        description: jobData.recipient?.description || jobData.recipient?.otherDetails || ''
       },
       client: {
-        id: jobData.client?.id || 'unknown',
-        name: jobData.client?.name || 'Unknown Client',
-        contactName: jobData.client?.contactName || 'Unknown Contact'
+        id: jobData.clientId || jobData.client?.id || 'unknown',
+        name: jobData.client?.name || jobData.companyName || 'Unknown Client',
+        email: jobData.client?.email || jobData.email || '',
+        contactName: jobData.client?.contactName ||
+          (jobData.firstName && jobData.lastName ? `${jobData.firstName} ${jobData.lastName}` : 'Unknown Contact')
       },
-      server: jobData.server || null,
+      server: jobData.server ? {
+        id: jobData.serverId || jobData.server.id || null,
+        name: jobData.server.name || null
+      } : null,
       documents: jobData.documents || [],
       attempts: jobData.attempts || [],
       invoices: jobData.invoices || [],
-      courtCase: jobData.courtCase || null,
+      courtCase: {
+        caseNumber: jobData.caseNumber || jobData.courtCase?.caseNumber || '',
+        plaintiff: jobData.plaintiff || jobData.courtCase?.plaintiff || '',
+        defendant: jobData.defendant || jobData.courtCase?.defendant || '',
+        dateFiled: jobData.courtCase?.dateFiled || '',
+        courtDate: jobData.courtCase?.courtDate || ''
+      },
+      courtLocation: {
+        courtName: jobData.courtLocation?.courtName || '',
+        address: jobData.courtLocation?.address || '',
+        cityStateZip: jobData.courtLocation?.cityStateZip || '',
+        county: jobData.courtLocation?.county || ''
+      },
+      serviceAddresses: jobData.serviceAddresses || [{
+        locationLabel: '',
+        address: recipientAddress,
+        cityStateZip: '',
+        county: '',
+        isPrimary: true
+      }],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       dueDate: jobData.dueDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-      instructions: jobData.instructions || '',
-      amount: jobData.amount || 0,
+      instructions: jobData.instructions || jobData.serviceInstructions || '',
+      amount: jobData.amount || 95.00,
       attemptCount: jobData.attemptCount || 0,
       isArchived: jobData.isArchived || false
     };
