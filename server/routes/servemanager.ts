@@ -1547,14 +1547,16 @@ export const createCompany: RequestHandler = async (req, res) => {
       console.log('Attempting simple flat format with ServeManager...');
       console.log('Request URL:', `${apiConfig.serveManagerBaseUrl}/companies`);
 
-      // Handle the flat structure we're now sending
+      // Try absolute minimum required fields only
       const requestData = {
         type: "company",
-        name: companyData.name,
-        email: companyData.email,
-        phone: companyData.phone,
-        website: companyData.website
+        name: companyData.name
       };
+
+      // Add optional fields only if they exist
+      if (companyData.email) requestData.email = companyData.email;
+      if (companyData.phone) requestData.phone = companyData.phone;
+      if (companyData.website) requestData.website = companyData.website;
 
       console.log('Request body:', JSON.stringify(requestData, null, 2));
 
