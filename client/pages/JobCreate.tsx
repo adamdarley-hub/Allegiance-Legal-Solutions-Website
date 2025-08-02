@@ -949,6 +949,7 @@ const JobCreate = () => {
 
         const jobData = {
           "type": "job",
+          "userEmail": user?.email, // Add logged in user's email for company association
           "client_job_number": `WEB-${Date.now()}-${index + 1}`,
           "due_date": dueDate,
           "service_instructions": party.specialHandling?.trim() || "Standard service during business hours",
