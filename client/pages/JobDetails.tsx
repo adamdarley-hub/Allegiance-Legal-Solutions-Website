@@ -720,7 +720,7 @@ const JobDetails = () => {
                             {(currentDocument.upload?.links?.download_url || currentDocument.external_url) ? (
                               <div className="border rounded-lg overflow-hidden bg-slate-50">
                                 <iframe
-                                  src={getProxyDownloadUrl(currentDocument.upload?.links?.download_url || currentDocument.external_url)}
+                                  src={getPreviewUrl(currentDocument.upload?.links?.download_url || currentDocument.external_url)}
                                   className="w-full h-[600px] border-0"
                                   title={`Document: ${currentDocument.title}`}
                                   onError={(e) => {
