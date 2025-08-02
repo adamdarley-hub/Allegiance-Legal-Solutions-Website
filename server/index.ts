@@ -121,6 +121,10 @@ import {
   deleteUser,
   getUser,
 } from "./routes/users";
+import {
+  initializeSystem,
+  getSystemStatus,
+} from "./routes/initialization";
 
 export function createServer() {
   const app = express();
