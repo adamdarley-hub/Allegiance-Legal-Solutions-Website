@@ -308,13 +308,21 @@ const AdminJobCreate = () => {
 
   // Helper function to update nested form data
   const updateFormData = (section: keyof JobFormData, field: string, value: any) => {
-    setFormData(prev => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        [field]: value
-      }
-    }));
+    if (section === 'jobType' && field === 'value') {
+      // Special case for job type
+      setFormData(prev => ({
+        ...prev,
+        jobType: value
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [section]: {
+          ...prev[section],
+          [field]: value
+        }
+      }));
+    }
   };
 
   // Document handling
