@@ -23,6 +23,7 @@ import AdminRoute from "./components/AdminRoute";
 import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminJobs from "./pages/admin/AdminJobs";
+import AdminJobCreate from "./pages/admin/AdminJobCreate";
 import AdminClients from "./pages/admin/AdminClients";
 import AdminServers from "./pages/admin/AdminServers";
 import AdminSettings from "./pages/admin/AdminSettings";
