@@ -141,13 +141,34 @@ const AdminClients = () => {
         return;
       }
 
-      // Step 2: Check if client already exists
+      // Step 2: Check if company already exists by name or email
       const existingClientResponse = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(clientForm.email)}`);
       const existingClientData = await existingClientResponse.json();
 
+      // Check all companies for name match too
+      const allCompaniesResponse = await fetch('/api/servemanager/companies');
+      const allCompaniesData = await allCompaniesResponse.json();
+
+      let existingCompany = null;
+
       if (existingClientData.success && existingClientData.companies && existingClientData.companies.length > 0) {
+        existingCompany = existingClientData.companies[0];
         toast.error('A client with this email already exists. Please use a different email.');
         return;
+      }
+
+      // Check if company name already exists
+      if (allCompaniesData.success && allCompaniesData.companies) {
+        const nameMatch = allCompaniesData.companies.find((company: any) =>
+          company.name && company.name.toLowerCase().trim() === clientForm.companyName.toLowerCase().trim()
+        );
+
+        if (nameMatch) {
+          console.log('Found existing company with same name:', nameMatch);
+          // Use the existing company instead of creating a new one
+          existingCompany = nameMatch;
+          toast.success(`Using existing company: ${nameMatch.name}`);
+        }
       }
 
       // Step 3: Create company in ServeManager using JSON API format
