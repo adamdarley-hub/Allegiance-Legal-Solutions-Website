@@ -1514,14 +1514,18 @@ export const createCompany: RequestHandler = async (req, res) => {
 
     const companyData = req.body;
 
-    // Validate required fields - handle both formats
-    const companyName = companyData.data?.name || companyData.data?.attributes?.name;
+    // Validate required fields - handle multiple formats
+    const companyName = companyData.name || companyData.data?.name || companyData.data?.attributes?.name;
     if (!companyName) {
+      console.error('Validation failed: No company name found in request');
+      console.error('Request structure:', JSON.stringify(companyData, null, 2));
       return res.status(400).json({
         success: false,
         error: 'Company name is required'
       });
     }
+
+    console.log('Validation passed, company name:', companyName);
 
     console.log('Creating company in ServeManager:', JSON.stringify(companyData, null, 2));
 
