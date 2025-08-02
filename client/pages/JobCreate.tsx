@@ -894,10 +894,18 @@ const JobCreate = () => {
 
       console.log('API key test passed, proceeding with job creation...');
 
+      // Show progress message
+      toast.info(`Creating ${parties.length} service request${parties.length > 1 ? 's' : ''}...`);
+
       // Create separate jobs for each party sequentially to avoid body stream conflicts
       const results = [];
       for (let index = 0; index < parties.length; index++) {
         const party = parties[index];
+
+        // Show progress for multiple parties
+        if (parties.length > 1) {
+          toast.info(`Processing party ${index + 1} of ${parties.length}: ${party.name}`);
+        }
         // Enhanced address parsing with better validation and error recovery
         const addressParts = party.address.split(',').map(part => part.trim());
 
