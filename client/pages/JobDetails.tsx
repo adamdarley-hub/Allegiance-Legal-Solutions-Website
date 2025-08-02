@@ -642,30 +642,90 @@ const JobDetails = () => {
             </div>
 
             <div className="space-y-6">
-              {/* Documents to be Served - With Embedded PDF Viewer */}
+              {/* Documents to be Served - With PDF Viewer */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Documents to be Served</CardTitle>
-                  <CardDescription>Legal documents that need to be served to the recipient</CardDescription>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Documents to be Served</CardTitle>
+                      <CardDescription>Legal documents that need to be served to the recipient</CardDescription>
+                    </div>
+                    {jobDetails?.documentsToBeServed?.length > 1 && (
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-slate-600">
+                          {currentDocumentIndex + 1} of {jobDetails.documentsToBeServed.length}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentDocumentIndex(Math.max(0, currentDocumentIndex - 1))}
+                          disabled={currentDocumentIndex === 0}
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentDocumentIndex(Math.min(jobDetails.documentsToBeServed.length - 1, currentDocumentIndex + 1))}
+                          disabled={currentDocumentIndex === jobDetails.documentsToBeServed.length - 1}
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent>
                   {jobDetails?.documentsToBeServed?.length > 0 ? (
-                    <EmbeddedPDFViewer
-                      documents={jobDetails.documentsToBeServed.map((doc: any) => ({
-                        id: doc.id,
-                        title: doc.title,
-                        downloadUrl: doc.upload?.links?.download_url || doc.external_url || '',
-                        pageCount: doc.upload?.page_count,
-                        receivedAt: doc.received_at,
-                        upload: doc.upload,
-                        type: 'document'
-                      })).filter(doc => doc.downloadUrl)}
-                      getProxyDownloadUrl={getProxyDownloadUrl}
-                      selectedDocumentId={previewDocument?.id}
-                      onDocumentSelect={(docId) => {
-                        // Track the selected document if needed
-                      }}
-                    />
+                    <div className="space-y-6">
+                      {(() => {
+                        const currentDocument = jobDetails.documentsToBeServed[currentDocumentIndex];
+                        return (
+                          <div key={currentDocument.id}>
+                            {/* Document Header */}
+                            <div className="flex items-center justify-between mb-4">
+                              <div>
+                                <h3 className="text-lg font-semibold">{currentDocument.title}</h3>
+                                <p className="text-sm text-slate-500">
+                                  {currentDocument.upload?.page_count > 0 && `${currentDocument.upload.page_count} pages • `}
+                                  Received: {currentDocument.received_at ? new Date(currentDocument.received_at).toLocaleDateString() : 'N/A'}
+                                </p>
+                              </div>
+                              <div className="flex items-center space-x-2">
+                                {(currentDocument.upload?.links?.download_url || currentDocument.external_url) && (
+                                  <Button variant="outline" size="sm" asChild>
+                                    <a href={getProxyDownloadUrl(currentDocument.upload?.links?.download_url || currentDocument.external_url)} target="_blank" rel="noopener noreferrer">
+                                      <Download className="h-4 w-4 mr-2" />
+                                      Download
+                                    </a>
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* PDF Viewer */}
+                            {(currentDocument.upload?.links?.download_url || currentDocument.external_url) ? (
+                              <div className="border rounded-lg overflow-hidden bg-slate-50">
+                                <iframe
+                                  src={getProxyDownloadUrl(currentDocument.upload?.links?.download_url || currentDocument.external_url)}
+                                  className="w-full h-[600px] border-0"
+                                  title={`Document: ${currentDocument.title}`}
+                                  onError={(e) => {
+                                    console.error('PDF iframe failed to load:', e);
+                                  }}
+                                />
+                              </div>
+                            ) : (
+                              <div className="border rounded-lg p-8 text-center bg-slate-50">
+                                <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                                <p className="text-slate-600 mb-2">PDF not available for preview</p>
+                                <p className="text-sm text-slate-500">This document doesn't have a downloadable PDF file</p>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
                   ) : (
                     <div className="text-center py-8">
                       <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
