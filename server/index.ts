@@ -113,6 +113,18 @@ export function createServer() {
     res.json({ message: `Invoice test route works for ID: ${req.params.id}` });
   });
 
+  // Migration routes
+  app.post("/api/migration/start", startMigration);
+  app.get("/api/migration/status", getMigrationStatus);
+  app.get("/api/migration/completed", checkMigrationCompleted);
+
+  // Local data routes (after migration)
+  app.get("/api/local/jobs", getLocalJobs);
+  app.get("/api/local/clients", getLocalClients);
+  app.get("/api/local/servers", getLocalServers);
+  app.get("/api/local/invoices", getLocalInvoices);
+  app.get("/api/local/documents/:documentId", serveLocalDocument);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
