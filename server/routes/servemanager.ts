@@ -606,8 +606,8 @@ export const getJob: RequestHandler = async (req, res) => {
       // Filter documents to separate categories
       documentsToBeServed: jobData.documents_to_be_served || [],
       miscAttachments: jobData.misc_attachments || [],
-      // Filter invoices to show all except drafts
-      issuedInvoices: jobData.invoice && jobData.invoice.status !== 'Draft' ? [jobData.invoice] : [],
+      // Filter invoices to show all except drafts (includes issued, paid, etc.)
+      invoices: jobData.invoice && jobData.invoice.status !== 'Draft' ? [jobData.invoice] : [],
       // Filter affidavits to only show signed ones
       signedAffidavits: (jobData.documents || []).filter((doc: any) =>
         doc.document_type === 'affidavit' && doc.signed === true
