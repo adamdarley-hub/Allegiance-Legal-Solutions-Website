@@ -305,6 +305,23 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     }
   };
 
+  const checkMigrationStatus = async (): Promise<void> => {
+    try {
+      const response = await fetch('/api/migration/completed');
+      const data = await response.json();
+
+      if (data.success && data.completed) {
+        setMigrationCompleted(true);
+        setIsLocalMode(true);
+        setIsConnected(true);
+        setConnectionError(null);
+      }
+    } catch (error) {
+      console.error('Failed to check migration status:', error);
+      // Don't throw - just continue with normal mode
+    }
+  };
+
   const refreshJobs = async (): Promise<void> => {
     setLoadingJobs(true);
     try {
