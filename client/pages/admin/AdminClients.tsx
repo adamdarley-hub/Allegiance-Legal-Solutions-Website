@@ -171,11 +171,11 @@ const AdminClients = () => {
 
       if (!companyResponse.ok) {
         const errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
-        console.error('Company creation failed:', {
+        console.error('Company creation failed:', JSON.stringify({
           status: companyResponse.status,
           statusText: companyResponse.statusText,
           companyData
-        });
+        }, null, 2));
         throw new Error(`Failed to create company in ServeManager: ${errorDetails}`);
       }
 
