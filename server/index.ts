@@ -67,7 +67,7 @@ export function createServer() {
   app.post("/api/servemanager/jobs", createJob);
   app.patch("/api/servemanager/jobs/:jobId", updateJob);
   app.post("/api/servemanager/uploads", upload.single('file'), uploadDocuments);
-  app.post("/api/upload-document", upload.single('file'), uploadDocument);
+  app.post("/api/upload-document", upload.single('fileToUpload'), uploadDocument);
 
   app.get("/api/servemanager/clients", getClients);
   app.get("/api/servemanager/servers", getServers);
