@@ -1086,12 +1086,13 @@ export const createJob: RequestHandler = async (req, res) => {
             message: 'Job created successfully in ServeManager'
           });
         } catch (jsonApiError) {
-          console.log('JSON API format failed, trying flat format...', jsonApiError);
-          console.log('JSON API error details:', {
-            message: jsonApiError instanceof Error ? jsonApiError.message : 'Unknown error',
-            serveManagerError: (jsonApiError as any).serveManagerError,
-            status: (jsonApiError as any).status
-          });
+      console.log('JSON API format failed, trying flat format...');
+      console.log('JSON API error details:', {
+        message: jsonApiError instanceof Error ? jsonApiError.message : 'Unknown error',
+        serveManagerError: (jsonApiError as any).serveManagerError,
+        status: (jsonApiError as any).status,
+        fullError: jsonApiError
+      });
 
           // Fallback to flat format
           const flatJobData = {
