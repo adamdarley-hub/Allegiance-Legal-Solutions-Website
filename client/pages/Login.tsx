@@ -240,46 +240,48 @@ const Login = () => {
       const addressComponents = parseAddress(regCompanyAddress.trim());
       console.log('Parsed address components:', addressComponents);
 
-      // Use ServeManager's expected structure based on the API example
+      // Try JSON API format with attributes structure
       const companyData = {
         data: {
           type: "company",
-          name: regCompanyName.trim(),
-          website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
-          company_type: "Law Firm", // Default type
-          phone_numbers: [
-            {
-              label: "Office",
-              number: regCompanyPhone.trim() || regPhone.trim()
-            }
-          ],
-          email_addresses: [
-            {
-              label: "Work",
-              email: regEmail.trim().toLowerCase()
-            }
-          ],
-          addresses: [
-            {
-              label: "Corporate",
-              address1: addressComponents.address1 || regCompanyAddress.trim(),
-              address2: "",
-              city: addressComponents.city || "Unknown",
-              state: addressComponents.state || "TX",
-              postal_code: addressComponents.postal_code || "00000",
-              primary: true
-            }
-          ],
-          contacts: [
-            {
-              first_name: regFirstName.trim(),
-              last_name: regLastName.trim(),
-              title: regTitle.trim() || "Primary Contact",
-              email: regEmail.trim().toLowerCase(),
-              phone: regPhone.trim(),
-              primary: true
-            }
-          ]
+          attributes: {
+            name: regCompanyName.trim(),
+            website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
+            company_type: "Law Firm",
+            phone_numbers_attributes: [
+              {
+                label: "Office",
+                number: regCompanyPhone.trim() || regPhone.trim()
+              }
+            ],
+            email_addresses_attributes: [
+              {
+                label: "Work",
+                email: regEmail.trim().toLowerCase()
+              }
+            ],
+            addresses_attributes: [
+              {
+                label: "Corporate",
+                address1: addressComponents.address1 || regCompanyAddress.trim(),
+                address2: "",
+                city: addressComponents.city || "Unknown",
+                state: addressComponents.state || "TX",
+                postal_code: addressComponents.postal_code || "00000",
+                primary: true
+              }
+            ],
+            contacts_attributes: [
+              {
+                first_name: regFirstName.trim(),
+                last_name: regLastName.trim(),
+                title: regTitle.trim() || "Primary Contact",
+                email: regEmail.trim().toLowerCase(),
+                phone: regPhone.trim(),
+                primary: true
+              }
+            ]
+          }
         }
       };
 
