@@ -162,12 +162,13 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
               refreshClients(true), // silent mode for auto-refresh
               refreshServers(true), // silent mode for auto-refresh
               refreshInvoices(true), // silent mode for auto-refresh
+              refreshCourts(true), // silent mode for auto-refresh
             ]);
 
             // Log any failures silently for debugging
             results.forEach((result, index) => {
               if (result.status === "rejected") {
-                const apis = ["jobs", "clients", "servers", "invoices"];
+                const apis = ["jobs", "clients", "servers", "invoices", "courts"];
                 console.debug(
                   `Auto-refresh failed for ${apis[index]}:`,
                   result.reason?.message || result.reason,
