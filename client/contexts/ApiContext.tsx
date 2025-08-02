@@ -92,16 +92,17 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   // Auto-refresh data when user or connection changes
   useEffect(() => {
     const autoRefreshData = async () => {
-      if (user && !connectionError) {
-        try {
+      // Wrap everything in a defensive try-catch to prevent any errors from breaking the app
+      try {
+        if (user && !connectionError) {
           // Only try to refresh if we don't have a known connection error
           if (user.role === 'admin') {
             // Admin can see all data - use allSettled to prevent one failure from stopping others
             const results = await Promise.allSettled([
               refreshJobs(),
-              refreshClients(),
-              refreshServers(),
-              refreshInvoices()
+              refreshClients(true), // silent mode for auto-refresh
+              refreshServers(true), // silent mode for auto-refresh
+              refreshInvoices(true) // silent mode for auto-refresh
             ]);
 
             // Log any failures silently for debugging
@@ -115,7 +116,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
             // Client can only see their own data
             const results = await Promise.allSettled([
               refreshJobs(),
-              refreshInvoices()
+              refreshInvoices(true) // silent mode for auto-refresh
             ]);
 
             // Log any failures silently for debugging
@@ -126,18 +127,20 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
               }
             });
           }
-        } catch (error) {
-          // This catch should rarely be hit due to Promise.allSettled above
-          // Suppress fetch error spam during auto-refresh - these are normal when backend is unreachable
-          if (error instanceof Error && !error.message.includes('fetch') && !error.message.includes('AbortError')) {
-            console.debug('Unexpected error during auto-refresh:', error.message);
-          }
-          // Don't throw the error to prevent breaking the app
         }
+      } catch (error) {
+        // Ultimate fallback - catch any unexpected errors and log them silently
+        console.debug('Auto-refresh encountered an error:', error instanceof Error ? error.message : error);
+        // Never throw - protect the app from breaking
       }
     };
 
-    autoRefreshData();
+    // Also wrap the autoRefreshData call to be extra safe
+    try {
+      autoRefreshData();
+    } catch (error) {
+      console.debug('Error calling autoRefreshData:', error instanceof Error ? error.message : error);
+    }
   }, [user]);
 
   const connectApi = async (apiKey: string, baseUrl?: string): Promise<boolean> => {
