@@ -80,109 +80,82 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
   return (
     <div className="space-y-4">
       {/* Document Controls */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-slate-700">Document:</label>
-                <Select value={selectedDocument} onValueChange={handleDocumentChange}>
-                  <SelectTrigger className="w-64">
-                    <SelectValue placeholder="Select a document" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {documentOptions.map((docName) => (
-                      <SelectItem key={docName} value={docName}>
-                        <div className="flex items-center">
-                          <FileText className="h-4 w-4 mr-2 text-blue-600" />
-                          {docName}
-                          {groupedDocuments[docName].length > 1 && (
-                            <span className="ml-2 text-xs text-slate-500">
-                              ({groupedDocuments[docName].length} files)
-                            </span>
-                          )}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {currentDocument && (
-                <div className="flex items-center space-x-2">
-                  <label className="text-sm font-medium text-slate-700">Page:</label>
-                  <div className="flex items-center space-x-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage <= 1}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <input
-                      type="number"
-                      value={currentPage}
-                      onChange={(e) => handlePageChange(parseInt(e.target.value) || 1)}
-                      className="w-16 px-2 py-1 text-center border rounded text-sm"
-                      min="1"
-                      max={currentDocument.pageCount || 1}
-                    />
-                    <span className="text-sm text-slate-500">
-                      of {currentDocument.pageCount || 1}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage >= (currentDocument.pageCount || 1)}
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-
+      <div className="bg-white border rounded-lg p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <div className="flex items-center space-x-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleZoomChange(zoom - 25)}
-                  disabled={zoom <= 25}
-                >
-                  <ZoomOut className="h-4 w-4" />
-                </Button>
-                <span className="text-sm text-slate-700 min-w-[50px] text-center">
-                  {zoom}%
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleZoomChange(zoom + 25)}
-                  disabled={zoom >= 200}
-                >
-                  <ZoomIn className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {currentDocument && (
-                <Button variant="outline" size="sm" asChild>
-                  <a
-                    href={getProxyDownloadUrl(currentDocument.downloadUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Download
-                  </a>
-                </Button>
-              )}
+              <label className="text-sm font-medium text-slate-700">Document</label>
+              <Select value={selectedDocument} onValueChange={handleDocumentChange}>
+                <SelectTrigger className="w-80">
+                  <SelectValue placeholder="Select a document" />
+                </SelectTrigger>
+                <SelectContent>
+                  {documentOptions.map((docName) => (
+                    <SelectItem key={docName} value={docName}>
+                      <div className="flex items-center">
+                        <span className="text-green-600 mr-2">✓</span>
+                        {docName}
+                        {groupedDocuments[docName].length > 1 && (
+                          <span className="ml-2 text-xs text-slate-500">
+                            ({groupedDocuments[docName].length} files)
+                          </span>
+                        )}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
+
+            {currentDocument && (
+              <div className="flex items-center space-x-2">
+                <label className="text-sm font-medium text-slate-700">Page</label>
+                <div className="flex items-center space-x-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage <= 1}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <input
+                    type="number"
+                    value={currentPage}
+                    onChange={(e) => handlePageChange(parseInt(e.target.value) || 1)}
+                    className="w-16 px-2 py-1 text-center border rounded text-sm"
+                    min="1"
+                    max={currentDocument.pageCount || 1}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage >= (currentDocument.pageCount || 1)}
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+
+          <div className="flex items-center space-x-2">
+            {currentDocument && (
+              <Button variant="outline" size="sm" asChild>
+                <a
+                  href={getProxyDownloadUrl(currentDocument.downloadUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Download
+                </a>
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* PDF Viewer */}
       {currentDocument && (
