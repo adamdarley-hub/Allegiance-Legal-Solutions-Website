@@ -260,54 +260,12 @@ const Login = () => {
       console.log('Company creation response status:', companyResponse.status, companyResponse.statusText);
 
       if (!companyResponse.ok) {
-        let errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
-        let responseText = '';
-
-        // Simple, single attempt to read the response
-        try {
-          responseText = await companyResponse.text();
-          console.log('Raw error response text:', responseText);
-
-          if (responseText.trim()) {
-            try {
-              const errorData = JSON.parse(responseText);
-              console.error('Parsed error response:', JSON.stringify(errorData, null, 2));
-
-              if (errorData.error) {
-                errorDetails = errorData.error;
-              } else if (errorData.serveManagerError) {
-                const smError = errorData.serveManagerError;
-                if (smError.errors && Array.isArray(smError.errors)) {
-                  const validationErrors = smError.errors.map(err => {
-                    if (err.source && err.source.pointer) {
-                      return `${err.source.pointer}: ${err.detail || err.title}`;
-                    }
-                    return err.detail || err.title || JSON.stringify(err);
-                  }).join('; ');
-                  errorDetails = `ServeManager validation errors: ${validationErrors}`;
-                } else if (smError.error) {
-                  errorDetails = smError.error;
-                } else {
-                  errorDetails = JSON.stringify(smError);
-                }
-              } else {
-                errorDetails = JSON.stringify(errorData);
-              }
-            } catch (jsonParseError) {
-              console.error('Response is not JSON, using raw text');
-              errorDetails = responseText;
-            }
-          }
-        } catch (textReadError) {
-          console.error('Could not read response text:', textReadError);
-          // errorDetails already set to HTTP status above
-        }
+        const errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
 
         console.error('Company creation failed:', JSON.stringify({
           status: companyResponse.status,
           statusText: companyResponse.statusText,
           errorDetails,
-          responseText,
           companyData
         }, null, 2));
 
