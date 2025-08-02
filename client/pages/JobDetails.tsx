@@ -82,12 +82,12 @@ const JobDetails = () => {
   const getPreviewUrl = (originalUrl: string) => {
     if (!originalUrl) return null;
 
-    // If it's an S3 URL with response-content-disposition=attachment, remove it for preview
-    if (originalUrl.includes('response-content-disposition=attachment')) {
-      return originalUrl.replace(/[?&]response-content-disposition=attachment[^&]*/, '');
-    }
+    // Always use the proxy for documents to avoid CORS and access issues
+    const proxyUrl = getProxyDownloadUrl(originalUrl);
 
-    return getProxyDownloadUrl(originalUrl);
+    // If the proxy URL includes response-content-disposition=attachment,
+    // we need to handle this at the proxy level, not here
+    return proxyUrl;
   };
 
   useEffect(() => {
