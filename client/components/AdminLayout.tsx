@@ -52,6 +52,17 @@ const AdminLayout = () => {
     if (savedSettings) {
       setCompanySettings(JSON.parse(savedSettings));
     }
+
+    // Listen for settings updates
+    const handleSettingsUpdate = (event: CustomEvent) => {
+      setCompanySettings(event.detail);
+    };
+
+    window.addEventListener('companySettingsUpdated', handleSettingsUpdate as EventListener);
+
+    return () => {
+      window.removeEventListener('companySettingsUpdated', handleSettingsUpdate as EventListener);
+    };
   }, []);
 
   return (
