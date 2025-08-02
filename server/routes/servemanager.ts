@@ -1078,8 +1078,8 @@ export const createJob: RequestHandler = async (req, res) => {
               rush: Boolean(jobData.rush),
               job_status: "pending",
               recipient_attributes: {
-                name: jobData.recipient_attributes?.name,
-                description: jobData.recipient_attributes?.description || "",
+                name: jobData.recipient_attributes?.name || "Unknown Recipient",
+                description: jobData.recipient_attributes?.description || "No description provided",
                 age: jobData.recipient_attributes?.age || "",
                 gender: jobData.recipient_attributes?.gender || "",
                 ethnicity: jobData.recipient_attributes?.ethnicity || "",
@@ -1091,10 +1091,11 @@ export const createJob: RequestHandler = async (req, res) => {
               },
               addresses_attributes: [
                 {
-                  address1: jobData.addresses_attributes?.[0]?.address1,
-                  city: jobData.addresses_attributes?.[0]?.city,
-                  state: jobData.addresses_attributes?.[0]?.state,
-                  postal_code: jobData.addresses_attributes?.[0]?.postal_code,
+                  label: "Service Address",
+                  address1: jobData.addresses_attributes?.[0]?.address1 || "",
+                  city: jobData.addresses_attributes?.[0]?.city || "",
+                  state: jobData.addresses_attributes?.[0]?.state || "",
+                  postal_code: jobData.addresses_attributes?.[0]?.postal_code || "",
                   primary: true
                 }
               ]
