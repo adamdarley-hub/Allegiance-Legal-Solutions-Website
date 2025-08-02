@@ -673,6 +673,160 @@ const AdminSettings = () => {
           </Card>
         </TabsContent>
 
+        {/* Appearance Tab */}
+        <TabsContent value="appearance" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Globe className="mr-2 h-5 w-5" />
+                Theme Customization
+              </CardTitle>
+              <CardDescription>
+                Customize the look and feel of your admin interface
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Sidebar Colors */}
+              <div className="space-y-4">
+                <h4 className="font-medium">Sidebar Appearance</h4>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="sidebar-color">Sidebar Background Color</Label>
+                    <div className="flex items-center space-x-2">
+                      <Input
+                        id="sidebar-color"
+                        type="color"
+                        value={sidebarColor}
+                        onChange={(e) => setSidebarColor(e.target.value)}
+                        className="w-20 h-10 rounded cursor-pointer"
+                      />
+                      <Input
+                        type="text"
+                        value={sidebarColor}
+                        onChange={(e) => setSidebarColor(e.target.value)}
+                        placeholder="#0f172a"
+                        className="flex-1 font-mono text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="sidebar-text-color">Sidebar Text Color</Label>
+                    <div className="flex items-center space-x-2">
+                      <Input
+                        id="sidebar-text-color"
+                        type="color"
+                        value={sidebarTextColor}
+                        onChange={(e) => setSidebarTextColor(e.target.value)}
+                        className="w-20 h-10 rounded cursor-pointer"
+                      />
+                      <Input
+                        type="text"
+                        value={sidebarTextColor}
+                        onChange={(e) => setSidebarTextColor(e.target.value)}
+                        placeholder="#ffffff"
+                        className="flex-1 font-mono text-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Brand Colors */}
+              <div className="space-y-4">
+                <h4 className="font-medium">Brand Colors</h4>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="primary-color">Primary Color</Label>
+                    <div className="flex items-center space-x-2">
+                      <Input
+                        id="primary-color"
+                        type="color"
+                        value={primaryColor}
+                        onChange={(e) => setPrimaryColor(e.target.value)}
+                        className="w-20 h-10 rounded cursor-pointer"
+                      />
+                      <Input
+                        type="text"
+                        value={primaryColor}
+                        onChange={(e) => setPrimaryColor(e.target.value)}
+                        placeholder="#3b82f6"
+                        className="flex-1 font-mono text-sm"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500">Used for buttons and primary actions</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="accent-color">Accent Color</Label>
+                    <div className="flex items-center space-x-2">
+                      <Input
+                        id="accent-color"
+                        type="color"
+                        value={accentColor}
+                        onChange={(e) => setAccentColor(e.target.value)}
+                        className="w-20 h-10 rounded cursor-pointer"
+                      />
+                      <Input
+                        type="text"
+                        value={accentColor}
+                        onChange={(e) => setAccentColor(e.target.value)}
+                        placeholder="#60a5fa"
+                        className="flex-1 font-mono text-sm"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500">Used for highlights and secondary elements</p>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Preview */}
+              <div className="space-y-4">
+                <h4 className="font-medium">Preview</h4>
+                <div className="border rounded-lg p-4 bg-slate-50">
+                  <div
+                    className="w-full h-24 rounded flex items-center px-4"
+                    style={{ backgroundColor: sidebarColor, color: sidebarTextColor }}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div
+                        className="w-8 h-8 rounded"
+                        style={{ backgroundColor: accentColor }}
+                      />
+                      <span className="font-semibold">Sidebar Preview</span>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex space-x-2">
+                    <div
+                      className="px-4 py-2 rounded text-white text-sm font-medium"
+                      style={{ backgroundColor: primaryColor }}
+                    >
+                      Primary Button
+                    </div>
+                    <div
+                      className="px-4 py-2 rounded text-white text-sm"
+                      style={{ backgroundColor: accentColor }}
+                    >
+                      Accent Element
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Button onClick={saveSystemSettings} className="w-full">
+                <Save className="h-4 w-4 mr-2" />
+                Save Appearance Settings
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* Notifications Tab */}
         <TabsContent value="notifications" className="space-y-6">
           <Card>
