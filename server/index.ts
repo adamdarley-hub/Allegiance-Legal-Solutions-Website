@@ -134,6 +134,14 @@ export function createServer() {
   app.get("/api/local/invoices", getLocalInvoices);
   app.get("/api/local/documents/:documentId", serveLocalDocument);
 
+  // Document management routes
+  app.post("/api/documents/upload", upload.single('document'), uploadDocument);
+  app.get("/api/documents", listDocuments);
+  app.get("/api/documents/:documentId", getDocument);
+  app.get("/api/documents/:documentId/download", serveDocument);
+  app.get("/api/documents/job/:jobId", getDocumentsByJob);
+  app.delete("/api/documents/:documentId", deleteDocument);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
