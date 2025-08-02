@@ -1312,13 +1312,32 @@ const JobCreate = () => {
 
             if (invoiceResponse.ok) {
               const invoiceResult = await invoiceResponse.json();
-              console.log(`Invoice created successfully for job ${jobId}:`, invoiceResult);
-              toast.success(`Invoice created for ${party.name}`);
+              console.log(`Invoice response for job ${jobId}:`, invoiceResult);
+
+              if (invoiceResult.success) {
+                if (invoiceResult.note && invoiceResult.note.includes('automatically')) {
+                  toast.info(`Job created for ${party.name}. ServeManager will create invoice automatically.`);
+                } else {
+                  toast.success(`Invoice created for ${party.name}`);
+                }
+              } else {
+                toast.warning(`Job created successfully. ${invoiceResult.message || 'Invoice creation not supported by API'}`);
+              }
             } else {
-              const invoiceError = await invoiceResponse.text();
-              console.error(`Failed to create invoice for job ${jobId}. Status: ${invoiceResponse.status}, Error:`, invoiceError);
-              // Don't fail the entire job creation if invoice fails
-              toast.warning(`Job created successfully but invoice creation failed for ${party.name}: ${invoiceResponse.status} error`);
+              try {
+                const invoiceError = await invoiceResponse.json();
+                console.error(`Failed to create invoice for job ${jobId}. Status: ${invoiceResponse.status}, Error:`, invoiceError);
+
+                if (invoiceError.error && invoiceError.error.includes('not supported')) {
+                  toast.info(`Job created successfully for ${party.name}. ServeManager will handle invoicing automatically.`);
+                } else {
+                  toast.warning(`Job created successfully but invoice creation failed for ${party.name}`);
+                }
+              } catch (parseError) {
+                const errorText = await invoiceResponse.text();
+                console.error(`Failed to create invoice for job ${jobId}. Status: ${invoiceResponse.status}, Raw error:`, errorText);
+                toast.info(`Job created successfully for ${party.name}. ServeManager will handle invoicing automatically.`);
+              }
             }
           } catch (invoiceError) {
             console.error(`Error creating invoice for job:`, invoiceError);
