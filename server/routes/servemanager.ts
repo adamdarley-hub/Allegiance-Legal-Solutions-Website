@@ -1568,14 +1568,24 @@ export const createCompany: RequestHandler = async (req, res) => {
     }
 
   } catch (error) {
-    console.error('Failed to create company:', error);
+    console.error('Failed to create company - detailed error:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace',
+      serveManagerError: (error as any).serveManagerError,
+      status: (error as any).status
+    });
 
     let errorMessage = 'Failed to create company';
+    let serveManagerError = null;
+
     if (error instanceof Error) {
       if (error.message.includes('API key not configured')) {
         errorMessage = 'ServeManager API key not configured. Please configure your API key in Admin Settings.';
       } else if (error.message.includes('401')) {
         errorMessage = 'Authentication failed. Please verify your ServeManager API key.';
+      } else if (error.message.includes('ServeManager')) {
+        errorMessage = error.message;
+        serveManagerError = (error as any).serveManagerError;
       } else {
         errorMessage = error.message;
       }
