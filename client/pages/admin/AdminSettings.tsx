@@ -40,6 +40,9 @@ import AdminMigration from "./AdminMigration";
 import { useSearchParams } from "react-router-dom";
 
 const AdminSettings = () => {
+  const [searchParams] = useSearchParams();
+  const defaultTab = searchParams.get('tab') || 'api-keys';
+
   // API Keys State
   const [stripeSecretKey, setStripeSecretKey] = useState("");
   const [stripePublishableKey, setStripePublishableKey] = useState("");
