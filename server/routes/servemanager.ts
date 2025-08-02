@@ -1593,7 +1593,8 @@ export const createCompany: RequestHandler = async (req, res) => {
 
     res.status(500).json({
       success: false,
-      error: errorMessage
+      error: errorMessage,
+      serveManagerError: serveManagerError
     });
   }
 };
