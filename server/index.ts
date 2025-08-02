@@ -237,6 +237,31 @@ export function createServer() {
   app.post("/api/dev/clear-data", clearAllData);
   app.get("/api/dev/check-emails", checkEmails);
 
+  // Workspace management routes
+  app.get("/api/workspaces", getWorkspaces);
+  app.post("/api/workspaces/create", createWorkspace);
+  app.get("/api/workspaces/:workspaceId", getWorkspace);
+  app.put("/api/workspaces/:workspaceId", updateWorkspace);
+  app.delete("/api/workspaces/:workspaceId", deleteWorkspace);
+  app.post("/api/workspaces/:workspaceId/usage", updateWorkspaceUsage);
+
+  // Subscription plan management routes
+  app.get("/api/subscription-plans", getSubscriptionPlans);
+  app.get("/api/admin/subscription-plans", getAllSubscriptionPlans);
+  app.post("/api/admin/subscription-plans/create", createSubscriptionPlan);
+  app.put("/api/admin/subscription-plans/:planId", updateSubscriptionPlan);
+  app.delete("/api/admin/subscription-plans/:planId", deleteSubscriptionPlan);
+  app.post("/api/admin/subscription-plans/initialize", initializeDefaultPlans);
+
+  // The Hive job broadcast system routes
+  app.post("/api/hive/broadcast", broadcastJobToHive);
+  app.get("/api/hive/jobs", getHiveJobs);
+  app.post("/api/hive/jobs/:hiveJobId/bid", placeBidOnHiveJob);
+  app.get("/api/hive/jobs/:hiveJobId/bids", getBidsForHiveJob);
+  app.post("/api/hive/bids/:bidId/accept", acceptHiveBid);
+  app.get("/api/hive/servers/:serverId/jobs", getAssignedHiveJobs);
+  app.post("/api/hive/jobs/:hiveJobId/complete", completeHiveJob);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
