@@ -75,6 +75,12 @@ import {
   getLocalServer,
 } from "./routes/localServers";
 import {
+  getLocalCourts,
+  createLocalCourt,
+  updateLocalCourt,
+  deleteLocalCourt,
+} from "./routes/localCourts";
+import {
   createSampleData,
   getSampleDataStatus,
 } from "./routes/sampleData";
