@@ -276,7 +276,7 @@ const AdminSettings = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="api-keys" className="space-y-6">
+      <Tabs defaultValue={defaultTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="api-keys">API Keys</TabsTrigger>
           <TabsTrigger value="system">System</TabsTrigger>
