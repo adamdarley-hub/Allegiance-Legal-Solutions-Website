@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import DocumentPreviewDialog from '../components/DocumentPreviewDialog';
+import PDFViewer from '../components/PDFViewer';
 import {
   ArrowLeft,
   User,
@@ -43,7 +43,7 @@ const JobDetails = () => {
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<any>(null);
   const [expandedAttempts, setExpandedAttempts] = useState<Set<string>>(new Set());
-  const [previewDocument, setPreviewDocument] = useState<any>(null);
+  const [showPDFViewer, setShowPDFViewer] = useState(false);
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
@@ -635,9 +635,25 @@ const JobDetails = () => {
               <div>
                 <h3 className="text-lg font-semibold">Documents</h3>
                 <p className="text-sm text-slate-600">
-                  Legal documents and attachments for this job
+                  {!showPDFViewer ? 'Legal documents and attachments for this job' : 'PDF Viewer - Click a document to switch'}
                 </p>
               </div>
+              <Button
+                variant={showPDFViewer ? "default" : "outline"}
+                onClick={() => setShowPDFViewer(!showPDFViewer)}
+              >
+                {showPDFViewer ? (
+                  <>
+                    <FileText className="h-4 w-4 mr-2" />
+                    Document List
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4 mr-2" />
+                    PDF Viewer
+                  </>
+                )}
+              </Button>
             </div>
 
             {showPDFViewer ? (
@@ -712,14 +728,7 @@ const JobDetails = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => setPreviewDocument({
-                                    id: doc.id,
-                                    title: doc.title,
-                                    downloadUrl: doc.upload?.links?.download_url || doc.external_url,
-                                    pageCount: doc.upload?.page_count,
-                                    receivedAt: doc.received_at,
-                                    upload: doc.upload
-                                  })}
+                                  onClick={() => setShowPDFViewer(true)}
                                 >
                                   <Eye className="h-4 w-4 mr-2" />
                                   Preview
@@ -795,14 +804,7 @@ const JobDetails = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => setPreviewDocument({
-                                    id: attachment.id,
-                                    title: attachment.title,
-                                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url,
-                                    pageCount: attachment.upload?.page_count,
-                                    receivedAt: attachment.received_at,
-                                    upload: attachment.upload
-                                  })}
+                                  onClick={() => setShowPDFViewer(true)}
                                 >
                                   <Eye className="h-4 w-4 mr-2" />
                                   Preview
