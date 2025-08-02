@@ -6,6 +6,7 @@ import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import DocumentPreviewDialog from '../components/DocumentPreviewDialog';
+import EmbeddedPDFViewer from '../components/EmbeddedPDFViewer';
 import {
   ArrowLeft,
   User,
