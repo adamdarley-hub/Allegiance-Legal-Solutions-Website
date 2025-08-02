@@ -1199,6 +1199,131 @@ const JobCreate = () => {
 
         console.log('Job created successfully with documents included in creation payload');
 
+        // Create invoice for this job if successful
+        if (result.success && (result.data?.id || result.data?.data?.id)) {
+          try {
+            const jobId = result.data?.id || result.data?.data?.id;
+            console.log(`Creating invoice for job ID: ${jobId}`);
+
+            // Generate line items based on service selections
+            const lineItems = [];
+
+            // Calculate pricing for this party
+            const { zipCode, state } = extractAddressInfo(party.address);
+            const partyparsing = getPricingForZipCode(zipCode, state);
+
+            // Base service fee - Standard or Rush
+            const serviceType = party.serviceOptions.speed === 'rush' ? 'Rush' : 'Standard';
+            const partyDescription = party.name ? ` of ${party.name}` : '';
+            lineItems.push({
+              name: `${serviceType} Service`,
+              description: `${serviceType} Service${partyDescription}`,
+              unit_cost: partyparsing.baseFee,
+              quantity: 1
+            });
+
+            // Rush delivery fee (if applicable)
+            if (party.serviceOptions.speed === 'rush') {
+              lineItems.push({
+                name: 'Rush Delivery',
+                description: 'Expedited service delivery',
+                unit_cost: partyparsing.rushFee,
+                quantity: 1
+              });
+            }
+
+            // Additional services
+            if (party.serviceOptions.skiptracing) {
+              lineItems.push({
+                name: 'Skip Trace',
+                description: 'Address research and location services',
+                unit_cost: partyparsing.skiptraceFee,
+                quantity: 1
+              });
+            }
+
+            if (party.serviceOptions.mailing) {
+              const mailingCost = party.serviceOptions.mailingOptions.method === 'certified'
+                ? partyparsing.mailingFee + 10.00 // Add certified mail premium
+                : partyparsing.mailingFee;
+              const mailingMethod = party.serviceOptions.mailingOptions.method === 'certified' ? 'Certified' : 'First Class';
+              lineItems.push({
+                name: `${mailingMethod} Mailing`,
+                description: `${mailingMethod} mail service`,
+                unit_cost: mailingCost,
+                quantity: 1
+              });
+            }
+
+            if (party.serviceOptions.witnessFee) {
+              const witnessCost = party.serviceOptions.witnessOptions.amount || partyparsing.witnessFee;
+              const witnessDesc = party.serviceOptions.witnessOptions.description || 'Witness fee service';
+              lineItems.push({
+                name: 'Witness Fee',
+                description: witnessDesc,
+                unit_cost: witnessCost,
+                quantity: 1
+              });
+            }
+
+            if (party.serviceOptions.eFileReturn) {
+              lineItems.push({
+                name: 'eFile Return',
+                description: 'Electronic filing return service',
+                unit_cost: partyparsing.efileFee,
+                quantity: 1
+              });
+            }
+
+            // Digital services
+            if (party.serviceOptions.digitalServices.doorHangerNotice) {
+              lineItems.push({
+                name: 'Door Hanger Notice',
+                description: 'Door hanger notification service',
+                unit_cost: 5.00, // Default cost for digital services
+                quantity: 1
+              });
+            }
+
+            if (party.serviceOptions.digitalServices.emailDigitalService) {
+              lineItems.push({
+                name: 'Email Digital Service',
+                description: 'Email notification service',
+                unit_cost: 3.00, // Default cost for digital services
+                quantity: 1
+              });
+            }
+
+            const invoiceData = {
+              job_id: jobId,
+              terms: "Thanks for your business. Please pay the \"Balance Due\" within 30 days.",
+              line_items: lineItems
+            };
+
+            console.log('Creating invoice with data:', invoiceData);
+
+            const invoiceResponse = await fetch('/api/servemanager/invoices', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(invoiceData)
+            });
+
+            if (invoiceResponse.ok) {
+              const invoiceResult = await invoiceResponse.json();
+              console.log(`Invoice created successfully for job ${jobId}:`, invoiceResult);
+            } else {
+              const invoiceError = await invoiceResponse.text();
+              console.error(`Failed to create invoice for job ${jobId}:`, invoiceError);
+              // Don't fail the entire job creation if invoice fails
+              toast.warning(`Job created successfully but invoice creation failed for ${party.name}`);
+            }
+          } catch (invoiceError) {
+            console.error(`Error creating invoice for job:`, invoiceError);
+            // Don't fail the entire job creation if invoice fails
+            toast.warning(`Job created successfully but invoice creation failed for ${party.name}`);
+          }
+        }
+
         results.push(result);
       }
 
