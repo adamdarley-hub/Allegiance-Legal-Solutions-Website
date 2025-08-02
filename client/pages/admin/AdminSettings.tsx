@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import AdminMigration from "./AdminMigration";
+import { useSearchParams } from "react-router-dom";
 
 const AdminSettings = () => {
   // API Keys State
