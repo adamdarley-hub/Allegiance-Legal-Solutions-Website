@@ -812,6 +812,54 @@ const AdminSettings = () => {
               </Button>
             </CardContent>
           </Card>
+
+          {/* Development Tools */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-red-600">🛠️ Development Tools</CardTitle>
+              <CardDescription>
+                Development utilities - remove in production
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Button
+                variant="destructive"
+                onClick={async () => {
+                  if (confirm('Clear all local data? This will remove all clients, servers, jobs, and courts.')) {
+                    try {
+                      const response = await fetch('/api/dev/clear-data', { method: 'POST' });
+                      const result = await response.json();
+                      if (result.success) {
+                        toast.success('All data cleared');
+                        window.location.reload();
+                      } else {
+                        toast.error('Failed to clear data');
+                      }
+                    } catch (error) {
+                      toast.error('Error clearing data');
+                    }
+                  }
+                }}
+              >
+                🗑️ Clear All Local Data
+              </Button>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    const response = await fetch('/api/dev/check-emails');
+                    const result = await response.json();
+                    console.log('Current emails:', result.data);
+                    toast.info('Check console for email list');
+                  } catch (error) {
+                    toast.error('Error checking emails');
+                  }
+                }}
+              >
+                📧 Check Existing Emails
+              </Button>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>
