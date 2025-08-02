@@ -312,8 +312,18 @@ const AdminSettings = () => {
     };
     localStorage.setItem('companySettings', JSON.stringify(companySettings));
 
-    // Trigger a page refresh or custom event to update the layout
+    // Save theme settings
+    const themeSettings = {
+      sidebarColor,
+      sidebarTextColor,
+      primaryColor,
+      accentColor
+    };
+    localStorage.setItem('themeSettings', JSON.stringify(themeSettings));
+
+    // Trigger events to update the layout
     window.dispatchEvent(new CustomEvent('companySettingsUpdated', { detail: companySettings }));
+    window.dispatchEvent(new CustomEvent('themeSettingsUpdated', { detail: themeSettings }));
 
     toast.success('System settings saved successfully');
   };
