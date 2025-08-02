@@ -43,6 +43,15 @@ const AdminSettings = () => {
       setCompanyName(settings.name || 'ServeManager Solutions');
       setCompanyLogo(settings.logo || '');
     }
+
+    const savedTheme = localStorage.getItem('themeSettings');
+    if (savedTheme) {
+      const theme = JSON.parse(savedTheme);
+      setSidebarColor(theme.sidebarColor || '#0f172a');
+      setSidebarTextColor(theme.sidebarTextColor || '#ffffff');
+      setPrimaryColor(theme.primaryColor || '#3b82f6');
+      setAccentColor(theme.accentColor || '#60a5fa');
+    }
   }, []);
 
   // Connection Status
