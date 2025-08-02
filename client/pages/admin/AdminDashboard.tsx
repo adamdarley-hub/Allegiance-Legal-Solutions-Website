@@ -1,10 +1,11 @@
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
-import { 
-  Users, 
-  Briefcase, 
-  DollarSign, 
+import {
+  Users,
+  Briefcase,
+  DollarSign,
   TrendingUp,
   AlertTriangle,
   CheckCircle,
@@ -14,78 +15,39 @@ import {
   Calendar,
   Activity,
   Server,
-  Zap
+  Zap,
+  RefreshCw
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useApi } from '../../contexts/ApiContext';
+import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 
-// Mock admin data - in real app this would come from ServeManager API
-const mockAdminStats = {
-  totalClients: 47,
-  activeJobs: 156,
-  totalRevenue: 45230.00,
-  monthlyGrowth: 12.5,
-  totalServers: 8,
-  activeServers: 6,
-  pendingJobs: 23,
-  completedJobs: 892,
-  overdueJobs: 7,
-  avgCompletionTime: 3.2,
-};
+interface DashboardStats {
+  totalClients: number;
+  activeJobs: number;
+  pendingJobs: number;
+  completedJobs: number;
+  overdueJobs: number;
+  totalRevenue: number;
+  totalServers: number;
+  activeServers: number;
+  avgCompletionTime: number;
+}
 
-const mockRecentActivity = [
-  {
-    id: 1,
-    type: 'job_created',
-    message: 'New job SRV-2024-156 created for Smith & Associates',
-    timestamp: '2 minutes ago',
-    severity: 'info'
-  },
-  {
-    id: 2,
-    type: 'job_completed',
-    message: 'Job SRV-2024-148 completed by Mike Johnson',
-    timestamp: '15 minutes ago',
-    severity: 'success'
-  },
-  {
-    id: 3,
-    type: 'payment_received',
-    message: '$125.00 payment received from Johnson Law Group',
-    timestamp: '1 hour ago',
-    severity: 'success'
-  },
-  {
-    id: 4,
-    type: 'job_overdue',
-    message: 'Job SRV-2024-142 is now overdue',
-    timestamp: '2 hours ago',
-    severity: 'warning'
-  },
-  {
-    id: 5,
-    type: 'new_client',
-    message: 'New client registration: Davis & Partners',
-    timestamp: '3 hours ago',
-    severity: 'info'
-  },
-];
+interface RecentActivity {
+  id: string;
+  type: string;
+  message: string;
+  timestamp: string;
+  severity: 'info' | 'success' | 'warning' | 'error';
+}
 
-const mockTopClients = [
-  { name: 'Smith & Associates', jobs: 23, revenue: 5240.00, status: 'Active' },
-  { name: 'Johnson Law Group', jobs: 18, revenue: 4180.00, status: 'Active' },
-  { name: 'Davis & Partners', jobs: 15, revenue: 3650.00, status: 'Active' },
-  { name: 'Wilson Legal', jobs: 12, revenue: 2890.00, status: 'Active' },
-  { name: 'Brown & Co', jobs: 8, revenue: 1920.00, status: 'Inactive' },
-];
-
-const mockServerStatus = [
-  { name: 'Mike Johnson', location: 'Downtown', activeJobs: 8, status: 'Active', completionRate: 94 },
-  { name: 'Sarah Davis', location: 'Westside', activeJobs: 6, status: 'Active', completionRate: 97 },
-  { name: 'Tom Wilson', location: 'Eastside', activeJobs: 5, status: 'Active', completionRate: 89 },
-  { name: 'Lisa Chen', location: 'Northside', activeJobs: 4, status: 'Active', completionRate: 92 },
-  { name: 'Mark Roberts', location: 'Southside', activeJobs: 0, status: 'Offline', completionRate: 87 },
-  { name: 'Amy Taylor', location: 'Central', activeJobs: 0, status: 'Offline', completionRate: 91 },
-];
+interface TopClient {
+  name: string;
+  jobs: number;
+  revenue: number;
+  status: string;
+}
 
 const getActivityIcon = (type: string) => {
   switch (type) {
