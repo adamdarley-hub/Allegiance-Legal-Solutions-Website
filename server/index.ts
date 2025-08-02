@@ -88,6 +88,31 @@ import {
   clearAllData,
   checkEmails,
 } from "./routes/cleanup";
+import {
+  getWorkspaces,
+  createWorkspace,
+  getWorkspace,
+  updateWorkspace,
+  deleteWorkspace,
+  updateWorkspaceUsage,
+} from "./routes/workspaces";
+import {
+  getSubscriptionPlans,
+  getAllSubscriptionPlans,
+  createSubscriptionPlan,
+  updateSubscriptionPlan,
+  deleteSubscriptionPlan,
+  initializeDefaultPlans,
+} from "./routes/subscriptionPlans";
+import {
+  broadcastJobToHive,
+  getHiveJobs,
+  placeBidOnHiveJob,
+  getBidsForHiveJob,
+  acceptHiveBid,
+  getAssignedHiveJobs,
+  completeHiveJob,
+} from "./routes/hive";
 
 export function createServer() {
   const app = express();
