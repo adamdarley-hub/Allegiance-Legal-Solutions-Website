@@ -1111,9 +1111,9 @@ const JobCreate = () => {
           }
         };
 
-        console.log(`Submitting job ${index + 1} to ServeManager:`, jobData);
+        console.log(`Submitting job ${index + 1}:`, jobData);
 
-        const response = await fetch('/api/servemanager/jobs', {
+        const response = await fetch('/api/jobs/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(jobData)
