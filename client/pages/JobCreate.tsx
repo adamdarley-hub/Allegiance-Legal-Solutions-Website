@@ -1210,7 +1210,7 @@ const JobCreate = () => {
 
             // Calculate pricing for this party
             const { zipCode, state } = extractAddressInfo(party.address);
-            const partyparsing = getPricingForZipCode(zipCode, state);
+            const partyparsing = getPricingForZipCode(zipCode, state) || defaultPricing;
 
             // Base service fee - Standard or Rush
             const serviceType = party.serviceOptions.speed === 'rush' ? 'Rush' : 'Standard';
