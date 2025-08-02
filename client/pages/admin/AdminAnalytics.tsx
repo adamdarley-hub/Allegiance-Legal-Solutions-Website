@@ -394,13 +394,7 @@ const AdminAnalytics = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {[
-                    { name: 'Smith & Associates', revenue: 5240, percentage: 23 },
-                    { name: 'Johnson Law Group', revenue: 4180, percentage: 19 },
-                    { name: 'Davis & Partners', revenue: 3650, percentage: 16 },
-                    { name: 'Wilson Legal', revenue: 2890, percentage: 13 },
-                    { name: 'Others', revenue: 6270, percentage: 29 }
-                  ].map((client, index) => (
+                  {analytics.revenueByClient.length > 0 ? analytics.revenueByClient.map((client, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <div>
                         <p className="font-medium">{client.name}</p>
@@ -410,7 +404,12 @@ const AdminAnalytics = () => {
                         <p className="font-semibold">${client.revenue.toLocaleString()}</p>
                       </div>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="text-center py-8 text-slate-500">
+                      <DollarSign className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                      <p>No revenue data available</p>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -423,20 +422,26 @@ const AdminAnalytics = () => {
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded">
-                    <span>Current Month</span>
-                    <span className="font-semibold">$45,230</span>
+                    <span>Current Period</span>
+                    <span className="font-semibold">${analytics.monthlyTrend.current.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-slate-50 rounded">
-                    <span>Previous Month</span>
-                    <span className="font-semibold">$40,180</span>
+                    <span>Previous Period</span>
+                    <span className="font-semibold">${analytics.monthlyTrend.previous.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 bg-green-50 rounded">
+                  <div className={`flex justify-between items-center p-3 rounded ${
+                    analytics.monthlyTrend.growth >= 0 ? 'bg-green-50' : 'bg-red-50'
+                  }`}>
                     <span>Growth</span>
-                    <span className="font-semibold text-green-600">+12.5%</span>
+                    <span className={`font-semibold ${
+                      analytics.monthlyTrend.growth >= 0 ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                      {analytics.monthlyTrend.growth >= 0 ? '+' : ''}{analytics.monthlyTrend.growth}%
+                    </span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-blue-50 rounded">
-                    <span>Projected Next Month</span>
-                    <span className="font-semibold text-blue-600">$48,500</span>
+                    <span>Projected Next Period</span>
+                    <span className="font-semibold text-blue-600">${analytics.monthlyTrend.projected.toLocaleString()}</span>
                   </div>
                 </div>
               </CardContent>
