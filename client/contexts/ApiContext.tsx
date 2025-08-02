@@ -83,10 +83,27 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const [loadingServers, setLoadingServers] = useState(false);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
 
-  // Check for stored API configuration on load
+  // Check for stored API configuration and migration status on load
   useEffect(() => {
     const initializeConnection = async () => {
       try {
+        // First check if migration has been completed
+        await checkMigrationStatus();
+
+        // If migration is completed, use local mode
+        const migrationResponse = await fetch('/api/migration/completed');
+        const migrationData = await migrationResponse.json();
+
+        if (migrationData.success && migrationData.completed) {
+          setMigrationCompleted(true);
+          setIsLocalMode(true);
+          setIsConnected(true);
+          setConnectionError(null);
+          console.log('Migration completed - using local data mode');
+          return;
+        }
+
+        // Otherwise, try to connect to ServeManager
         const storedApiKey = localStorage.getItem("servemanager_api_key");
         const storedBaseUrl = localStorage.getItem("servemanager_base_url");
 
