@@ -640,44 +640,7 @@ const JobDetails = () => {
               </div>
             </div>
 
-            {showPDFViewer ? (
-              // PDF Viewer Mode
-              <PDFViewer
-                documents={[
-                  // Documents to be served
-                  ...(jobDetails?.documentsToBeServed?.map((doc: any) => ({
-                    id: doc.id,
-                    title: doc.title,
-                    downloadUrl: doc.upload?.links?.download_url || doc.external_url || '',
-                    pageCount: doc.upload?.page_count,
-                    receivedAt: doc.received_at,
-                    upload: doc.upload
-                  })) || []),
-                  // Miscellaneous attachments
-                  ...(jobDetails?.miscAttachments?.filter((attachment: any) => {
-                    const isMobileAttemptPhoto = attachment.title?.includes('Mobile Attempt Photo') ||
-                                                 attachment.mobile_app_attempt ||
-                                                 attachment.title?.toLowerCase().includes('attempt photo');
-
-                    const isAffidavit = attachment.title?.toLowerCase().includes('declaration of service') ||
-                                        attachment.title?.toLowerCase().includes('affidavit') ||
-                                        attachment.document_type?.toLowerCase().includes('affidavit');
-
-                    return !isMobileAttemptPhoto && !isAffidavit;
-                  }).map((attachment: any) => ({
-                    id: attachment.id,
-                    title: attachment.title,
-                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url || '',
-                    pageCount: attachment.upload?.page_count,
-                    receivedAt: attachment.received_at,
-                    upload: attachment.upload
-                  })) || [])
-                ].filter(doc => doc.downloadUrl)} // Only include documents with download URLs
-                getProxyDownloadUrl={getProxyDownloadUrl}
-              />
-            ) : (
-              // List Mode
-              <div className="space-y-6">
+            <div className="space-y-6">
                 {/* Documents to be Served */}
                 <Card>
                   <CardHeader>
@@ -712,7 +675,14 @@ const JobDetails = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => setShowPDFViewer(true)}
+                                  onClick={() => setPreviewDocument({
+                                    id: doc.id,
+                                    title: doc.title,
+                                    downloadUrl: doc.upload?.links?.download_url || doc.external_url,
+                                    pageCount: doc.upload?.page_count,
+                                    receivedAt: doc.received_at,
+                                    upload: doc.upload
+                                  })}
                                 >
                                   <Eye className="h-4 w-4 mr-2" />
                                   Preview
@@ -788,7 +758,14 @@ const JobDetails = () => {
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => setShowPDFViewer(true)}
+                                  onClick={() => setPreviewDocument({
+                                    id: attachment.id,
+                                    title: attachment.title,
+                                    downloadUrl: attachment.upload?.links?.download_url || attachment.external_url,
+                                    pageCount: attachment.upload?.page_count,
+                                    receivedAt: attachment.received_at,
+                                    upload: attachment.upload
+                                  })}
                                 >
                                   <Eye className="h-4 w-4 mr-2" />
                                   Preview
@@ -807,7 +784,6 @@ const JobDetails = () => {
                   </CardContent>
                 </Card>
               </div>
-            )}
           </div>
         </TabsContent>
 
