@@ -1332,6 +1332,62 @@ export const getAnalytics: RequestHandler = async (req, res) => {
   }
 };
 
+// Generic proxy for any URL (mainly for S3 documents)
+export const proxyUrl: RequestHandler = async (req, res) => {
+  try {
+    const { url } = req.query;
+
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'URL parameter is required'
+      });
+    }
+
+    console.log(`Proxying URL: ${url}`);
+
+    const response = await fetch(url, {
+      method: 'GET',
+    });
+
+    if (!response.ok) {
+      console.error(`URL proxy failed: ${response.status} ${response.statusText}`);
+      return res.status(response.status).json({
+        success: false,
+        error: `Failed to fetch URL: ${response.status} ${response.statusText}`
+      });
+    }
+
+    // Get the content type
+    const contentType = response.headers.get('content-type') || 'application/pdf';
+
+    // Set appropriate headers
+    res.setHeader('Content-Type', contentType);
+
+    // Check if this is a preview request
+    const isPreview = req.query.preview === 'true';
+
+    if (isPreview) {
+      // For preview, use inline disposition so it shows in iframe
+      res.setHeader('Content-Disposition', 'inline');
+    } else {
+      // For download, use attachment disposition
+      res.setHeader('Content-Disposition', 'attachment');
+    }
+
+    // Stream the data to the client
+    const buffer = await response.arrayBuffer();
+    res.send(Buffer.from(buffer));
+
+  } catch (error) {
+    console.error('Failed to proxy URL:', error);
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to proxy URL'
+    });
+  }
+};
+
 // Proxy PDF downloads from ServeManager with authentication
 export const downloadDocument: RequestHandler = async (req, res) => {
   try {
