@@ -345,7 +345,26 @@ const Login = () => {
       }
 
       const companyResult = await companyResponse.json();
-      console.log('Company created successfully:', companyResult);
+      console.log('Company created successfully:', JSON.stringify(companyResult, null, 2));
+
+      // Check if the address and contacts were actually created
+      if (companyResult.data) {
+        const company = companyResult.data;
+        console.log('Company addresses:', company.addresses?.length || 0);
+        console.log('Company contacts:', company.contacts?.length || 0);
+        console.log('Company email addresses:', company.email_addresses?.length || 0);
+        console.log('Company phone numbers:', company.phone_numbers?.length || 0);
+
+        if (!company.addresses || company.addresses.length === 0) {
+          console.warn('WARNING: No addresses were created for the company');
+        }
+        if (!company.contacts || company.contacts.length === 0) {
+          console.warn('WARNING: No contacts were created for the company');
+        }
+        if (!company.email_addresses || company.email_addresses.length === 0) {
+          console.warn('WARNING: No email addresses were created for the company');
+        }
+      }
 
       toast.success('Account and company created successfully! You can now sign in.');
 
