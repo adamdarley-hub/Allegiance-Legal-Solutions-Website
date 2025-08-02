@@ -1062,6 +1062,14 @@ const JobDetails = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Document Preview Dialog */}
+      <DocumentPreviewDialog
+        isOpen={!!previewDocument}
+        onClose={() => setPreviewDocument(null)}
+        document={previewDocument}
+        getProxyDownloadUrl={getProxyDownloadUrl}
+      />
     </div>
   );
 };
