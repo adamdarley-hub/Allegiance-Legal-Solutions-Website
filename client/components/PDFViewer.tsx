@@ -167,7 +167,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({ documents, getProxyDownloadUrl })
 
             {currentDocument.downloadUrl ? (
               <iframe
-                src={`${getProxyDownloadUrl(currentDocument.downloadUrl)}#page=${currentPage}&zoom=${zoom}&view=FitH`}
+                src={`${getProxyDownloadUrl(currentDocument.downloadUrl)}#page=${currentPage}&view=FitH`}
                 className="w-full h-[700px] border-0"
                 title={`${selectedDocument} - Page ${currentPage}`}
                 onLoad={() => setIsLoading(false)}
