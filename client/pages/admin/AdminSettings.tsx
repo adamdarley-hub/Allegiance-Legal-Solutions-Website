@@ -517,7 +517,19 @@ const AdminSettings = () => {
                   onChange={(e) => setCompanyName(e.target.value)}
                 />
               </div>
-              
+
+              <div className="space-y-2">
+                <Label htmlFor="company-logo">Company Logo URL</Label>
+                <Input
+                  id="company-logo"
+                  type="url"
+                  placeholder="https://example.com/logo.png"
+                  value={companyLogo}
+                  onChange={(e) => setCompanyLogo(e.target.value)}
+                />
+                <p className="text-xs text-slate-500">Enter a URL to your company logo. Recommended size: 200x50px</p>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="support-email">Support Email</Label>
                 <Input
