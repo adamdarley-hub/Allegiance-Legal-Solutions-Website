@@ -205,6 +205,12 @@ const JobCreate = () => {
 
       try {
         const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user.email)}`);
+
+        if (!response.ok) {
+          console.warn('Failed to fetch company data:', response.status, response.statusText);
+          return;
+        }
+
         const data = await response.json();
 
         if (data.success && data.companies && data.companies.length > 0) {
