@@ -63,6 +63,90 @@ const AdminServers = () => {
   });
   const [formErrors, setFormErrors] = useState<{[key: string]: string}>({});
 
+  // Validate server form
+  const validateServerForm = () => {
+    const errors: {[key: string]: string} = {};
+
+    if (!serverForm.name.trim()) {
+      errors.name = 'Server name is required';
+    }
+
+    if (!serverForm.email.trim()) {
+      errors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(serverForm.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    if (!serverForm.location.trim()) {
+      errors.location = 'Location is required';
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Handle server creation
+  const handleCreateServer = async () => {
+    if (!validateServerForm()) {
+      toast.error("Please correct the errors in the form");
+      return;
+    }
+
+    setIsCreating(true);
+
+    try {
+      const newServer = {
+        name: serverForm.name.trim(),
+        email: serverForm.email.trim().toLowerCase(),
+        phone: serverForm.phone.trim(),
+        location: serverForm.location.trim(),
+        status: serverForm.status,
+        coverageAreas: [serverForm.location.trim()],
+        skills: ['Standard Service'],
+        rating: 5.0,
+        completionRate: 100,
+        activeJobs: 0,
+        totalJobs: 0,
+        earnings: 0
+      };
+
+      const response = await fetch("/api/servers/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newServer)
+      });
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error || "Failed to create server");
+      }
+
+      toast.success("Server created successfully!");
+
+      // Reset form and close dialog
+      setServerForm({
+        name: '',
+        email: '',
+        phone: '',
+        location: '',
+        status: 'active'
+      });
+      setFormErrors({});
+      setShowAddDialog(false);
+
+      // Refresh servers list
+      await refreshServers();
+    } catch (error) {
+      console.error("Server creation failed:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to create server",
+      );
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
   // Filter servers based on search
   const filteredServers = useMemo(() => {
     return servers.filter(server => 
