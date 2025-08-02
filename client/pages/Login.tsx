@@ -7,7 +7,7 @@ import { Label } from '../components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
-import { Scale } from 'lucide-react';
+import { Scale, Building, User, Mail, Phone } from 'lucide-react';
 
 const Login = () => {
   // Login state
