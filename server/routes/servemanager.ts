@@ -1699,9 +1699,20 @@ export const createCompany: RequestHandler = async (req, res) => {
 // Upload documents directly to ServeManager using multipart/form-data
 export const uploadDocuments: RequestHandler = async (req, res) => {
   try {
-    console.log('uploadDocuments called');
-    console.log('Request body fields:', Object.keys(req.body));
-    console.log('Request file:', req.file ? `${req.file.originalname} (${req.file.size} bytes)` : 'No file');
+    console.log('=== UPLOAD DOCUMENTS ENDPOINT CALLED ===');
+    console.log('Request method:', req.method);
+    console.log('Request headers:', req.headers);
+    console.log('Request body fields:', Object.keys(req.body || {}));
+    console.log('Request body values:', req.body);
+    console.log('Request file info:', req.file ? {
+      fieldname: req.file.fieldname,
+      originalname: req.file.originalname,
+      encoding: req.file.encoding,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+      buffer: req.file.buffer ? `Buffer of ${req.file.buffer.length} bytes` : 'No buffer'
+    } : 'No file object');
+    console.log('============================================');
 
     // If no API key is configured, return error
     if (!apiConfig.serveManagerApiKey) {
