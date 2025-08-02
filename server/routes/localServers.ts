@@ -91,16 +91,18 @@ export const createLocalServer: RequestHandler = async (req, res) => {
     }
 
     const servers = await readServers();
-    
+    console.log('Current servers count:', servers.length);
+
     // Check if email already exists
-    const existingServer = servers.find((server: any) => 
+    const existingServer = servers.find((server: any) =>
       server.email.toLowerCase() === serverData.email.toLowerCase()
     );
-    
+
     if (existingServer) {
+      console.log('Duplicate email found:', serverData.email);
       return res.status(400).json({
         success: false,
-        error: 'A server with this email already exists'
+        error: `A server with email ${serverData.email} already exists`
       });
     }
 
