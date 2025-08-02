@@ -1557,11 +1557,9 @@ export const createCompany: RequestHandler = async (req, res) => {
         message: 'Company created successfully in ServeManager'
       });
 
-    } catch (jsonApiError) {
-      console.log('JSON API format failed, trying flat format...', jsonApiError);
-
-      // Fallback to flat format - extract from attributes structure
-      const attrs = companyData.data.attributes || companyData.data;
+    } catch (apiError) {
+      console.log('Company creation failed:', apiError);
+      throw apiError;
       const primaryContact = attrs.contacts_attributes?.[0] || attrs.contacts?.[0];
       const primaryEmail = attrs.email_addresses_attributes?.[0] || attrs.email_addresses?.[0];
       const primaryPhone = attrs.phone_numbers_attributes?.[0] || attrs.phone_numbers?.[0];
