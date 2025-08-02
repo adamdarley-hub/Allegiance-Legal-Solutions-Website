@@ -50,7 +50,7 @@ const JobDetails = () => {
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
     console.log(`getProxyDownloadUrl called with: ${originalUrl}`);
-    
+
     if (!originalUrl) {
       console.log(`No URL provided, returning null`);
       return null;
@@ -76,6 +76,18 @@ const JobDetails = () => {
 
     console.log(`No match found for URL: ${originalUrl}, returning original`);
     return originalUrl; // Fallback to original URL if we can't parse it
+  };
+
+  // Helper function for preview URLs that removes download disposition
+  const getPreviewUrl = (originalUrl: string) => {
+    if (!originalUrl) return null;
+
+    // If it's an S3 URL with response-content-disposition=attachment, remove it for preview
+    if (originalUrl.includes('response-content-disposition=attachment')) {
+      return originalUrl.replace(/[?&]response-content-disposition=attachment[^&]*/, '');
+    }
+
+    return getProxyDownloadUrl(originalUrl);
   };
 
   useEffect(() => {
