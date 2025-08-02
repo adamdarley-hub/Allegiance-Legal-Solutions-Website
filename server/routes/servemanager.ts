@@ -1530,17 +1530,28 @@ export const createCompany: RequestHandler = async (req, res) => {
     console.log('Creating company in ServeManager:', JSON.stringify(companyData, null, 2));
 
     try {
-      // Try JSON API format first
-      console.log('Attempting JSON API format with ServeManager...');
+      // Start with simple flat format that should work
+      console.log('Attempting simple flat format with ServeManager...');
       console.log('Request URL:', `${apiConfig.serveManagerBaseUrl}/companies`);
-      console.log('Request body:', JSON.stringify(companyData, null, 2));
+
+      // Ensure we have the right structure - handle if data comes wrapped
+      const simpleData = companyData.data || companyData;
+      const requestData = {
+        type: "company",
+        name: simpleData.name || simpleData.attributes?.name,
+        email: simpleData.email || simpleData.attributes?.email,
+        phone: simpleData.phone || simpleData.attributes?.phone,
+        website: simpleData.website || simpleData.attributes?.website
+      };
+
+      console.log('Request body:', JSON.stringify(requestData, null, 2));
 
       const response = await serveManagerRequest('/companies', {
         method: 'POST',
-        body: JSON.stringify(companyData),
+        body: JSON.stringify(requestData),
       });
 
-      console.log('Company created successfully with JSON API format:', JSON.stringify(response, null, 2));
+      console.log('Company created successfully with simple format:', JSON.stringify(response, null, 2));
 
       res.json({
         success: true,
