@@ -77,7 +77,7 @@ const MigrationStatusBanner: React.FC = () => {
               </Badge>
             </div>
             <Button variant="outline" size="sm" asChild>
-              <Link to="/admin/migration" className="flex items-center gap-2">
+              <Link to="/admin/settings?tab=migration" className="flex items-center gap-2">
                 Migrate Data
                 <Database className="h-4 w-4" />
               </Link>
