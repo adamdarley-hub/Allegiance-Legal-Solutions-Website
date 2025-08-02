@@ -268,9 +268,25 @@ const AdminClients = () => {
   // Calculate stats from real data
   const stats = useMemo(() => {
     const total = clients.length;
-    const active = clients.filter(client => client.status === 'active').length;
+
+    // Calculate active clients - those with recent or ongoing jobs
+    const active = clients.filter(client => {
+      const clientJobs = getClientJobs(client.id);
+      return clientJobs.some(job => ['pending', 'in_progress', 'assigned'].includes(job.status));
+    }).length;
+
     const totalJobs = jobs.length;
-    const totalRevenue = jobs.reduce((sum, job) => sum + job.amount, 0);
+    const totalRevenue = jobs.reduce((sum, job) => sum + (job.amount || 0), 0);
+
+    // Debug logging to understand the data structure
+    console.log('Client Stats Debug:', {
+      totalClients: total,
+      activeClients: active,
+      totalJobs,
+      totalRevenue,
+      sampleClient: clients[0] ? { id: clients[0].id, name: clients[0].name, status: clients[0].status } : 'No clients',
+      sampleJob: jobs[0] ? { id: jobs[0].id, clientId: jobs[0].client?.id, clientName: jobs[0].client?.name, amount: jobs[0].amount } : 'No jobs'
+    });
 
     return { total, active, totalJobs, totalRevenue };
   }, [clients, jobs]);
