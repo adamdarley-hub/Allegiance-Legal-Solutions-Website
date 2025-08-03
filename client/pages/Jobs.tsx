@@ -181,7 +181,8 @@ const Jobs = () => {
   };
 
   const handleJobClick = (jobId: string) => {
-    navigate(`/jobs/${jobId}`);
+    const route = isWorkspace ? `/workspace/jobs/${jobId}` : `/jobs/${jobId}`;
+    navigate(route);
   };
 
   return (
