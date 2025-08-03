@@ -162,6 +162,30 @@ const WorkspaceServers = () => {
     loadServers();
   }, []);
 
+  // Auto-add server's manually entered ZIP code to coverage area
+  useEffect(() => {
+    const zipCode = serverForm.zipCode?.trim();
+    const city = serverForm.city?.trim();
+    const state = serverForm.state?.trim();
+
+    if (zipCode && zipCode.length === 5 && city && state) {
+      const existingArea = zipServiceAreas.find(area => area.zipCode === zipCode);
+
+      if (!existingArea) {
+        const newServiceArea = {
+          zipCode: zipCode,
+          city: city,
+          county: '', // Will need to be filled manually or looked up
+          state: state,
+          routinePrice: defaultRoutinePrice,
+          rushPrice: defaultRushPrice
+        };
+
+        setZipServiceAreas(prev => [newServiceArea, ...prev]);
+      }
+    }
+  }, [serverForm.zipCode, serverForm.city, serverForm.state, defaultRoutinePrice, defaultRushPrice, zipServiceAreas]);
+
   // Form validation
   const validateServerForm = (): boolean => {
     const newErrors: Record<string, string> = {};
