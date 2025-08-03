@@ -2166,19 +2166,43 @@ const JobCreate = () => {
                 )}
 
                 {/* Submit Button */}
-                <div className="flex justify-end pt-6 border-t">
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={
-                      isSubmitting ||
-                      serviceDetails.documents.length === 0 ||
-                      !parties.every(p => p.name?.trim() && p.address?.trim()) ||
-                      (isAdmin && !selectedClient)
-                    }
-                    className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300"
-                  >
-                    {isSubmitting ? 'Submitting Legal Service Order...' : 'Submit Service Order'}
-                  </Button>
+                <div className="pt-6 border-t">
+                  {/* Validation messages */}
+                  <div className="mb-4">
+                    {serviceDetails.documents.length === 0 && (
+                      <p className="text-sm text-red-600 flex items-center">
+                        <AlertCircle className="h-4 w-4 mr-2" />
+                        Please upload legal documents for service
+                      </p>
+                    )}
+                    {!parties.every(p => p.name?.trim() && p.address?.trim()) && (
+                      <p className="text-sm text-red-600 flex items-center">
+                        <AlertCircle className="h-4 w-4 mr-2" />
+                        Please complete all defendant information
+                      </p>
+                    )}
+                    {isAdmin && !selectedClient && (
+                      <p className="text-sm text-red-600 flex items-center">
+                        <AlertCircle className="h-4 w-4 mr-2" />
+                        Please select an attorney client for this service request
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex justify-end">
+                    <Button
+                      onClick={handleSubmit}
+                      disabled={
+                        isSubmitting ||
+                        serviceDetails.documents.length === 0 ||
+                        !parties.every(p => p.name?.trim() && p.address?.trim()) ||
+                        (isAdmin && !selectedClient)
+                      }
+                      className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300"
+                    >
+                      {isSubmitting ? 'Submitting Legal Service Order...' : 'Submit Service Order'}
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
