@@ -20,6 +20,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import {
   Building,
   Mail,
@@ -48,6 +49,8 @@ import {
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { toast } from "sonner";
+import ServiceAreaSelector from "../../components/ServiceAreaSelector";
+import { ServiceArea, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../../shared/types/server";
 
 const WorkspaceServers = () => {
   const location = useLocation();
@@ -73,6 +76,11 @@ const WorkspaceServers = () => {
     specializations: "",
     certifications: "",
   });
+
+  // Enhanced service area state
+  const [serviceAreas, setServiceAreas] = useState<ServiceArea[]>([]);
+  const [defaultRoutinePrice, setDefaultRoutinePrice] = useState(DEFAULT_ROUTINE_PRICE.toString());
+  const [defaultRushPrice, setDefaultRushPrice] = useState(DEFAULT_RUSH_PRICE.toString());
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -181,7 +189,15 @@ const WorkspaceServers = () => {
         state: serverForm.state.trim(),
         zipCode: serverForm.zipCode.trim(),
         hourlyRate: serverForm.hourlyRate ? Number(serverForm.hourlyRate) : 0,
-        serviceAreas: serverForm.serviceAreas.trim(),
+
+        // Enhanced service areas
+        serviceAreas: serviceAreas,
+        defaultRoutinePrice: parseFloat(defaultRoutinePrice) || DEFAULT_ROUTINE_PRICE,
+        defaultRushPrice: parseFloat(defaultRushPrice) || DEFAULT_RUSH_PRICE,
+
+        // Legacy field for backward compatibility
+        serviceAreasText: serverForm.serviceAreas.trim(),
+
         specializations: serverForm.specializations.trim(),
         certifications: serverForm.certifications.trim(),
         status: 'active',
@@ -237,6 +253,9 @@ const WorkspaceServers = () => {
         specializations: "",
         certifications: "",
       });
+      setServiceAreas([]);
+      setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE.toString());
+      setDefaultRushPrice(DEFAULT_RUSH_PRICE.toString());
       setFormErrors({});
       setShowAddDialog(false);
 
@@ -281,14 +300,22 @@ const WorkspaceServers = () => {
                 Add Server
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add New Process Server</DialogTitle>
                 <DialogDescription>
-                  Add a process server to your network.
+                  Add a process server to your network with service area coverage and pricing.
                 </DialogDescription>
               </DialogHeader>
 
+              <Tabs defaultValue="basic" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                  <TabsTrigger value="service-areas">Service Areas</TabsTrigger>
+                  <TabsTrigger value="additional">Additional Info</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="basic" className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="firstName">First Name *</Label>
@@ -423,42 +450,93 @@ const WorkspaceServers = () => {
                   )}
                 </div>
 
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="serviceAreas">Service Areas</Label>
-                  <Input
-                    id="serviceAreas"
-                    value={serverForm.serviceAreas}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, serviceAreas: e.target.value })
-                    }
-                    placeholder="Counties, cities, or regions served"
-                  />
                 </div>
 
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="specializations">Specializations</Label>
-                  <Input
-                    id="specializations"
-                    value={serverForm.specializations}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, specializations: e.target.value })
-                    }
-                    placeholder="e.g., Rush services, difficult serves, commercial"
-                  />
+                {/* Default Pricing */}
+                <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="defaultRoutine">Default Routine Price ($)</Label>
+                    <Input
+                      id="defaultRoutine"
+                      type="number"
+                      step="0.01"
+                      value={defaultRoutinePrice}
+                      onChange={(e) => setDefaultRoutinePrice(e.target.value)}
+                      placeholder="85.00"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Default price for new counties (standard service)
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="defaultRush">Default Rush Price ($)</Label>
+                    <Input
+                      id="defaultRush"
+                      type="number"
+                      step="0.01"
+                      value={defaultRushPrice}
+                      onChange={(e) => setDefaultRushPrice(e.target.value)}
+                      placeholder="120.00"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Default price for new counties (rush service)
+                    </p>
+                  </div>
                 </div>
+                </TabsContent>
 
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="certifications">Certifications</Label>
-                  <Input
-                    id="certifications"
-                    value={serverForm.certifications}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, certifications: e.target.value })
-                    }
-                    placeholder="e.g., NAPPS certified, state licensed"
+                <TabsContent value="service-areas">
+                  <ServiceAreaSelector
+                    serviceAreas={serviceAreas}
+                    onServiceAreasChange={setServiceAreas}
+                    defaultRoutinePrice={parseFloat(defaultRoutinePrice) || DEFAULT_ROUTINE_PRICE}
+                    defaultRushPrice={parseFloat(defaultRushPrice) || DEFAULT_RUSH_PRICE}
                   />
-                </div>
-              </div>
+                </TabsContent>
+
+                <TabsContent value="additional" className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="serviceAreas">Service Areas (Legacy Text)</Label>
+                      <Input
+                        id="serviceAreas"
+                        value={serverForm.serviceAreas}
+                        onChange={(e) =>
+                          setServerForm({ ...serverForm, serviceAreas: e.target.value })
+                        }
+                        placeholder="Optional: Text description of service areas"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Use the Service Areas tab for detailed county-based coverage
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="specializations">Specializations</Label>
+                      <Input
+                        id="specializations"
+                        value={serverForm.specializations}
+                        onChange={(e) =>
+                          setServerForm({ ...serverForm, specializations: e.target.value })
+                        }
+                        placeholder="e.g., Rush services, difficult serves, commercial"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="certifications">Certifications</Label>
+                      <Input
+                        id="certifications"
+                        value={serverForm.certifications}
+                        onChange={(e) =>
+                          setServerForm({ ...serverForm, certifications: e.target.value })
+                        }
+                        placeholder="e.g., NAPPS certified, state licensed"
+                      />
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button
