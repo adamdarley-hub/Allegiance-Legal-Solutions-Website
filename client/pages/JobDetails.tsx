@@ -2355,11 +2355,40 @@ const JobDetails = memo(() => {
 
       {/* Create Invoice Dialog */}
       <Dialog open={showCreateInvoiceDialog} onOpenChange={setShowCreateInvoiceDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Create Invoice</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            {/* Template Selection */}
+            <div>
+              <Label htmlFor="invoiceTemplate">Invoice Template</Label>
+              <Select
+                value={selectedInvoiceTemplate}
+                onValueChange={setSelectedInvoiceTemplate}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select an invoice template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableTemplates
+                    .filter(t => t.type === 'invoice' && t.isActive)
+                    .map(template => (
+                      <SelectItem key={template.id} value={template.id}>
+                        <div className="flex items-center justify-between w-full">
+                          <span>{template.name}</span>
+                          {template.isDefault && (
+                            <Badge variant="secondary" className="ml-2 text-xs">
+                              Default
+                            </Badge>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <div className="bg-slate-50 p-4 rounded-lg">
               <h4 className="font-medium mb-2">Invoice Details</h4>
               <div className="space-y-2 text-sm">
@@ -2382,7 +2411,7 @@ const JobDetails = memo(() => {
               </div>
             </div>
             <p className="text-sm text-slate-600">
-              This will create a new invoice for this job with the standard terms and pricing.
+              This will generate a new invoice using the selected template with all job details automatically populated.
             </p>
             <div className="flex justify-end space-x-2">
               <Button variant="outline" onClick={() => setShowCreateInvoiceDialog(false)}>
@@ -2390,7 +2419,7 @@ const JobDetails = memo(() => {
               </Button>
               <Button
                 onClick={createInvoice}
-                disabled={creatingInvoice}
+                disabled={creatingInvoice || !selectedInvoiceTemplate}
                 className="bg-green-600 hover:bg-green-700"
               >
                 {creatingInvoice ? 'Creating...' : 'Create Invoice'}
