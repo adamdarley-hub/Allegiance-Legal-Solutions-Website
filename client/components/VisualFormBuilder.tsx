@@ -255,6 +255,10 @@ const VisualFormBuilder = () => {
   // Keyboard shortcuts for undo/redo and copy/paste/delete
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't interfere with typing in input fields or content editable elements
+      const target = e.target as HTMLElement;
+      const isInputElement = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.contentEditable === 'true';
+
       if (e.ctrlKey || e.metaKey) {
         if (e.key === 'z' && !e.shiftKey) {
           e.preventDefault();
@@ -262,17 +266,21 @@ const VisualFormBuilder = () => {
         } else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
           e.preventDefault();
           redo();
-        } else if (e.key === 'c' && selectedFieldId) {
+        } else if (e.key === 'c' && selectedFieldId && !isInputElement) {
+          // Only copy objects when not in text editing mode
           e.preventDefault();
           copyField();
-        } else if (e.key === 'v' && clipboard) {
+        } else if (e.key === 'v' && clipboard && !isInputElement) {
+          // Only paste objects when not in text editing mode
           e.preventDefault();
           pasteField();
-        } else if (e.key === 'x' && selectedFieldId) {
+        } else if (e.key === 'x' && selectedFieldId && !isInputElement) {
+          // Only cut objects when not in text editing mode
           e.preventDefault();
           cutField();
         }
-      } else if (e.key === 'Delete' && selectedFieldId) {
+      } else if (e.key === 'Delete' && selectedFieldId && !isInputElement) {
+        // Only delete objects when not in text editing mode
         e.preventDefault();
         deleteField();
       }
