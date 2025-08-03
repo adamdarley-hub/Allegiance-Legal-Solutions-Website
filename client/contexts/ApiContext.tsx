@@ -101,39 +101,31 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   // Check for stored API configuration and migration status on load
   useEffect(() => {
     const initializeConnection = async () => {
-      // Helper function to check migration with retries
-      const checkMigrationWithRetries = async (maxRetries = 3, delay = 1000): Promise<boolean> => {
-        for (let i = 0; i < maxRetries; i++) {
-          try {
-            // Create a timeout promise
-            const timeoutPromise = new Promise((_, reject) => {
-              setTimeout(() => reject(new Error('Request timeout')), 3000);
-            });
+      // Helper function to check migration (completely non-blocking)
+      const checkMigrationWithRetries = async (): Promise<boolean> => {
+        try {
+          // Single attempt with short timeout
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 1000); // 1 second timeout
 
-            // Race between fetch and timeout
-            const fetchPromise = fetch('/api/migration/completed');
-            const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+          const response = await fetch('/api/migration/completed', {
+            signal: controller.signal
+          });
 
-            if (!response.ok) {
-              throw new Error(`Migration check failed: ${response.status}`);
-            }
+          clearTimeout(timeoutId);
 
-            const migrationData = await response.json();
-            return migrationData.success && migrationData.completed;
-          } catch (error) {
-            console.warn(`Migration check attempt ${i + 1}/${maxRetries} failed:`, error);
-
-            if (i === maxRetries - 1) {
-              // Last attempt failed, but don't throw - just return false
-              console.warn('All migration check attempts failed, defaulting to local mode');
-              return false;
-            }
-
-            // Wait before retry
-            await new Promise(resolve => setTimeout(resolve, delay));
+          if (!response.ok) {
+            console.log('Migration check returned non-OK status, defaulting to local mode');
+            return false;
           }
+
+          const migrationData = await response.json();
+          return migrationData.success && migrationData.completed;
+        } catch (error) {
+          // Any error means we use local mode - this is not a problem
+          console.log('Migration check failed (this is normal), defaulting to local mode:', error.name);
+          return false;
         }
-        return false;
       };
 
       // Always set local mode first as a safe default
