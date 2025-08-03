@@ -141,6 +141,10 @@ const VisualFormBuilder = () => {
   const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
   const [resizeStartSize, setResizeStartSize] = useState({ width: 0, height: 0 });
 
+  // Undo/Redo history
+  const [history, setHistory] = useState<FormTemplate[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+
   const editorRef = useRef<HTMLDivElement>(null);
 
   // Drag and resize handlers
