@@ -41,13 +41,12 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [manualCountyName, setManualCountyName] = useState("");
   const [manualStateCode, setManualStateCode] = useState("TX");
-  const [zipCodeInput, setZipCodeInput] = useState("");
   const [discoveredZipCodes, setDiscoveredZipCodes] = useState<RadarCountyData[]>([]);
   const [routinePrice, setRoutinePrice] = useState(defaultRoutinePrice.toString() || "");
   const [rushPrice, setRushPrice] = useState(defaultRushPrice.toString() || "");
   const [selectedZipCodes, setSelectedZipCodes] = useState<Set<string>>(new Set());
   const [editingArea, setEditingArea] = useState<CountyServiceArea | null>(null);
-  const [isLoadingZips, setIsLoadingZips] = useState(false);
+  const [isDiscovering, setIsDiscovering] = useState(false);
 
   // Update form prices when default rates change
   useEffect(() => {
