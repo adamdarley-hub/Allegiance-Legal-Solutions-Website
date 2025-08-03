@@ -378,7 +378,7 @@ const AdminWorkspaces = () => {
                   Cancel
                 </Button>
                 <Button onClick={handleCreateWorkspace} disabled={isCreating}>
-                  {isCreating ? 'Creating...' : 'Create Workspace'}
+                  {isCreating ? 'Adding...' : 'Add Subscriber'}
                 </Button>
               </div>
             </div>
