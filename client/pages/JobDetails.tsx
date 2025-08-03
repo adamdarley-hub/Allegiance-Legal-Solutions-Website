@@ -1147,6 +1147,43 @@ const JobDetails = () => {
               </div>
             </div>
 
+            {/* Show newly uploaded files */}
+            {uploadedFiles.length > 0 && (
+              <Card className="border-blue-200 bg-blue-50">
+                <CardHeader>
+                  <CardTitle className="text-blue-800">New Documents (Pending Save)</CardTitle>
+                  <CardDescription className="text-blue-600">
+                    These documents will be added when you save your changes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {uploadedFiles.map((file, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-white border rounded">
+                        <div className="flex items-center">
+                          <FileText className="h-5 w-5 mr-3 text-blue-600" />
+                          <div>
+                            <span className="font-medium">{file.name}</span>
+                            <span className="text-sm text-slate-500 ml-2">
+                              ({(file.size / 1024 / 1024).toFixed(1)} MB)
+                            </span>
+                          </div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeUploadedFile(index)}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="space-y-6">
               {/* Documents to be Served - With PDF Viewer */}
               <Card>
