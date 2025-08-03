@@ -746,7 +746,41 @@ const WorkspaceServers = () => {
           </Dialog>
 
           {/* Edit Server Dialog */}
-          <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+          <Dialog open={showEditDialog} onOpenChange={(open) => {
+            setShowEditDialog(open);
+            if (!open) {
+              // Reset form when dialog closes
+              setServerForm({
+                firstName: "",
+                lastName: "",
+                companyName: "",
+                email: "",
+                phone: "",
+                address: "",
+                city: "",
+                state: "",
+                zipCode: "",
+                hourlyRate: "",
+                serviceAreas: "",
+                specializations: "",
+                certifications: "",
+              });
+              setZipServiceAreas([]);
+              setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE);
+              setDefaultRushPrice(DEFAULT_RUSH_PRICE);
+              setServerAddressData({
+                addressLine1: "",
+                addressLine2: "",
+                city: "",
+                state: "",
+                stateAbbr: "",
+                zipCode: "",
+                county: "",
+              });
+              setFormErrors({});
+              setEditingServer(null);
+            }
+          }}>
             <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Edit Process Server</DialogTitle>
