@@ -294,20 +294,26 @@ const Login = () => {
               </form>
 
               <div className="mt-4 space-y-3">
+                <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <p className="text-sm text-green-800 font-medium">Registered Workspace</p>
+                  <p className="text-xs text-green-700 mt-1">
+                    If you created an account, use your email and password
+                  </p>
+                  <p className="text-xs text-green-700">
+                    Example: adamdarley@gmail.com with your password
+                  </p>
+                </div>
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800 font-medium">Client Access</p>
+                  <p className="text-sm text-blue-800 font-medium">Demo Workspace Owner</p>
                   <p className="text-xs text-blue-700 mt-1">
-                    Use any email address to log in as a client
+                    Test as a process service firm owner
                   </p>
                   <p className="text-xs text-blue-700">
-                    Examples: john@smithlaw.com, client@lawfirm.org
-                  </p>
-                  <p className="text-xs text-blue-700">
-                    Password: any password works
+                    Email: owner@processservices.com (any password)
                   </p>
                 </div>
                 <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
-                  <p className="text-sm text-purple-800 font-medium">Admin Access</p>
+                  <p className="text-sm text-purple-800 font-medium">Platform Admin</p>
                   <p className="text-xs text-purple-700 mt-1">
                     Email: admin@servemanager.com
                   </p>
