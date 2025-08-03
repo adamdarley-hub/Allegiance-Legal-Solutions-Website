@@ -263,7 +263,7 @@ const WorkspaceCourts = () => {
                   )}
                 </div>
 
-                <AddressAutocomplete
+                <ServerAddressAutocomplete
                   onAddressChange={handleAddressChange}
                   initialAddress={addressData}
                   label="Court Address"
