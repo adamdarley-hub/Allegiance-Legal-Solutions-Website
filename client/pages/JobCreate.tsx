@@ -388,7 +388,7 @@ const JobCreate = () => {
 
         // Map court data
         court: formData.court ? {
-          name: formData.court.name,
+          name: formData.court.courtName || formData.court.name,
           address: formData.court.address
         } : null,
 
