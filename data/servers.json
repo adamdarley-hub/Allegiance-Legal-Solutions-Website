@@ -173,5 +173,79 @@
     "totalEarnings": 0,
     "createdAt": "2025-08-03T22:51:04.275Z",
     "updatedAt": "2025-08-03T22:51:04.275Z"
+  },
+  {
+    "id": "server_1754262198709",
+    "workspaceId": "demo-workspace",
+    "name": "Sarah Darley",
+    "firstName": "Sarah",
+    "lastName": "Darley",
+    "companyName": "Darley Co",
+    "email": "darley@dca.co",
+    "phone": "5555555555",
+    "address": "10111 Dietzel Rd, Union City, PA 16438",
+    "city": "Union City",
+    "state": "PA",
+    "zipCode": "16438",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "16438",
+        "city": "Union City",
+        "county": "",
+        "state": "PA",
+        "routinePrice": 50,
+        "rushPrice": 2
+      }
+    ],
+    "defaultRoutinePrice": 50,
+    "defaultRushPrice": 20,
+    "serviceAreas": "16438 (Union City, )",
+    "serviceAreasText": "16438 (Union City, )",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-03T23:03:18.364Z",
+    "updatedAt": "2025-08-03T23:03:18.364Z"
+  },
+  {
+    "id": "server_1754262265557",
+    "workspaceId": "demo-workspace",
+    "name": "Billy Bob",
+    "firstName": "Billy",
+    "lastName": "Bob",
+    "companyName": "BB CO",
+    "email": "bb@co.co",
+    "phone": "1111111111",
+    "address": "119 Ravello St, Liberty Hill, TX 78642",
+    "city": "Liberty Hill",
+    "state": "TX",
+    "zipCode": "78642",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "78642",
+        "city": "Liberty Hill",
+        "county": "",
+        "state": "TX",
+        "routinePrice": 50,
+        "rushPrice": 5
+      }
+    ],
+    "defaultRoutinePrice": 50,
+    "defaultRushPrice": 50,
+    "serviceAreas": "78642 (Liberty Hill, )",
+    "serviceAreasText": "78642 (Liberty Hill, )",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-03T23:04:25.213Z",
+    "updatedAt": "2025-08-03T23:04:25.213Z"
   }
 ]
