@@ -169,12 +169,29 @@ export const radarGeocode: RequestHandler = async (req, res) => {
       resultsCount: data.addresses?.length || 0
     });
 
-    // Return the geocoding results
-    res.json({
-      success: true,
-      addresses: data.addresses || [],
-      meta: data.meta
-    });
+    // Convert Radar format to Google Places format for compatibility
+    if (data.addresses && data.addresses.length > 0) {
+      const radarAddress = data.addresses[0]; // Take the first/best result
+
+      // Convert to Google Places format
+      const result = {
+        formatted_address: radarAddress.formattedAddress,
+        place_id: radarAddress.placeId || radarAddress._id,
+        address_components: convertRadarToGoogleComponents(radarAddress)
+      };
+
+      res.json({
+        success: true,
+        result: result,
+        meta: data.meta
+      });
+    } else {
+      res.json({
+        success: false,
+        error: 'No geocoding results found',
+        addresses: []
+      });
+    }
 
   } catch (error) {
     console.error('Radar geocoding error:', error);
