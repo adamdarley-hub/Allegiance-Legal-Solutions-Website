@@ -137,13 +137,23 @@ const WorkspaceCourts = () => {
     setIsCreating(true);
 
     try {
+      const fullAddress = addressData.addressLine1
+        ? `${addressData.addressLine1}${addressData.addressLine2 ? ' ' + addressData.addressLine2 : ''}`
+        : courtForm.address.trim();
+
+      const cityStateZip = addressData.city || addressData.stateAbbr || addressData.zipCode
+        ? `${addressData.city}, ${addressData.stateAbbr} ${addressData.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
+        : (courtForm.city || courtForm.state || courtForm.zipCode
+          ? `${courtForm.city}, ${courtForm.state} ${courtForm.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
+          : '');
+
       const newCourt = {
         courtName: courtForm.courtName.trim(),
-        address: courtForm.address.trim(),
-        cityStateZip: courtForm.city || courtForm.state || courtForm.zipCode 
-          ? `${courtForm.city}, ${courtForm.state} ${courtForm.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
-          : '',
-        county: courtForm.county.trim()
+        address: fullAddress,
+        cityStateZip: cityStateZip,
+        county: addressData.county || courtForm.county.trim(),
+        // Store the full address data for future use
+        fullAddressData: addressData
       };
 
       console.log('Creating court with data:', JSON.stringify(newCourt, null, 2));
