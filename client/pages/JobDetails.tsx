@@ -1034,7 +1034,7 @@ const JobDetails = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {jobDetails?.documentsToBeServed?.length > 0 ? (
+                  {(jobDetails?.documentsToBeServed?.length > 0 || jobDetails?.documents?.length > 0) ? (
                     <div className="space-y-6">
                       {(() => {
                         const currentDocument =
