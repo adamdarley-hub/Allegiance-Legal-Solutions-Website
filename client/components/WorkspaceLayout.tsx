@@ -17,7 +17,10 @@ import {
   DollarSign,
   Activity,
   PlusCircle,
-  FileText
+  FileText,
+  Building2,
+  Scale,
+  FolderOpen
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import {
