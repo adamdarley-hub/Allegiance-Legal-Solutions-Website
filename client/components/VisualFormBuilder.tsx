@@ -132,24 +132,63 @@ const VisualFormBuilder = () => {
   const mergeFields = [
     { category: 'Job', fields: [
       '{{job.id}}', '{{job.clientJobNumber}}', '{{job.serviceType}}', '{{job.priority}}',
-      '{{job.amount}}', '{{job.createdAt}}', '{{job.dueDate}}', '{{job.status}}'
+      '{{job.amount}}', '{{job.createdAt}}', '{{job.dueDate}}', '{{job.status}}',
+      '{{job.caseNumber}}', '{{job.courtName}}', '{{job.courtAddress}}', '{{job.judgeName}}',
+      '{{job.plaintiffName}}', '{{job.defendantName}}', '{{job.documentType}}',
+      '{{job.filingDate}}', '{{job.hearingDate}}', '{{job.serviceDeadline}}',
+      '{{job.returnDate}}', '{{job.specialInstructions}}', '{{job.cost}}',
+      '{{job.retryCount}}', '{{job.lastAttemptDate}}', '{{job.completionDate}}'
     ]},
     { category: 'Client', fields: [
       '{{client.name}}', '{{client.email}}', '{{client.phone}}', '{{client.address}}',
-      '{{client.businessName}}', '{{client.contactPerson}}'
+      '{{client.businessName}}', '{{client.contactPerson}}', '{{client.billingAddress}}',
+      '{{client.city}}', '{{client.state}}', '{{client.zipCode}}', '{{client.country}}',
+      '{{client.website}}', '{{client.fax}}', '{{client.notes}}', '{{client.accountNumber}}',
+      '{{client.firmType}}', '{{client.barNumber}}', '{{client.practiceAreas}}',
+      '{{client.preferredPayment}}', '{{client.creditLimit}}', '{{client.paymentTerms}}'
     ]},
     { category: 'Recipient', fields: [
-      '{{recipient.name}}', '{{recipient.address}}', '{{recipient.phone}}', '{{recipient.email}}'
+      '{{recipient.name}}', '{{recipient.address}}', '{{recipient.phone}}', '{{recipient.email}}',
+      '{{recipient.city}}', '{{recipient.state}}', '{{recipient.zipCode}}', '{{recipient.country}}',
+      '{{recipient.alternateAddress}}', '{{recipient.workAddress}}', '{{recipient.workPhone}}',
+      '{{recipient.age}}', '{{recipient.description}}', '{{recipient.relationship}}',
+      '{{recipient.employer}}', '{{recipient.jobTitle}}', '{{recipient.vehicleInfo}}',
+      '{{recipient.aliases}}', '{{recipient.lastKnownAddress}}', '{{recipient.emergencyContact}}'
     ]},
     { category: 'Server', fields: [
-      '{{server.name}}', '{{server.license}}', '{{server.phone}}', '{{server.email}}'
+      '{{server.name}}', '{{server.license}}', '{{server.phone}}', '{{server.email}}',
+      '{{server.address}}', '{{server.city}}', '{{server.state}}', '{{server.zipCode}}',
+      '{{server.certificationNumber}}', '{{server.certificationExpiration}}', '{{server.bondNumber}}',
+      '{{server.bondCompany}}', '{{server.commissionExpiration}}', '{{server.notaryNumber}}',
+      '{{server.serviceArea}}', '{{server.hourlyRate}}', '{{server.mileageRate}}',
+      '{{server.specialSkills}}', '{{server.languages}}', '{{server.availability}}'
     ]},
     { category: 'Workspace', fields: [
       '{{workspace.firmName}}', '{{workspace.ownerName}}', '{{workspace.businessAddress}}',
-      '{{workspace.businessPhone}}', '{{workspace.businessEmail}}', '{{workspace.businessLicense}}'
+      '{{workspace.businessPhone}}', '{{workspace.businessEmail}}', '{{workspace.businessLicense}}',
+      '{{workspace.businessCity}}', '{{workspace.businessState}}', '{{workspace.businessZip}}',
+      '{{workspace.website}}', '{{workspace.fax}}', '{{workspace.taxId}}', '{{workspace.licenseNumber}}',
+      '{{workspace.insuranceCarrier}}', '{{workspace.policyNumber}}', '{{workspace.bondCompany}}',
+      '{{workspace.bondNumber}}', '{{workspace.serviceArea}}', '{{workspace.establishedDate}}'
+    ]},
+    { category: 'Service Details', fields: [
+      '{{service.dateOfService}}', '{{service.timeOfService}}', '{{service.serviceLocation}}',
+      '{{service.county}}', '{{service.state}}', '{{service.methodOfService}}',
+      '{{service.personServed}}', '{{service.relationshipToDefendant}}', '{{service.ageOfPersonServed}}',
+      '{{service.descriptionOfPersonServed}}', '{{service.witnessName}}', '{{service.witnessAddress}}',
+      '{{service.serviceAttempts}}', '{{service.reason}}', '{{service.mileage}}',
+      '{{service.parkingFees}}', '{{service.tolls}}', '{{service.otherExpenses}}'
+    ]},
+    { category: 'Court Information', fields: [
+      '{{court.name}}', '{{court.address}}', '{{court.city}}', '{{court.state}}',
+      '{{court.zipCode}}', '{{court.phone}}', '{{court.fax}}', '{{court.email}}',
+      '{{court.clerkName}}', '{{court.judgeName}}', '{{court.courtroom}}',
+      '{{court.district}}', '{{court.county}}', '{{court.filingDeadline}}'
     ]},
     { category: 'System', fields: [
-      '{{today}}', '{{invoiceNumber}}', '{{affidavitNumber}}', '{{pageNumber}}'
+      '{{today}}', '{{currentTime}}', '{{invoiceNumber}}', '{{affidavitNumber}}',
+      '{{pageNumber}}', '{{totalPages}}', '{{documentId}}', '{{printDate}}',
+      '{{userFullName}}', '{{workspaceName}}', '{{companyLogo}}', '{{barcodeId}}'
     ]}
   ];
 
