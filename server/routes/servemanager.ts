@@ -1,13 +1,14 @@
 import { RequestHandler } from "express";
-
-// In-memory storage for API keys (in production, use encrypted database)
-const apiConfig = {
-  serveManagerApiKey: "",
-  serveManagerBaseUrl: "https://www.servemanager.com/api",
-  stripeSecretKey: "",
-  stripePublishableKey: "",
-  googlePlacesKey: "",
-};
+import {
+  getApiConfig,
+  updateApiConfig,
+  getServeManagerApiKey,
+  getServeManagerBaseUrl,
+  hasServeManagerKey,
+  hasStripeSecretKey,
+  hasStripePublishableKey,
+  hasGooglePlacesKey,
+} from "../lib/apiConfig";
 
 // Helper function to make ServeManager API requests
 async function serveManagerRequest(
