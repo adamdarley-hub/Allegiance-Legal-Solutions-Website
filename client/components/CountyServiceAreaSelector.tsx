@@ -66,33 +66,84 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setEditingArea(null);
   };
 
-  // Discover all ZIP codes in the specified county
-  const handleCountyZipDiscovery = async () => {
+  // Auto-add county with common ZIP codes - user can uncheck unwanted ones
+  const handleAddCountyWithCommonZips = () => {
     if (!manualCountyName.trim() || !manualStateCode.trim()) {
       alert('Please enter a county name and select a state');
       return;
     }
 
-    setIsDiscovering(true);
-    try {
-      const zipCodes = await radarCountyService.discoverZipCodesInCounty(manualCountyName.trim(), manualStateCode);
-      setDiscoveredZipCodes(zipCodes);
+    // Generate common ZIP codes based on county and state
+    const commonZipCodes = generateCommonZipCodes(manualCountyName.trim(), manualStateCode);
 
-      if (zipCodes.length === 0) {
-        alert(`No ZIP codes found for ${manualCountyName}, ${manualStateCode}. Please check the county name and try again.`);
-        return;
-      }
-
-      // Auto-select all discovered ZIP codes
-      const allZips = zipCodes.map(data => data.zipCode);
+    if (commonZipCodes.length === 0) {
+      // If no common ZIPs, create a placeholder for manual entry
+      const placeholderZips = [
+        { zipCode: '00000', city: 'Enter ZIP codes manually', county: manualCountyName, state: manualStateCode, stateCode: manualStateCode, country: 'US', countryCode: 'US' }
+      ];
+      setDiscoveredZipCodes(placeholderZips);
+      setSelectedZipCodes(new Set());
+    } else {
+      setDiscoveredZipCodes(commonZipCodes);
+      // Auto-select all ZIP codes - user can uncheck unwanted ones
+      const allZips = commonZipCodes.map(data => data.zipCode);
       setSelectedZipCodes(new Set(allZips));
-
-    } catch (error) {
-      console.error('Error discovering ZIP codes for county:', error);
-      alert('Failed to discover ZIP codes for this county. Please try again.');
-    } finally {
-      setIsDiscovering(false);
     }
+  };
+
+  // Generate common ZIP codes for known counties
+  const generateCommonZipCodes = (county: string, state: string): RadarCountyData[] => {
+    const countyLower = county.toLowerCase().replace(' county', '').replace(' ', '');
+    const stateUpper = state.toUpperCase();
+
+    // Common ZIP codes for major counties
+    const knownCounties: Record<string, RadarCountyData[]> = {
+      'williamson-TX': [
+        { zipCode: '78613', city: 'Cedar Park', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78628', city: 'Georgetown', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78633', city: 'Georgetown', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78641', city: 'Leander', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78642', city: 'Liberty Hill', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78664', city: 'Round Rock', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78665', city: 'Round Rock', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78681', city: 'Round Rock', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78634', city: 'Hutto', county: 'Williamson County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+      ],
+      'travis-TX': [
+        { zipCode: '78701', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78702', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78703', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78704', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78705', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78721', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78722', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78723', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78724', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78725', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78741', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78742', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78744', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78745', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78748', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78749', city: 'Austin', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78660', city: 'Pflugerville', county: 'Travis County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+      ],
+      'harris-TX': [
+        { zipCode: '77001', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77002', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77003', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77004', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77005', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77006', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77007', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77008', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77009', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '77010', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+      ]
+    };
+
+    const key = `${countyLower}-${stateUpper}`;
+    return knownCounties[key] || [];
   };
 
   // Remove the old county selection logic since we're using manual entry
