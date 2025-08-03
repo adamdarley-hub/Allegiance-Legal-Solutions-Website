@@ -6,6 +6,7 @@ const apiConfig = {
   serveManagerBaseUrl: "https://www.servemanager.com/api",
   stripeSecretKey: "",
   stripePublishableKey: "",
+  googlePlacesKey: "",
 };
 
 // Helper function to make ServeManager API requests
@@ -336,6 +337,7 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
       serveManagerBaseUrl,
       stripeSecretKey,
       stripePublishableKey,
+      googlePlacesKey,
     } = req.body;
 
     // Update in-memory config (in production, save to encrypted database)
@@ -347,6 +349,8 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
       apiConfig.stripeSecretKey = stripeSecretKey;
     if (stripePublishableKey !== undefined)
       apiConfig.stripePublishableKey = stripePublishableKey;
+    if (googlePlacesKey !== undefined)
+      apiConfig.googlePlacesKey = googlePlacesKey;
 
     res.json({
       success: true,
@@ -371,6 +375,7 @@ export const getApiConfig: RequestHandler = async (req, res) => {
         hasServeManagerKey: !!apiConfig.serveManagerApiKey,
         hasStripeSecretKey: !!apiConfig.stripeSecretKey,
         hasStripePublishableKey: !!apiConfig.stripePublishableKey,
+        hasGooglePlacesKey: !!apiConfig.googlePlacesKey,
         stripePublishableKey: apiConfig.stripePublishableKey, // Safe to return
       },
     });
