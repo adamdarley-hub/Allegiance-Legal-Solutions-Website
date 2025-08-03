@@ -216,7 +216,6 @@ const WorkspaceServers = () => {
       city: server.city || '',
       state: server.state || '',
       zipCode: server.zipCode || '',
-      hourlyRate: server.hourlyRate?.toString() || '',
       serviceAreas: server.serviceAreas || '',
       specializations: server.specializations || '',
       certifications: server.certifications || '',
