@@ -1151,7 +1151,19 @@ const VisualFormBuilder = () => {
       clear: 'none', // Prevent unwanted clearing of floated elements
       position: field.styling?.position || 'static',
       left: field.styling?.left || 'auto',
-      transform: field.styling?.transform || 'none'
+      transform: field.styling?.transform || 'none',
+      // Add width constraints and text wrapping for floated elements
+      maxWidth: float !== 'none' ? (
+        isCenter ? '30%' : // Center elements get 30% max width
+        field.width === 'full' ? '45%' : // Full width floated elements get 45%
+        field.width === 'half' ? '30%' : // Half width gets 30%
+        field.width === 'third' ? '20%' : // Third width gets 20%
+        field.width === 'quarter' ? '15%' : '30%' // Quarter and others
+      ) : undefined,
+      wordWrap: 'break-word',
+      overflowWrap: 'break-word',
+      wordBreak: 'break-word',
+      whiteSpace: 'normal' // Allow text to wrap normally
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
