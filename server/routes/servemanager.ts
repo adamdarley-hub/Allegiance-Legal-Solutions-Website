@@ -7,7 +7,8 @@ import {
   hasServeManagerKey,
   hasStripeSecretKey,
   hasStripePublishableKey,
-  hasGooglePlacesKey,
+  hasRadarSecretKey,
+  hasRadarPublishableKey,
 } from "../lib/apiConfig";
 
 // Helper function to make ServeManager API requests
