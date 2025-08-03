@@ -1867,9 +1867,9 @@ const JobCreate = () => {
                                 }
                               />
                               <div className="flex-1">
-                                <Label htmlFor={`witnessFee-${activePartyIndex}`} className="font-medium">Witness Fee</Label>
+                                <Label htmlFor={`witnessFee-${activePartyIndex}`} className="font-medium">Witness Fee (Subpoenas)</Label>
                                 <p className="text-sm text-slate-600">
-                                  Add a witness fee check along with your subpoena service.
+                                  Required payment for subpoenaed witnesses (court-mandated fee).
                                 </p>
                               </div>
                             </div>
@@ -1911,7 +1911,10 @@ const JobCreate = () => {
                               }
                             />
                             <div className="flex-1">
-                              <Label htmlFor={`eFileReturn-${activePartyIndex}`} className="font-medium">eFile Return of Service (+$10)</Label>
+                              <Label htmlFor={`eFileReturn-${activePartyIndex}`} className="font-medium">Electronic Filing Service (+$10)</Label>
+                              <p className="text-sm text-slate-600 mt-1">
+                                File return of service directly with the court electronically.
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -1928,11 +1931,11 @@ const JobCreate = () => {
                           className="bg-blue-50 hover:bg-blue-100 border-blue-200"
                         >
                           <Plus className="h-4 w-4 mr-2" />
-                          Add Another Party
+                          Add Another Defendant
                         </Button>
 
                         <div className="text-sm text-slate-600">
-                          Party {activePartyIndex + 1} of {parties.length}
+                          Defendant {activePartyIndex + 1} of {parties.length}
                         </div>
 
                         {parties.length > 1 && (
@@ -1943,7 +1946,7 @@ const JobCreate = () => {
                             className="text-slate-600 hover:text-slate-700 border-slate-200"
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
-                            Remove Party
+                            Remove Defendant
                           </Button>
                         )}
                       </div>
