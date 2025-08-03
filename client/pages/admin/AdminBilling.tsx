@@ -395,25 +395,33 @@ const AdminBilling = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Google Places API Usage</CardTitle>
+                <CardTitle>Radar.io API Usage</CardTitle>
                 <CardDescription>Last 7 days breakdown</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex justify-between items-center p-3 border rounded">
                   <span>Autocomplete requests</span>
-                  <span className="font-semibold">{billingData.usage.googlePlaces.autocomplete}</span>
+                  <span className="font-semibold">{billingData.usage.radar.autocomplete}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 border rounded">
-                  <span>Place Details requests</span>
-                  <span className="font-semibold">{billingData.usage.googlePlaces.details}</span>
+                  <span>Geocoding requests</span>
+                  <span className="font-semibold">{billingData.usage.radar.geocode}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 border rounded">
+                  <span>Tracking requests</span>
+                  <span className="font-semibold">{billingData.usage.radar.tracking}</span>
+                </div>
+                <div className="flex justify-between items-center p-3 border rounded">
+                  <span>Geofencing requests</span>
+                  <span className="font-semibold">{billingData.usage.radar.geofencing}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 border rounded">
                   <span>Average per day</span>
-                  <span className="font-semibold">{billingData.usage.googlePlaces.avgDaily}</span>
+                  <span className="font-semibold">{billingData.usage.radar.avgDaily}</span>
                 </div>
                 <div className="flex justify-between items-center p-3 bg-blue-50 border border-blue-200 rounded">
                   <span className="font-medium">Total cost (7 days)</span>
-                  <span className="font-semibold text-blue-700">$2.87</span>
+                  <span className="font-semibold text-blue-700">$1.44</span>
                 </div>
               </CardContent>
             </Card>
