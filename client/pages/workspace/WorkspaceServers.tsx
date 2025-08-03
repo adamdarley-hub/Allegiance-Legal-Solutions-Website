@@ -714,16 +714,22 @@ const WorkspaceServers = () => {
                             {server.phone}
                           </div>
                         )}
-                        {server.serviceAreas && (
+                        {(server.serviceAreas?.length > 0 || server.serviceAreasText) && (
                           <div className="flex items-center">
                             <MapPin className="h-3 w-3 mr-1" />
-                            {server.serviceAreas}
+                            {server.serviceAreas?.length > 0
+                              ? `${server.serviceAreas.length} counties, ${server.serviceAreas.reduce((sum, area) => sum + area.zipCodes.length, 0)} ZIP codes`
+                              : server.serviceAreasText || server.serviceAreas
+                            }
                           </div>
                         )}
-                        {server.hourlyRate > 0 && (
+                        {(server.hourlyRate > 0 || (server.serviceAreas?.length > 0)) && (
                           <div className="flex items-center">
                             <DollarSign className="h-3 w-3 mr-1" />
-                            ${server.hourlyRate}/hour
+                            {server.serviceAreas?.length > 0
+                              ? `$${(server.serviceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / server.serviceAreas.length).toFixed(0)} avg routine`
+                              : `$${server.hourlyRate}/hour`
+                            }
                           </div>
                         )}
                       </div>
