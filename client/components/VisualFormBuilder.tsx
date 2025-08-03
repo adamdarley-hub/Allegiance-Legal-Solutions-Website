@@ -73,7 +73,7 @@ interface FormField {
   defaultValue?: string;
   mergeField?: string;
   calculation?: string;
-  width: 'full' | 'half' | 'third' | 'quarter';
+  width: 'full' | 'eleven' | 'ten' | 'nine' | 'eight' | 'seven' | 'half' | 'five' | 'third' | 'quarter' | 'two' | 'one';
   order: number;
   position?: {
     x: number;
