@@ -166,6 +166,7 @@ const JobDetails = () => {
         if (data.success && data.job) {
           setJob(data.job);
           setJobDetails(data.job); // For local jobs, the job data is the details
+          setEditData(data.job); // Initialize edit data
           setLoading(false);
           return;
         }
@@ -179,6 +180,69 @@ const JobDetails = () => {
       toast.error("Job not found");
       setLoading(false);
     }
+  };
+
+  const startEditing = () => {
+    setIsEditing(true);
+    setEditData({ ...job });
+  };
+
+  const cancelEditing = () => {
+    setIsEditing(false);
+    setEditData({ ...job });
+    setUploadedFiles([]);
+  };
+
+  const saveChanges = async () => {
+    try {
+      setLoading(true);
+
+      // Prepare updated job data
+      const updatedJob = {
+        ...editData,
+        documents: [...(editData.documents || []), ...uploadedFiles],
+        updatedAt: new Date().toISOString()
+      };
+
+      const response = await fetch(`/api/jobs/${job.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedJob)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setJob(data.job);
+          setJobDetails(data.job);
+          setEditData(data.job);
+          setIsEditing(false);
+          setUploadedFiles([]);
+          toast.success('Job updated successfully!');
+        } else {
+          throw new Error(data.error || 'Failed to update job');
+        }
+      } else {
+        throw new Error('Failed to update job');
+      }
+    } catch (error) {
+      console.error('Failed to save changes:', error);
+      toast.error(`Failed to save changes: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFileUpload = (files: FileList | null) => {
+    if (!files) return;
+
+    const newFiles = Array.from(files);
+    setUploadedFiles(prev => [...prev, ...newFiles]);
+    toast.success(`${newFiles.length} file(s) added for upload`);
+  };
+
+  const removeUploadedFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const fetchJobDetails = async (id: string) => {
