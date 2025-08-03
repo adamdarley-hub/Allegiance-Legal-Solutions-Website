@@ -128,7 +128,7 @@ const AdminBilling = () => {
 
     const csvData = [
       ["Service", "Cost", "Usage", "Details"],
-      ["Google Places API", `$${billingData.currentMonth.googlePlaces.cost}`, `${billingData.currentMonth.googlePlaces.requests} requests`, `$${billingData.currentMonth.googlePlaces.avgPerRequest}/request`],
+      ["Radar.io API", `$${billingData.currentMonth.radar.cost}`, `${billingData.currentMonth.radar.requests} requests`, `$${billingData.currentMonth.radar.avgPerRequest}/request`],
       ["Stripe", `$${billingData.currentMonth.stripe.cost}`, `${billingData.currentMonth.stripe.transactions} transactions`, `$${billingData.currentMonth.stripe.volume} volume`],
       ["Supabase", `$${billingData.currentMonth.supabase.cost}`, billingData.currentMonth.supabase.plan, billingData.currentMonth.supabase.storage],
       ["", "", "", ""],
