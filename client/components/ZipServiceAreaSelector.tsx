@@ -54,8 +54,8 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
   // Update form prices when default rates change (but not when editing an existing area)
   useEffect(() => {
     if (!editingArea) {
-      setRoutinePrice(defaultRoutinePrice.toString());
-      setRushPrice(defaultRushPrice.toString());
+      setRoutinePrice(defaultRoutinePrice.toString() || "");
+      setRushPrice(defaultRushPrice.toString() || "");
     }
   }, [defaultRoutinePrice, defaultRushPrice, editingArea]);
 
