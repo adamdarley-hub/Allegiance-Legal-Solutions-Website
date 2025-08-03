@@ -287,6 +287,7 @@ export function createServer() {
   app.get("/api/radar/county-lookup", radarCountyLookup);
   app.get("/api/radar/county-zip-discovery", radarCountyZipDiscovery);
   app.get("/api/nominatim/county-zip-discovery", nominatimCountyZipDiscovery);
+  app.get("/api/nominatim/zip-to-county", nominatimZipToCounty);
   app.get("/api/radar/status", radarStatus);
 
   // API Billing and Usage Tracking routes
