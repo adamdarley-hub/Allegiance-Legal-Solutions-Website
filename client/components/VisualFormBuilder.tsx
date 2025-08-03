@@ -1506,7 +1506,10 @@ const VisualFormBuilder = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setEditingTemplate(null)}
+                    onClick={() => {
+                      setEditingTemplate(null);
+                      setIsFullscreen(false);
+                    }}
                   >
                     ← Back to Library
                   </Button>
