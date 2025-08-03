@@ -893,7 +893,10 @@ const JobCreate = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
-              {React.createElement(sections[currentSection].icon, { className: "h-5 w-5 mr-2" })}
+              {(() => {
+                const Icon = sections[currentSection].icon;
+                return <Icon className="h-5 w-5 mr-2" />;
+              })()}
               {sections[currentSection].title}
             </CardTitle>
             <CardDescription>{sections[currentSection].description}</CardDescription>
