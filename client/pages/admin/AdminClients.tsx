@@ -140,9 +140,13 @@ const AdminClients = () => {
     setIsCreating(true);
 
     try {
+      // Get workspace information if available
+      const workspaceId = localStorage.getItem('workspaceId');
+
       // Create new client locally
       const newClient = {
         id: `client_${Date.now()}`,
+        workspaceId: workspaceId || null,
         name: clientForm.companyName.trim(),
         contactName: `${clientForm.firstName.trim()} ${clientForm.lastName.trim()}`,
         email: clientForm.email.trim().toLowerCase(),
