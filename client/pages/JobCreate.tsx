@@ -253,31 +253,37 @@ const JobCreate = () => {
 
   const createNewCourt = async (name: string) => {
     const newCourt = {
-      id: `court_${Date.now()}`,
-      name: name,
-      address: '',
-      city: '',
-      state: '',
-      zipCode: ''
+      courtName: name,
+      address: 'Address TBD', // Placeholder address
+      cityStateZip: 'City, State ZIP', // Placeholder
+      county: ''
     };
-    
+
     try {
       const response = await fetch('/api/courts/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newCourt)
       });
-      
+
       if (response.ok) {
-        setCourts(prev => [...prev, newCourt]);
-        setFormData(prev => ({ ...prev, court: newCourt }));
-        setCourtSearch(name);
-        setShowCourtDropdown(false);
-        toast.success('New court created');
+        const data = await response.json();
+        if (data.success) {
+          setCourts(prev => [...prev, data.court]);
+          setFormData(prev => ({ ...prev, court: data.court }));
+          setCourtSearch(name);
+          setShowCourtDropdown(false);
+          toast.success('New court created - please update address details later');
+        } else {
+          throw new Error(data.error || 'Failed to create court');
+        }
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create court');
       }
     } catch (error) {
       console.error('Failed to create court:', error);
-      toast.error('Failed to create court');
+      toast.error(`Failed to create court: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
