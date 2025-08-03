@@ -207,10 +207,10 @@ export const getBillingData: RequestHandler = async (req, res) => {
       success: true,
       data: {
         currentMonth: {
-          googlePlaces: {
-            cost: Math.round((serviceBreakdown.google_places?.cost || 12.45) * 100) / 100,
-            requests: serviceBreakdown.google_places?.requests || 1245,
-            avgPerRequest: 0.01,
+          radar: {
+            cost: Math.round((serviceBreakdown.radar?.cost || 3.24) * 100) / 100,
+            requests: serviceBreakdown.radar?.requests || 6480,
+            avgPerRequest: 0.0005,
           },
           stripe: {
             cost: Math.round((serviceBreakdown.stripe?.cost || 34.67) * 100) / 100,
@@ -223,7 +223,7 @@ export const getBillingData: RequestHandler = async (req, res) => {
             storage: "2GB",
           },
           total: Math.round(
-            (serviceBreakdown.google_places?.cost || 12.45) +
+            (serviceBreakdown.radar?.cost || 3.24) +
             (serviceBreakdown.stripe?.cost || 34.67) +
             25.00
           ),
