@@ -105,22 +105,28 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       const checkMigrationWithRetries = async (maxRetries = 3, delay = 1000): Promise<boolean> => {
         for (let i = 0; i < maxRetries; i++) {
           try {
-            const migrationResponse = await fetch('/api/migration/completed', {
-              signal: AbortSignal.timeout(5000) // 5 second timeout
+            // Create a timeout promise
+            const timeoutPromise = new Promise((_, reject) => {
+              setTimeout(() => reject(new Error('Request timeout')), 3000);
             });
 
-            if (!migrationResponse.ok) {
-              throw new Error(`Migration check failed: ${migrationResponse.status}`);
+            // Race between fetch and timeout
+            const fetchPromise = fetch('/api/migration/completed');
+            const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+
+            if (!response.ok) {
+              throw new Error(`Migration check failed: ${response.status}`);
             }
 
-            const migrationData = await migrationResponse.json();
+            const migrationData = await response.json();
             return migrationData.success && migrationData.completed;
           } catch (error) {
             console.warn(`Migration check attempt ${i + 1}/${maxRetries} failed:`, error);
 
             if (i === maxRetries - 1) {
-              // Last attempt failed
-              throw error;
+              // Last attempt failed, but don't throw - just return false
+              console.warn('All migration check attempts failed, defaulting to local mode');
+              return false;
             }
 
             // Wait before retry
