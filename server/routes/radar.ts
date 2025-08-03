@@ -36,6 +36,14 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
       });
     }
 
+    // Debug logging (remove in production)
+    console.log('Radar API call:', {
+      endpoint: 'autocomplete',
+      hasApiKey: !!apiKey,
+      keyPrefix: apiKey ? `${apiKey.substring(0, 8)}...` : 'none',
+      query: query
+    });
+
     const params = new URLSearchParams({
       query: query,
       country: country as string,
