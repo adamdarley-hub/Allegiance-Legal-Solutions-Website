@@ -268,9 +268,12 @@ const WorkspaceServers = () => {
       newErrors.phone = "Please enter a valid phone number";
     }
 
-    // Hourly rate validation
-    if (serverForm.hourlyRate && isNaN(Number(serverForm.hourlyRate))) {
-      newErrors.hourlyRate = "Please enter a valid hourly rate";
+    // Default rates validation
+    if (!defaultRoutinePrice || Number(defaultRoutinePrice) <= 0) {
+      newErrors.defaultRoutinePrice = "Default routine price is required and must be greater than 0";
+    }
+    if (!defaultRushPrice || Number(defaultRushPrice) <= 0) {
+      newErrors.defaultRushPrice = "Default rush price is required and must be greater than 0";
     }
 
     setFormErrors(newErrors);
