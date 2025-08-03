@@ -146,6 +146,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const logout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('userRole');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('workspaceId');
     localStorage.removeItem('clientEmail');
     setUser(null);
   };
