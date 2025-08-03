@@ -20,11 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "./ui/collapsible";
+
 import { Plus, MapPin, DollarSign, Trash2, Edit, ChevronDown, ChevronRight } from "lucide-react";
 import { CountyServiceArea, CountyZipCode } from "../../shared/types/server";
 import countyService, { CountyData } from "../services/countyService";
