@@ -1905,6 +1905,15 @@ const JobDetails = memo(() => {
                   </CardDescription>
                 </div>
                 <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowCreateInvoiceDialog(true)}
+                    className="bg-green-50 text-green-700 border-green-300 hover:bg-green-100"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Invoice
+                  </Button>
                   <Button variant="outline" size="sm" asChild>
                     <Link to="/invoices">
                       <FileText className="h-4 w-4 mr-2" />
