@@ -288,6 +288,15 @@ const WorkspaceServers = () => {
       setZipServiceAreas([]);
       setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE);
       setDefaultRushPrice(DEFAULT_RUSH_PRICE);
+      setServerAddressData({
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        state: "",
+        stateAbbr: "",
+        zipCode: "",
+        county: "",
+      });
       setFormErrors({});
       setShowAddDialog(false);
 
