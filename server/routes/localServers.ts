@@ -83,10 +83,14 @@ export const createLocalServer: RequestHandler = async (req, res) => {
 
     if (missingFields.length > 0) {
       console.error('Server creation validation failed. Missing fields:', missingFields);
-      console.error('Received data:', serverData);
+      console.error('Received data:', JSON.stringify(serverData, null, 2));
       return res.status(400).json({
         success: false,
-        error: `Missing required fields: ${missingFields.join(', ')} are required`
+        error: `Missing required fields: ${missingFields.join(', ')} are required`,
+        debug: {
+          missingFields,
+          receivedData: serverData
+        }
       });
     }
 
