@@ -27,8 +27,8 @@ import zipCodeService, { ZipCodeData } from "../services/zipCodeService";
 interface ZipServiceAreaSelectorProps {
   zipServiceAreas: ZipServiceArea[];
   onZipServiceAreasChange: (areas: ZipServiceArea[]) => void;
-  defaultRoutinePrice: number;
-  defaultRushPrice: number;
+  defaultRoutinePrice: number | string;
+  defaultRushPrice: number | string;
   onDefaultRatesChange: (routine: number, rush: number) => void;
 }
 
