@@ -143,6 +143,75 @@ const VisualFormBuilder = () => {
 
   const editorRef = useRef<HTMLDivElement>(null);
 
+  // Drag and resize handlers
+  const handleMouseDown = (e: React.MouseEvent, fieldId: string, action: 'drag' | 'resize') => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (action === 'drag') {
+      setIsDragging(true);
+      setDraggedFieldId(fieldId);
+      setDragStartPos({ x: e.clientX, y: e.clientY });
+    } else if (action === 'resize') {
+      setIsResizing(true);
+      setSelectedFieldId(fieldId);
+      const field = editingTemplate?.fields.find(f => f.id === fieldId);
+      if (field) {
+        setResizeStartSize({
+          width: field.styling?.width ? parseInt(field.styling.width) : 200,
+          height: field.styling?.height ? parseInt(field.styling.height) : 50
+        });
+      }
+    }
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (isDragging && draggedFieldId) {
+      const deltaX = e.clientX - dragStartPos.x;
+      const deltaY = e.clientY - dragStartPos.y;
+
+      updateField(draggedFieldId, {
+        position: {
+          x: (editingTemplate?.fields.find(f => f.id === draggedFieldId)?.position?.x || 0) + deltaX,
+          y: (editingTemplate?.fields.find(f => f.id === draggedFieldId)?.position?.y || 0) + deltaY,
+          absolute: true
+        }
+      });
+
+      setDragStartPos({ x: e.clientX, y: e.clientY });
+    }
+
+    if (isResizing && selectedFieldId) {
+      const deltaX = e.clientX - dragStartPos.x;
+      const newWidth = Math.max(100, resizeStartSize.width + deltaX);
+
+      updateField(selectedFieldId, {
+        styling: {
+          ...editingTemplate?.fields.find(f => f.id === selectedFieldId)?.styling,
+          width: `${newWidth}px`
+        }
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+    setIsResizing(false);
+    setDraggedFieldId(null);
+  };
+
+  useEffect(() => {
+    if (isDragging || isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, isResizing, draggedFieldId, selectedFieldId, dragStartPos, resizeStartSize]);
+
   const mergeFields = [
     { category: 'Job (Actual Fields)', fields: [
       '{{job.id}}', '{{job.clientJobNumber}}', '{{job.status}}', '{{job.priority}}',
