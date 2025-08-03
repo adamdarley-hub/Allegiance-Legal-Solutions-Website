@@ -198,6 +198,18 @@ const VisualFormBuilder = () => {
           currentWidth = rect.width;
           currentHeight = rect.height;
           console.log('📐 Got actual element size:', { width: currentWidth, height: currentHeight });
+
+          // Make sure the field has explicit dimensions set
+          if (!field.styling?.width) {
+            console.log('🔧 Setting initial explicit width for resize');
+            updateField(fieldId, {
+              styling: {
+                ...field.styling,
+                width: `${currentWidth}px`,
+                height: `${currentHeight}px`
+              }
+            });
+          }
         } else {
           // Fallback to parsed values
           currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
