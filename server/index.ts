@@ -221,7 +221,7 @@ export function createServer() {
   app.get("/api/local/documents/:documentId", serveLocalDocument);
 
   // Document management routes
-  app.post("/api/documents/upload", upload.single('document'), uploadDocument);
+  app.post("/api/documents/upload", documentsUpload.single('document'), uploadDocument);
   app.get("/api/documents", listDocuments);
   app.get("/api/documents/:documentId", getDocument);
   app.get("/api/documents/:documentId/download", serveDocument);
