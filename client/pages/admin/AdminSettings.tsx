@@ -185,27 +185,27 @@ const AdminSettings = () => {
     }
   };
 
-  const testGooglePlacesConnection = async () => {
-    const loadingToastId = toast.loading("Testing Google Places connection...");
+  const testRadarConnection = async () => {
+    const loadingToastId = toast.loading("Testing Radar connection...");
 
     try {
-      const response = await fetch("/api/places/status");
+      const response = await fetch("/api/radar/status");
       const data = await response.json();
 
       toast.dismiss(loadingToastId);
 
       if (data.success && data.available) {
-        toast.success("Google Places API connection successful!");
-        setConnectionStatus((prev) => ({ ...prev, googlePlaces: "connected" }));
+        toast.success("Radar API connection successful!");
+        setConnectionStatus((prev) => ({ ...prev, radar: "connected" }));
       } else {
-        toast.error(data.message || "Google Places API not available");
-        setConnectionStatus((prev) => ({ ...prev, googlePlaces: "error" }));
+        toast.error(data.message || "Radar API not available");
+        setConnectionStatus((prev) => ({ ...prev, radar: "error" }));
       }
     } catch (error) {
       toast.dismiss(loadingToastId);
-      console.error("Google Places connection test failed:", error);
-      toast.error("Failed to test Google Places connection");
-      setConnectionStatus((prev) => ({ ...prev, googlePlaces: "error" }));
+      console.error("Radar connection test failed:", error);
+      toast.error("Failed to test Radar connection");
+      setConnectionStatus((prev) => ({ ...prev, radar: "error" }));
     }
   };
 
