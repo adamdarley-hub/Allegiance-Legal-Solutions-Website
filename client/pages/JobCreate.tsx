@@ -686,7 +686,7 @@ const JobCreate = () => {
                   ) : courtSearch.length > 2 ? (
                     <button
                       className="w-full text-left px-3 py-2 hover:bg-blue-50 text-blue-600"
-                      onClick={() => createNewCourt(courtSearch)}
+                      onClick={() => openCourtModal(courtSearch)}
                     >
                       <Plus className="h-4 w-4 inline mr-2" />
                       Create new court: "{courtSearch}"
