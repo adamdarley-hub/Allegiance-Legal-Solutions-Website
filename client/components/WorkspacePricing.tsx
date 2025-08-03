@@ -258,11 +258,7 @@ const WorkspacePricing = () => {
                 description: '',
                 zipCodes: [],
                 baseFee: defaultPricing.baseService,
-                rushFee: defaultPricing.rushService,
-                skiptraceFee: defaultPricing.skiptracing,
-                mailingFee: defaultPricing.mailing,
-                witnessFee: defaultPricing.witnessFee,
-                efileFee: defaultPricing.efileReturn
+                rushFee: defaultPricing.rushService
               })}
             >
               <Plus className="h-4 w-4 mr-2" />
