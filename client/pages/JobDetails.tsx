@@ -1218,44 +1218,46 @@ const JobDetails = () => {
                         Legal documents that need to be served to the recipient
                       </CardDescription>
                     </div>
-                    {(jobDetails?.documentsToBeServed?.length > 1 || jobDetails?.documents?.length > 1) && (
-                      <div className="flex items-center space-x-2">
-                        <span className="text-sm text-slate-600">
-                          {currentDocumentIndex + 1} of{" "}
-                          {(jobDetails?.documentsToBeServed?.length || jobDetails?.documents?.length || 0)}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setCurrentDocumentIndex(
-                              Math.max(0, currentDocumentIndex - 1),
-                            )
-                          }
-                          disabled={currentDocumentIndex === 0}
-                        >
-                          <ChevronLeft className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setCurrentDocumentIndex(
-                              Math.min(
-                                (jobDetails?.documentsToBeServed?.length || jobDetails?.documents?.length || 1) - 1,
-                                currentDocumentIndex + 1,
-                              ),
-                            )
-                          }
-                          disabled={
-                            currentDocumentIndex ===
-                            ((jobDetails?.documentsToBeServed?.length || jobDetails?.documents?.length || 1) - 1)
-                          }
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
+                    {(() => {
+                      const allDocuments = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
+                      const validDocuments = allDocuments.filter(doc =>
+                        doc && (doc.title || doc.name || doc.upload?.links?.download_url || doc.external_url)
+                      );
+                      return validDocuments.length > 1 && (
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm text-slate-600">
+                            {Math.min(currentDocumentIndex + 1, validDocuments.length)} of {validDocuments.length}
+                          </span>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setCurrentDocumentIndex(
+                                Math.max(0, currentDocumentIndex - 1),
+                              )
+                            }
+                            disabled={currentDocumentIndex === 0}
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setCurrentDocumentIndex(
+                                Math.min(
+                                  validDocuments.length - 1,
+                                  currentDocumentIndex + 1,
+                                ),
+                              )
+                            }
+                            disabled={currentDocumentIndex >= validDocuments.length - 1}
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </CardHeader>
                 <CardContent>
