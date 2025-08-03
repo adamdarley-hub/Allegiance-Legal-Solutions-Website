@@ -2050,9 +2050,12 @@ const VisualFormBuilder = () => {
                                 <Select
                                   value=""
                                   onValueChange={(value) => {
-                                    const currentContent = selectedField.content || '';
+                                    const currentContent = localFieldValues.content || '';
                                     const newContent = currentContent + value;
-                                    updateField(selectedField.id, { content: newContent });
+                                    setLocalFieldValues(prev => ({ ...prev, content: newContent }));
+                                    if (selectedFieldId) {
+                                      updateField(selectedFieldId, { content: newContent });
+                                    }
                                   }}
                                 >
                                   <SelectTrigger>
