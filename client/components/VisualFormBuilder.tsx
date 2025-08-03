@@ -892,16 +892,7 @@ const VisualFormBuilder = () => {
             >
               {field.content || 'Heading Text'}
             </h3>
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+            {renderFieldControls(field)}
           </div>
         );
 
