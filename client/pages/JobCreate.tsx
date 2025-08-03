@@ -767,6 +767,95 @@ const JobCreate = () => {
                 />
                 <Building2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               </div>
+
+              {showCourtDropdown && (
+                <div className="absolute z-10 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
+                  {filteredCourts.length > 0 ? (
+                    filteredCourts.map(court => (
+                      <button
+                        key={court.id}
+                        className="w-full text-left px-3 py-2 hover:bg-slate-50 border-b last:border-b-0"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, court }));
+                          setCourtSearch(court.courtName || court.name);
+                          setShowCourtDropdown(false);
+                        }}
+                      >
+                        <div className="font-medium">{court.courtName || court.name}</div>
+                        <div className="text-sm text-slate-600">{court.address}</div>
+                      </button>
+                    ))
+                  ) : courtSearch.length > 2 ? (
+                    <button
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 text-blue-600"
+                      onClick={() => openCourtModal(courtSearch)}
+                    >
+                      <Plus className="h-4 w-4 inline mr-2" />
+                      Create new court: "{courtSearch}"
+                    </button>
+                  ) : (
+                    <div className="px-3 py-2 text-slate-500">Type to search courts...</div>
+                  )}
+                </div>
+              )}
+
+              {formData.court && (
+                <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
+                  <div className="flex items-center text-green-800">
+                    <CheckCircle className="h-4 w-4 mr-1" />
+                    {formData.court.courtName || formData.court.name}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <Label htmlFor="caseNumber">Case Number *</Label>
+                <Input
+                  id="caseNumber"
+                  value={formData.caseNumber}
+                  onChange={(e) => setFormData(prev => ({ ...prev, caseNumber: e.target.value }))}
+                  placeholder="Case or cause number"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="judge">Judge</Label>
+                <Input
+                  id="judge"
+                  value={formData.judge}
+                  onChange={(e) => setFormData(prev => ({ ...prev, judge: e.target.value }))}
+                  placeholder="Presiding judge name"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="caseName">Case Name</Label>
+              <Input
+                id="caseName"
+                value={formData.caseName}
+                onChange={(e) => setFormData(prev => ({ ...prev, caseName: e.target.value }))}
+                placeholder="Case style or caption"
+              />
+            </div>
+            <div className="relative">
+              <Label htmlFor="court">Court *</Label>
+              <div className="relative">
+                <Input
+                  id="court"
+                  value={courtSearch}
+                  onChange={(e) => {
+                    setCourtSearch(e.target.value);
+                    setShowCourtDropdown(true);
+                  }}
+                  onFocus={() => setShowCourtDropdown(true)}
+                  placeholder="Search courts or type to create new..."
+                  className="pr-10"
+                />
+                <Building2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              </div>
               
               {showCourtDropdown && (
                 <div className="absolute z-10 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
