@@ -147,7 +147,14 @@
         }
       }
     ],
-    "attempts": [],
+    "attempts": [
+      {
+        "id": "attempt_1754204595603",
+        "served_at": "2025-08-03T02:02:00.000Z",
+        "status": "attempted",
+        "notes": ""
+      }
+    ],
     "invoices": [],
     "courtCase": {
       "caseNumber": "25-0659-C26",
@@ -172,7 +179,7 @@
       }
     ],
     "createdAt": "2025-08-03T06:48:32.269Z",
-    "updatedAt": "2025-08-03T06:52:55.798Z",
+    "updatedAt": "2025-08-03T07:03:14.643Z",
     "dueDate": "2025-08-10T06:48:32.269Z",
     "instructions": "",
     "amount": 95,
