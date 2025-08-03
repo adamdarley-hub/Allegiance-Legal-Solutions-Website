@@ -209,7 +209,12 @@ const VisualFormBuilder = () => {
       const newX = currentX + deltaX;
       const newY = Math.max(0, currentY + deltaY); // Prevent negative Y
 
-      console.log('Dragging:', { deltaX, deltaY, newX, newY, fieldId: draggedFieldId });
+      console.log('🚚 DRAGGING IN PROGRESS:', {
+        deltaX, deltaY, newX, newY,
+        fieldId: draggedFieldId,
+        currentPos: { x: currentX, y: currentY },
+        mousePos: { x: e.clientX, y: e.clientY }
+      });
 
       // Force absolute positioning for dragged elements
       updateField(draggedFieldId, {
@@ -230,7 +235,7 @@ const VisualFormBuilder = () => {
       const newWidth = Math.max(100, resizeStartSize.width + deltaX);
       const newHeight = Math.max(30, resizeStartSize.height + deltaY);
 
-      console.log('Resizing:', { deltaX, deltaY, newWidth, newHeight, fieldId: selectedFieldId });
+      console.log('📏 RESIZING IN PROGRESS:', { deltaX, deltaY, newWidth, newHeight, fieldId: selectedFieldId });
 
       const currentField = editingTemplate.fields.find(f => f.id === selectedFieldId);
       updateField(selectedFieldId, {
@@ -267,10 +272,12 @@ const VisualFormBuilder = () => {
 
   useEffect(() => {
     if (isDragging || isResizing) {
+      console.log('🎯 Adding mouse event listeners for drag/resize', { isDragging, isResizing, draggedFieldId });
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
 
       return () => {
+        console.log('🧹 Cleaning up mouse event listeners');
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
       };
@@ -1086,7 +1093,9 @@ const VisualFormBuilder = () => {
     };
 
     const handleContentBlur = (e: React.FocusEvent<HTMLElement>) => {
-      const newContent = e.target.textContent || '';
+      // Use innerHTML to preserve line breaks and formatting
+      const newContent = e.target.innerHTML || '';
+      console.log('Content changed:', { newContent, fieldId: field.id });
       updateField(field.id, { content: newContent });
       e.target.contentEditable = 'false';
     };
@@ -1127,8 +1136,11 @@ const VisualFormBuilder = () => {
         const renderContentWithMergeFields = (content: string) => {
           if (!content) return 'Add your document content here. Click to edit this text or add merge fields.';
 
+          // Handle HTML content that may contain <br> tags and other formatting
+          const htmlContent = content.replace(/\n/g, '<br>');
+
           // Split content by merge field pattern and render with realistic highlighting
-          const parts = content.split(/({{[^}]+}})/g);
+          const parts = htmlContent.split(/({{[^}]+}})/g);
           return parts.map((part, index) => {
             if (part.match(/{{[^}]+}}/)) {
               // Remove brackets and make it look like filled data
@@ -1149,7 +1161,8 @@ const VisualFormBuilder = () => {
                 </span>
               );
             }
-            return part;
+            // Handle HTML content including line breaks
+            return <span key={index} dangerouslySetInnerHTML={{ __html: part }} />;
           });
         };
 
