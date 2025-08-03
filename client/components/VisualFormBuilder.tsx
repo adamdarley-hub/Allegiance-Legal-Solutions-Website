@@ -148,32 +148,36 @@ const VisualFormBuilder = () => {
     e.preventDefault();
     e.stopPropagation();
 
+    setSelectedFieldId(fieldId);
+    setDragStartPos({ x: e.clientX, y: e.clientY });
+
     if (action === 'drag') {
       setIsDragging(true);
       setDraggedFieldId(fieldId);
-      setDragStartPos({ x: e.clientX, y: e.clientY });
     } else if (action === 'resize') {
       setIsResizing(true);
-      setSelectedFieldId(fieldId);
       const field = editingTemplate?.fields.find(f => f.id === fieldId);
       if (field) {
-        setResizeStartSize({
-          width: field.styling?.width ? parseInt(field.styling.width) : 200,
-          height: field.styling?.height ? parseInt(field.styling.height) : 50
-        });
+        const currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
+        const currentHeight = field.styling?.height ? parseInt(field.styling.height.replace('px', '')) : 50;
+        setResizeStartSize({ width: currentWidth, height: currentHeight });
       }
     }
   };
 
   const handleMouseMove = (e: MouseEvent) => {
-    if (isDragging && draggedFieldId) {
+    if (isDragging && draggedFieldId && editingTemplate) {
       const deltaX = e.clientX - dragStartPos.x;
       const deltaY = e.clientY - dragStartPos.y;
 
+      const field = editingTemplate.fields.find(f => f.id === draggedFieldId);
+      const currentX = field?.position?.x || 0;
+      const currentY = field?.position?.y || 0;
+
       updateField(draggedFieldId, {
         position: {
-          x: (editingTemplate?.fields.find(f => f.id === draggedFieldId)?.position?.x || 0) + deltaX,
-          y: (editingTemplate?.fields.find(f => f.id === draggedFieldId)?.position?.y || 0) + deltaY,
+          x: currentX + deltaX,
+          y: currentY + deltaY,
           absolute: true
         }
       });
@@ -183,12 +187,15 @@ const VisualFormBuilder = () => {
 
     if (isResizing && selectedFieldId) {
       const deltaX = e.clientX - dragStartPos.x;
+      const deltaY = e.clientY - dragStartPos.y;
       const newWidth = Math.max(100, resizeStartSize.width + deltaX);
+      const newHeight = Math.max(30, resizeStartSize.height + deltaY);
 
       updateField(selectedFieldId, {
         styling: {
           ...editingTemplate?.fields.find(f => f.id === selectedFieldId)?.styling,
-          width: `${newWidth}px`
+          width: `${newWidth}px`,
+          height: `${newHeight}px`
         }
       });
     }
@@ -210,7 +217,7 @@ const VisualFormBuilder = () => {
         document.removeEventListener('mouseup', handleMouseUp);
       };
     }
-  }, [isDragging, isResizing, draggedFieldId, selectedFieldId, dragStartPos, resizeStartSize]);
+  }, [isDragging, isResizing, draggedFieldId, selectedFieldId, dragStartPos, resizeStartSize, editingTemplate]);
 
   const mergeFields = [
     { category: 'Job (Actual Fields)', fields: [
