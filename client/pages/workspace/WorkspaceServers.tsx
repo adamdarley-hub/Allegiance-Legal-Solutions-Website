@@ -430,47 +430,12 @@ const WorkspaceServers = () => {
                   )}
                 </div>
 
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="address">Address</Label>
-                  <Input
-                    id="address"
-                    value={serverForm.address}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, address: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="city">City</Label>
-                  <Input
-                    id="city"
-                    value={serverForm.city}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, city: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="state">State</Label>
-                  <Input
-                    id="state"
-                    value={serverForm.state}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, state: e.target.value })
-                    }
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="zipCode">ZIP Code</Label>
-                  <Input
-                    id="zipCode"
-                    value={serverForm.zipCode}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, zipCode: e.target.value })
-                    }
+                <div className="col-span-2">
+                  <AddressAutocomplete
+                    onAddressChange={handleServerAddressChange}
+                    initialAddress={serverAddressData}
+                    label="Server Address"
+                    placeholder="Enter process server address..."
                   />
                 </div>
 
