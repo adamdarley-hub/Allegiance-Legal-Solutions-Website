@@ -34,6 +34,7 @@ import WorkspacePricing from '../../components/WorkspacePricing';
 import WorkspaceProducts from '../../components/WorkspaceProducts';
 import WorkspaceCategories from '../../components/WorkspaceCategories';
 import WorkspaceJobTypes from '../../components/WorkspaceJobTypes';
+import FormBuilder from '../../components/FormBuilder';
 
 const WorkspaceSettings = () => {
   const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
