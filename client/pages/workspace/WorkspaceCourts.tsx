@@ -194,6 +194,15 @@ const WorkspaceCourts = () => {
         zipCode: "",
         county: "",
       });
+      setAddressData({
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        state: "",
+        stateAbbr: "",
+        zipCode: "",
+        county: "",
+      });
       setFormErrors({});
       setShowAddDialog(false);
 
