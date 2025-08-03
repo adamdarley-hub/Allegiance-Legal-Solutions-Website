@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useCallback, useState } from 'react';
-import { FixedSizeList as List } from 'react-window';
+import { VariableSizeList as List } from 'react-window';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { ChevronUp, ChevronDown, User } from 'lucide-react';
