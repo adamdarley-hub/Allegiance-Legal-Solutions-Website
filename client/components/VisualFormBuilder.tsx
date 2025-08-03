@@ -1471,7 +1471,10 @@ const VisualFormBuilder = () => {
     }
   };
 
-  const selectedField = editingTemplate?.fields.find(f => f.id === selectedFieldId);
+  // Memoized selectedField to prevent unnecessary re-renders in properties panel
+  const selectedField = useMemo(() => {
+    return editingTemplate?.fields.find(f => f.id === selectedFieldId);
+  }, [editingTemplate?.fields, selectedFieldId]);
 
   // Helper function to render drag/resize controls - only visible when selected, no immediate copy/delete buttons
   const renderFieldControls = (field: FormField) => {
