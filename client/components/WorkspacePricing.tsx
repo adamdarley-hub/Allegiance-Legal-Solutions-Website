@@ -71,11 +71,7 @@ const WorkspacePricing = () => {
           zipCodes: [],
           zipRanges: ['90000-96199'],
           baseFee: 110.00,
-          rushFee: 60.00,
-          skiptraceFee: 30.00,
-          mailingFee: 18.00,
-          witnessFee: 120.00,
-          efileFee: 12.00
+          rushFee: 60.00
         },
         {
           id: 'tx-state',
