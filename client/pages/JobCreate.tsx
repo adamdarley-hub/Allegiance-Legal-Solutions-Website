@@ -1967,7 +1967,7 @@ const JobCreate = () => {
                     disabled={isSubmitting || serviceDetails.documents.length === 0 || !parties.every(p => p.name?.trim() && p.address?.trim())}
                     className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300"
                   >
-                    {isSubmitting ? 'Creating Service Request...' : 'Create Service Request'}
+                    {isSubmitting ? 'Submitting Legal Service Order...' : 'Submit Service Order'}
                   </Button>
                 </div>
               </CardContent>
@@ -1978,7 +1978,7 @@ const JobCreate = () => {
           <div className="lg:col-span-1">
             <Card className="sticky top-8">
               <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
+                <CardTitle>Service Quote</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
