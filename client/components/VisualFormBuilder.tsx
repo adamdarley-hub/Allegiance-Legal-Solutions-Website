@@ -998,6 +998,8 @@ const VisualFormBuilder = () => {
   const updateField = (fieldId: string, updates: Partial<FormField>) => {
     if (!editingTemplate) return;
 
+    console.log('📝 Updating field:', { fieldId, updates, isDragging, isResizing });
+
     const updatedTemplate = {
       ...editingTemplate,
       fields: editingTemplate.fields.map(field =>
