@@ -74,6 +74,10 @@ const formatPriority = (priority: string) => {
 
 const Jobs = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Detect if we're in workspace context
+  const isWorkspace = location.pathname.startsWith('/workspace');
 
   // Auto-refresh data when this page loads
   useAutoRefresh();
