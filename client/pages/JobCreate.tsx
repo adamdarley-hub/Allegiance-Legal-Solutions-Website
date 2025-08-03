@@ -935,6 +935,17 @@ const JobCreate = () => {
       case 'Documents':
         return (
           <div className="space-y-6">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start">
+                <Upload className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
+                <div>
+                  <h3 className="font-medium text-blue-900">AI-Powered Document Analysis</h3>
+                  <p className="text-sm text-blue-700 mt-1">
+                    Upload your documents and our AI will automatically extract case information, court details, and other relevant data to streamline the next steps.
+                  </p>
+                </div>
+              </div>
+            </div>
             <div>
               <Label className="text-base font-medium">Documents to Serve *</Label>
               <div className="mt-2 border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
