@@ -1091,10 +1091,18 @@ const VisualFormBuilder = () => {
                         </Button>
                         <Button
                           variant="outline"
-                          onClick={() => addField('merge')}
+                          onClick={() => {
+                            const newField = addField('paragraph');
+                            // Set some example content with merge fields
+                            setTimeout(() => {
+                              updateField(newField, {
+                                content: 'Service was completed on {{service.dateOfService}} for {{recipient.name}}'
+                              });
+                            }, 100);
+                          }}
                         >
                           <User className="h-4 w-4 mr-2" />
-                          Add Data Field
+                          Add Text with Data
                         </Button>
                         <Button
                           variant="outline"
