@@ -66,37 +66,32 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setEditingArea(null);
   };
 
-  // Handle ZIP code input and lookup county information
-  const handleZipCodeLookup = async () => {
-    if (!zipCodeInput.trim()) return;
+  // Discover all ZIP codes in the specified county
+  const handleCountyZipDiscovery = async () => {
+    if (!manualCountyName.trim() || !manualStateCode.trim()) {
+      alert('Please enter a county name and select a state');
+      return;
+    }
 
-    setIsLoadingZips(true);
+    setIsDiscovering(true);
     try {
-      const zipCodes = zipCodeInput.split(',').map(zip => zip.trim()).filter(zip => zip.length === 5);
+      const zipCodes = await radarCountyService.discoverZipCodesInCounty(manualCountyName.trim(), manualStateCode);
+      setDiscoveredZipCodes(zipCodes);
+
       if (zipCodes.length === 0) {
-        alert('Please enter valid 5-digit ZIP codes, separated by commas');
+        alert(`No ZIP codes found for ${manualCountyName}, ${manualStateCode}. Please check the county name and try again.`);
         return;
       }
 
-      const countyData = await radarCountyService.getCountyInfoForZipCodes(zipCodes);
-      setDiscoveredZipCodes(countyData);
-
-      // Auto-fill county name from first valid result
-      const firstValidResult = countyData.find(data => data.county && !data.error);
-      if (firstValidResult && firstValidResult.county) {
-        setManualCountyName(firstValidResult.county);
-        setManualStateCode(firstValidResult.stateCode || "TX");
-      }
-
-      // Auto-select all valid ZIP codes
-      const validZips = countyData.filter(data => !data.error).map(data => data.zipCode);
-      setSelectedZipCodes(new Set(validZips));
+      // Auto-select all discovered ZIP codes
+      const allZips = zipCodes.map(data => data.zipCode);
+      setSelectedZipCodes(new Set(allZips));
 
     } catch (error) {
-      console.error('Error looking up ZIP codes:', error);
-      alert('Failed to lookup ZIP code information. Please try again.');
+      console.error('Error discovering ZIP codes for county:', error);
+      alert('Failed to discover ZIP codes for this county. Please try again.');
     } finally {
-      setIsLoadingZips(false);
+      setIsDiscovering(false);
     }
   };
 
