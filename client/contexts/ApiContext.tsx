@@ -296,6 +296,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   const testConnection = async (): Promise<boolean> => {
     try {
       const response = await fetch("/api/servemanager/config");
+      if (!response.ok) {
+        throw new Error(`Config check failed: ${response.status}`);
+      }
       const configData = await response.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
@@ -314,6 +317,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         }),
       });
 
+      if (!testResponse.ok) {
+        throw new Error(`Connection test failed: ${testResponse.status}`);
+      }
       const data = await testResponse.json();
 
       if (data.success) {
