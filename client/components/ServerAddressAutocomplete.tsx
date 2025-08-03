@@ -73,7 +73,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
           setPlacesApiError(null);
         } else {
           setPlacesApiAvailable(false);
-          setPlacesApiError(data.message || 'Google Places API not available');
+          setPlacesApiError(data.message || 'Radar API not available');
           setManualEntry(true); // Default to manual entry
         }
       } catch (error) {
