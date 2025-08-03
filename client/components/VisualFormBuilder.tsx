@@ -1993,7 +1993,7 @@ const VisualFormBuilder = () => {
                 </TabsList>
                 
                 <TabsContent value="field" className="space-y-4">
-                  {selectedField ? (
+                  {selectedFieldId ? (
                     <div className="space-y-4">
                       <div>
                         <h3 className="text-lg font-medium mb-4">Field Properties</h3>
