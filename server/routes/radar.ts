@@ -36,11 +36,13 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
       });
     }
 
-    // Debug logging (remove in production)
-    console.log('Radar API call:', {
+    // Debug logging for API key issues
+    console.log('Radar API call debug:', {
       endpoint: 'autocomplete',
       hasApiKey: !!apiKey,
-      keyPrefix: apiKey ? `${apiKey.substring(0, 8)}...` : 'none',
+      keyPrefix: apiKey ? `${apiKey.substring(0, 15)}...` : 'none',
+      envSecretKey: process.env.RADAR_SECRET_KEY ? `${process.env.RADAR_SECRET_KEY.substring(0, 15)}...` : 'none',
+      envPublishableKey: process.env.RADAR_PUBLISHABLE_KEY ? `${process.env.RADAR_PUBLISHABLE_KEY.substring(0, 15)}...` : 'none',
       query: query
     });
 
