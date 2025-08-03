@@ -1287,21 +1287,75 @@ const VisualFormBuilder = () => {
                 }}
                 onClick={() => setSelectedFieldId(null)}
               >
-                <div className="p-8 space-y-4">
-                  {editingTemplate.fields
-                    .sort((a, b) => a.order - b.order)
-                    .map((field) => (
-                      <div key={field.id} className="field-container">
-                        {getFieldPreview(field)}
-                      </div>
-                    ))}
-                  
-                  {editingTemplate.fields.length === 0 && (
+                <div className="p-8">
+                  {/* Header HTML */}
+                  {editingTemplate.headerHtml && (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: editingTemplate.headerHtml }}
+                      className="mb-6"
+                    />
+                  )}
+
+                  {/* Dynamic Fields - render inline elements in a flowing paragraph */}
+                  {editingTemplate.fields.length > 0 ? (
+                    <div className="space-y-4">
+                      {editingTemplate.fields
+                        .sort((a, b) => a.order - b.order)
+                        .reduce((acc, field, index, array) => {
+                          // Check if this field and adjacent fields should be inline
+                          const isInline = field.styling?.display === 'inline';
+                          const nextField = array[index + 1];
+                          const nextIsInline = nextField?.styling?.display === 'inline';
+
+                          if (isInline) {
+                            // Start a new inline group or add to existing
+                            if (acc.length === 0 || acc[acc.length - 1].type !== 'inline') {
+                              acc.push({ type: 'inline', fields: [field] });
+                            } else {
+                              acc[acc.length - 1].fields.push(field);
+                            }
+
+                            // If next field is not inline, close the group
+                            if (!nextIsInline) {
+                              acc[acc.length - 1].closed = true;
+                            }
+                          } else {
+                            // Block level element
+                            acc.push({ type: 'block', field });
+                          }
+
+                          return acc;
+                        }, [] as Array<{ type: 'inline' | 'block', fields?: FormField[], field?: FormField, closed?: boolean }>)
+                        .map((group, groupIndex) => (
+                          <div key={groupIndex}>
+                            {group.type === 'inline' ? (
+                              <p className="leading-relaxed">
+                                {group.fields?.map((field) => (
+                                  <span key={field.id} className="inline-block">
+                                    {getFieldPreview(field)}
+                                  </span>
+                                ))}
+                              </p>
+                            ) : (
+                              getFieldPreview(group.field!)
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  ) : (
                     <div className="text-center py-16 text-slate-400">
                       <FileText className="h-16 w-16 mx-auto mb-4" />
                       <h3 className="text-lg font-medium">Start Building Your Document</h3>
                       <p className="mt-2">Add fields from the left panel to begin creating your template</p>
                     </div>
+                  )}
+
+                  {/* Footer HTML */}
+                  {editingTemplate.footerHtml && (
+                    <div
+                      dangerouslySetInnerHTML={{ __html: editingTemplate.footerHtml }}
+                      className="mt-6"
+                    />
                   )}
                 </div>
               </div>
