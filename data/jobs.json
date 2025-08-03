@@ -119,7 +119,34 @@
       "contactName": "Adam Darley"
     },
     "server": null,
-    "documents": [],
+    "documents": [
+      {
+        "id": "doc_1754203975500",
+        "name": "Relativity Server 2023 - EDDS Migration Guide (1).pdf",
+        "title": "Relativity Server 2023 - EDDS Migration Guide (1).pdf",
+        "external_url": "/uploads/1754203975236_Relativity_Server_2023___EDDS_Migration_Guide__1_.pdf",
+        "size": 271695,
+        "received_at": "2025-08-03T06:52:55.500Z",
+        "upload": {
+          "links": {
+            "download_url": "/uploads/1754203975236_Relativity_Server_2023___EDDS_Migration_Guide__1_.pdf"
+          }
+        }
+      },
+      {
+        "id": "doc_1754203975667",
+        "name": "RH_Identity Questions v2.docx",
+        "title": "RH_Identity Questions v2.docx",
+        "external_url": "/uploads/1754203975659_RH_Identity_Questions_v2.docx",
+        "size": 46147,
+        "received_at": "2025-08-03T06:52:55.667Z",
+        "upload": {
+          "links": {
+            "download_url": "/uploads/1754203975659_RH_Identity_Questions_v2.docx"
+          }
+        }
+      }
+    ],
     "attempts": [],
     "invoices": [],
     "courtCase": {
@@ -145,7 +172,7 @@
       }
     ],
     "createdAt": "2025-08-03T06:48:32.269Z",
-    "updatedAt": "2025-08-03T06:48:32.269Z",
+    "updatedAt": "2025-08-03T06:52:55.798Z",
     "dueDate": "2025-08-10T06:48:32.269Z",
     "instructions": "",
     "amount": 95,
