@@ -437,9 +437,13 @@ const VisualFormBuilder = () => {
   useEffect(() => {
     const selectedField = editingTemplate?.fields.find(f => f.id === selectedFieldId);
     if (selectedField) {
+      // Clean HTML tags from content for editing
+      const cleanContent = selectedField.content ?
+        selectedField.content.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>') : '';
+
       setLocalFieldValues({
         label: selectedField.label || '',
-        content: selectedField.content || ''
+        content: cleanContent
       });
     }
   }, [selectedFieldId]);
