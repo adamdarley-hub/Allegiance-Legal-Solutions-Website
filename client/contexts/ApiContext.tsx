@@ -163,12 +163,10 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     };
 
-    // Add a small delay before initializing to ensure the server is ready
-    const timer = setTimeout(() => {
-      initializeConnection();
-    }, 100);
-
-    return () => clearTimeout(timer);
+    // Initialize immediately - no delays
+    initializeConnection().catch(error => {
+      console.log('Initialization failed, but app will continue in local mode:', error);
+    });
   }, []);
 
   // Auto-refresh data when user or connection changes
