@@ -572,19 +572,19 @@ const AdminSettings = () => {
 
                 <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                   <div className="flex items-center space-x-3">
-                    {connectionStatus.googlePlaces === "connected" ? (
+                    {connectionStatus.radar === "connected" ? (
                       <CheckCircle className="h-5 w-5 text-green-600" />
-                    ) : connectionStatus.googlePlaces === "error" ? (
+                    ) : connectionStatus.radar === "error" ? (
                       <XCircle className="h-5 w-5 text-red-600" />
                     ) : (
                       <AlertTriangle className="h-5 w-5 text-yellow-600" />
                     )}
                     <div>
-                      <p className="font-medium">Google Places API</p>
+                      <p className="font-medium">Radar.io API</p>
                       <p className="text-sm text-slate-600">
-                        {connectionStatus.googlePlaces === "connected"
+                        {connectionStatus.radar === "connected"
                           ? "Connected and operational"
-                          : connectionStatus.googlePlaces === "error"
+                          : connectionStatus.radar === "error"
                             ? "Connection failed"
                             : "Configuration required"}
                       </p>
@@ -593,16 +593,16 @@ const AdminSettings = () => {
                   <Badge
                     variant="outline"
                     className={
-                      connectionStatus.googlePlaces === "connected"
+                      connectionStatus.radar === "connected"
                         ? "bg-green-50 text-green-700"
-                        : connectionStatus.googlePlaces === "error"
+                        : connectionStatus.radar === "error"
                           ? "bg-red-50 text-red-700"
                           : "bg-yellow-50 text-yellow-700"
                     }
                   >
-                    {connectionStatus.googlePlaces === "connected"
+                    {connectionStatus.radar === "connected"
                       ? "Connected"
-                      : connectionStatus.googlePlaces === "error"
+                      : connectionStatus.radar === "error"
                         ? "Error"
                         : "Pending"}
                   </Badge>
