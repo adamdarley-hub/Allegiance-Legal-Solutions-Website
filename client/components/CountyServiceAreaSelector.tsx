@@ -368,32 +368,17 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                   </div>
                 </div>
 
-                {/* Discovery Button */}
-                <div className="flex justify-center">
-                  <Button
-                    type="button"
-                    onClick={handleCountyZipDiscovery}
-                    disabled={isDiscovering || !manualCountyName.trim() || !manualStateCode.trim()}
-                    className="w-full max-w-md"
-                  >
-                    {isDiscovering ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Discovering ZIP codes...
-                      </>
-                    ) : (
-                      <>
-                        <MapPin className="h-4 w-4 mr-2" />
-                        Discover ZIP Codes in County
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {isDiscovering && (
-                  <div className="text-center text-sm text-muted-foreground">
-                    <p>Searching for all ZIP codes in {manualCountyName}, {manualStateCode}...</p>
-                    <p>This may take a moment as we query location data.</p>
+                {/* Auto-load ZIP codes when county and state are entered */}
+                {manualCountyName.trim() && manualStateCode.trim() && discoveredZipCodes.length === 0 && (
+                  <div className="flex justify-center">
+                    <Button
+                      type="button"
+                      onClick={handleAddCountyWithCommonZips}
+                      className="w-full max-w-md"
+                    >
+                      <MapPin className="h-4 w-4 mr-2" />
+                      Load ZIP Codes for {manualCountyName}
+                    </Button>
                   </div>
                 )}
 
