@@ -2008,8 +2008,13 @@ const VisualFormBuilder = () => {
                             <div>
                               <Label>Content</Label>
                               <Textarea
-                                value={selectedField.content || ''}
-                                onChange={(e) => updateField(selectedField.id, { content: e.target.value })}
+                                value={localFieldValues.content}
+                                onChange={(e) => {
+                                  setLocalFieldValues(prev => ({ ...prev, content: e.target.value }));
+                                }}
+                                onBlur={() => {
+                                  updateField(selectedField.id, { content: localFieldValues.content });
+                                }}
                                 rows={4}
                                 placeholder="Add your document content here. Click to edit this text or add merge fields. {{job.status}}"
                               />
