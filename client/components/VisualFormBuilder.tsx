@@ -1119,7 +1119,10 @@ const VisualFormBuilder = () => {
               height: field.position?.absolute ? (field.styling?.height || 'auto') : fieldStyle.height,
               zIndex: field.position?.absolute ? 10 : 'auto',
               minWidth: field.position?.absolute ? '100px' : undefined,
-              minHeight: field.position?.absolute ? '30px' : undefined
+              minHeight: field.position?.absolute ? '30px' : undefined,
+              opacity: isDragging && draggedFieldId === field.id ? 0.7 : 1,
+              transform: isDragging && draggedFieldId === field.id ? 'scale(1.02)' : 'scale(1)',
+              transition: isDragging && draggedFieldId === field.id ? 'none' : 'all 0.2s ease'
             }}
           >
             <h3
