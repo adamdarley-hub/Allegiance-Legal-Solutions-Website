@@ -101,10 +101,13 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
         setManualStateCode(data.stateCode);
       }
 
-      console.log(`Found county: ${county}, ${state}. Now finding other ZIP codes...`);
+      const currentCounty = manualCountyName;
+      const currentState = manualStateCode;
 
-      // Now find other ZIP codes in this county using a much faster method
-      const zipCodes = await radarCountyService.discoverZipCodesFromSampleZip(zipCodeInput, county, stateCode);
+      console.log(`Found county: ${currentCounty}, ${currentState}. Now finding other ZIP codes...`);
+
+      // Now find other ZIP codes in this county using local database
+      const zipCodes = await radarCountyService.discoverZipCodesFromSampleZip(zipCodeInput, currentCounty, currentState);
 
       if (zipCodes.length === 0) {
         alert(`Found county but no other ZIP codes. You can still add this single ZIP code.`);
