@@ -242,6 +242,23 @@ const AdminServers = () => {
             <RefreshCw className={`h-4 w-4 mr-2 ${loadingServers ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
+          <Button
+            variant="outline"
+            onClick={async () => {
+              try {
+                const response = await fetch('/api/dev/clear-data', { method: 'POST' });
+                const result = await response.json();
+                if (result.success) {
+                  toast.success('Data cleared - try creating server again');
+                  refreshServers();
+                }
+              } catch (error) {
+                toast.error('Failed to clear data');
+              }
+            }}
+          >
+            🗑️ Clear Data
+          </Button>
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
             <DialogTrigger asChild>
               <Button>
