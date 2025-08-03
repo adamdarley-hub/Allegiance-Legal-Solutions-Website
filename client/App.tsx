@@ -90,7 +90,7 @@ const App = () => (
                 <Route path="servers" element={<AdminServers />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="invoices" element={<Invoices />} />
-                <Route path="settings" element={<Profile />} />
+                <Route path="settings" element={<WorkspaceSettings />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
