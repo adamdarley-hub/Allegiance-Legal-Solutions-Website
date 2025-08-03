@@ -73,7 +73,7 @@ interface FormField {
   defaultValue?: string;
   mergeField?: string;
   calculation?: string;
-  width: 'full' | 'half' | 'third' | 'quarter';
+  width: 'full' | 'eleven' | 'ten' | 'nine' | 'eight' | 'seven' | 'half' | 'five' | 'third' | 'quarter' | 'two' | 'one';
   order: number;
   position?: {
     x: number;
@@ -260,7 +260,7 @@ const VisualFormBuilder = () => {
       const newWidth = Math.max(100, resizeStartSize.width + deltaX);
       const newHeight = Math.max(30, resizeStartSize.height + deltaY);
 
-      console.log('🚨 RESIZE MOUSE MOVE!!! ', {
+      console.log('�� RESIZE MOUSE MOVE!!! ', {
         isResizing, selectedFieldId,
         deltaX, deltaY, newWidth, newHeight,
         startSize: resizeStartSize,
