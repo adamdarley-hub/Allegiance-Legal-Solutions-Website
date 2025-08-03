@@ -644,7 +644,7 @@ const JobCreate = () => {
                 <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
                   <div className="flex items-center text-green-800">
                     <CheckCircle className="h-4 w-4 mr-1" />
-                    {formData.court.name}
+                    {formData.court.courtName || formData.court.name}
                   </div>
                 </div>
               )}
