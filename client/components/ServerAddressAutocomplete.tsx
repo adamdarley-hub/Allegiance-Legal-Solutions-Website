@@ -292,15 +292,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
     onAddressChange(address);
   };
 
-  // Handle manual entry toggle
-  const toggleManualEntry = () => {
-    setManualEntry(!manualEntry);
-    setShowPredictions(false);
-    if (!manualEntry) {
-      // Switching to manual entry
-      setSearchTerm('');
-    }
-  };
+
 
   // Handle manual field changes
   const handleManualFieldChange = (field: keyof AddressData, value: string) => {
