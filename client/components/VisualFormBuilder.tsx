@@ -1349,6 +1349,28 @@ const VisualFormBuilder = () => {
                   updatedAt: new Date().toISOString()
                 });
                 setShowFieldLibrary(true);
+                // Initialize history for new template
+                const newTemplate = {
+                  id: '',
+                  name: 'New Template',
+                  description: '',
+                  type: 'affidavit' as const,
+                  isActive: true,
+                  isDefault: false,
+                  fields: [],
+                  styling: {
+                    fontFamily: 'Times New Roman, serif',
+                    fontSize: '12px',
+                    color: '#000000',
+                    backgroundColor: '#ffffff',
+                    pageSize: 'letter' as const,
+                    margins: '1in'
+                  },
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString()
+                };
+                setHistory([JSON.parse(JSON.stringify(newTemplate))]);
+                setHistoryIndex(0);
               }}>
                 <Plus className="h-4 w-4 mr-2" />
                 New Template
