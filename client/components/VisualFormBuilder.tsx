@@ -1161,6 +1161,7 @@ const VisualFormBuilder = () => {
               className={`${selectedClasses} cursor-pointer`}
               onClick={handleFieldClick}
               onDoubleClick={handleFieldDoubleClick}
+              onContextMenu={(e) => handleContextMenu(e, field.id)}
               style={{
                 ...fieldStyle,
                 display: isInlineBlock ? 'inline-block' : 'inline',
