@@ -49,8 +49,8 @@ import {
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { toast } from "sonner";
-import ServiceAreaSelector from "../../components/ServiceAreaSelector";
-import { ServiceArea, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../../shared/types/server";
+import ZipServiceAreaSelector from "../../components/ZipServiceAreaSelector";
+import { ZipServiceArea, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../../shared/types/server";
 
 const WorkspaceServers = () => {
   const location = useLocation();
@@ -77,10 +77,10 @@ const WorkspaceServers = () => {
     certifications: "",
   });
 
-  // Enhanced service area state
-  const [serviceAreas, setServiceAreas] = useState<ServiceArea[]>([]);
-  const [defaultRoutinePrice, setDefaultRoutinePrice] = useState(DEFAULT_ROUTINE_PRICE.toString());
-  const [defaultRushPrice, setDefaultRushPrice] = useState(DEFAULT_RUSH_PRICE.toString());
+  // ZIP-based service area state
+  const [zipServiceAreas, setZipServiceAreas] = useState<ZipServiceArea[]>([]);
+  const [defaultRoutinePrice, setDefaultRoutinePrice] = useState(DEFAULT_ROUTINE_PRICE);
+  const [defaultRushPrice, setDefaultRushPrice] = useState(DEFAULT_RUSH_PRICE);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -190,10 +190,10 @@ const WorkspaceServers = () => {
         zipCode: serverForm.zipCode.trim(),
         hourlyRate: serverForm.hourlyRate ? Number(serverForm.hourlyRate) : 0,
 
-        // Enhanced service areas
-        serviceAreas: serviceAreas,
-        defaultRoutinePrice: parseFloat(defaultRoutinePrice) || DEFAULT_ROUTINE_PRICE,
-        defaultRushPrice: parseFloat(defaultRushPrice) || DEFAULT_RUSH_PRICE,
+        // ZIP-based service areas
+        zipServiceAreas: zipServiceAreas,
+        defaultRoutinePrice: defaultRoutinePrice,
+        defaultRushPrice: defaultRushPrice,
 
         // Legacy field for backward compatibility
         serviceAreasText: serverForm.serviceAreas.trim(),
@@ -253,9 +253,9 @@ const WorkspaceServers = () => {
         specializations: "",
         certifications: "",
       });
-      setServiceAreas([]);
-      setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE.toString());
-      setDefaultRushPrice(DEFAULT_RUSH_PRICE.toString());
+      setZipServiceAreas([]);
+      setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE);
+      setDefaultRushPrice(DEFAULT_RUSH_PRICE);
       setFormErrors({});
       setShowAddDialog(false);
 
@@ -277,12 +277,13 @@ const WorkspaceServers = () => {
       server.email?.toLowerCase().includes(lowerSearchTerm) ||
       server.serviceAreasText?.toLowerCase().includes(lowerSearchTerm) ||
       server.specializations?.toLowerCase().includes(lowerSearchTerm) ||
-      // Search in enhanced service areas
-      (server.serviceAreas && Array.isArray(server.serviceAreas) &&
-        server.serviceAreas.some(area =>
-          area.countyName?.toLowerCase().includes(lowerSearchTerm) ||
-          area.state?.toLowerCase().includes(lowerSearchTerm) ||
-          area.zipCodes?.some(zip => zip.includes(searchTerm))
+      // Search in ZIP service areas
+      (server.zipServiceAreas && Array.isArray(server.zipServiceAreas) &&
+        server.zipServiceAreas.some(area =>
+          area.zipCode?.includes(searchTerm) ||
+          area.city?.toLowerCase().includes(lowerSearchTerm) ||
+          area.county?.toLowerCase().includes(lowerSearchTerm) ||
+          area.state?.toLowerCase().includes(lowerSearchTerm)
         )
       )
     );
@@ -322,7 +323,7 @@ const WorkspaceServers = () => {
               <Tabs defaultValue="basic" className="w-full">
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                  <TabsTrigger value="service-areas">Service Areas</TabsTrigger>
+                  <TabsTrigger value="service-areas">Coverage & Rates</TabsTrigger>
                   <TabsTrigger value="additional">Additional Info</TabsTrigger>
                 </TabsList>
 
@@ -462,46 +463,18 @@ const WorkspaceServers = () => {
                 </div>
 
                 </div>
-
-                {/* Default Pricing */}
-                <div className="grid grid-cols-2 gap-4 mt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="defaultRoutine">Default Routine Price ($)</Label>
-                    <Input
-                      id="defaultRoutine"
-                      type="number"
-                      step="0.01"
-                      value={defaultRoutinePrice}
-                      onChange={(e) => setDefaultRoutinePrice(e.target.value)}
-                      placeholder="85.00"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Default price for new counties (standard service)
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="defaultRush">Default Rush Price ($)</Label>
-                    <Input
-                      id="defaultRush"
-                      type="number"
-                      step="0.01"
-                      value={defaultRushPrice}
-                      onChange={(e) => setDefaultRushPrice(e.target.value)}
-                      placeholder="120.00"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Default price for new counties (rush service)
-                    </p>
-                  </div>
-                </div>
                 </TabsContent>
 
                 <TabsContent value="service-areas">
-                  <ServiceAreaSelector
-                    serviceAreas={serviceAreas}
-                    onServiceAreasChange={setServiceAreas}
-                    defaultRoutinePrice={parseFloat(defaultRoutinePrice) || DEFAULT_ROUTINE_PRICE}
-                    defaultRushPrice={parseFloat(defaultRushPrice) || DEFAULT_RUSH_PRICE}
+                  <ZipServiceAreaSelector
+                    zipServiceAreas={zipServiceAreas}
+                    onZipServiceAreasChange={setZipServiceAreas}
+                    defaultRoutinePrice={defaultRoutinePrice}
+                    defaultRushPrice={defaultRushPrice}
+                    onDefaultRatesChange={(routine, rush) => {
+                      setDefaultRoutinePrice(routine);
+                      setDefaultRushPrice(rush);
+                    }}
                   />
                 </TabsContent>
 
@@ -725,20 +698,20 @@ const WorkspaceServers = () => {
                             {server.phone}
                           </div>
                         )}
-                        {(server.serviceAreas?.length > 0 || server.serviceAreasText) && (
+                        {(server.zipServiceAreas?.length > 0 || server.serviceAreasText) && (
                           <div className="flex items-center">
                             <MapPin className="h-3 w-3 mr-1" />
-                            {server.serviceAreas?.length > 0
-                              ? `${server.serviceAreas.length} counties, ${server.serviceAreas.reduce((sum, area) => sum + area.zipCodes.length, 0)} ZIP codes`
+                            {server.zipServiceAreas?.length > 0
+                              ? `${server.zipServiceAreas.length} ZIP codes`
                               : server.serviceAreasText || server.serviceAreas
                             }
                           </div>
                         )}
-                        {(server.hourlyRate > 0 || (server.serviceAreas?.length > 0)) && (
+                        {(server.hourlyRate > 0 || (server.zipServiceAreas?.length > 0)) && (
                           <div className="flex items-center">
                             <DollarSign className="h-3 w-3 mr-1" />
-                            {server.serviceAreas?.length > 0
-                              ? `$${(server.serviceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / server.serviceAreas.length).toFixed(0)} avg routine`
+                            {server.zipServiceAreas?.length > 0
+                              ? `$${(server.zipServiceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / server.zipServiceAreas.length).toFixed(0)} avg routine`
                               : `$${server.hourlyRate}/hour`
                             }
                           </div>
