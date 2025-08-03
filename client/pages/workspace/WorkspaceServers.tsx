@@ -270,12 +270,23 @@ const WorkspaceServers = () => {
   };
 
   // Filter servers based on search term
-  const filteredServers = servers.filter((server) =>
-    server.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    server.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    server.serviceAreas?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    server.specializations?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredServers = servers.filter((server) => {
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return (
+      server.name?.toLowerCase().includes(lowerSearchTerm) ||
+      server.email?.toLowerCase().includes(lowerSearchTerm) ||
+      server.serviceAreasText?.toLowerCase().includes(lowerSearchTerm) ||
+      server.specializations?.toLowerCase().includes(lowerSearchTerm) ||
+      // Search in enhanced service areas
+      (server.serviceAreas && Array.isArray(server.serviceAreas) &&
+        server.serviceAreas.some(area =>
+          area.countyName?.toLowerCase().includes(lowerSearchTerm) ||
+          area.state?.toLowerCase().includes(lowerSearchTerm) ||
+          area.zipCodes?.some(zip => zip.includes(searchTerm))
+        )
+      )
+    );
+  });
 
   const isWorkspace = location.pathname.startsWith('/workspace');
   const pageTitle = "Process Servers";
@@ -764,6 +775,10 @@ const WorkspaceServers = () => {
                         <DropdownMenuItem>
                           <Eye className="h-4 w-4 mr-2" />
                           View Details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <MapPin className="h-4 w-4 mr-2" />
+                          View Coverage
                         </DropdownMenuItem>
                         <DropdownMenuItem>
                           <Edit className="h-4 w-4 mr-2" />
