@@ -91,7 +91,6 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
   // Handle search input changes
   const handleSearchChange = useCallback((value: string) => {
     setSearchTerm(value);
-    setManualEntry(false);
 
     if (!value.trim() || !placesApiAvailable) {
       setPredictions([]);
