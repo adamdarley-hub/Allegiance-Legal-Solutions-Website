@@ -123,11 +123,7 @@ const WorkspacePricing = () => {
           stateCode: 'TX',
           zipCodes: ['78758', '78738', '78620', '78645'],
           baseFee: 140.00,
-          rushFee: 80.00,
-          skiptraceFee: 40.00,
-          mailingFee: 25.00,
-          witnessFee: 160.00,
-          efileFee: 20.00
+          rushFee: 80.00
         }
       ];
       setPricingZones(mockZones);
