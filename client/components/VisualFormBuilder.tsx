@@ -1383,6 +1383,7 @@ const VisualFormBuilder = () => {
       case 'table':
         return (
           <div
+            data-field-id={field.id}
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onContextMenu={(e) => handleContextMenu(e, field.id)}
