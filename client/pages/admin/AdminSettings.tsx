@@ -46,7 +46,9 @@ const AdminSettings = () => {
   // API Keys State
   const [stripeSecretKey, setStripeSecretKey] = useState("");
   const [stripePublishableKey, setStripePublishableKey] = useState("");
+  const [googlePlacesKey, setGooglePlacesKey] = useState("");
   const [showStripeSecret, setShowStripeSecret] = useState(false);
+  const [showGooglePlacesSecret, setShowGooglePlacesSecret] = useState(false);
 
   // Load existing settings on mount
   useEffect(() => {
@@ -70,6 +72,7 @@ const AdminSettings = () => {
   // Connection Status
   const [connectionStatus, setConnectionStatus] = useState({
     stripe: "unknown" as "unknown" | "connected" | "pending" | "error",
+    googlePlaces: "unknown" as "unknown" | "connected" | "pending" | "error",
   });
 
   // System Settings State
@@ -102,6 +105,7 @@ const AdminSettings = () => {
         // Update connection status
         setConnectionStatus({
           stripe: data.config.hasStripeSecretKey ? "connected" : "pending",
+          googlePlaces: data.config.hasGooglePlacesKey ? "connected" : "pending",
         });
 
         // Restore saved values to the form
@@ -113,6 +117,10 @@ const AdminSettings = () => {
         if (data.config.hasStripeSecretKey) {
           // Show placeholder to indicate key is saved
           setStripeSecretKey("••••••••••••••••"); // Placeholder to show it's saved
+        }
+
+        if (data.config.hasGooglePlacesKey) {
+          setGooglePlacesKey("••••••••••••••••"); // Placeholder to show it's saved
         }
       }
     } catch (error) {
@@ -171,12 +179,38 @@ const AdminSettings = () => {
     }
   };
 
+  const testGooglePlacesConnection = async () => {
+    const loadingToastId = toast.loading("Testing Google Places connection...");
+
+    try {
+      const response = await fetch("/api/places/status");
+      const data = await response.json();
+
+      toast.dismiss(loadingToastId);
+
+      if (data.success && data.available) {
+        toast.success("Google Places API connection successful!");
+        setConnectionStatus((prev) => ({ ...prev, googlePlaces: "connected" }));
+      } else {
+        toast.error(data.message || "Google Places API not available");
+        setConnectionStatus((prev) => ({ ...prev, googlePlaces: "error" }));
+      }
+    } catch (error) {
+      toast.dismiss(loadingToastId);
+      console.error("Google Places connection test failed:", error);
+      toast.error("Failed to test Google Places connection");
+      setConnectionStatus((prev) => ({ ...prev, googlePlaces: "error" }));
+    }
+  };
+
 
 
   const saveApiKeys = async () => {
     // Only save new values, keep existing if placeholder is shown
     const actualStripeSecretKey =
       stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
+    const actualGooglePlacesKey =
+      googlePlacesKey === "••••••••••••••••" ? undefined : googlePlacesKey;
 
     try {
       const loadingToastId = toast.loading("Saving API keys...");
@@ -191,6 +225,9 @@ const AdminSettings = () => {
             stripeSecretKey: actualStripeSecretKey,
           }),
           stripePublishableKey,
+          ...(actualGooglePlacesKey !== undefined && {
+            googlePlacesKey: actualGooglePlacesKey,
+          }),
         }),
       });
 
@@ -277,8 +314,9 @@ const AdminSettings = () => {
       </div>
 
       <Tabs defaultValue={defaultTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="api-keys">API Keys</TabsTrigger>
+          <TabsTrigger value="billing">Billing</TabsTrigger>
           <TabsTrigger value="system">System</TabsTrigger>
           <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="migration">Migration</TabsTrigger>
@@ -377,7 +415,76 @@ const AdminSettings = () => {
             </CardContent>
           </Card>
 
+          {/* Google Places Configuration */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Globe className="mr-2 h-5 w-5" />
+                Google Places API Configuration
+              </CardTitle>
+              <CardDescription>
+                Configure Google Places API for address autocomplete functionality
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="google-places-key">Google Places API Key</Label>
+                <div className="relative">
+                  <Input
+                    id="google-places-key"
+                    type={showGooglePlacesSecret ? "text" : "password"}
+                    placeholder="AIza..."
+                    value={googlePlacesKey}
+                    onChange={(e) => setGooglePlacesKey(e.target.value)}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowGooglePlacesSecret(!showGooglePlacesSecret)}
+                  >
+                    {showGooglePlacesSecret ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-slate-500">
+                  This key enables address autocomplete for all forms
+                </p>
+              </div>
 
+              <div className="flex items-center space-x-2 pt-2">
+                <Button
+                  onClick={() => testGooglePlacesConnection()}
+                  variant="outline"
+                  size="sm"
+                >
+                  <TestTube className="h-4 w-4 mr-2" />
+                  Test Connection
+                </Button>
+                <Button onClick={() => saveApiKeys()} size="sm">
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Google Places Key
+                </Button>
+              </div>
+
+              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-start space-x-2">
+                  <AlertTriangle className="h-4 w-4 text-blue-600 mt-0.5" />
+                  <div className="text-sm text-blue-800">
+                    <p className="font-medium">API Usage Information</p>
+                    <p className="mt-1">
+                      This key will be used server-side to provide address autocomplete to all your clients without them needing to configure API keys.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* API Status */}
           <Card>
@@ -424,6 +531,43 @@ const AdminSettings = () => {
                   </Badge>
                 </div>
 
+                <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    {connectionStatus.googlePlaces === "connected" ? (
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                    ) : connectionStatus.googlePlaces === "error" ? (
+                      <XCircle className="h-5 w-5 text-red-600" />
+                    ) : (
+                      <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                    )}
+                    <div>
+                      <p className="font-medium">Google Places API</p>
+                      <p className="text-sm text-slate-600">
+                        {connectionStatus.googlePlaces === "connected"
+                          ? "Connected and operational"
+                          : connectionStatus.googlePlaces === "error"
+                            ? "Connection failed"
+                            : "Configuration required"}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className={
+                      connectionStatus.googlePlaces === "connected"
+                        ? "bg-green-50 text-green-700"
+                        : connectionStatus.googlePlaces === "error"
+                          ? "bg-red-50 text-red-700"
+                          : "bg-yellow-50 text-yellow-700"
+                    }
+                  >
+                    {connectionStatus.googlePlaces === "connected"
+                      ? "Connected"
+                      : connectionStatus.googlePlaces === "error"
+                        ? "Error"
+                        : "Pending"}
+                  </Badge>
+                </div>
 
               </div>
             </CardContent>
