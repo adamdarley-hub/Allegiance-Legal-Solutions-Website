@@ -115,20 +115,24 @@ const WorkspaceServers = () => {
       const serverZip = newAddressData.zipCode;
       const existingArea = zipServiceAreas.find(area => area.zipCode === serverZip);
 
-      if (!existingArea) {
+      const routineRate = Number(defaultRoutinePrice);
+      const rushRate = Number(defaultRushPrice);
+
+      // Only auto-add if we have valid default rates
+      if (!existingArea && routineRate > 0 && rushRate > 0) {
         const newServiceArea = {
           zipCode: serverZip,
           city: newAddressData.city,
           county: newAddressData.county,
           state: newAddressData.stateAbbr || 'TX',
-          routinePrice: Number(defaultRoutinePrice) || 0,
-          rushPrice: Number(defaultRushPrice) || 0
+          routinePrice: routineRate,
+          rushPrice: rushRate
         };
 
         console.log('Auto-adding server ZIP to coverage with rates:', {
           zipCode: serverZip,
-          routinePrice: defaultRoutinePrice,
-          rushPrice: defaultRushPrice
+          routinePrice: routineRate,
+          rushPrice: rushRate
         });
 
         setZipServiceAreas(prev => [newServiceArea, ...prev]);
