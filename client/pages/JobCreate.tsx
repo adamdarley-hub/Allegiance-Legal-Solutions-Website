@@ -1566,6 +1566,165 @@ const JobCreate = () => {
                 {currentStep === 1 && (
                   <div className="space-y-6">
 
+                    {/* Client Selection for Admin Users */}
+                    {isAdmin && (
+                      <div className="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400">
+                        <div className="flex items-center justify-between mb-4">
+                          <Label className="text-base font-medium text-blue-900">
+                            Select Attorney Client *
+                            <span className="text-blue-700 ml-1 font-normal">(This service request will be for:)</span>
+                          </Label>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setShowNewClientForm(!showNewClientForm)}
+                            className="text-blue-600 border-blue-300 hover:bg-blue-100"
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            New Client
+                          </Button>
+                        </div>
+
+                        {showNewClientForm ? (
+                          <div className="grid grid-cols-2 gap-4 p-4 bg-white rounded border">
+                            <div>
+                              <Label htmlFor="newClientFirstName">First Name *</Label>
+                              <Input
+                                id="newClientFirstName"
+                                placeholder="Attorney first name"
+                                value={contactInfo.firstName}
+                                onChange={(e) => setContactInfo(prev => ({...prev, firstName: e.target.value}))}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="newClientLastName">Last Name *</Label>
+                              <Input
+                                id="newClientLastName"
+                                placeholder="Attorney last name"
+                                value={contactInfo.lastName}
+                                onChange={(e) => setContactInfo(prev => ({...prev, lastName: e.target.value}))}
+                              />
+                            </div>
+                            <div className="col-span-2">
+                              <Label htmlFor="newClientCompany">Law Firm/Company *</Label>
+                              <Input
+                                id="newClientCompany"
+                                placeholder="Law firm or company name"
+                                value={contactInfo.company}
+                                onChange={(e) => setContactInfo(prev => ({...prev, company: e.target.value}))}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="newClientEmail">Email *</Label>
+                              <Input
+                                id="newClientEmail"
+                                type="email"
+                                placeholder="attorney@lawfirm.com"
+                                value={contactInfo.email}
+                                onChange={(e) => setContactInfo(prev => ({...prev, email: e.target.value}))}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="newClientPhone">Phone</Label>
+                              <Input
+                                id="newClientPhone"
+                                placeholder="(555) 123-4567"
+                                value={contactInfo.phone}
+                                onChange={(e) => setContactInfo(prev => ({...prev, phone: e.target.value}))}
+                              />
+                            </div>
+                            <div className="col-span-2">
+                              <Label htmlFor="newClientAddress">Mailing Address</Label>
+                              <Input
+                                id="newClientAddress"
+                                placeholder="123 Main St, City, State ZIP"
+                                value={contactInfo.mailingAddress}
+                                onChange={(e) => setContactInfo(prev => ({...prev, mailingAddress: e.target.value}))}
+                              />
+                            </div>
+                            <div className="col-span-2 flex gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowNewClientForm(false)}
+                                className="flex-1"
+                              >
+                                Cancel
+                              </Button>
+                              <Button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedClient({
+                                    name: contactInfo.company,
+                                    contactName: `${contactInfo.firstName} ${contactInfo.lastName}`,
+                                    email: contactInfo.email,
+                                    phone: contactInfo.phone,
+                                    address: contactInfo.mailingAddress
+                                  });
+                                  setShowNewClientForm(false);
+                                }}
+                                className="flex-1"
+                                disabled={!contactInfo.firstName || !contactInfo.lastName || !contactInfo.company || !contactInfo.email}
+                              >
+                                Use This Client
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div>
+                            {loadingClients ? (
+                              <div className="flex items-center p-4 text-blue-600">
+                                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                                Loading clients...
+                              </div>
+                            ) : availableClients.length === 0 ? (
+                              <div className="text-center p-4 text-slate-600">
+                                <Building className="h-8 w-8 mx-auto mb-2 text-slate-400" />
+                                <p>No clients found. Create a new client above.</p>
+                              </div>
+                            ) : (
+                              <div className="grid gap-3">
+                                {availableClients.map((client) => (
+                                  <div
+                                    key={client.id}
+                                    className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+                                      selectedClient?.id === client.id
+                                        ? 'bg-blue-100 border-blue-400'
+                                        : 'bg-white hover:bg-slate-50 border-slate-200'
+                                    }`}
+                                    onClick={() => setSelectedClient(client)}
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <div>
+                                        <h3 className="font-medium text-slate-900">{client.name}</h3>
+                                        <p className="text-sm text-slate-600">{client.contactName}</p>
+                                        <p className="text-xs text-slate-500">{client.email}</p>
+                                      </div>
+                                      {selectedClient?.id === client.id && (
+                                        <CheckCircle className="h-5 w-5 text-blue-600" />
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {selectedClient && !showNewClientForm && (
+                          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded">
+                            <div className="flex items-center text-green-800">
+                              <CheckCircle className="h-4 w-4 mr-2" />
+                              <span className="font-medium">Selected: {selectedClient.name}</span>
+                            </div>
+                            <p className="text-sm text-green-700 mt-1">
+                              Service request will be created for {selectedClient.contactName}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     {/* Document Upload */}
                     <div>
