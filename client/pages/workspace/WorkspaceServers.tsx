@@ -170,13 +170,16 @@ const WorkspaceServers = () => {
     loadServers();
   }, []);
 
-  // Auto-add server's manually entered ZIP code to coverage area
+  // Auto-add server's manually entered ZIP code to coverage area (only when default rates are set)
   useEffect(() => {
     const zipCode = serverForm.zipCode?.trim();
     const city = serverForm.city?.trim();
     const state = serverForm.state?.trim();
+    const routineRate = Number(defaultRoutinePrice);
+    const rushRate = Number(defaultRushPrice);
 
-    if (zipCode && zipCode.length === 5 && city && state) {
+    // Only auto-add if we have valid default rates
+    if (zipCode && zipCode.length === 5 && city && state && routineRate > 0 && rushRate > 0) {
       const existingArea = zipServiceAreas.find(area => area.zipCode === zipCode);
 
       if (!existingArea) {
@@ -185,14 +188,14 @@ const WorkspaceServers = () => {
           city: city,
           county: '', // Will need to be filled manually or looked up
           state: state,
-          routinePrice: Number(defaultRoutinePrice) || 0,
-          rushPrice: Number(defaultRushPrice) || 0
+          routinePrice: routineRate,
+          rushPrice: rushRate
         };
 
         console.log('Auto-adding manual ZIP to coverage with rates:', {
           zipCode: zipCode,
-          routinePrice: defaultRoutinePrice,
-          rushPrice: defaultRushPrice
+          routinePrice: routineRate,
+          rushPrice: rushRate
         });
 
         setZipServiceAreas(prev => [newServiceArea, ...prev]);
