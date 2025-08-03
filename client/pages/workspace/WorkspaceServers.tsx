@@ -126,6 +126,12 @@ const WorkspaceServers = () => {
           rushPrice: defaultRushPrice
         };
 
+        console.log('Auto-adding server ZIP to coverage with rates:', {
+          zipCode: serverZip,
+          routinePrice: defaultRoutinePrice,
+          rushPrice: defaultRushPrice
+        });
+
         setZipServiceAreas(prev => [newServiceArea, ...prev]);
       }
     }
