@@ -859,10 +859,21 @@ const JobDetails = () => {
             {jobDetails?.attempts && jobDetails.attempts.length > 0 ? (
               <Card>
                 <CardHeader>
-                  <CardTitle>Service Attempts</CardTitle>
-                  <CardDescription>
-                    History of service attempts for this job
-                  </CardDescription>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Service Attempts</CardTitle>
+                      <CardDescription>
+                        History of service attempts for this job
+                      </CardDescription>
+                    </div>
+                    <Button
+                      className="bg-green-600 hover:bg-green-700"
+                      onClick={() => setShowNewAttemptDialog(true)}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      New Attempt
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-6">
