@@ -1,0 +1,83 @@
+{
+  "zipToCounty": {
+    "78613": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Cedar Park"] },
+    "78626": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Georgetown"] },
+    "78628": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Georgetown"] },
+    "78634": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Hutto"] },
+    "78641": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Leander"] },
+    "78642": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Liberty Hill"] },
+    "78664": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
+    "78665": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
+    "78681": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
+    "78717": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78727": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78728": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78729": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78750": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78751": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78754": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78757": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78758": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78759": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78660": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
+    "78669": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
+    "78670": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
+    "78672": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
+    "78683": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78691": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
+    "78745": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78746": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78747": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78748": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78749": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78701": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78702": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78703": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78704": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78705": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78712": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78719": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78721": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78722": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78723": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78724": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78725": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] },
+    "78726": { "county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"] }
+  },
+  "countyToZips": {
+    "Williamson County, TX": [
+      "78613", "78626", "78628", "78634", "78641", "78642", "78664", "78665", "78681",
+      "78717", "78727", "78728", "78729", "78750", "78751", "78754", "78757", "78758",
+      "78759", "78660", "78669", "78670", "78672", "78683", "78691"
+    ],
+    "Travis County, TX": [
+      "78701", "78702", "78703", "78704", "78705", "78712", "78717", "78719", "78721",
+      "78722", "78723", "78724", "78725", "78726", "78727", "78728", "78729", "78730",
+      "78731", "78732", "78733", "78734", "78735", "78736", "78737", "78738", "78739",
+      "78741", "78742", "78744", "78745", "78746", "78747", "78748", "78749", "78750",
+      "78751", "78752", "78753", "78754", "78755", "78756", "78757", "78758", "78759"
+    ],
+    "Harris County, TX": [
+      "77001", "77002", "77003", "77004", "77005", "77006", "77007", "77008", "77009",
+      "77010", "77011", "77012", "77013", "77014", "77015", "77016", "77017", "77018",
+      "77019", "77020", "77021", "77022", "77023", "77024", "77025", "77026", "77027",
+      "77028", "77029", "77030", "77031", "77032", "77033", "77034", "77035", "77036",
+      "77037", "77038", "77039", "77040", "77041", "77042", "77043", "77044", "77045",
+      "77046", "77047", "77048", "77049", "77050", "77051", "77052", "77053", "77054",
+      "77055", "77056", "77057", "77058", "77059", "77060", "77061", "77062", "77063",
+      "77064", "77065", "77066", "77067", "77068", "77069", "77070", "77071", "77072",
+      "77073", "77074", "77075", "77076", "77077", "77078", "77079", "77080", "77081",
+      "77082", "77083", "77084", "77085", "77086", "77087", "77088", "77089", "77090",
+      "77091", "77092", "77093", "77094", "77095", "77096", "77097", "77098", "77099"
+    ],
+    "Dallas County, TX": [
+      "75201", "75202", "75203", "75204", "75205", "75206", "75207", "75208", "75209",
+      "75210", "75211", "75212", "75214", "75215", "75216", "75217", "75218", "75219",
+      "75220", "75221", "75222", "75223", "75224", "75225", "75226", "75227", "75228",
+      "75229", "75230", "75231", "75232", "75233", "75234", "75235", "75236", "75237",
+      "75238", "75240", "75241", "75242", "75243", "75244", "75245", "75246", "75247",
+      "75248", "75249", "75250", "75251", "75252", "75253", "75254", "75260", "75261",
+      "75262", "75263", "75264", "75265", "75266", "75267"
+    ]
+  }
+}
