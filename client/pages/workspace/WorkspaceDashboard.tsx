@@ -86,9 +86,11 @@ const WorkspaceDashboard = () => {
         }
       }
 
-      // Auto-initialize workspace with sample data if empty
-      if ((jobs.length === 0 && clients.length === 0) && workspaceId && workspaceId !== 'demo-workspace') {
+      // Auto-initialize workspace with sample data if empty (only once)
+      const hasInitialized = localStorage.getItem(`workspace_${workspaceId}_initialized`);
+      if ((jobs.length === 0 && clients.length === 0) && workspaceId && workspaceId !== 'demo-workspace' && !hasInitialized) {
         console.log('Workspace appears empty, initializing with sample data...');
+        localStorage.setItem(`workspace_${workspaceId}_initialized`, 'true');
         try {
           const initResponse = await fetch(`/api/workspaces/${workspaceId}/initialize`, {
             method: 'POST'
@@ -100,8 +102,8 @@ const WorkspaceDashboard = () => {
               toast.success(`Workspace initialized with ${initResult.stats.clients} clients, ${initResult.stats.servers} servers, and ${initResult.stats.jobs} sample jobs!`);
               // Reload data after initialization
               setTimeout(() => {
-                loadDashboardData();
-              }, 1000);
+                window.location.reload();
+              }, 2000);
               return;
             }
           }
