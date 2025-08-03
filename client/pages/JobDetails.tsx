@@ -81,7 +81,7 @@ const JobDetails = () => {
   }, [job]);
 
   useEffect(() => {
-    console.log('🏗️ JobDetails state changed:', {
+    console.log('���️ JobDetails state changed:', {
       hasJobDetails: !!jobDetails,
       jobDetailsId: jobDetails?.id,
       documentsCount: jobDetails?.documents?.length || 0,
@@ -118,11 +118,17 @@ const JobDetails = () => {
 
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
-    console.log(`getProxyDownloadUrl called with: ${originalUrl}`);
+    console.log(`🔗 getProxyDownloadUrl called with: ${originalUrl}`);
 
     if (!originalUrl) {
-      console.log(`No URL provided, returning null`);
+      console.log(`❌ No URL provided, returning null`);
       return null;
+    }
+
+    // For local uploads, return the URL as-is
+    if (originalUrl.startsWith('/uploads/')) {
+      console.log(`✅ Local upload URL, returning as-is: ${originalUrl}`);
+      return originalUrl;
     }
 
     // Extract document ID from ServeManager URL
