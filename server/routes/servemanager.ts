@@ -341,17 +341,15 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
       googlePlacesKey,
     } = req.body;
 
-    // Update in-memory config (in production, save to encrypted database)
-    if (serveManagerApiKey !== undefined)
-      apiConfig.serveManagerApiKey = serveManagerApiKey;
-    if (serveManagerBaseUrl !== undefined)
-      apiConfig.serveManagerBaseUrl = serveManagerBaseUrl;
-    if (stripeSecretKey !== undefined)
-      apiConfig.stripeSecretKey = stripeSecretKey;
-    if (stripePublishableKey !== undefined)
-      apiConfig.stripePublishableKey = stripePublishableKey;
-    if (googlePlacesKey !== undefined)
-      apiConfig.googlePlacesKey = googlePlacesKey;
+    // Update shared config (in production, save to encrypted database)
+    const updates: any = {};
+    if (serveManagerApiKey !== undefined) updates.serveManagerApiKey = serveManagerApiKey;
+    if (serveManagerBaseUrl !== undefined) updates.serveManagerBaseUrl = serveManagerBaseUrl;
+    if (stripeSecretKey !== undefined) updates.stripeSecretKey = stripeSecretKey;
+    if (stripePublishableKey !== undefined) updates.stripePublishableKey = stripePublishableKey;
+    if (googlePlacesKey !== undefined) updates.googlePlacesKey = googlePlacesKey;
+
+    updateApiConfig(updates);
 
     res.json({
       success: true,
