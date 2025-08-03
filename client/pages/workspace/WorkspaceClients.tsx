@@ -410,7 +410,7 @@ const WorkspaceClients = () => {
                 </div>
 
                 <div className="col-span-2">
-                  <AddressAutocomplete
+                  <ServerAddressAutocomplete
                     onAddressChange={handleClientAddressChange}
                     initialAddress={clientAddressData}
                     label="Office Address"
