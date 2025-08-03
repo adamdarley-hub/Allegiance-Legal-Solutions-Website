@@ -267,6 +267,128 @@ const WorkspaceServers = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Handle server update
+  const handleUpdateServer = async () => {
+    if (!validateServerForm()) {
+      toast.error("Please correct the errors in the form");
+      return;
+    }
+
+    if (!editingServer) {
+      toast.error("No server selected for editing");
+      return;
+    }
+
+    setIsUpdating(true);
+
+    try {
+      const workspaceId = localStorage.getItem('workspaceId');
+      if (!workspaceId) {
+        throw new Error('No workspace selected');
+      }
+
+      // Update server data
+      const updatedServer = {
+        ...editingServer,
+        name: `${serverForm.firstName.trim()} ${serverForm.lastName.trim()}`,
+        firstName: serverForm.firstName.trim(),
+        lastName: serverForm.lastName.trim(),
+        companyName: serverForm.companyName.trim(),
+        email: serverForm.email.trim().toLowerCase(),
+        phone: serverForm.phone.trim(),
+        address: serverAddressData.addressLine1
+          ? `${serverAddressData.addressLine1}${serverAddressData.addressLine2 ? ' ' + serverAddressData.addressLine2 : ''}, ${serverAddressData.city}, ${serverAddressData.stateAbbr} ${serverAddressData.zipCode}`.trim()
+          : [
+              serverForm.address.trim(),
+              serverForm.city.trim(),
+              serverForm.state.trim(),
+              serverForm.zipCode.trim()
+            ].filter(Boolean).join(', '),
+        city: serverAddressData.city || serverForm.city.trim(),
+        state: serverAddressData.stateAbbr || serverForm.state.trim(),
+        zipCode: serverAddressData.zipCode || serverForm.zipCode.trim(),
+        county: serverAddressData.county,
+        hourlyRate: serverForm.hourlyRate ? Number(serverForm.hourlyRate) : 0,
+
+        // ZIP-based service areas
+        zipServiceAreas: zipServiceAreas,
+        defaultRoutinePrice: defaultRoutinePrice,
+        defaultRushPrice: defaultRushPrice,
+
+        // Legacy field for server compatibility
+        serviceAreas: serverForm.serviceAreas.trim() || zipServiceAreas.map(area =>
+          `${area.zipCode} (${area.city}, ${area.county})`
+        ).join(', '),
+
+        specializations: serverForm.specializations.trim(),
+        certifications: serverForm.certifications.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      console.log('Updating server with data:', JSON.stringify(updatedServer, null, 2));
+
+      const response = await fetch(`/api/servers/${editingServer.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedServer)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const errorMessage = data.error || `HTTP ${response.status}: ${response.statusText}`;
+        console.error('Server update error response:', JSON.stringify(data, null, 2));
+        throw new Error(errorMessage);
+      }
+
+      if (!data.success) {
+        throw new Error(data.error || "Failed to update server");
+      }
+
+      toast.success("Process server updated successfully!");
+
+      // Reset form and close dialog
+      setServerForm({
+        firstName: "",
+        lastName: "",
+        companyName: "",
+        email: "",
+        phone: "",
+        address: "",
+        city: "",
+        state: "",
+        zipCode: "",
+        hourlyRate: "",
+        serviceAreas: "",
+        specializations: "",
+        certifications: "",
+      });
+      setZipServiceAreas([]);
+      setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE);
+      setDefaultRushPrice(DEFAULT_RUSH_PRICE);
+      setServerAddressData({
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        state: "",
+        stateAbbr: "",
+        zipCode: "",
+        county: "",
+      });
+      setFormErrors({});
+      setEditingServer(null);
+      setShowEditDialog(false);
+
+      // Reload servers
+      await loadServers();
+    } catch (error) {
+      console.error("Server update failed:", error);
+      toast.error(`Server update failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   // Handle server creation
   const handleCreateServer = async () => {
     if (!validateServerForm()) {
