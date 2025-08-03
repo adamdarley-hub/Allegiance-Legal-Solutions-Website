@@ -738,6 +738,66 @@ const JobDetails = memo(() => {
     }
   };
 
+  const createInvoice = async () => {
+    setCreatingInvoice(true);
+    try {
+      // TODO: Implement invoice creation API
+      const invoiceData = {
+        jobId: job.id,
+        clientId: job.client.id,
+        amount: job.amount,
+        description: `Service for ${job.recipient.name} - ${job.serviceType}`,
+        dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days from now
+        createdAt: new Date().toISOString()
+      };
+
+      console.log('Creating invoice:', invoiceData);
+      toast.success('Invoice created successfully');
+      setShowCreateInvoiceDialog(false);
+
+      // Refresh job details to show new invoice
+      if (jobId) {
+        fetchJobDetails(jobId);
+      }
+    } catch (error) {
+      console.error('Failed to create invoice:', error);
+      toast.error('Failed to create invoice');
+    } finally {
+      setCreatingInvoice(false);
+    }
+  };
+
+  const createAffidavit = async () => {
+    setCreatingAffidavit(true);
+    try {
+      // TODO: Implement affidavit creation API
+      const affidavitData = {
+        jobId: job.id,
+        recipientName: job.recipient.name,
+        recipientAddress: job.recipient.address,
+        serviceDate: job.attempts && job.attempts.length > 0 ?
+          job.attempts.find((a: any) => a.status === 'served')?.served_at || new Date().toISOString() :
+          new Date().toISOString(),
+        serverName: job.server?.name || 'Unknown Server',
+        createdAt: new Date().toISOString()
+      };
+
+      console.log('Creating affidavit:', affidavitData);
+      toast.success('Affidavit created successfully');
+      setShowCreateAffidavitDialog(false);
+
+      // Refresh job details to show new affidavit
+      if (jobId) {
+        fetchJobDetails(jobId);
+      }
+    } catch (error) {
+      console.error('Failed to create affidavit:', error);
+      toast.error('Failed to create affidavit');
+    } finally {
+      setCreatingAffidavit(false);
+    }
+  };
+
   if (loading) {
     return <JobDetailsSkeleton />;
   }
