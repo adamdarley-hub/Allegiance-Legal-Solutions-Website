@@ -129,7 +129,6 @@ const VisualFormBuilder = () => {
   // Visual editor states
   const [isVisualMode, setIsVisualMode] = useState(true);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
-  const [draggedFieldId, setDraggedFieldId] = useState<string | null>(null);
   const [showFieldLibrary, setShowFieldLibrary] = useState(true);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState(100);
