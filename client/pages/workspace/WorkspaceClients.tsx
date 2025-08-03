@@ -272,6 +272,15 @@ const WorkspaceClients = () => {
         password: "",
         sendCredentials: false,
       });
+      setClientAddressData({
+        addressLine1: "",
+        addressLine2: "",
+        city: "",
+        state: "",
+        stateAbbr: "",
+        zipCode: "",
+        county: "",
+      });
       setFormErrors({});
       setShowAddDialog(false);
 
