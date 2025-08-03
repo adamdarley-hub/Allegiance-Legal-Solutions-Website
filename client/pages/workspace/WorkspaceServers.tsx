@@ -185,8 +185,8 @@ const WorkspaceServers = () => {
           city: city,
           county: '', // Will need to be filled manually or looked up
           state: state,
-          routinePrice: defaultRoutinePrice,
-          rushPrice: defaultRushPrice
+          routinePrice: Number(defaultRoutinePrice) || 0,
+          rushPrice: Number(defaultRushPrice) || 0
         };
 
         console.log('Auto-adding manual ZIP to coverage with rates:', {
