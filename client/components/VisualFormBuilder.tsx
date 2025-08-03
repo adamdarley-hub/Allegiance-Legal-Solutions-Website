@@ -671,7 +671,7 @@ const VisualFormBuilder = () => {
               id: '8',
               type: 'paragraph',
               label: 'Section Symbol 3',
-              content: '§<br>§',
+              content: '§<br>��',
               required: false,
               width: 'quarter',
               order: 8,
@@ -1524,8 +1524,7 @@ const VisualFormBuilder = () => {
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('🚨 RESIZE HANDLE CLICKED!!! Field:', field.id, 'Button:', e.button, 'ClientX/Y:', e.clientX, e.clientY);
-            alert(`RESIZE HANDLE CLICKED for field ${field.id}!`);
+            console.log('🎯 RESIZE HANDLE CLICKED!!! Field:', field.id, 'Button:', e.button, 'ClientX/Y:', e.clientX, e.clientY);
             handleMouseDown(e, field.id, 'resize');
           }}
           title={isResizing && selectedFieldId === field.id ? "RESIZING WIDTH NOW!" : "CLICK AND DRAG TO RESIZE WIDTH ↔"}
