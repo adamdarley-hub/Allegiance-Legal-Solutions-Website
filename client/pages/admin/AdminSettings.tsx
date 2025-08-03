@@ -74,7 +74,7 @@ const AdminSettings = () => {
   // Connection Status
   const [connectionStatus, setConnectionStatus] = useState({
     stripe: "unknown" as "unknown" | "connected" | "pending" | "error",
-    googlePlaces: "unknown" as "unknown" | "connected" | "pending" | "error",
+    radar: "unknown" as "unknown" | "connected" | "pending" | "error",
   });
 
   // System Settings State
@@ -122,7 +122,7 @@ const AdminSettings = () => {
         }
 
         if (data.config.hasGooglePlacesKey) {
-          setGooglePlacesKey("••••••••���•••••••"); // Placeholder to show it's saved
+          setGooglePlacesKey("••••••••••••••••"); // Placeholder to show it's saved
         }
       }
     } catch (error) {
@@ -210,7 +210,7 @@ const AdminSettings = () => {
   const saveApiKeys = async () => {
     // Only save new values, keep existing if placeholder is shown
     const actualStripeSecretKey =
-      stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
+      stripeSecretKey === "���•••••••••••••••" ? undefined : stripeSecretKey;
     const actualGooglePlacesKey =
       googlePlacesKey === "••••••••••••••••" ? undefined : googlePlacesKey;
 
