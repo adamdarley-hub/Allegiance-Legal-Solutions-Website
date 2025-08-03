@@ -59,7 +59,6 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   const resetForm = () => {
     setManualCountyName("");
     setManualStateCode("TX");
-    setZipCodeInput("");
     setDiscoveredZipCodes([]);
     setRoutinePrice(defaultRoutinePrice.toString() || "");
     setRushPrice(defaultRushPrice.toString() || "");
