@@ -158,20 +158,22 @@ export const verifyCustomDomain: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
     const { domain } = req.body;
-    
-    const workspaces = await readWorkspaces();
-    const workspaceIndex = workspaces.findIndex((ws: any) => ws.id === workspaceId);
-    
-    if (workspaceIndex === -1) {
+
+    // Get workspace and check domain
+    const { data: workspace, error } = await supabase
+      .from('workspaces')
+      .select('*')
+      .eq('id', workspaceId)
+      .single();
+
+    if (error || !workspace) {
       return res.status(404).json({
         success: false,
         error: 'Workspace not found'
       });
     }
 
-    const workspace = workspaces[workspaceIndex];
-    
-    if (workspace.customDomain !== domain) {
+    if (workspace.custom_domain !== domain) {
       return res.status(400).json({
         success: false,
         error: 'Domain does not match workspace configuration'
@@ -183,25 +185,31 @@ export const verifyCustomDomain: RequestHandler = async (req, res) => {
     // 2. Verify CNAME points to your domain
     // 3. Verify TXT record exists
     // 4. Test actual HTTP connectivity
-    
+
     // For demo purposes, we'll simulate verification
     const verified = true; // In reality, this would be the result of DNS checks
-    
-    // Update workspace verification status
-    workspaces[workspaceIndex] = {
-      ...workspace,
-      customDomainVerified: verified,
-      customDomainStatus: verified ? 'verified' : 'failed',
-      customDomainVerifiedDate: verified ? new Date().toISOString() : null
-    };
 
-    await writeWorkspaces(workspaces);
+    // Update workspace verification status
+    const { data: updatedWorkspace, error: updateError } = await supabase
+      .from('workspaces')
+      .update({
+        custom_domain_verified: verified,
+        custom_domain_status: verified ? 'verified' : 'failed',
+        custom_domain_verified_date: verified ? new Date().toISOString() : null
+      })
+      .eq('id', workspaceId)
+      .select()
+      .single();
+
+    if (updateError) {
+      throw updateError;
+    }
 
     res.json({
       success: true,
       verified: verified,
       message: verified ? 'Domain verified successfully' : 'Domain verification failed',
-      workspace: workspaces[workspaceIndex]
+      workspace: updatedWorkspace
     });
 
   } catch (error) {
