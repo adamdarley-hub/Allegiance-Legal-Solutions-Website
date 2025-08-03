@@ -138,13 +138,17 @@ class RadarCountyService {
     this.cache.clear();
   }
 
-  // Discover all ZIP codes in a county
+  // Discover all ZIP codes in a county using Nominatim (free, no API key required)
   async discoverZipCodesInCounty(county: string, state: string): Promise<RadarCountyData[]> {
     try {
-      const response = await fetch(`/api/radar/county-zip-discovery?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
+      console.log(`Starting ZIP code discovery for ${county}, ${state}...`);
+
+      const response = await fetch(`/api/nominatim/county-zip-discovery?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
       const data = await response.json();
 
       if (data.success) {
+        console.log(`Successfully discovered ${data.zipCodes.length} ZIP codes`);
+
         // Cache the results
         data.zipCodes.forEach((zipData: RadarCountyData) => {
           this.cache.set(zipData.zipCode, zipData);
@@ -153,11 +157,11 @@ class RadarCountyService {
         return data.zipCodes;
       } else {
         console.error('County ZIP discovery failed:', data.error);
-        return [];
+        throw new Error(data.error || 'Failed to discover ZIP codes');
       }
     } catch (error) {
       console.error('Failed to discover ZIP codes for county:', error);
-      return [];
+      throw error;
     }
   }
 
