@@ -599,8 +599,88 @@ const JobCreate = () => {
       case 'Case Details':
         return (
           <div className="space-y-6">
+            {/* AI Analysis Note */}
+            {formData.documents.length > 0 && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex items-start">
+                  <CheckCircle className="h-5 w-5 text-green-600 mr-2 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-green-900">AI Document Analysis</h3>
+                    <p className="text-sm text-green-700 mt-1">
+                      We've analyzed your uploaded documents. Please review and confirm the extracted case details below.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-2 gap-6">
-              {/* Client Selection Only */}
+              <div>
+                <Label htmlFor="jobType">Service Type *</Label>
+                <Select
+                  value={formData.jobType}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, jobType: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select service type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="standard-service">Standard Service</SelectItem>
+                    <SelectItem value="subpoena">Subpoena Service</SelectItem>
+                    <SelectItem value="citation">Citation Service</SelectItem>
+                    <SelectItem value="notice">Notice Service</SelectItem>
+                    <SelectItem value="special">Special Service</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="priority">Priority *</Label>
+                <Select
+                  value={formData.priority}
+                  onValueChange={(value: 'standard' | 'rush' | 'urgent') =>
+                    setFormData(prev => ({ ...prev, priority: value }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select priority" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="standard">
+                      <div className="flex items-center">
+                        <Clock className="h-4 w-4 mr-2 text-green-600" />
+                        Standard (3-5 days)
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="rush">
+                      <div className="flex items-center">
+                        <Clock className="h-4 w-4 mr-2 text-orange-600" />
+                        Rush (1-2 days) +$50
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="urgent">
+                      <div className="flex items-center">
+                        <Clock className="h-4 w-4 mr-2 text-red-600" />
+                        Urgent (Same day) +$100
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="deadline">Service Deadline</Label>
+              <Input
+                id="deadline"
+                type="date"
+                value={formData.deadline}
+                onChange={(e) => setFormData(prev => ({ ...prev, deadline: e.target.value }))}
+                min={new Date().toISOString().split('T')[0]}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-6">
               <div className="relative">
                 <Label htmlFor="client">Client *</Label>
                 <div className="relative">
