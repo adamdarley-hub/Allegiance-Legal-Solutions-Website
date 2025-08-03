@@ -180,14 +180,14 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
     // Determine which API key to use
     let testApiKey = apiKey;
     if (apiKey === "USE_SAVED") {
-      if (!apiConfig.serveManagerApiKey) {
+      if (!getServeManagerApiKey()) {
         return res.status(400).json({
           success: false,
           error:
             "No saved API key found. Please enter and save your API key first.",
         });
       }
-      testApiKey = apiConfig.serveManagerApiKey;
+      testApiKey = getServeManagerApiKey();
       console.log("Using saved API key for test connection");
     }
 
