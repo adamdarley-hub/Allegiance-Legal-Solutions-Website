@@ -165,6 +165,114 @@ class RadarCountyService {
     }
   }
 
+  // Fast discovery: start with a ZIP code, find its county, then find other ZIPs in that county
+  async discoverZipCodesFromSampleZip(sampleZip: string, county: string, state: string): Promise<RadarCountyData[]> {
+    try {
+      console.log(`Fast discovery: Finding ZIP codes in ${county}, ${state} starting from ${sampleZip}...`);
+
+      // Strategy: Use the sample ZIP to get county coordinates, then do targeted sampling
+      const response = await fetch(`/api/nominatim/zip-to-county?zipCode=${sampleZip}`);
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error);
+      }
+
+      const centerLat = data.coordinates.latitude;
+      const centerLon = data.coordinates.longitude;
+
+      // Do targeted reverse geocoding around the known ZIP code location
+      const discoveredZips = [
+        {
+          zipCode: sampleZip,
+          city: data.city,
+          county: data.county,
+          state: data.state,
+          stateCode: data.stateCode,
+          country: data.country,
+          countryCode: 'US',
+          coordinates: data.coordinates
+        }
+      ];
+
+      const processedZips = new Set([sampleZip]);
+
+      // Sample in a smaller radius around the known location (much faster)
+      const radius = 0.1; // About 11km radius
+      const points = 20; // Much fewer points
+
+      for (let i = 0; i < points; i++) {
+        const angle = (i / points) * 2 * Math.PI;
+        const lat = centerLat + (radius * Math.cos(angle));
+        const lon = centerLon + (radius * Math.sin(angle));
+
+        try {
+          const reverseUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&zoom=18`;
+
+          const reverseResponse = await fetch(reverseUrl, {
+            headers: {
+              'User-Agent': 'ServeManager-Process-Server-App/1.0'
+            }
+          });
+
+          if (reverseResponse.ok) {
+            const reverseData = await reverseResponse.json();
+
+            if (reverseData && reverseData.address) {
+              const address = reverseData.address;
+              const zipCode = address.postcode;
+              const city = address.city || address.town || address.village || address.hamlet;
+              const addressCounty = address.county;
+              const addressState = address.state;
+
+              if (zipCode &&
+                  addressCounty &&
+                  addressState &&
+                  addressCounty.toLowerCase().includes(county.toLowerCase()) &&
+                  addressState.toLowerCase().includes(state.toLowerCase()) &&
+                  !processedZips.has(zipCode)) {
+
+                processedZips.add(zipCode);
+                discoveredZips.push({
+                  zipCode: zipCode,
+                  city: city || 'Unknown',
+                  county: addressCounty,
+                  state: addressState,
+                  stateCode: state.toUpperCase(),
+                  country: 'US',
+                  countryCode: 'US',
+                  coordinates: {
+                    latitude: lat,
+                    longitude: lon
+                  }
+                });
+              }
+            }
+          }
+
+          // Shorter delay for faster results
+          await new Promise(resolve => setTimeout(resolve, 600));
+
+        } catch (error) {
+          console.error(`Error sampling point at ${lat}, ${lon}:`, error);
+        }
+      }
+
+      // Cache all results
+      discoveredZips.forEach(zip => {
+        this.cache.set(zip.zipCode, zip);
+      });
+
+      console.log(`Fast discovery complete: found ${discoveredZips.length} ZIP codes in ~${points * 0.6}s`);
+
+      return discoveredZips.sort((a, b) => a.zipCode.localeCompare(b.zipCode));
+
+    } catch (error) {
+      console.error('Failed fast ZIP discovery:', error);
+      throw error;
+    }
+  }
+
   // Get cache size
   getCacheSize(): number {
     return this.cache.size;
