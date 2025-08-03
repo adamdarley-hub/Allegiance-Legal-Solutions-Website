@@ -112,7 +112,7 @@ const AdminServers = () => {
         earnings: 0
       };
 
-      console.log('Server data being sent:', newServer);
+      console.log('Server data being sent:', JSON.stringify(newServer, null, 2));
 
       const response = await fetch("/api/servers/create", {
         method: "POST",
