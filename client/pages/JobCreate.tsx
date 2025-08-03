@@ -1983,7 +1983,7 @@ const JobCreate = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm font-medium">
-                    <span>Process Service ({parties.length} part{parties.length === 1 ? 'y' : 'ies'})</span>
+                    <span>Legal Service ({parties.length} defendant{parties.length === 1 ? '' : 's'})</span>
                     <span>${pricing.subtotal.toFixed(2)}</span>
                   </div>
 
@@ -2016,7 +2016,7 @@ const JobCreate = () => {
 
                       return (
                         <div key={party.id} className="flex justify-between text-xs text-slate-600">
-                          <span>Party {index + 1}: {party.name || 'Unnamed'}</span>
+                          <span>Defendant {index + 1}: {party.name || 'Unnamed'}</span>
                           <span>${partyTotal.toFixed(2)}</span>
                         </div>
                       );
@@ -2045,8 +2045,8 @@ const JobCreate = () => {
                 )}
 
                 <p className="text-xs text-slate-500">
-                  Each party will be created as a separate job with individual service options.
-                  Pricing shown is for all parties combined.
+                  Each defendant will be served as a separate case with individual service options.
+                  Total reflects all defendants and selected services.
                 </p>
               </CardContent>
             </Card>
