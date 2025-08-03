@@ -194,8 +194,9 @@ const VisualFormBuilder = () => {
       const newX = currentX + deltaX;
       const newY = Math.max(0, currentY + deltaY); // Prevent negative Y
 
-      console.log('Dragging:', { deltaX, deltaY, newX, newY });
+      console.log('Dragging:', { deltaX, deltaY, newX, newY, fieldId: draggedFieldId });
 
+      // Force absolute positioning for dragged elements
       updateField(draggedFieldId, {
         position: {
           x: newX,
@@ -207,18 +208,19 @@ const VisualFormBuilder = () => {
       setDragStartPos({ x: e.clientX, y: e.clientY });
     }
 
-    if (isResizing && selectedFieldId) {
+    if (isResizing && selectedFieldId && editingTemplate) {
       e.preventDefault();
       const deltaX = e.clientX - dragStartPos.x;
       const deltaY = e.clientY - dragStartPos.y;
       const newWidth = Math.max(100, resizeStartSize.width + deltaX);
       const newHeight = Math.max(30, resizeStartSize.height + deltaY);
 
-      console.log('Resizing:', { deltaX, deltaY, newWidth, newHeight });
+      console.log('Resizing:', { deltaX, deltaY, newWidth, newHeight, fieldId: selectedFieldId });
 
+      const currentField = editingTemplate.fields.find(f => f.id === selectedFieldId);
       updateField(selectedFieldId, {
         styling: {
-          ...editingTemplate?.fields.find(f => f.id === selectedFieldId)?.styling,
+          ...currentField?.styling,
           width: `${newWidth}px`,
           height: `${newHeight}px`
         }
