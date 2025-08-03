@@ -313,9 +313,11 @@ const JobCreate = () => {
     try {
       const newCourt = {
         courtName: courtModalData.courtName,
-        address: courtModalData.address,
-        cityStateZip: `${courtModalData.city}, ${courtModalData.state} ${courtModalData.zipCode}`.trim(),
-        county: courtModalData.county
+        address: courtModalData.address || '',
+        cityStateZip: courtModalData.city || courtModalData.state || courtModalData.zipCode
+          ? `${courtModalData.city}, ${courtModalData.state} ${courtModalData.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
+          : '',
+        county: courtModalData.county || ''
       };
 
       const response = await fetch('/api/courts/create', {
