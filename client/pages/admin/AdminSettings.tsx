@@ -422,27 +422,29 @@ const AdminSettings = () => {
             </CardContent>
           </Card>
 
-          {/* Google Places Configuration */}
+          {/* Radar.io Configuration */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Globe className="mr-2 h-5 w-5" />
-                Google Places API Configuration
+                Radar.io API Configuration
               </CardTitle>
               <CardDescription>
-                Configure Google Places API for address autocomplete functionality
+                Configure Radar.io for comprehensive location services: autocomplete, geocoding, geofencing, and tracking
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="google-places-key">Google Places API Key</Label>
+                <Label htmlFor="radar-publishable-key">
+                  Radar Publishable Key
+                </Label>
                 <div className="relative">
                   <Input
-                    id="google-places-key"
-                    type={showGooglePlacesSecret ? "text" : "password"}
-                    placeholder="AIza..."
-                    value={googlePlacesKey}
-                    onChange={(e) => setGooglePlacesKey(e.target.value)}
+                    id="radar-publishable-key"
+                    type={showRadarPublishable ? "text" : "password"}
+                    placeholder="prj_live_pk_..."
+                    value={radarPublishableKey}
+                    onChange={(e) => setRadarPublishableKey(e.target.value)}
                     className="pr-10"
                   />
                   <Button
@@ -450,9 +452,9 @@ const AdminSettings = () => {
                     variant="ghost"
                     size="sm"
                     className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowGooglePlacesSecret(!showGooglePlacesSecret)}
+                    onClick={() => setShowRadarPublishable(!showRadarPublishable)}
                   >
-                    {showGooglePlacesSecret ? (
+                    {showRadarPublishable ? (
                       <EyeOff className="h-4 w-4" />
                     ) : (
                       <Eye className="h-4 w-4" />
@@ -460,13 +462,43 @@ const AdminSettings = () => {
                   </Button>
                 </div>
                 <p className="text-xs text-slate-500">
-                  This key enables address autocomplete for all forms
+                  Safe to use in frontend code for mobile apps
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="radar-secret-key">Radar Secret Key</Label>
+                <div className="relative">
+                  <Input
+                    id="radar-secret-key"
+                    type={showRadarSecret ? "text" : "password"}
+                    placeholder="prj_live_sk_..."
+                    value={radarSecretKey}
+                    onChange={(e) => setRadarSecretKey(e.target.value)}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    onClick={() => setShowRadarSecret(!showRadarSecret)}
+                  >
+                    {showRadarSecret ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Keep this key secret - used for server-side operations
                 </p>
               </div>
 
               <div className="flex items-center space-x-2 pt-2">
                 <Button
-                  onClick={() => testGooglePlacesConnection()}
+                  onClick={() => testRadarConnection()}
                   variant="outline"
                   size="sm"
                 >
@@ -475,17 +507,17 @@ const AdminSettings = () => {
                 </Button>
                 <Button onClick={() => saveApiKeys()} size="sm">
                   <Save className="h-4 w-4 mr-2" />
-                  Save Google Places Key
+                  Save Radar Keys
                 </Button>
               </div>
 
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
                 <div className="flex items-start space-x-2">
-                  <AlertTriangle className="h-4 w-4 text-blue-600 mt-0.5" />
-                  <div className="text-sm text-blue-800">
-                    <p className="font-medium">API Usage Information</p>
+                  <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />
+                  <div className="text-sm text-green-800">
+                    <p className="font-medium">Advanced Location Features</p>
                     <p className="mt-1">
-                      This key will be used server-side to provide address autocomplete to all your clients without them needing to configure API keys.
+                      Radar provides address autocomplete, real-time tracking, geofencing, trip detection, and routing - all at 80% lower cost than Google Places.
                     </p>
                   </div>
                 </div>
