@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import {
-  getApiConfig,
+  getApiConfig as getSharedApiConfig,
   updateApiConfig,
   getServeManagerApiKey,
   getServeManagerBaseUrl,
