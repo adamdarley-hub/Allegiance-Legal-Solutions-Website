@@ -392,11 +392,11 @@ export const getApiConfig: RequestHandler = async (req, res) => {
 export const getJobs: RequestHandler = async (req, res) => {
   try {
     console.log("getJobs called, checking API key...");
-    console.log("API key exists:", !!apiConfig.serveManagerApiKey);
+    console.log("API key exists:", !!getServeManagerApiKey());
     console.log("Base URL:", apiConfig.serveManagerBaseUrl);
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       console.log("No API key configured, returning error");
       return res.status(400).json({
         success: false,
@@ -665,7 +665,7 @@ export const getJobs: RequestHandler = async (req, res) => {
     console.error("Error details:", {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : "No stack trace",
-      apiKeyExists: !!apiConfig.serveManagerApiKey,
+      apiKeyExists: !!getServeManagerApiKey(),
       baseUrl: apiConfig.serveManagerBaseUrl,
     });
     res.status(500).json({
@@ -684,7 +684,7 @@ export const getJob: RequestHandler = async (req, res) => {
     console.log(`Fetching detailed job data for job ID: ${req.params.jobId}`);
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -755,11 +755,11 @@ export const getJob: RequestHandler = async (req, res) => {
 export const getClients: RequestHandler = async (req, res) => {
   try {
     console.log("getClients called - fetching from companies endpoint...");
-    console.log("API key exists:", !!apiConfig.serveManagerApiKey);
+    console.log("API key exists:", !!getServeManagerApiKey());
     console.log("Base URL:", apiConfig.serveManagerBaseUrl);
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       console.log("No API key configured");
       return res.status(400).json({
         success: false,
@@ -869,7 +869,7 @@ export const getClients: RequestHandler = async (req, res) => {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : "No stack trace",
       type: typeof error,
-      apiKeyExists: !!apiConfig.serveManagerApiKey,
+      apiKeyExists: !!getServeManagerApiKey(),
       baseUrl: apiConfig.serveManagerBaseUrl,
     });
 
@@ -890,7 +890,7 @@ export const getServers: RequestHandler = async (req, res) => {
     console.log("getServers called...");
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -1025,10 +1025,10 @@ export const getServers: RequestHandler = async (req, res) => {
 export const getInvoices: RequestHandler = async (req, res) => {
   try {
     console.log("getInvoices called, checking API key...");
-    console.log("API key exists:", !!apiConfig.serveManagerApiKey);
+    console.log("API key exists:", !!getServeManagerApiKey());
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       console.log("No API key configured for invoices, returning error");
       return res.status(400).json({
         success: false,
@@ -1095,7 +1095,7 @@ export const createJob: RequestHandler = async (req, res) => {
     );
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       console.log("No API key configured for job creation");
       return res.status(400).json({
         success: false,
@@ -1134,7 +1134,7 @@ export const createJob: RequestHandler = async (req, res) => {
     }
 
     console.log(`Creating job for recipient: ${recipientName}`);
-    console.log(`API Key exists: ${!!apiConfig.serveManagerApiKey}`);
+    console.log(`API Key exists: ${!!getServeManagerApiKey()}`);
     console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
     console.log(
       "Full job payload being sent to ServeManager:",
@@ -1145,7 +1145,7 @@ export const createJob: RequestHandler = async (req, res) => {
     console.log("Testing API key permissions...");
     console.log(
       "API Key (first 8 chars):",
-      apiConfig.serveManagerApiKey.substring(0, 8) + "...",
+      getServeManagerApiKey().substring(0, 8) + "...",
     );
     console.log("Base URL:", apiConfig.serveManagerBaseUrl);
 
@@ -1596,7 +1596,7 @@ export const downloadDocument: RequestHandler = async (req, res) => {
     );
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -1616,7 +1616,7 @@ export const downloadDocument: RequestHandler = async (req, res) => {
 
     // Use Basic Auth with API key as username, empty password
     const credentials = Buffer.from(
-      `${apiConfig.serveManagerApiKey}:`,
+      `${getServeManagerApiKey()}:`,
     ).toString("base64");
 
     const response = await fetch(downloadUrl, {
@@ -1679,7 +1679,7 @@ export const getAccount: RequestHandler = async (req, res) => {
     console.log("getAccount called, checking API key...");
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -1713,7 +1713,7 @@ export const getEmployees: RequestHandler = async (req, res) => {
     console.log("getEmployees called, checking API key...");
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -1751,7 +1751,7 @@ export const getCompanies: RequestHandler = async (req, res) => {
     console.log("getCompanies called, checking API key...");
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -1837,7 +1837,7 @@ export const createCompany: RequestHandler = async (req, res) => {
     );
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -2043,7 +2043,7 @@ export const createInvoice: RequestHandler = async (req, res) => {
     );
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -2244,7 +2244,7 @@ export const uploadDocuments: RequestHandler = async (req, res) => {
     console.log("============================================");
 
     // If no API key is configured, return error
-    if (!apiConfig.serveManagerApiKey) {
+    if (!getServeManagerApiKey()) {
       return res.status(400).json({
         success: false,
         error:
@@ -2288,7 +2288,7 @@ export const uploadDocuments: RequestHandler = async (req, res) => {
     }
 
     const credentials = Buffer.from(
-      `${apiConfig.serveManagerApiKey}:`,
+      `${getServeManagerApiKey()}:`,
     ).toString("base64");
 
     const response = await fetch(`${apiConfig.serveManagerBaseUrl}/uploads`, {
