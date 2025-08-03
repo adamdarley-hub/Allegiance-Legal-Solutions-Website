@@ -789,6 +789,33 @@ const VisualFormBuilder = () => {
         );
 
       case 'paragraph':
+        if (isInline) {
+          return (
+            <span
+              className={`${selectedClasses} cursor-pointer`}
+              onClick={handleFieldClick}
+              onDoubleClick={handleFieldDoubleClick}
+              style={fieldStyle}
+            >
+              <span
+                onBlur={handleContentBlur}
+                suppressContentEditableWarning={true}
+              >
+                {field.content || 'Paragraph content'}
+              </span>
+              {selectedFieldId === field.id && (
+                <span className="absolute z-10 -top-2 -right-2 flex space-x-1">
+                  <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </span>
+              )}
+            </span>
+          );
+        }
         return (
           <div
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
@@ -816,6 +843,27 @@ const VisualFormBuilder = () => {
         );
 
       case 'merge':
+        if (isInline) {
+          return (
+            <span
+              className={`cursor-pointer ${selectedClasses}`}
+              onClick={handleFieldClick}
+              style={fieldStyle}
+            >
+              {field.mergeField || field.content || '{{merge.field}}'}
+              {selectedFieldId === field.id && (
+                <span className="absolute z-10 -top-2 -right-2 flex space-x-1">
+                  <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </span>
+              )}
+            </span>
+          );
+        }
         return (
           <div
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
