@@ -128,20 +128,27 @@ export const createLocalServer: RequestHandler = async (req, res) => {
     // Create new server with generated ID and defaults
     const newServer = {
       id: serverData.id || `server_${Date.now()}`,
+      workspaceId: serverData.workspaceId || null,
       name: serverData.name,
+      firstName: serverData.firstName || '',
+      lastName: serverData.lastName || '',
+      companyName: serverData.companyName || '',
       email: serverData.email.toLowerCase(),
       phone: serverData.phone || '',
+      address: serverData.address || '',
+      city: serverData.city || '',
+      state: serverData.state || '',
+      zipCode: serverData.zipCode || '',
+      hourlyRate: serverData.hourlyRate || 0,
+      serviceAreas: serverData.serviceAreas || '',
+      specializations: serverData.specializations || '',
+      certifications: serverData.certifications || '',
       status: serverData.status || 'active',
-      location: serverData.location || '',
-      coverageAreas: serverData.coverageAreas || [],
-      skills: serverData.skills || [],
-      rating: serverData.rating || 5.0,
-      completionRate: serverData.completionRate || 100,
-      activeJobs: serverData.activeJobs || 0,
-      totalJobs: serverData.totalJobs || 0,
-      earnings: serverData.earnings || 0,
+      rating: serverData.rating || 0,
+      completedJobs: serverData.completedJobs || 0,
+      totalEarnings: serverData.totalEarnings || 0,
       createdAt: new Date().toISOString(),
-      lastActiveAt: new Date().toISOString()
+      updatedAt: new Date().toISOString()
     };
 
     servers.push(newServer);
