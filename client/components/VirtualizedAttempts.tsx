@@ -126,7 +126,7 @@ const VirtualizedAttempts = memo(({ attempts, expandedAttempts, onToggleExpanded
     );
   }, [safeAttempts, expandedAttempts, onToggleExpanded]);
 
-  if (!attempts || attempts.length === 0) {
+  if (safeAttempts.length === 0) {
     return (
       <div className="text-center py-8">
         <div className="text-slate-400 mb-2">
