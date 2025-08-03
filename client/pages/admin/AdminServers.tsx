@@ -268,9 +268,9 @@ const AdminServers = () => {
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Add New Server</DialogTitle>
+                <DialogTitle>Add New Process Server</DialogTitle>
                 <DialogDescription>
-                  Create a new process server profile in your system
+                  Add a new process server who will perform document service work
                 </DialogDescription>
               </DialogHeader>
 
