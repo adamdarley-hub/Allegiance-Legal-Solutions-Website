@@ -1132,13 +1132,10 @@ const WorkspaceServers = () => {
                             }
                           </div>
                         )}
-                        {(server.hourlyRate > 0 || (server.zipServiceAreas?.length > 0)) && (
+                        {server.zipServiceAreas?.length > 0 && (
                           <div className="flex items-center">
                             <DollarSign className="h-3 w-3 mr-1" />
-                            {server.zipServiceAreas?.length > 0
-                              ? `$${(server.zipServiceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / server.zipServiceAreas.length).toFixed(0)} avg routine`
-                              : `$${server.hourlyRate}/hour`
-                            }
+                            ${(server.zipServiceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / server.zipServiceAreas.length).toFixed(0)} avg routine
                           </div>
                         )}
                       </div>
