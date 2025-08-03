@@ -83,6 +83,17 @@ const WorkspaceServers = () => {
   const [defaultRoutinePrice, setDefaultRoutinePrice] = useState(DEFAULT_ROUTINE_PRICE);
   const [defaultRushPrice, setDefaultRushPrice] = useState(DEFAULT_RUSH_PRICE);
 
+  // Address data from autocomplete
+  const [serverAddressData, setServerAddressData] = useState<AddressData>({
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    stateAbbr: "",
+    zipCode: "",
+    county: "",
+  });
+
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Load workspace servers
