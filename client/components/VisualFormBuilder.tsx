@@ -282,7 +282,7 @@ const VisualFormBuilder = () => {
         document.removeEventListener('mouseup', handleMouseUp);
       };
     }
-  }, [isDragging, isResizing, draggedFieldId, selectedFieldId, dragStartPos, resizeStartSize, editingTemplate]);
+  }, [isDragging, isResizing, draggedFieldId, selectedFieldId]);
 
   // Keyboard shortcuts for undo/redo and copy/paste/delete
   useEffect(() => {
