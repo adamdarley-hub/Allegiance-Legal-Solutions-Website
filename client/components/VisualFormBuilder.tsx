@@ -1177,6 +1177,25 @@ const VisualFormBuilder = () => {
                               </SelectContent>
                             </Select>
                           </div>
+
+                          <div>
+                            <Label>Float Position</Label>
+                            <Select
+                              value={selectedField.styling?.float || 'none'}
+                              onValueChange={(value) => updateField(selectedField.id, {
+                                styling: { ...selectedField.styling, float: value as 'left' | 'right' | 'none' }
+                              })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none">No Float</SelectItem>
+                                <SelectItem value="left">Float Left</SelectItem>
+                                <SelectItem value="right">Float Right</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
                           
                           <div className="flex items-center space-x-2">
                             <input
