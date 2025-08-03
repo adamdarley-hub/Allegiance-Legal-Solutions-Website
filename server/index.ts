@@ -86,7 +86,8 @@ import {
   radarStatus,
   radarCountyLookup,
   radarCountyZipDiscovery,
-  nominatimCountyZipDiscovery
+  nominatimCountyZipDiscovery,
+  nominatimZipToCounty
 } from "./routes/radar";
 import {
   getBillingData,
