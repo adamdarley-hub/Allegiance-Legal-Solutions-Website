@@ -233,9 +233,17 @@ const VisualFormBuilder = () => {
   const handleMouseUp = () => {
     if (isDragging) {
       console.log('Finished dragging');
+      // Save to history after drag operation completes
+      if (editingTemplate) {
+        saveToHistory(editingTemplate);
+      }
     }
     if (isResizing) {
       console.log('Finished resizing');
+      // Save to history after resize operation completes
+      if (editingTemplate) {
+        saveToHistory(editingTemplate);
+      }
     }
     setIsDragging(false);
     setIsResizing(false);
