@@ -211,8 +211,8 @@ const WorkspaceSettings = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Workspace Settings</h1>
-          <p className="text-slate-600">Customize your workspace appearance, features, and preferences</p>
+          <h1 className="text-3xl font-bold text-slate-900">My Account</h1>
+          <p className="text-slate-600">Manage your account settings, pricing, and preferences</p>
         </div>
         <div className="flex items-center space-x-3">
           <Button variant="outline" onClick={loadWorkspaceSettings} disabled={loading}>
