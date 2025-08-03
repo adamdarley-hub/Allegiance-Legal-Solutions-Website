@@ -32,6 +32,7 @@ import AdminSubscriptionPlans from "./pages/admin/AdminSubscriptionPlans";
 import AdminHive from "./pages/admin/AdminHive";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminBilling from "./pages/admin/AdminBilling";
 import AdminPricing from "./pages/admin/AdminPricing";
 import WorkspaceLayout from "./components/WorkspaceLayout";
 import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
