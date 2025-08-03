@@ -126,7 +126,8 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   };
 
   const handleAddCountyArea = () => {
-    if (!selectedCounty || selectedZipCodes.size === 0) {
+    if (!manualCountyName.trim() || selectedZipCodes.size === 0) {
+      alert('Please enter a county name and select ZIP codes');
       return;
     }
 
@@ -134,25 +135,26 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     const rushPriceNum = Number(rushPrice);
 
     if (routinePriceNum <= 0 || rushPriceNum <= 0) {
+      alert('Please enter valid prices greater than 0');
       return;
     }
 
     // Check if county already exists
     const existingAreaIndex = countyServiceAreas.findIndex(
-      area => area.county === selectedCounty.county && area.state === selectedCounty.stateAbbr
+      area => area.county === manualCountyName.trim() && area.state === manualStateCode
     );
 
-    const zipCodes: CountyZipCode[] = selectedCounty.zipCodes
-      .filter(zip => selectedZipCodes.has(zip.zipCode))
+    const zipCodes: CountyZipCode[] = discoveredZipCodes
+      .filter(zip => selectedZipCodes.has(zip.zipCode) && !zip.error)
       .map(zip => ({
         zipCode: zip.zipCode,
-        city: zip.city,
+        city: zip.city || "Unknown City",
         isActive: true,
       }));
 
     const newCountyArea: CountyServiceArea = {
-      county: selectedCounty.county,
-      state: selectedCounty.stateAbbr,
+      county: manualCountyName.trim(),
+      state: manualStateCode,
       routinePrice: routinePriceNum,
       rushPrice: rushPriceNum,
       zipCodes: zipCodes,
