@@ -53,7 +53,7 @@ export const setupCustomDomain: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
     const { domain } = req.body;
-    
+
     if (!domain) {
       return res.status(400).json({
         success: false,
@@ -70,10 +70,14 @@ export const setupCustomDomain: RequestHandler = async (req, res) => {
       });
     }
 
-    const workspaces = await readWorkspaces();
-    const workspaceIndex = workspaces.findIndex((ws: any) => ws.id === workspaceId);
-    
-    if (workspaceIndex === -1) {
+    // Check if workspace exists
+    const { data: workspace, error: workspaceError } = await supabase
+      .from('workspaces')
+      .select('id')
+      .eq('id', workspaceId)
+      .single();
+
+    if (workspaceError || !workspace) {
       return res.status(404).json({
         success: false,
         error: 'Workspace not found'
@@ -81,11 +85,16 @@ export const setupCustomDomain: RequestHandler = async (req, res) => {
     }
 
     // Check if domain is already taken by another workspace
-    const existingWorkspace = workspaces.find((ws: any, index: number) => 
-      ws.customDomain && 
-      ws.customDomain.toLowerCase() === domain.toLowerCase() && 
-      index !== workspaceIndex
-    );
+    const { data: existingWorkspace, error: domainError } = await supabase
+      .from('workspaces')
+      .select('id')
+      .eq('custom_domain', domain.toLowerCase())
+      .neq('id', workspaceId)
+      .single();
+
+    if (domainError && domainError.code !== 'PGRST116') {
+      throw domainError;
+    }
 
     if (existingWorkspace) {
       return res.status(400).json({
@@ -111,22 +120,28 @@ export const setupCustomDomain: RequestHandler = async (req, res) => {
     };
 
     // Update workspace with custom domain info
-    workspaces[workspaceIndex] = {
-      ...workspaces[workspaceIndex],
-      customDomain: domain,
-      customDomainVerified: false,
-      customDomainStatus: 'pending',
-      customDomainDnsRecords: dnsRecords,
-      customDomainSetupDate: new Date().toISOString()
-    };
+    const { data: updatedWorkspace, error: updateError } = await supabase
+      .from('workspaces')
+      .update({
+        custom_domain: domain,
+        custom_domain_verified: false,
+        custom_domain_status: 'pending',
+        custom_domain_dns_records: dnsRecords,
+        custom_domain_setup_date: new Date().toISOString()
+      })
+      .eq('id', workspaceId)
+      .select()
+      .single();
 
-    await writeWorkspaces(workspaces);
+    if (updateError) {
+      throw updateError;
+    }
 
     res.json({
       success: true,
       message: 'Domain setup initiated',
       dnsRecords: dnsRecords,
-      workspace: workspaces[workspaceIndex]
+      workspace: updatedWorkspace
     });
 
   } catch (error) {
