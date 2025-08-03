@@ -41,7 +41,7 @@ const navigation = [
   { name: "Courts", href: "/workspace/courts", icon: Building2 },
   { name: "Analytics", href: "/workspace/analytics", icon: BarChart3 },
   { name: "Invoices", href: "/workspace/invoices", icon: FileText },
-  { name: "Settings", href: "/workspace/settings", icon: Settings },
+  { name: "My Account", href: "/workspace/settings", icon: Settings },
 ];
 
 const WorkspaceLayout = () => {
