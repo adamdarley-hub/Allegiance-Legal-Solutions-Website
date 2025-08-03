@@ -94,55 +94,46 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string): Promise<boolean> => {
     setIsLoading(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Call the authentication API
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
 
-      // Check if this is an admin login
-      const isAdmin = email.toLowerCase().includes('admin') || email.toLowerCase().startsWith('admin@');
+      if (!response.ok) {
+        console.error('Login failed:', response.status, response.statusText);
+        return false;
+      }
 
-      // For client login, extract company name from email domain
-      const getCompanyFromEmail = (email: string) => {
-        const domain = email.split('@')[1];
-        if (!domain) return 'Client Company';
+      const result = await response.json();
 
-        // Remove common domains and format company name
-        const companyName = domain
-          .replace(/\.(com|org|net|edu|gov)$/, '')
-          .split('.')
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' ');
+      if (!result.success) {
+        console.error('Authentication failed:', result.error);
+        return false;
+      }
 
-        return companyName + ' Law Firm';
+      const userData = result.user;
+
+      // Map the user role to the expected format
+      const role = userData.role === 'platform_admin' ? 'admin' : 'client';
+
+      const mappedUser = {
+        id: userData.id,
+        email: userData.email,
+        name: userData.name,
+        company: userData.workspaceId ? 'Workspace Member' : 'Platform Admin',
+        role: role as 'admin' | 'client',
+        permissions: userData.permissions || []
       };
 
-      // For client login, extract name from email
-      const getNameFromEmail = (email: string) => {
-        const localPart = email.split('@')[0];
-        return localPart
-          .split(/[._-]/)
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' ');
-      };
+      // Store authentication info
+      localStorage.setItem('authToken', 'authenticated');
+      localStorage.setItem('userRole', role);
+      localStorage.setItem('userId', userData.id);
+      localStorage.setItem('workspaceId', userData.workspaceId || '');
 
-      const mockUser = {
-        id: isAdmin ? 'admin-1' : `client-${email.replace(/[^a-z0-9]/gi, '')}`,
-        email,
-        name: isAdmin ? 'Admin User' : getNameFromEmail(email),
-        company: isAdmin ? 'ServeManager System' : getCompanyFromEmail(email),
-        role: isAdmin ? 'admin' as const : 'client' as const,
-        permissions: isAdmin ? [
-          'manage_users', 'manage_settings', 'view_all_jobs', 'manage_api_keys',
-          'view_analytics', 'manage_servers', 'manage_billing'
-        ] : [
-          'view_own_jobs', 'view_invoices', 'make_payments', 'upload_documents'
-        ]
-      };
-
-      // Store token, user info, and client email for filtering
-      localStorage.setItem('authToken', 'mock-jwt-token');
-      localStorage.setItem('userRole', mockUser.role);
-      localStorage.setItem('clientEmail', email);
-      setUser(mockUser);
+      setUser(mappedUser);
       return true;
     } catch (error) {
       console.error('Login failed:', error);
