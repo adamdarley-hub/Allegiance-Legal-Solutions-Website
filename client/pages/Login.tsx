@@ -515,7 +515,7 @@ const Login = () => {
                 </Button>
 
                 <p className="text-xs text-slate-500 text-center">
-                  This will create your personal account and register your company with ServeManager
+                  This will create your workspace, provision your S3 storage, and start your 14-day free trial
                 </p>
               </form>
             </TabsContent>
