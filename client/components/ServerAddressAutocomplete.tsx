@@ -65,7 +65,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
   useEffect(() => {
     const checkPlacesApiStatus = async () => {
       try {
-        const response = await fetch('/api/places/status');
+        const response = await fetch('/api/radar/status');
         const data = await response.json();
         
         if (data.success && data.available) {
