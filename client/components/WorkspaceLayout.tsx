@@ -1,0 +1,284 @@
+import { useState, useEffect } from "react";
+import { Outlet, Link, useLocation } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { Button } from "./ui/button";
+import { Avatar, AvatarFallback } from "./ui/avatar";
+import {
+  LayoutDashboard,
+  Briefcase,
+  Users,
+  UserCog,
+  Settings,
+  BarChart3,
+  LogOut,
+  Building,
+  Bell,
+  Globe,
+  DollarSign,
+  Activity,
+  PlusCircle,
+  FileText
+} from "lucide-react";
+import { cn } from "../lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+
+const navigation = [
+  { name: "Dashboard", href: "/workspace/dashboard", icon: LayoutDashboard },
+  { name: "Jobs", href: "/workspace/jobs", icon: Briefcase },
+  { name: "Create Job", href: "/workspace/jobs/new", icon: PlusCircle },
+  { name: "Attorney Clients", href: "/workspace/clients", icon: Users },
+  { name: "Process Servers", href: "/workspace/servers", icon: UserCog },
+  { name: "Analytics", href: "/workspace/analytics", icon: BarChart3 },
+  { name: "Invoices", href: "/workspace/invoices", icon: FileText },
+  { name: "Settings", href: "/workspace/settings", icon: Settings },
+];
+
+const WorkspaceLayout = () => {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
+
+  // Load workspace information
+  useEffect(() => {
+    const loadWorkspaceInfo = async () => {
+      const workspaceId = localStorage.getItem('workspaceId');
+      if (workspaceId) {
+        try {
+          const response = await fetch(`/api/workspaces/${workspaceId}`);
+          if (response.ok) {
+            const result = await response.json();
+            if (result.success) {
+              setWorkspaceInfo(result.workspace);
+            }
+          }
+        } catch (error) {
+          console.error('Failed to load workspace info:', error);
+        }
+      }
+    };
+
+    loadWorkspaceInfo();
+  }, []);
+
+  // Theme settings - use workspace branding if available
+  const themeSettings = {
+    sidebarColor: workspaceInfo?.primaryColor || "#0f172a",
+    sidebarTextColor: "#ffffff",
+    primaryColor: workspaceInfo?.primaryColor || "#3b82f6",
+    accentColor: workspaceInfo?.secondaryColor || "#60a5fa",
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Sidebar */}
+      <div
+        className="fixed inset-y-0 left-0 z-50 w-64 shadow-lg"
+        style={{ backgroundColor: themeSettings.sidebarColor }}
+      >
+        <div className="flex h-full flex-col">
+          {/* Workspace Header */}
+          <div
+            className="flex h-20 items-center px-3 border-b"
+            style={{
+              borderBottomColor: `${themeSettings.sidebarTextColor}20`,
+              color: themeSettings.sidebarTextColor,
+            }}
+          >
+            {workspaceInfo?.logoUrl ? (
+              <img
+                src={workspaceInfo.logoUrl}
+                alt={`${workspaceInfo.firmName} logo`}
+                className="h-12 w-full object-contain"
+              />
+            ) : (
+              <div className="flex items-center">
+                <Building
+                  className="h-8 w-8 mr-2"
+                  style={{ color: themeSettings.accentColor }}
+                />
+                <div>
+                  <span
+                    className="text-lg font-bold block"
+                    style={{ color: themeSettings.sidebarTextColor }}
+                  >
+                    {workspaceInfo?.firmName || 'Your Workspace'}
+                  </span>
+                  <span className="text-xs text-slate-300">
+                    Workspace Management
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            {navigation.map((item) => {
+              const isActive = location.pathname === item.href;
+
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors"
+                  style={{
+                    backgroundColor: isActive
+                      ? themeSettings.primaryColor
+                      : "transparent",
+                    color: isActive
+                      ? "#ffffff"
+                      : `${themeSettings.sidebarTextColor}CC`,
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = `${themeSettings.sidebarTextColor}10`;
+                      e.currentTarget.style.color = themeSettings.sidebarTextColor;
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = "transparent";
+                      e.currentTarget.style.color = `${themeSettings.sidebarTextColor}CC`;
+                    }
+                  }}
+                >
+                  <item.icon className="mr-3 h-5 w-5" />
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Subscription Status */}
+          {workspaceInfo && (
+            <div
+              className="border-t p-4"
+              style={{ borderTopColor: `${themeSettings.sidebarTextColor}20` }}
+            >
+              <div className="text-xs text-slate-300 mb-2">Subscription</div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-white">
+                  {workspaceInfo.subscriptionStatus === 'trial' ? 'Free Trial' : 'Active'}
+                </span>
+                <span className={`text-xs px-2 py-1 rounded ${
+                  workspaceInfo.subscriptionStatus === 'trial' 
+                    ? 'bg-blue-500 text-white' 
+                    : 'bg-green-500 text-white'
+                }`}>
+                  {workspaceInfo.subscriptionStatus}
+                </span>
+              </div>
+              {workspaceInfo.subscriptionStatus === 'trial' && workspaceInfo.subscriptionEndDate && (
+                <div className="text-xs text-slate-300 mt-1">
+                  Expires: {new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* User Profile */}
+          <div
+            className="border-t p-4"
+            style={{ borderTopColor: `${themeSettings.sidebarTextColor}20` }}
+          >
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start px-3 py-2 h-auto"
+                  style={{
+                    color: `${themeSettings.sidebarTextColor}CC`,
+                    backgroundColor: "transparent",
+                  }}
+                >
+                  <Avatar className="h-8 w-8 mr-3">
+                    <AvatarFallback
+                      style={{
+                        backgroundColor: themeSettings.primaryColor,
+                        color: "#ffffff",
+                      }}
+                    >
+                      {user?.name
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("") || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 text-left">
+                    <div
+                      className="text-sm font-medium"
+                      style={{ color: themeSettings.sidebarTextColor }}
+                    >
+                      {user?.name}
+                    </div>
+                    <div
+                      className="text-xs"
+                      style={{ color: `${themeSettings.sidebarTextColor}80` }}
+                    >
+                      Workspace Owner
+                    </div>
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Workspace Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/workspace/settings" className="flex items-center">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/workspace/billing" className="flex items-center">
+                    <DollarSign className="mr-2 h-4 w-4" />
+                    Billing
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout} className="text-red-600">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="pl-64">
+        {/* Top bar */}
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+          <div className="flex items-center space-x-4">
+            <h1 className="text-lg font-semibold text-slate-900 capitalize">
+              {workspaceInfo?.firmName || 'Workspace'} - {location.pathname.split("/")[2] || "Dashboard"}
+            </h1>
+          </div>
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="sm">
+              <Bell className="h-5 w-5" />
+            </Button>
+            <div className="text-sm text-slate-600">
+              {new Date().toLocaleDateString()}
+            </div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default WorkspaceLayout;
