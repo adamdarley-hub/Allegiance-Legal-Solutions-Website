@@ -140,6 +140,13 @@ import {
 import {
   initializeWorkspace,
 } from "./routes/workspaceInit";
+import {
+  checkDomainAvailability,
+  setupCustomDomain,
+  verifyCustomDomain,
+  getCustomDomainStatus,
+  removeCustomDomain,
+} from "./routes/customDomains";
 
 export function createServer() {
   const app = express();
