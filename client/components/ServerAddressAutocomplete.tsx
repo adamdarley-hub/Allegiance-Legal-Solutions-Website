@@ -300,58 +300,37 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* API Status Message */}
-      {placesApiError && (
-        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="flex items-center space-x-2">
-            <MapPin className="h-4 w-4 text-blue-600" />
-            <span className="text-sm text-blue-800 font-medium">Address Entry Mode</span>
-          </div>
-          <p className="text-sm text-blue-700 mt-1">
-            Manual address entry is enabled. Enter your address details below for automatic county lookup.
-          </p>
-        </div>
-      )}
+      <Label className="text-base font-medium">
+        {label} {required && <span className="text-red-500">*</span>}
+      </Label>
 
-      {/* Main Address Search */}
-      <div className="space-y-2">
-        <div className="flex justify-between items-center">
-          <Label htmlFor="address-search">
-            {label} {required && <span className="text-red-500">*</span>}
-          </Label>
-          {placesApiAvailable && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={toggleManualEntry}
-              disabled={disabled}
-            >
-              {manualEntry ? 'Use Autocomplete' : 'Manual Entry'}
-            </Button>
-          )}
-        </div>
-
-        {!manualEntry && placesApiAvailable ? (
+      {/* Address Entry Fields - Always Expanded */}
+      <div className="space-y-4">
+        {/* Street Address with Autocomplete */}
+        <div>
+          <Label htmlFor="addressLine1">Street Address</Label>
           <div className="relative">
             <Input
               ref={inputRef}
-              id="address-search"
-              value={searchTerm}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              onBlur={handleManualAddressParse}
-              placeholder={placeholder}
+              id="addressLine1"
+              value={addressData.addressLine1 || searchTerm}
+              onChange={(e) => {
+                const value = e.target.value;
+                handleManualFieldChange('addressLine1', value);
+                if (placesApiAvailable) {
+                  handleSearchChange(value);
+                }
+              }}
+              placeholder="1234 Main Street"
               disabled={disabled}
-              className="pl-10"
+              className="pr-10"
             />
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            
             {(isLoadingPlaces || isLoadingCounty) && (
               <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-blue-500" />
             )}
 
             {/* Autocomplete Predictions */}
-            {showPredictions && predictions.length > 0 && (
+            {showPredictions && predictions.length > 0 && placesApiAvailable && (
               <Card className="absolute top-full left-0 right-0 z-50 mt-1 max-h-64 overflow-y-auto border shadow-lg">
                 <CardContent className="p-2">
                   <div className="space-y-1">
@@ -363,10 +342,10 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
                       >
                         <div className="flex items-center">
                           <MapPin className="h-4 w-4 mr-2 text-gray-400" />
-                          <div>
-                            <div className="font-medium">{prediction.structured_formatting?.main_text || prediction.description}</div>
+                          <div className="w-full">
+                            <div className="font-medium text-sm">{prediction.structured_formatting?.main_text || prediction.description}</div>
                             {prediction.structured_formatting?.secondary_text && (
-                              <div className="text-sm text-gray-600">{prediction.structured_formatting.secondary_text}</div>
+                              <div className="text-xs text-gray-600">{prediction.structured_formatting.secondary_text}</div>
                             )}
                           </div>
                         </div>
@@ -377,100 +356,89 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
               </Card>
             )}
           </div>
-        ) : (
-          /* Manual Entry Fields */
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="addressLine1">Street Address</Label>
+        </div>
+
+        {/* Address Line 2 */}
+        <div>
+          <Label htmlFor="addressLine2">Address Line 2 (Optional)</Label>
+          <Input
+            id="addressLine2"
+            value={addressData.addressLine2}
+            onChange={(e) => handleManualFieldChange('addressLine2', e.target.value)}
+            placeholder="Apt, Suite, Unit, etc."
+            disabled={disabled}
+          />
+        </div>
+
+        {/* City and State */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="city">City</Label>
+            <Input
+              id="city"
+              value={addressData.city}
+              onChange={(e) => handleManualFieldChange('city', e.target.value)}
+              placeholder="Austin"
+              disabled={disabled}
+            />
+          </div>
+          <div>
+            <Label htmlFor="state">State</Label>
+            <Input
+              id="state"
+              value={addressData.stateAbbr}
+              onChange={(e) => handleManualFieldChange('stateAbbr', e.target.value)}
+              placeholder="TX"
+              maxLength={2}
+              disabled={disabled}
+            />
+          </div>
+        </div>
+
+        {/* ZIP Code and County */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="zipCode">ZIP Code</Label>
+            <div className="relative">
               <Input
-                id="addressLine1"
-                value={addressData.addressLine1}
-                onChange={(e) => handleManualFieldChange('addressLine1', e.target.value)}
-                placeholder="1234 Main Street"
+                id="zipCode"
+                value={addressData.zipCode}
+                onChange={(e) => handleManualFieldChange('zipCode', e.target.value)}
+                placeholder="78701"
+                maxLength={5}
                 disabled={disabled}
               />
-            </div>
-
-            <div>
-              <Label htmlFor="addressLine2">Address Line 2 (Optional)</Label>
-              <Input
-                id="addressLine2"
-                value={addressData.addressLine2}
-                onChange={(e) => handleManualFieldChange('addressLine2', e.target.value)}
-                placeholder="Apt, Suite, Unit, etc."
-                disabled={disabled}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="city">City</Label>
-                <Input
-                  id="city"
-                  value={addressData.city}
-                  onChange={(e) => handleManualFieldChange('city', e.target.value)}
-                  placeholder="Austin"
-                  disabled={disabled}
-                />
-              </div>
-              <div>
-                <Label htmlFor="state">State</Label>
-                <Input
-                  id="state"
-                  value={addressData.stateAbbr}
-                  onChange={(e) => handleManualFieldChange('stateAbbr', e.target.value)}
-                  placeholder="TX"
-                  maxLength={2}
-                  disabled={disabled}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="zipCode">ZIP Code</Label>
-                <div className="relative">
-                  <Input
-                    id="zipCode"
-                    value={addressData.zipCode}
-                    onChange={(e) => handleManualFieldChange('zipCode', e.target.value)}
-                    placeholder="78701"
-                    maxLength={5}
-                    disabled={disabled}
-                  />
-                  {isLoadingCounty && (
-                    <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-blue-500" />
-                  )}
-                </div>
-              </div>
-              <div>
-                <Label htmlFor="county">County</Label>
-                <div className="relative">
-                  <Input
-                    id="county"
-                    value={addressData.county}
-                    onChange={(e) => handleManualFieldChange('county', e.target.value)}
-                    placeholder="Travis County"
-                    disabled={disabled}
-                    className="pr-8"
-                  />
-                  {validationStatus === 'valid' && (
-                    <CheckCircle className="absolute right-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-500" />
-                  )}
-                  {validationStatus === 'invalid' && (
-                    <AlertCircle className="absolute right-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
-                  )}
-                </div>
-                {validationStatus === 'valid' && (
-                  <p className="text-xs text-green-600 mt-1">✓ County auto-filled from ZIP code</p>
-                )}
-                {validationStatus === 'invalid' && (
-                  <p className="text-xs text-orange-600 mt-1">⚠ ZIP code not found - please verify county</p>
-                )}
-              </div>
+              {isLoadingCounty && (
+                <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-blue-500" />
+              )}
             </div>
           </div>
-        )}
+          <div>
+            <Label htmlFor="county">County</Label>
+            <div className="relative">
+              <Input
+                id="county"
+                value={addressData.county}
+                onChange={(e) => handleManualFieldChange('county', e.target.value)}
+                placeholder="Travis County"
+                disabled={disabled}
+                className="pr-8"
+              />
+              {validationStatus === 'valid' && (
+                <CheckCircle className="absolute right-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-500" />
+              )}
+              {validationStatus === 'invalid' && (
+                <AlertCircle className="absolute right-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
+              )}
+            </div>
+            {validationStatus === 'valid' && (
+              <p className="text-xs text-green-600 mt-1">✓ County auto-filled from ZIP code</p>
+            )}
+            {validationStatus === 'invalid' && (
+              <p className="text-xs text-orange-600 mt-1">⚠ ZIP code not found - please verify county</p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Selected Address Display */}
