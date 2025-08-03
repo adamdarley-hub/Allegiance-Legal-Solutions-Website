@@ -1,6 +1,6 @@
-# Google Places API Setup Guide
+# Google Places API Setup Guide (Server-Side)
 
-This application uses the Google Places API for address autocomplete functionality. Follow these steps to set up the API key.
+This application uses a server-side proxy for the Google Places API, so **you only need to configure the API key once on your server**. Your clients won't need to set up anything - they'll automatically get address autocomplete functionality.
 
 ## 1. Create a Google Cloud Project
 
@@ -8,14 +8,13 @@ This application uses the Google Places API for address autocomplete functionali
 2. Create a new project or select an existing one
 3. Enable billing for the project (required for Maps API)
 
-## 2. Enable Required APIs
+## 2. Enable Required API
 
-Enable these APIs in your Google Cloud Console:
+Enable this API in your Google Cloud Console:
 
 1. **Places API** - For address autocomplete
-2. **Maps JavaScript API** - For map functionality
 
-Go to "APIs & Services" > "Library" and search for each API to enable them.
+Go to "APIs & Services" > "Library" and search for "Places API" to enable it.
 
 ## 3. Create API Key
 
@@ -29,24 +28,29 @@ For security, restrict your API key:
 
 1. Click on your API key in the credentials list
 2. Under "Application restrictions":
-   - Select "HTTP referrers (web sites)"
-   - Add your domain(s), e.g., `yourdomain.com/*`
+   - Select "IP addresses (web servers, cron jobs, etc.)"
+   - Add your server's IP address(es)
 3. Under "API restrictions":
    - Select "Restrict key"
-   - Choose "Places API" and "Maps JavaScript API"
+   - Choose "Places API" only
 
-## 5. Configure the Application
+## 5. Configure Your Server
 
-Add your API key to the application:
+Add your API key to your server environment:
 
-### Option A: Environment File
-Add to your `.env` file:
+### Option A: DevServer Control (Recommended)
+Use the DevServer Control tool to set the environment variable securely:
 ```
-VITE_GOOGLE_PLACES_API_KEY=your_actual_api_key_here
+GOOGLE_PLACES_API_KEY=your_actual_api_key_here
 ```
 
-### Option B: DevServer Control (Recommended for secrets)
-Use the DevServer Control tool to set the environment variable securely.
+### Option B: Environment File (for development)
+Add to your server's `.env` file:
+```
+GOOGLE_PLACES_API_KEY=your_actual_api_key_here
+```
+
+**Note:** The API key should be set on the SERVER side, not the client side. This way your clients don't need to configure anything.
 
 ## 6. Test the Setup
 
