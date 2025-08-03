@@ -2091,44 +2091,55 @@ const JobDetails = memo(() => {
                     Signed affidavits and service documentation
                   </CardDescription>
                 </div>
-                {jobDetails?.signedAffidavits?.length > 1 && (
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm text-slate-600">
-                      {currentAffidavitIndex + 1} of{" "}
-                      {jobDetails.signedAffidavits.length}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setCurrentAffidavitIndex(
-                          Math.max(0, currentAffidavitIndex - 1),
-                        )
-                      }
-                      disabled={currentAffidavitIndex === 0}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setCurrentAffidavitIndex(
-                          Math.min(
-                            jobDetails.signedAffidavits.length - 1,
-                            currentAffidavitIndex + 1,
-                          ),
-                        )
-                      }
-                      disabled={
-                        currentAffidavitIndex ===
-                        jobDetails.signedAffidavits.length - 1
-                      }
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowCreateAffidavitDialog(true)}
+                    className="bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Affidavit
+                  </Button>
+                  {jobDetails?.signedAffidavits?.length > 1 && (
+                    <>
+                      <span className="text-sm text-slate-600">
+                        {currentAffidavitIndex + 1} of{" "}
+                        {jobDetails.signedAffidavits.length}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setCurrentAffidavitIndex(
+                            Math.max(0, currentAffidavitIndex - 1),
+                          )
+                        }
+                        disabled={currentAffidavitIndex === 0}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setCurrentAffidavitIndex(
+                            Math.min(
+                              jobDetails.signedAffidavits.length - 1,
+                              currentAffidavitIndex + 1,
+                            ),
+                          )
+                        }
+                        disabled={
+                          currentAffidavitIndex ===
+                          jobDetails.signedAffidavits.length - 1
+                        }
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
             </CardHeader>
             <CardContent>
