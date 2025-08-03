@@ -255,6 +255,13 @@ export function createServer() {
   app.put("/api/courts/:courtId", updateLocalCourt);
   app.delete("/api/courts/:courtId", deleteLocalCourt);
 
+  // Local case management routes
+  app.get("/api/cases", getLocalCases);
+  app.post("/api/cases/create", createLocalCase);
+  app.get("/api/cases/:caseId", getLocalCase);
+  app.put("/api/cases/:caseId", updateLocalCase);
+  app.delete("/api/cases/:caseId", deleteLocalCase);
+
   // Sample data routes
   app.post("/api/sample-data/create", createSampleData);
   app.get("/api/sample-data/status", getSampleDataStatus);
