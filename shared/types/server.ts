@@ -8,6 +8,23 @@ export interface ZipServiceArea {
   isActive: boolean;     // Whether this ZIP coverage is active
 }
 
+export interface CountyServiceArea {
+  county: string;
+  state: string;
+  routinePrice: number;  // Default county price
+  rushPrice: number;     // Default county rush price
+  zipCodes: CountyZipCode[];  // All ZIP codes in this county
+  isActive: boolean;     // Whether this county coverage is active
+}
+
+export interface CountyZipCode {
+  zipCode: string;
+  city: string;
+  isActive: boolean;     // Whether this specific ZIP is covered
+  customRoutinePrice?: number;  // Optional custom price for this ZIP
+  customRushPrice?: number;     // Optional custom rush price for this ZIP
+}
+
 export interface EnhancedServer {
   id: string;
   workspaceId: string;
