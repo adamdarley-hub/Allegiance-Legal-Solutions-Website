@@ -622,6 +622,74 @@ export const radarTrips: RequestHandler = async (req, res) => {
   }
 };
 
+// Fast ZIP-to-county lookup endpoint
+export const nominatimZipToCounty: RequestHandler = async (req, res) => {
+  try {
+    const { zipCode } = req.query;
+
+    if (!zipCode || typeof zipCode !== 'string' || zipCode.length !== 5) {
+      return res.status(400).json({
+        success: false,
+        error: 'Valid 5-digit ZIP code is required'
+      });
+    }
+
+    console.log('Looking up county for ZIP code:', zipCode);
+
+    const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${zipCode}&format=json&addressdetails=1&limit=1&countrycodes=us`;
+
+    const response = await fetch(nominatimUrl, {
+      headers: {
+        'User-Agent': 'ServeManager-Process-Server-App/1.0'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Nominatim API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!data || data.length === 0) {
+      return res.json({
+        success: false,
+        error: `ZIP code ${zipCode} not found. Please verify the ZIP code is valid.`
+      });
+    }
+
+    const address = data[0].address;
+    if (!address || !address.county || !address.state) {
+      return res.json({
+        success: false,
+        error: `Could not determine county for ZIP code ${zipCode}`
+      });
+    }
+
+    console.log(`ZIP ${zipCode} found in ${address.county}, ${address.state}`);
+
+    res.json({
+      success: true,
+      zipCode: zipCode,
+      city: address.city || address.town || address.village || 'Unknown',
+      county: address.county,
+      state: address.state,
+      stateCode: address.state_code || address.state.substring(0, 2).toUpperCase(),
+      country: address.country,
+      coordinates: {
+        latitude: parseFloat(data[0].lat),
+        longitude: parseFloat(data[0].lon)
+      }
+    });
+
+  } catch (error) {
+    console.error('ZIP to county lookup error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to lookup county for ZIP code'
+    });
+  }
+};
+
 // Nominatim-based county ZIP discovery endpoint
 export const nominatimCountyZipDiscovery: RequestHandler = async (req, res) => {
   try {
