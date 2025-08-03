@@ -325,11 +325,6 @@ const WorkspacePricing = () => {
                     </TableCell>
                     <TableCell>${zone.baseFee.toFixed(2)}</TableCell>
                     <TableCell>${zone.rushFee.toFixed(2)}</TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        Skip: ${zone.skiptraceFee} | Mail: ${zone.mailingFee}
-                      </div>
-                    </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end space-x-2">
                         <Button
