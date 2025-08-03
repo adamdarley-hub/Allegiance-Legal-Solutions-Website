@@ -54,33 +54,45 @@ GOOGLE_PLACES_API_KEY=your_actual_api_key_here
 
 ## 6. Test the Setup
 
-1. Restart your development server
+1. Restart your server after setting the API key
 2. Open any form with address fields (Courts, Servers, Clients)
 3. Start typing an address to see autocomplete suggestions
+
+## Client Experience
+
+**With API Key Configured:**
+- Clients get real-time address autocomplete as they type
+- Addresses are automatically parsed and county is auto-filled
+- Professional, fast address entry experience
+
+**Without API Key (Fallback):**
+- Clients see manual address entry fields
+- ZIP-to-county lookup still works automatically
+- All functionality preserved, just no autocomplete suggestions
 
 ## Troubleshooting
 
 ### Common Errors:
 
-**InvalidKeyMapError**
-- API key is missing or invalid
-- Check that the key is correctly set in environment variables
+**API Not Available**
+- Check that `GOOGLE_PLACES_API_KEY` is set on the server
+- Restart the server after setting the environment variable
+- Check server logs for API key issues
 
 **API Key Restrictions**
-- Your domain might not be allowed
-- Check API key restrictions in Google Cloud Console
+- Make sure your server's IP is allowed in API key restrictions
+- Check that "Places API" is enabled for your key
 
 **Billing Issues**
 - Make sure billing is enabled for your Google Cloud project
-- Check your usage limits
+- Check your usage limits in Google Cloud Console
 
-**CORS Errors**
-- Add your domain to the HTTP referrers list
-- Make sure you're using the correct API key
+### Benefits of Server-Side Setup
 
-### Fallback Mode
-
-If the Google Places API is not available, the application automatically falls back to manual address entry mode. All forms will still work, but without autocomplete suggestions.
+1. **Single Configuration**: You set up the API key once, all clients benefit
+2. **Security**: API key is never exposed to client browsers
+3. **Control**: You control usage and can monitor API calls
+4. **Fallback**: Automatic degradation to manual entry if API is unavailable
 
 ## API Usage and Pricing
 
