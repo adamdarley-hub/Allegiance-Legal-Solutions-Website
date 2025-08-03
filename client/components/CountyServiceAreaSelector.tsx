@@ -380,7 +380,6 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
           <div className="space-y-4">
             {countyServiceAreas.map((area) => {
               const countyKey = `${area.county}-${area.state}`;
-              const isExpanded = expandedCounties.has(countyKey);
               const activeZipCount = getActiveZipCount(area);
               const totalZipCount = getTotalZipCount(area.county, area.state);
 
@@ -389,20 +388,8 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
-                        <Collapsible>
-                          <CollapsibleTrigger
-                            onClick={() => toggleCountyExpansion(countyKey)}
-                            className="flex items-center space-x-2"
-                          >
-                            {isExpanded ? (
-                              <ChevronDown className="h-4 w-4" />
-                            ) : (
-                              <ChevronRight className="h-4 w-4" />
-                            )}
-                            <h3 className="font-medium">{area.county}, {area.state}</h3>
-                          </CollapsibleTrigger>
-                        </Collapsible>
-                        
+                        <h3 className="font-medium">{area.county}, {area.state}</h3>
+
                         <div className="flex items-center space-x-4 text-sm text-gray-600">
                           <div className="flex items-center">
                             <MapPin className="h-3 w-3 mr-1" />
@@ -436,23 +423,21 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       </div>
                     </div>
 
-                    {isExpanded && (
-                      <div className="mt-4 pt-4 border-t">
-                        <h4 className="text-sm font-medium mb-2">Covered ZIP Codes:</h4>
-                        <div className="grid grid-cols-3 gap-2">
-                          {area.zipCodes
-                            .filter(zip => zip.isActive)
-                            .map((zip) => (
-                              <div
-                                key={zip.zipCode}
-                                className="text-xs bg-gray-100 rounded px-2 py-1"
-                              >
-                                {zip.zipCode} - {zip.city}
-                              </div>
-                            ))}
-                        </div>
+                    <div className="mt-4 pt-4 border-t">
+                      <h4 className="text-sm font-medium mb-2">Covered ZIP Codes:</h4>
+                      <div className="grid grid-cols-3 gap-2">
+                        {area.zipCodes
+                          .filter(zip => zip.isActive)
+                          .map((zip) => (
+                            <div
+                              key={zip.zipCode}
+                              className="text-xs bg-gray-100 rounded px-2 py-1"
+                            >
+                              {zip.zipCode} - {zip.city}
+                            </div>
+                          ))}
                       </div>
-                    )}
+                    </div>
                   </CardContent>
                 </Card>
               );
