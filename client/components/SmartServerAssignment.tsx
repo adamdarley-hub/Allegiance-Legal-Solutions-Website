@@ -85,22 +85,22 @@ const SmartServerAssignment = ({ job, onUpdate }: SmartServerAssignmentProps) =>
         let price = 0;
         let rushPrice = 0;
 
-        // Check if server has enhanced service areas
-        if (server.serviceAreas && Array.isArray(server.serviceAreas)) {
-          for (const area of server.serviceAreas as ServiceArea[]) {
+        // Check if server has ZIP-based service areas
+        if (server.zipServiceAreas && Array.isArray(server.zipServiceAreas)) {
+          for (const area of server.zipServiceAreas as ZipServiceArea[]) {
             if (!area.isActive) continue;
 
             // Check ZIP code match
-            if (jobZip && area.zipCodes.includes(jobZip)) {
+            if (jobZip && area.zipCode === jobZip) {
               zipMatch = true;
-              score += 100; // Highest priority for ZIP match
+              score += 100; // Highest priority for exact ZIP match
               price = area.routinePrice;
               rushPrice = area.rushPrice;
               break;
             }
 
             // Check county match
-            if (jobCounty && area.countyName.toLowerCase().includes(jobCounty.toLowerCase())) {
+            if (jobCounty && area.county && area.county.toLowerCase().includes(jobCounty.toLowerCase())) {
               countyMatch = true;
               score += 50; // Medium priority for county match
               if (!price) {
