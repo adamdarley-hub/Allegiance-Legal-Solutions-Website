@@ -164,7 +164,10 @@ const WorkspaceLayout = () => {
           {/* Navigation */}
           <nav className="flex-1 px-4 py-6 space-y-2">
             {navigation.map((item) => {
-              const isActive = location.pathname === item.href;
+              // For courts, consider both /workspace/courts and /workspace/cases as active
+              const isActive = item.name === "Courts"
+                ? (location.pathname === item.href || location.pathname === "/workspace/cases")
+                : location.pathname === item.href;
 
               return (
                 <Link
