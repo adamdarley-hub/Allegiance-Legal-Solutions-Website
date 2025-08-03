@@ -402,8 +402,8 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       </p>
                       <p className="text-xs text-blue-700">
                         • Looking up county for ZIP code {zipCodeInput}<br/>
-                        • Finding all ZIP codes using official HUD database<br/>
-                        • This should complete in under 3 seconds
+                        • Finding all ZIP codes using local database<br/>
+                        • This should complete instantly
                       </p>
                     </div>
                   </div>
