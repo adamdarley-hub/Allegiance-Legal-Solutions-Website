@@ -22,5 +22,42 @@
     "totalEarnings": 0,
     "createdAt": "2025-08-03T02:52:49.122Z",
     "updatedAt": "2025-08-03T02:52:49.122Z"
+  },
+  {
+    "id": "server_1754260331507",
+    "workspaceId": "demo-workspace",
+    "name": "Tim Timmy",
+    "firstName": "Tim",
+    "lastName": "Timmy",
+    "companyName": "Tim So Good",
+    "email": "adamdarley@gmail.com",
+    "phone": "5126665412",
+    "address": "1234 Eagles Nest Rd, Guildhall, VT 05905",
+    "city": "Guildhall",
+    "state": "VT",
+    "zipCode": "05905",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "05905",
+        "city": "Guildhall",
+        "county": "Essex",
+        "state": "VT",
+        "routinePrice": 85,
+        "rushPrice": 120
+      }
+    ],
+    "defaultRoutinePrice": 50,
+    "defaultRushPrice": 25,
+    "serviceAreas": "05905 (Guildhall, Essex)",
+    "serviceAreasText": "05905 (Guildhall, Essex)",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-03T22:32:11.201Z",
+    "updatedAt": "2025-08-03T22:32:11.201Z"
   }
 ]
