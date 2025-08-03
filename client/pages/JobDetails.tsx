@@ -424,10 +424,41 @@ const JobDetails = () => {
           <Badge className={getStatusColor(job.status)}>
             {formatStatus(job.status)}
           </Badge>
-          <Button variant="outline" size="sm">
-            <FileText className="h-4 w-4 mr-2" />
-            Print Job
-          </Button>
+          {isEditing ? (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={cancelEditing}
+                disabled={loading}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={saveChanges}
+                disabled={loading}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                {loading ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={startEditing}
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                Edit Job
+              </Button>
+              <Button variant="outline" size="sm">
+                <FileText className="h-4 w-4 mr-2" />
+                Print Job
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
