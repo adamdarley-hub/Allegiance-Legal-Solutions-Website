@@ -1945,9 +1945,9 @@ const VisualFormBuilder = () => {
                         <h3 className="text-lg font-medium mb-4">Field Properties</h3>
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
                           <p className="text-xs text-blue-800">
-                            <strong>Column Layout:</strong> Use the column width selector below to resize fields.
-                            12 columns = full width, 6 columns = half width, etc.
-                            No dragging required - just select the width you want!
+                            <strong>✅ New Column System:</strong> Select any field, then use the "Column Width" dropdown below to resize it instantly.
+                            Choose from 1/12 (8.3%) to 12/12 (100%) width. Use "Layout Style" to control if fields appear on the same line or new lines.
+                            <span className="block mt-1 font-medium">No more dragging needed - just click and select!</span>
                           </p>
                         </div>
                         
