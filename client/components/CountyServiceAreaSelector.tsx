@@ -404,17 +404,47 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                   </div>
                 </div>
 
-                {/* Auto-load ZIP codes when county and state are entered */}
-                {manualCountyName.trim() && manualStateCode.trim() && discoveredZipCodes.length === 0 && (
-                  <div className="flex justify-center">
-                    <Button
-                      type="button"
-                      onClick={handleAddCountyWithCommonZips}
-                      className="w-full max-w-md"
-                    >
-                      <MapPin className="h-4 w-4 mr-2" />
-                      Load ZIP Codes for {manualCountyName}
-                    </Button>
+                {/* Discover ZIP codes using geographic data */}
+                {manualCountyName.trim() && manualStateCode.trim() && discoveredZipCodes.length === 0 && !isDiscovering && (
+                  <div className="space-y-4">
+                    <div className="flex justify-center">
+                      <Button
+                        type="button"
+                        onClick={handleDiscoverCountyZips}
+                        className="w-full max-w-md"
+                        size="lg"
+                      >
+                        <MapPin className="h-4 w-4 mr-2" />
+                        Discover ZIP Codes in {manualCountyName}
+                      </Button>
+                    </div>
+                    <div className="text-center text-sm text-muted-foreground">
+                      <p>This will use geographic data to find all ZIP codes within the county boundaries.</p>
+                      <p>The process may take 1-2 minutes to complete.</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Discovery progress */}
+                {isDiscovering && (
+                  <div className="space-y-4 text-center">
+                    <div className="flex justify-center">
+                      <div className="flex items-center space-x-2 text-blue-600">
+                        <RefreshCw className="h-5 w-5 animate-spin" />
+                        <span className="font-medium">Discovering ZIP codes...</span>
+                      </div>
+                    </div>
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <p className="text-sm text-blue-800 mb-2">
+                        <strong>Geographic Discovery in Progress</strong>
+                      </p>
+                      <p className="text-xs text-blue-700">
+                        • Finding county boundaries for {manualCountyName}, {manualStateCode}<br/>
+                        • Sampling geographic points within the county<br/>
+                        • Reverse geocoding to discover ZIP codes<br/>
+                        • This process respects rate limits and may take 1-2 minutes
+                      </p>
+                    </div>
                   </div>
                 )}
 
