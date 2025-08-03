@@ -1,22 +1,9 @@
 import { RequestHandler } from "express";
+import { getGooglePlacesApiKey } from "../lib/apiConfig";
 
 // Google Places API proxy endpoints
 // This allows the server to handle API calls with a centralized API key
 // so clients don't need to configure their own Google Places API keys
-
-// Import API config from servemanager routes
-let apiConfig: { googlePlacesKey: string } = { googlePlacesKey: '' };
-
-// Function to get the API key from the stored config
-const getGooglePlacesApiKey = () => {
-  // In a real implementation, this would read from the same storage as servemanager.ts
-  return process.env.GOOGLE_PLACES_API_KEY || apiConfig.googlePlacesKey || '';
-};
-
-// Function to set the API config (called from servemanager when key is updated)
-export const setApiConfig = (config: { googlePlacesKey: string }) => {
-  apiConfig = config;
-};
 
 // Autocomplete endpoint - proxies Google Places Autocomplete API
 export const placesAutocomplete: RequestHandler = async (req, res) => {
