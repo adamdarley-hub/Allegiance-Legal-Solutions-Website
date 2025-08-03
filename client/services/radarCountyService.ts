@@ -197,25 +197,25 @@ class RadarCountyService {
     }
   }
 
-  // Fast discovery using HUD official data: start with a ZIP code, find its county, then get all ZIPs
+  // Fast discovery using local database: start with a ZIP code, find its county, then get all ZIPs
   async discoverZipCodesFromSampleZip(sampleZip: string, county: string, state: string): Promise<RadarCountyData[]> {
     try {
-      console.log(`Fast discovery using HUD data: Finding ZIP codes in ${county}, ${state}...`);
+      console.log(`🚀 Lightning fast discovery: Finding ZIP codes in ${county}, ${state}...`);
 
-      // Use HUD official data for fast, comprehensive results
+      // Use local database for instant, comprehensive results
       const zipCodes = await this.discoverZipCodesInCounty(county, state);
 
       if (zipCodes.length > 0) {
-        console.log(`HUD fast discovery complete: found ${zipCodes.length} ZIP codes instantly`);
+        console.log(`⚡ Local database discovery complete: found ${zipCodes.length} ZIP codes instantly!`);
         return zipCodes;
       }
 
-      // If HUD fails, fall back to Nominatim sampling
-      console.log('HUD data not available, falling back to Nominatim sampling...');
+      // If not in local database, fall back to Nominatim sampling
+      console.log('County not in local database, falling back to geocoding...');
       return await this.discoverZipCodesFromSampleZipFallback(sampleZip, county, state);
 
     } catch (error) {
-      console.error('HUD fast discovery failed, falling back to Nominatim:', error);
+      console.error('Local discovery failed, falling back to geocoding:', error);
       return await this.discoverZipCodesFromSampleZipFallback(sampleZip, county, state);
     }
   }
