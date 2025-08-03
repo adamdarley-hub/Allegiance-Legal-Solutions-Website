@@ -66,8 +66,11 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
     const checkPlacesApiStatus = async () => {
       try {
         const response = await fetch('/api/radar/status');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
         const data = await response.json();
-        
+
         if (data.success && data.available) {
           setPlacesApiAvailable(true);
           setPlacesApiError(null);
@@ -108,6 +111,9 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
       setIsLoadingPlaces(true);
       try {
         const response = await fetch(`/api/radar/search/autocomplete?query=${encodeURIComponent(value)}&country=US&layers=address`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
         const data = await response.json();
 
         if (data.success && data.addresses) {
@@ -147,13 +153,16 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
 
     try {
       const response = await fetch(`/api/radar/geocode/forward?query=${encodeURIComponent(placeId)}`);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
       const data = await response.json();
 
       if (data.success && data.result) {
         const place = data.result;
         const addressComponents = place.address_components;
         const newAddress = parseGooglePlaceResult(addressComponents, place.formatted_address, place.place_id);
-        
+
         // Look up county using ZIP code
         await lookupCountyFromZip(newAddress);
       } else {
