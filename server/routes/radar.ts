@@ -8,6 +8,76 @@ import { trackApiUsage } from "./apiBilling";
 
 const RADAR_API_BASE = 'https://api.radar.io/v1';
 
+// Helper function to convert Radar address format to Google Places address_components format
+const convertRadarToGoogleComponents = (radarAddress: any) => {
+  const components = [];
+
+  // Street number
+  if (radarAddress.number) {
+    components.push({
+      long_name: radarAddress.number,
+      short_name: radarAddress.number,
+      types: ['street_number']
+    });
+  }
+
+  // Street name
+  if (radarAddress.street) {
+    components.push({
+      long_name: radarAddress.street,
+      short_name: radarAddress.street,
+      types: ['route']
+    });
+  }
+
+  // City
+  if (radarAddress.city) {
+    components.push({
+      long_name: radarAddress.city,
+      short_name: radarAddress.city,
+      types: ['locality', 'political']
+    });
+  }
+
+  // County
+  if (radarAddress.county) {
+    components.push({
+      long_name: radarAddress.county,
+      short_name: radarAddress.county,
+      types: ['administrative_area_level_2', 'political']
+    });
+  }
+
+  // State
+  if (radarAddress.state) {
+    components.push({
+      long_name: radarAddress.state,
+      short_name: radarAddress.stateCode || radarAddress.state,
+      types: ['administrative_area_level_1', 'political']
+    });
+  }
+
+  // Country
+  if (radarAddress.country) {
+    components.push({
+      long_name: radarAddress.country,
+      short_name: radarAddress.countryCode || radarAddress.country,
+      types: ['country', 'political']
+    });
+  }
+
+  // Postal code
+  if (radarAddress.postalCode) {
+    components.push({
+      long_name: radarAddress.postalCode,
+      short_name: radarAddress.postalCode,
+      types: ['postal_code']
+    });
+  }
+
+  return components;
+};
+
 // Helper function to get appropriate API key
 const getApiKey = (useSecret = true) => {
   if (useSecret) {
