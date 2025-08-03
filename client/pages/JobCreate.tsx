@@ -1069,6 +1069,200 @@ const JobCreate = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Client Creation Modal */}
+      <Dialog open={showClientModal} onOpenChange={setShowClientModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Create New Client</DialogTitle>
+            <DialogDescription>
+              Add a new attorney client to your workspace
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="clientFirstName">First Name *</Label>
+              <Input
+                id="clientFirstName"
+                value={clientModalData.firstName}
+                onChange={(e) => setClientModalData(prev => ({...prev, firstName: e.target.value}))}
+                placeholder="Attorney first name"
+              />
+            </div>
+            <div>
+              <Label htmlFor="clientLastName">Last Name *</Label>
+              <Input
+                id="clientLastName"
+                value={clientModalData.lastName}
+                onChange={(e) => setClientModalData(prev => ({...prev, lastName: e.target.value}))}
+                placeholder="Attorney last name"
+              />
+            </div>
+            <div className="col-span-2">
+              <Label htmlFor="clientCompanyName">Law Firm/Company Name *</Label>
+              <Input
+                id="clientCompanyName"
+                value={clientModalData.companyName}
+                onChange={(e) => setClientModalData(prev => ({...prev, companyName: e.target.value}))}
+                placeholder="Law firm or company name"
+              />
+            </div>
+            <div>
+              <Label htmlFor="clientEmail">Email *</Label>
+              <Input
+                id="clientEmail"
+                type="email"
+                value={clientModalData.email}
+                onChange={(e) => setClientModalData(prev => ({...prev, email: e.target.value}))}
+                placeholder="attorney@lawfirm.com"
+              />
+            </div>
+            <div>
+              <Label htmlFor="clientPhone">Phone</Label>
+              <Input
+                id="clientPhone"
+                value={clientModalData.phone}
+                onChange={(e) => setClientModalData(prev => ({...prev, phone: e.target.value}))}
+                placeholder="(555) 123-4567"
+              />
+            </div>
+            <div className="col-span-2">
+              <Label htmlFor="clientAddress">Office Address</Label>
+              <Input
+                id="clientAddress"
+                value={clientModalData.address}
+                onChange={(e) => setClientModalData(prev => ({...prev, address: e.target.value}))}
+                placeholder="123 Main St"
+              />
+            </div>
+            <div>
+              <Label htmlFor="clientCity">City</Label>
+              <Input
+                id="clientCity"
+                value={clientModalData.city}
+                onChange={(e) => setClientModalData(prev => ({...prev, city: e.target.value}))}
+                placeholder="Austin"
+              />
+            </div>
+            <div>
+              <Label htmlFor="clientState">State</Label>
+              <Input
+                id="clientState"
+                value={clientModalData.state}
+                onChange={(e) => setClientModalData(prev => ({...prev, state: e.target.value}))}
+                placeholder="TX"
+              />
+            </div>
+            <div>
+              <Label htmlFor="clientZipCode">ZIP Code</Label>
+              <Input
+                id="clientZipCode"
+                value={clientModalData.zipCode}
+                onChange={(e) => setClientModalData(prev => ({...prev, zipCode: e.target.value}))}
+                placeholder="78701"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button variant="outline" onClick={() => setShowClientModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={createClientFromModal}
+              disabled={!clientModalData.firstName || !clientModalData.lastName || !clientModalData.companyName || !clientModalData.email}
+            >
+              Create Client
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Court Creation Modal */}
+      <Dialog open={showCourtModal} onOpenChange={setShowCourtModal}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Create New Court</DialogTitle>
+            <DialogDescription>
+              Add a new court to your database
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="courtName">Court Name *</Label>
+              <Input
+                id="courtName"
+                value={courtModalData.courtName}
+                onChange={(e) => setCourtModalData(prev => ({...prev, courtName: e.target.value}))}
+                placeholder="District Court of Travis County"
+              />
+            </div>
+            <div>
+              <Label htmlFor="courtAddress">Address *</Label>
+              <Input
+                id="courtAddress"
+                value={courtModalData.address}
+                onChange={(e) => setCourtModalData(prev => ({...prev, address: e.target.value}))}
+                placeholder="1000 Guadalupe St"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="courtCity">City *</Label>
+                <Input
+                  id="courtCity"
+                  value={courtModalData.city}
+                  onChange={(e) => setCourtModalData(prev => ({...prev, city: e.target.value}))}
+                  placeholder="Austin"
+                />
+              </div>
+              <div>
+                <Label htmlFor="courtState">State *</Label>
+                <Input
+                  id="courtState"
+                  value={courtModalData.state}
+                  onChange={(e) => setCourtModalData(prev => ({...prev, state: e.target.value}))}
+                  placeholder="TX"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="courtZipCode">ZIP Code</Label>
+                <Input
+                  id="courtZipCode"
+                  value={courtModalData.zipCode}
+                  onChange={(e) => setCourtModalData(prev => ({...prev, zipCode: e.target.value}))}
+                  placeholder="78701"
+                />
+              </div>
+              <div>
+                <Label htmlFor="courtCounty">County</Label>
+                <Input
+                  id="courtCounty"
+                  value={courtModalData.county}
+                  onChange={(e) => setCourtModalData(prev => ({...prev, county: e.target.value}))}
+                  placeholder="Travis"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button variant="outline" onClick={() => setShowCourtModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={createCourtFromModal}
+              disabled={!courtModalData.courtName || !courtModalData.address || !courtModalData.city || !courtModalData.state}
+            >
+              Create Court
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
