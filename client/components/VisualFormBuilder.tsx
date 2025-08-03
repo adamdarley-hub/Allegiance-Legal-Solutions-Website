@@ -232,7 +232,7 @@ const VisualFormBuilder = () => {
       const newX = currentX + deltaX;
       const newY = Math.max(0, currentY + deltaY); // Prevent negative Y
 
-      console.log('🚚 DRAGGING IN PROGRESS:', {
+      console.log('���� DRAGGING IN PROGRESS:', {
         deltaX, deltaY, newX, newY,
         fieldId: draggedFieldId,
         currentPos: { x: currentX, y: currentY },
@@ -284,16 +284,17 @@ const VisualFormBuilder = () => {
   };
 
   const handleMouseUp = () => {
+    console.log('🚨 MOUSE UP!!! State:', { isDragging, isResizing, draggedFieldId, selectedFieldId });
+
     if (isDragging) {
-      console.log('Finished dragging');
-      // Save to history after drag operation completes
+      console.log('✅ Finished dragging');
       if (editingTemplate) {
         saveToHistory(editingTemplate);
       }
     }
     if (isResizing) {
-      console.log('Finished resizing');
-      // Save to history after resize operation completes
+      console.log('✅ Finished RESIZING!!!');
+      alert('Resize finished!');
       if (editingTemplate) {
         saveToHistory(editingTemplate);
       }
