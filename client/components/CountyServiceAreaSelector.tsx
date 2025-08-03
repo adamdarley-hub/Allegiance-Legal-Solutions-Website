@@ -287,7 +287,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       value={manualCountyName}
                       onChange={(e) => setManualCountyName(e.target.value)}
                       placeholder="e.g., Travis County"
-                      disabled={!!editingArea}
+                      disabled={!!editingArea || isDiscovering}
                     />
                   </div>
                   <div className="space-y-2">
@@ -295,7 +295,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                     <Select
                       value={manualStateCode}
                       onValueChange={setManualStateCode}
-                      disabled={!!editingArea}
+                      disabled={!!editingArea || isDiscovering}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -306,35 +306,45 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                         <SelectItem value="NY">NY</SelectItem>
                         <SelectItem value="FL">FL</SelectItem>
                         <SelectItem value="PA">PA</SelectItem>
+                        <SelectItem value="IL">IL</SelectItem>
+                        <SelectItem value="OH">OH</SelectItem>
+                        <SelectItem value="GA">GA</SelectItem>
+                        <SelectItem value="NC">NC</SelectItem>
+                        <SelectItem value="MI">MI</SelectItem>
                         {/* Add more states as needed */}
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
 
-                {/* ZIP Code Input and Lookup */}
-                <div className="space-y-2">
-                  <Label htmlFor="zip-codes">ZIP Codes</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="zip-codes"
-                      value={zipCodeInput}
-                      onChange={(e) => setZipCodeInput(e.target.value)}
-                      placeholder="Enter ZIP codes separated by commas (e.g., 78701, 78702, 78703)"
-                      disabled={isLoadingZips}
-                    />
-                    <Button
-                      type="button"
-                      onClick={handleZipCodeLookup}
-                      disabled={isLoadingZips || !zipCodeInput.trim()}
-                    >
-                      {isLoadingZips ? 'Looking up...' : 'Lookup'}
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Enter ZIP codes and click "Lookup" to verify county information and get city names.
-                  </p>
+                {/* Discovery Button */}
+                <div className="flex justify-center">
+                  <Button
+                    type="button"
+                    onClick={handleCountyZipDiscovery}
+                    disabled={isDiscovering || !manualCountyName.trim() || !manualStateCode.trim()}
+                    className="w-full max-w-md"
+                  >
+                    {isDiscovering ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Discovering ZIP codes...
+                      </>
+                    ) : (
+                      <>
+                        <MapPin className="h-4 w-4 mr-2" />
+                        Discover ZIP Codes in County
+                      </>
+                    )}
+                  </Button>
                 </div>
+
+                {isDiscovering && (
+                  <div className="text-center text-sm text-muted-foreground">
+                    <p>Searching for all ZIP codes in {manualCountyName}, {manualStateCode}...</p>
+                    <p>This may take a moment as we query location data.</p>
+                  </div>
+                )}
 
                 {/* Pricing */}
                 <div className="grid grid-cols-2 gap-4">
