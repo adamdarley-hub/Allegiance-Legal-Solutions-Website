@@ -618,7 +618,7 @@ const JobCreate = () => {
                         className="w-full text-left px-3 py-2 hover:bg-slate-50 border-b last:border-b-0"
                         onClick={() => {
                           setFormData(prev => ({ ...prev, court }));
-                          setCourtSearch(court.name);
+                          setCourtSearch(court.courtName || court.name);
                           setShowCourtDropdown(false);
                         }}
                       >
