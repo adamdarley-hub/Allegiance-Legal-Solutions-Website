@@ -221,6 +221,7 @@ const JobDetails = () => {
 
           if (uploadResponse.ok) {
             const uploadData = await uploadResponse.json();
+            console.log('Upload response:', uploadData);
             if (uploadData.success) {
               newDocuments.push({
                 id: uploadData.document.id,
