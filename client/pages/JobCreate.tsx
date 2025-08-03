@@ -295,15 +295,28 @@ const JobCreate = () => {
     }
   };
 
-  const createNewCourt = async (name: string) => {
-    const newCourt = {
+  const openCourtModal = (name: string) => {
+    setCourtModalData({
       courtName: name,
-      address: 'Address TBD', // Placeholder address
-      cityStateZip: 'City, State ZIP', // Placeholder
+      address: '',
+      city: '',
+      state: '',
+      zipCode: '',
       county: ''
-    };
+    });
+    setShowCourtDropdown(false);
+    setShowCourtModal(true);
+  };
 
+  const createCourtFromModal = async () => {
     try {
+      const newCourt = {
+        courtName: courtModalData.courtName,
+        address: courtModalData.address,
+        cityStateZip: `${courtModalData.city}, ${courtModalData.state} ${courtModalData.zipCode}`.trim(),
+        county: courtModalData.county
+      };
+
       const response = await fetch('/api/courts/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -315,9 +328,9 @@ const JobCreate = () => {
         if (data.success) {
           setCourts(prev => [...prev, data.court]);
           setFormData(prev => ({ ...prev, court: data.court }));
-          setCourtSearch(name);
-          setShowCourtDropdown(false);
-          toast.success('New court created - please update address details later');
+          setCourtSearch(data.court.courtName);
+          setShowCourtModal(false);
+          toast.success('New court created successfully!');
         } else {
           throw new Error(data.error || 'Failed to create court');
         }
