@@ -1578,37 +1578,217 @@ const JobDetails = () => {
                                 </div>
                               </div>
 
-                              {/* PDF Viewer */}
-                              {currentDocument.upload?.links?.download_url ||
-                              currentDocument.external_url ? (
-                                <div className="border rounded-lg overflow-hidden bg-slate-50">
-                                  <iframe
-                                    src={getPreviewUrl(
-                                      currentDocument.upload?.links
-                                        ?.download_url ||
-                                        currentDocument.external_url,
-                                    )}
-                                    className="w-full h-[600px] border-0"
-                                    title={`Document: ${currentDocument.title}`}
-                                    onError={(e) => {
-                                      console.error(
-                                        "PDF iframe failed to load:",
-                                        e,
-                                      );
-                                    }}
-                                  />
-                                </div>
-                              ) : (
-                                <div className="border rounded-lg p-8 text-center bg-slate-50">
-                                  <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                                  <p className="text-slate-600 mb-2">
-                                    {currentDocument.name ? `Document: ${currentDocument.name}` : 'Document uploaded'}
-                                  </p>
-                                  <p className="text-sm text-slate-500">
-                                    {currentDocument.type || 'File uploaded for service'}
-                                  </p>
-                                </div>
-                              )}
+                              {/* Multi-Format Document Viewer */}
+                              {(() => {
+                                const documentUrl = currentDocument.upload?.links?.download_url || currentDocument.external_url;
+                                const fileName = currentDocument.title || currentDocument.name || '';
+                                const fileType = getFileType(documentUrl || '', fileName);
+
+                                if (!documentUrl) {
+                                  return (
+                                    <div className="border rounded-lg p-8 text-center bg-slate-50">
+                                      <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                                      <p className="text-slate-600 mb-2">
+                                        {fileName ? `Document: ${fileName}` : 'Document uploaded'}
+                                      </p>
+                                      <p className="text-sm text-slate-500">
+                                        {currentDocument.type || 'File uploaded for service'}
+                                      </p>
+                                    </div>
+                                  );
+                                }
+
+                                const previewUrl = getPreviewUrl(documentUrl);
+
+                                switch (fileType) {
+                                  case 'pdf':
+                                    return (
+                                      <div className="border rounded-lg overflow-hidden bg-slate-50">
+                                        <iframe
+                                          src={previewUrl}
+                                          className="w-full h-[600px] border-0"
+                                          title={`PDF Document: ${fileName}`}
+                                          onError={(e) => {
+                                            console.error("PDF iframe failed to load:", e);
+                                          }}
+                                        />
+                                      </div>
+                                    );
+
+                                  case 'image':
+                                    return (
+                                      <div className="border rounded-lg overflow-hidden bg-slate-50">
+                                        <div className="p-4 bg-white border-b">
+                                          <div className="flex items-center justify-between">
+                                            <div className="flex items-center">
+                                              <FileImage className="h-5 w-5 text-blue-600 mr-2" />
+                                              <span className="font-medium">Image Preview</span>
+                                            </div>
+                                            <div className="flex gap-2">
+                                              <Button variant="outline" size="sm" asChild>
+                                                <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+                                                  <Download className="h-4 w-4 mr-2" />
+                                                  Download
+                                                </a>
+                                              </Button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div className="p-4 flex justify-center">
+                                          <img
+                                            src={documentUrl}
+                                            alt={fileName}
+                                            className="max-w-full max-h-[500px] object-contain rounded"
+                                            onError={(e) => {
+                                              console.error("Image failed to load:", e);
+                                            }}
+                                          />
+                                        </div>
+                                      </div>
+                                    );
+
+                                  case 'word':
+                                    return (
+                                      <div className="border rounded-lg bg-slate-50">
+                                        <div className="p-6 text-center">
+                                          <FileText className="h-16 w-16 text-blue-600 mx-auto mb-4" />
+                                          <h3 className="text-lg font-semibold mb-2">Microsoft Word Document</h3>
+                                          <p className="text-slate-600 mb-4">{fileName}</p>
+                                          <p className="text-sm text-slate-500 mb-6">
+                                            Word documents cannot be previewed in the browser. Please download to view the full content.
+                                          </p>
+                                          <div className="flex justify-center gap-3">
+                                            <Button variant="outline" asChild>
+                                              <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+                                                <Download className="h-4 w-4 mr-2" />
+                                                Download Document
+                                              </a>
+                                            </Button>
+                                            <Button asChild>
+                                              <a
+                                                href={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + documentUrl)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                              >
+                                                <Eye className="h-4 w-4 mr-2" />
+                                                Open in Office Online
+                                              </a>
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+
+                                  case 'excel':
+                                    return (
+                                      <div className="border rounded-lg bg-slate-50">
+                                        <div className="p-6 text-center">
+                                          <FileSpreadsheet className="h-16 w-16 text-green-600 mx-auto mb-4" />
+                                          <h3 className="text-lg font-semibold mb-2">Microsoft Excel Spreadsheet</h3>
+                                          <p className="text-slate-600 mb-4">{fileName}</p>
+                                          <p className="text-sm text-slate-500 mb-6">
+                                            Excel spreadsheets cannot be previewed in the browser. Please download to view the full content.
+                                          </p>
+                                          <div className="flex justify-center gap-3">
+                                            <Button variant="outline" asChild>
+                                              <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+                                                <Download className="h-4 w-4 mr-2" />
+                                                Download Spreadsheet
+                                              </a>
+                                            </Button>
+                                            <Button asChild>
+                                              <a
+                                                href={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + documentUrl)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                              >
+                                                <Eye className="h-4 w-4 mr-2" />
+                                                Open in Office Online
+                                              </a>
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+
+                                  case 'powerpoint':
+                                    return (
+                                      <div className="border rounded-lg bg-slate-50">
+                                        <div className="p-6 text-center">
+                                          <Presentation className="h-16 w-16 text-orange-600 mx-auto mb-4" />
+                                          <h3 className="text-lg font-semibold mb-2">Microsoft PowerPoint Presentation</h3>
+                                          <p className="text-slate-600 mb-4">{fileName}</p>
+                                          <p className="text-sm text-slate-500 mb-6">
+                                            PowerPoint presentations cannot be previewed in the browser. Please download to view the full content.
+                                          </p>
+                                          <div className="flex justify-center gap-3">
+                                            <Button variant="outline" asChild>
+                                              <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+                                                <Download className="h-4 w-4 mr-2" />
+                                                Download Presentation
+                                              </a>
+                                            </Button>
+                                            <Button asChild>
+                                              <a
+                                                href={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(window.location.origin + documentUrl)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                              >
+                                                <Eye className="h-4 w-4 mr-2" />
+                                                Open in Office Online
+                                              </a>
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+
+                                  case 'text':
+                                    return (
+                                      <div className="border rounded-lg overflow-hidden bg-slate-50">
+                                        <div className="p-4 bg-white border-b">
+                                          <div className="flex items-center justify-between">
+                                            <div className="flex items-center">
+                                              <FileText className="h-5 w-5 text-slate-600 mr-2" />
+                                              <span className="font-medium">Text Document</span>
+                                            </div>
+                                            <Button variant="outline" size="sm" asChild>
+                                              <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+                                                <Download className="h-4 w-4 mr-2" />
+                                                Download
+                                              </a>
+                                            </Button>
+                                          </div>
+                                        </div>
+                                        <iframe
+                                          src={documentUrl}
+                                          className="w-full h-[500px] border-0"
+                                          title={`Text Document: ${fileName}`}
+                                        />
+                                      </div>
+                                    );
+
+                                  default:
+                                    return (
+                                      <div className="border rounded-lg bg-slate-50">
+                                        <div className="p-6 text-center">
+                                          <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+                                          <h3 className="text-lg font-semibold mb-2">Document File</h3>
+                                          <p className="text-slate-600 mb-4">{fileName}</p>
+                                          <p className="text-sm text-slate-500 mb-6">
+                                            This file type cannot be previewed in the browser. Please download to view the content.
+                                          </p>
+                                          <Button asChild>
+                                            <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+                                              <Download className="h-4 w-4 mr-2" />
+                                              Download File
+                                            </a>
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    );
+                                }
+                              })()}
                             </div>
                           );
                         })()}
