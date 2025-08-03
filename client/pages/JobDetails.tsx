@@ -69,6 +69,25 @@ const JobDetails = () => {
   const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [jobDetails, setJobDetails] = useState<any>(null);
+
+  // Debug state changes
+  useEffect(() => {
+    console.log('🏗️ Job state changed:', {
+      hasJob: !!job,
+      jobId: job?.id,
+      documentsCount: job?.documents?.length || 0,
+      job
+    });
+  }, [job]);
+
+  useEffect(() => {
+    console.log('🏗️ JobDetails state changed:', {
+      hasJobDetails: !!jobDetails,
+      jobDetailsId: jobDetails?.id,
+      documentsCount: jobDetails?.documents?.length || 0,
+      jobDetails
+    });
+  }, [jobDetails]);
   const [currentAffidavitIndex, setCurrentAffidavitIndex] = useState(0);
   const [currentInvoiceIndex, setCurrentInvoiceIndex] = useState(0);
   const [currentDocumentIndex, setCurrentDocumentIndex] = useState(0);
