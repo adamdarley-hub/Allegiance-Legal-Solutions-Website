@@ -134,12 +134,17 @@ const VisualFormBuilder = () => {
   const [zoom, setZoom] = useState(100);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Temporary drag/resize states (will be removed)
-  const [isDragging, setIsDragging] = useState(false);
-  const [isResizing, setIsResizing] = useState(false);
-  const [draggedFieldId, setDraggedFieldId] = useState<string | null>(null);
-  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
-  const [resizeStartSize, setResizeStartSize] = useState({ width: 0, height: 0 });
+  // Drag/resize states (unused but kept to prevent errors)
+  const isDragging = false;
+  const isResizing = false;
+  const draggedFieldId = null;
+  const setIsDragging = () => {};
+  const setIsResizing = () => {};
+  const setDraggedFieldId = () => {};
+  const dragStartPos = { x: 0, y: 0 };
+  const setDragStartPos = () => {};
+  const resizeStartSize = { width: 0, height: 0 };
+  const setResizeStartSize = () => {};
 
   // Undo/Redo history
   const [history, setHistory] = useState<FormTemplate[]>([]);
@@ -270,7 +275,7 @@ const VisualFormBuilder = () => {
 
       const currentField = editingTemplate.fields.find(f => f.id === selectedFieldId);
       if (currentField) {
-        console.log('📝 UPDATING FIELD SIZE!!! Field:', selectedFieldId, 'New width:', newWidth);
+        console.log('�� UPDATING FIELD SIZE!!! Field:', selectedFieldId, 'New width:', newWidth);
 
         updateField(selectedFieldId, {
           styling: {
