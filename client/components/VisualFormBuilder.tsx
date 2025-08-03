@@ -164,7 +164,20 @@ const VisualFormBuilder = () => {
   const [localFieldValues, setLocalFieldValues] = useState<{
     label: string;
     content: string;
-  }>({ label: '', content: '' });
+    fontSize: string;
+    fontWeight: string;
+    textAlign: string;
+    backgroundColor: string;
+    color: string;
+  }>({
+    label: '',
+    content: '',
+    fontSize: '12px',
+    fontWeight: 'normal',
+    textAlign: 'left',
+    backgroundColor: '#ffffff',
+    color: '#000000'
+  });
 
   // Debounced update function
   const debouncedUpdateField = useRef<NodeJS.Timeout | null>(null);
@@ -443,7 +456,12 @@ const VisualFormBuilder = () => {
 
       setLocalFieldValues({
         label: selectedField.label || '',
-        content: cleanContent
+        content: cleanContent,
+        fontSize: selectedField.styling?.fontSize || '12px',
+        fontWeight: selectedField.styling?.fontWeight || 'normal',
+        textAlign: selectedField.styling?.textAlign || 'left',
+        backgroundColor: selectedField.styling?.backgroundColor || '#ffffff',
+        color: selectedField.styling?.color || '#000000'
       });
     }
   }, [selectedFieldId]);
@@ -1863,7 +1881,7 @@ const VisualFormBuilder = () => {
                   color: editingTemplate.styling?.color || '#000000',
                   backgroundColor: editingTemplate.styling?.backgroundColor || '#ffffff',
                   lineHeight: '1.4',
-                  padding: '1in'
+                  padding: editingTemplate.styling?.margins || '1in'
                 }}
                 onClick={() => setSelectedFieldId(null)}
               >
@@ -2351,20 +2369,32 @@ const VisualFormBuilder = () => {
                             <div>
                               <Label className="text-xs">Font Size</Label>
                               <Input
-                                value={selectedField.styling?.fontSize || '12px'}
-                                onChange={(e) => updateField(selectedField.id, {
-                                  styling: { ...selectedField.styling, fontSize: e.target.value }
-                                })}
+                                value={localFieldValues.fontSize}
+                                onChange={(e) => {
+                                  setLocalFieldValues(prev => ({ ...prev, fontSize: e.target.value }));
+                                }}
+                                onBlur={() => {
+                                  if (selectedFieldId) {
+                                    updateField(selectedFieldId, {
+                                      styling: { ...selectedField?.styling, fontSize: localFieldValues.fontSize }
+                                    });
+                                  }
+                                }}
                                 placeholder="12px"
                               />
                             </div>
                             <div>
                               <Label className="text-xs">Font Weight</Label>
                               <Select
-                                value={selectedField.styling?.fontWeight || 'normal'}
-                                onValueChange={(value) => updateField(selectedField.id, {
-                                  styling: { ...selectedField.styling, fontWeight: value }
-                                })}
+                                value={localFieldValues.fontWeight}
+                                onValueChange={(value) => {
+                                  setLocalFieldValues(prev => ({ ...prev, fontWeight: value }));
+                                  if (selectedFieldId) {
+                                    updateField(selectedFieldId, {
+                                      styling: { ...selectedField?.styling, fontWeight: value }
+                                    });
+                                  }
+                                }}
                               >
                                 <SelectTrigger>
                                   <SelectValue />
@@ -2429,80 +2459,21 @@ const VisualFormBuilder = () => {
                             </Select>
                           </div>
 
-                          <div>
-                            <Label className="text-xs mb-2 block">Margins (Top, Right, Bottom, Left)</Label>
-                            <div className="grid grid-cols-2 gap-2">
-                              <div>
-                                <Label className="text-xs text-gray-600">Top</Label>
-                                <Input
-                                  value={selectedField.styling?.margin?.split(' ')[0] || '0px'}
-                                  onChange={(e) => {
-                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
-                                    margins[0] = e.target.value;
-                                    updateField(selectedField.id, {
-                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
-                                    });
-                                  }}
-                                  placeholder="0px"
-                                  className="text-xs"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-xs text-gray-600">Right</Label>
-                                <Input
-                                  value={selectedField.styling?.margin?.split(' ')[1] || '0px'}
-                                  onChange={(e) => {
-                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
-                                    margins[1] = e.target.value;
-                                    updateField(selectedField.id, {
-                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
-                                    });
-                                  }}
-                                  placeholder="0px"
-                                  className="text-xs"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-xs text-gray-600">Bottom</Label>
-                                <Input
-                                  value={selectedField.styling?.margin?.split(' ')[2] || '0px'}
-                                  onChange={(e) => {
-                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
-                                    margins[2] = e.target.value;
-                                    updateField(selectedField.id, {
-                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
-                                    });
-                                  }}
-                                  placeholder="0px"
-                                  className="text-xs"
-                                />
-                              </div>
-                              <div>
-                                <Label className="text-xs text-gray-600">Left</Label>
-                                <Input
-                                  value={selectedField.styling?.margin?.split(' ')[3] || '0px'}
-                                  onChange={(e) => {
-                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
-                                    margins[3] = e.target.value;
-                                    updateField(selectedField.id, {
-                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
-                                    });
-                                  }}
-                                  placeholder="0px"
-                                  className="text-xs"
-                                />
-                              </div>
-                            </div>
-                          </div>
+
 
                           <div>
                             <Label className="text-xs">Background Color</Label>
                             <Input
                               type="color"
-                              value={selectedField.styling?.backgroundColor || '#ffffff'}
-                              onChange={(e) => updateField(selectedField.id, {
-                                styling: { ...selectedField.styling, backgroundColor: e.target.value }
-                              })}
+                              value={localFieldValues.backgroundColor}
+                              onChange={(e) => {
+                                setLocalFieldValues(prev => ({ ...prev, backgroundColor: e.target.value }));
+                                if (selectedFieldId) {
+                                  updateField(selectedFieldId, {
+                                    styling: { ...selectedField?.styling, backgroundColor: e.target.value }
+                                  });
+                                }
+                              }}
                             />
                           </div>
 
@@ -2510,10 +2481,15 @@ const VisualFormBuilder = () => {
                             <Label className="text-xs">Text Color</Label>
                             <Input
                               type="color"
-                              value={selectedField.styling?.color || '#000000'}
-                              onChange={(e) => updateField(selectedField.id, {
-                                styling: { ...selectedField.styling, color: e.target.value }
-                              })}
+                              value={localFieldValues.color}
+                              onChange={(e) => {
+                                setLocalFieldValues(prev => ({ ...prev, color: e.target.value }));
+                                if (selectedFieldId) {
+                                  updateField(selectedFieldId, {
+                                    styling: { ...selectedField?.styling, color: e.target.value }
+                                  });
+                                }
+                              }}
                             />
                           </div>
                         </div>
@@ -2582,6 +2558,101 @@ const VisualFormBuilder = () => {
                             <SelectItem value="Arial, sans-serif">Arial</SelectItem>
                             <SelectItem value="Helvetica, sans-serif">Helvetica</SelectItem>
                             <SelectItem value="Georgia, serif">Georgia</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium mb-3 block">Document Margins (like MS Word)</Label>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                          <p className="text-xs text-blue-800">
+                            <strong>Document-wide margins:</strong> These margins apply to the entire document, similar to page margins in Microsoft Word.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs text-gray-600">Top</Label>
+                            <Input
+                              value={editingTemplate.styling?.margins?.split(' ')[0] || '1in'}
+                              onChange={(e) => {
+                                const margins = editingTemplate.styling?.margins?.split(' ') || ['1in', '1in', '1in', '1in'];
+                                margins[0] = e.target.value;
+                                setEditingTemplate({
+                                  ...editingTemplate,
+                                  styling: { ...editingTemplate.styling, margins: margins.join(' ') }
+                                });
+                              }}
+                              placeholder="1in"
+                              className="text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-gray-600">Right</Label>
+                            <Input
+                              value={editingTemplate.styling?.margins?.split(' ')[1] || '1in'}
+                              onChange={(e) => {
+                                const margins = editingTemplate.styling?.margins?.split(' ') || ['1in', '1in', '1in', '1in'];
+                                margins[1] = e.target.value;
+                                setEditingTemplate({
+                                  ...editingTemplate,
+                                  styling: { ...editingTemplate.styling, margins: margins.join(' ') }
+                                });
+                              }}
+                              placeholder="1in"
+                              className="text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-gray-600">Bottom</Label>
+                            <Input
+                              value={editingTemplate.styling?.margins?.split(' ')[2] || '1in'}
+                              onChange={(e) => {
+                                const margins = editingTemplate.styling?.margins?.split(' ') || ['1in', '1in', '1in', '1in'];
+                                margins[2] = e.target.value;
+                                setEditingTemplate({
+                                  ...editingTemplate,
+                                  styling: { ...editingTemplate.styling, margins: margins.join(' ') }
+                                });
+                              }}
+                              placeholder="1in"
+                              className="text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-gray-600">Left</Label>
+                            <Input
+                              value={editingTemplate.styling?.margins?.split(' ')[3] || '1in'}
+                              onChange={(e) => {
+                                const margins = editingTemplate.styling?.margins?.split(' ') || ['1in', '1in', '1in', '1in'];
+                                margins[3] = e.target.value;
+                                setEditingTemplate({
+                                  ...editingTemplate,
+                                  styling: { ...editingTemplate.styling, margins: margins.join(' ') }
+                                });
+                              }}
+                              placeholder="1in"
+                              className="text-xs"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label>Page Size</Label>
+                        <Select
+                          value={editingTemplate.styling?.pageSize || 'letter'}
+                          onValueChange={(value) => setEditingTemplate({
+                            ...editingTemplate,
+                            styling: { ...editingTemplate.styling, pageSize: value as 'letter' | 'a4' | 'legal' }
+                          })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="letter">Letter (8.5" × 11")</SelectItem>
+                            <SelectItem value="a4">A4 (210mm × 297mm)</SelectItem>
+                            <SelectItem value="legal">Legal (8.5" × 14")</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
