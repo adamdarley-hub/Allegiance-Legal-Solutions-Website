@@ -53,6 +53,7 @@ import {
   deleteDocument,
   listDocuments,
 } from "./routes/documents";
+import { simpleUpload, handleSimpleUpload } from "./routes/simpleUpload";
 import {
   getLocalClients,
   createLocalClient,
