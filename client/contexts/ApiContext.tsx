@@ -476,6 +476,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       // First check if API is configured
       const configResponse = await fetch("/api/servemanager/config");
+      if (!configResponse.ok) {
+        throw new Error(`Config check failed: ${configResponse.status}`);
+      }
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
@@ -580,6 +583,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       // First check if API is configured
       const configResponse = await fetch("/api/servemanager/config");
+      if (!configResponse.ok) {
+        throw new Error(`Config check failed: ${configResponse.status}`);
+      }
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
@@ -667,6 +673,9 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
     try {
       // First check if API key is configured
       const configResponse = await fetch("/api/servemanager/config");
+      if (!configResponse.ok) {
+        throw new Error(`Config check failed: ${configResponse.status}`);
+      }
       const configData = await configResponse.json();
 
       if (!configData.success || !configData.config.hasServeManagerKey) {
