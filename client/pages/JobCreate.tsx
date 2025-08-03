@@ -210,30 +210,44 @@ const JobCreate = () => {
   const createNewClient = async (name: string) => {
     const newClient = {
       id: `client_${Date.now()}`,
+      workspaceId: localStorage.getItem('workspaceId'),
       name: name,
-      contactName: '',
-      email: '',
+      contactName: name, // Use the name as contact name for now
+      firstName: name.split(' ')[0] || name,
+      lastName: name.split(' ').slice(1).join(' ') || '',
+      email: `${name.toLowerCase().replace(/\s+/g, '')}@example.com`, // Placeholder email
       phone: '',
-      address: ''
+      address: '',
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
-    
+
     try {
       const response = await fetch('/api/clients/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newClient)
       });
-      
+
       if (response.ok) {
-        setClients(prev => [...prev, newClient]);
-        setFormData(prev => ({ ...prev, client: newClient }));
-        setClientSearch(name);
-        setShowClientDropdown(false);
-        toast.success('New client created');
+        const data = await response.json();
+        if (data.success) {
+          setClients(prev => [...prev, data.client]);
+          setFormData(prev => ({ ...prev, client: data.client }));
+          setClientSearch(name);
+          setShowClientDropdown(false);
+          toast.success('New client created');
+        } else {
+          throw new Error(data.error || 'Failed to create client');
+        }
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create client');
       }
     } catch (error) {
       console.error('Failed to create client:', error);
-      toast.error('Failed to create client');
+      toast.error(`Failed to create client: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
