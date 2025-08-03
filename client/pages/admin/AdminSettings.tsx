@@ -107,12 +107,16 @@ const AdminSettings = () => {
         // Update connection status
         setConnectionStatus({
           stripe: data.config.hasStripeSecretKey ? "connected" : "pending",
-          googlePlaces: data.config.hasGooglePlacesKey ? "connected" : "pending",
+          radar: (data.config.hasRadarSecretKey || data.config.hasRadarPublishableKey) ? "connected" : "pending",
         });
 
         // Restore saved values to the form
         if (data.config.stripePublishableKey) {
           setStripePublishableKey(data.config.stripePublishableKey);
+        }
+
+        if (data.config.radarPublishableKey) {
+          setRadarPublishableKey(data.config.radarPublishableKey);
         }
 
         // Note: We don't restore secret keys for security reasons, but we show that they exist
@@ -121,8 +125,8 @@ const AdminSettings = () => {
           setStripeSecretKey("••••••••••••••••"); // Placeholder to show it's saved
         }
 
-        if (data.config.hasGooglePlacesKey) {
-          setGooglePlacesKey("••••••••••••••••"); // Placeholder to show it's saved
+        if (data.config.hasRadarSecretKey) {
+          setRadarSecretKey("••••••••••••••••"); // Placeholder to show it's saved
         }
       }
     } catch (error) {
@@ -210,7 +214,7 @@ const AdminSettings = () => {
   const saveApiKeys = async () => {
     // Only save new values, keep existing if placeholder is shown
     const actualStripeSecretKey =
-      stripeSecretKey === "���•••••••••••••••" ? undefined : stripeSecretKey;
+      stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
     const actualGooglePlacesKey =
       googlePlacesKey === "••••••••••••••••" ? undefined : googlePlacesKey;
 
