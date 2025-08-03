@@ -103,6 +103,15 @@ const JobCreate = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Check if user is admin (will need to input client info)
+  const isAdmin = user?.role === 'admin' || user?.role === 'platform_admin';
+
+  // Client selection for admin users
+  const [selectedClient, setSelectedClient] = useState<any>(null);
+  const [availableClients, setAvailableClients] = useState<any[]>([]);
+  const [loadingClients, setLoadingClients] = useState(false);
+  const [showNewClientForm, setShowNewClientForm] = useState(false);
   const [expandedServices, setExpandedServices] = useState<{[key: string]: boolean}>({});
   const [isAnalyzingDocuments, setIsAnalyzingDocuments] = useState(false);
   const [parties, setParties] = useState<Array<{
