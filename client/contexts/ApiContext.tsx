@@ -102,11 +102,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   useEffect(() => {
     const initializeConnection = async () => {
       try {
-        // First check if migration has been completed
-        await checkMigrationStatus();
-
-        // Check migration status
+        // Check migration status once
         const migrationResponse = await fetch('/api/migration/completed');
+        if (!migrationResponse.ok) {
+          throw new Error(`Migration check failed: ${migrationResponse.status}`);
+        }
+
         const migrationData = await migrationResponse.json();
 
         if (migrationData.success && migrationData.completed) {
@@ -138,10 +139,11 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         }
       } catch (error) {
         console.error("Error during initial connection setup:", error);
-        // Don't throw the error to prevent app crash
-        setConnectionError(
-          "Failed to initialize connection to ServeManager API",
-        );
+        // Set local mode as fallback
+        setIsLocalMode(true);
+        setIsConnected(true);
+        setConnectionError(null);
+        console.log('Falling back to local mode due to initialization error');
       }
     };
 
