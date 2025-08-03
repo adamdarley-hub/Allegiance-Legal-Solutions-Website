@@ -223,6 +223,53 @@ const VisualFormBuilder = () => {
     }
   }, [isDragging, isResizing, draggedFieldId, selectedFieldId, dragStartPos, resizeStartSize, editingTemplate]);
 
+  // Keyboard shortcuts for undo/redo
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          undo();
+        } else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          redo();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [historyIndex, history]);
+
+  // Save to history when template changes
+  const saveToHistory = (template: FormTemplate) => {
+    if (!template) return;
+
+    const newHistory = history.slice(0, historyIndex + 1);
+    newHistory.push(JSON.parse(JSON.stringify(template))); // Deep copy
+
+    setHistory(newHistory);
+    setHistoryIndex(newHistory.length - 1);
+  };
+
+  // Undo function
+  const undo = () => {
+    if (historyIndex > 0) {
+      const previousTemplate = history[historyIndex - 1];
+      setEditingTemplate(previousTemplate);
+      setHistoryIndex(historyIndex - 1);
+    }
+  };
+
+  // Redo function
+  const redo = () => {
+    if (historyIndex < history.length - 1) {
+      const nextTemplate = history[historyIndex + 1];
+      setEditingTemplate(nextTemplate);
+      setHistoryIndex(historyIndex + 1);
+    }
+  };
+
   const mergeFields = [
     { category: 'Job (Actual Fields)', fields: [
       '{{job.id}}', '{{job.clientJobNumber}}', '{{job.status}}', '{{job.priority}}',
