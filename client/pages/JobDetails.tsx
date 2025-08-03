@@ -67,6 +67,12 @@ const JobDetails = () => {
   );
   const [previewDocument, setPreviewDocument] = useState<any>(null);
 
+  // Edit states
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState<any>({});
+  const [uploading, setUploading] = useState(false);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = (originalUrl: string) => {
     console.log(`getProxyDownloadUrl called with: ${originalUrl}`);
