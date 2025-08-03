@@ -1121,6 +1121,7 @@ const VisualFormBuilder = () => {
       case 'heading':
         return (
           <div
+            data-field-id={field.id}
             className={`${field.position?.absolute ? '' : widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onDoubleClick={handleFieldDoubleClick}
