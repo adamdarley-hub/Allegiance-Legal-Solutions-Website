@@ -2026,10 +2026,18 @@ const VisualFormBuilder = () => {
                               <Textarea
                                 value={localFieldValues.content}
                                 onChange={(e) => {
-                                  setLocalFieldValues(prev => ({ ...prev, content: e.target.value }));
+                                  const newValue = e.target.value;
+                                  setLocalFieldValues(prev => ({ ...prev, content: newValue }));
+                                  // Update immediately in local state, debounced update to template
+                                  if (selectedFieldId) {
+                                    updateFieldDebounced(selectedFieldId, { content: newValue });
+                                  }
                                 }}
                                 onBlur={() => {
-                                  updateField(selectedField.id, { content: localFieldValues.content });
+                                  // Force immediate update on blur
+                                  if (selectedFieldId) {
+                                    updateField(selectedFieldId, { content: localFieldValues.content });
+                                  }
                                 }}
                                 rows={4}
                                 placeholder="Add your document content here. Click to edit this text or add merge fields. {{job.status}}"
