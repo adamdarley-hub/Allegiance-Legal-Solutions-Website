@@ -353,10 +353,9 @@ const WorkspaceServers = () => {
               </DialogHeader>
 
               <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
+                <TabsList className="grid w-full grid-cols-2">
                   <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                  <TabsTrigger value="service-areas">Coverage & Rates</TabsTrigger>
-                  <TabsTrigger value="additional">Additional Info</TabsTrigger>
+                  <TabsTrigger value="coverage">Coverage Area</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="basic" className="space-y-4">
