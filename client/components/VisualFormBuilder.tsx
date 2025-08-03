@@ -75,6 +75,11 @@ interface FormField {
   calculation?: string;
   width: 'full' | 'half' | 'third' | 'quarter';
   order: number;
+  position?: {
+    x: number;
+    y: number;
+    absolute?: boolean;
+  };
   styling?: {
     fontSize?: string;
     fontWeight?: string;
@@ -84,6 +89,8 @@ interface FormField {
     padding?: string;
     margin?: string;
     border?: string;
+    display?: 'block' | 'inline' | 'inline-block';
+    float?: 'left' | 'right' | 'none';
   };
   content?: string; // For headings, paragraphs, etc.
 }
