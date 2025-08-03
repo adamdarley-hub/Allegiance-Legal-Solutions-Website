@@ -38,8 +38,7 @@ import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
 import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
 import WorkspaceClients from "./pages/workspace/WorkspaceClients";
 import WorkspaceServers from "./pages/workspace/WorkspaceServers";
-import WorkspaceCourts from "./pages/workspace/WorkspaceCourts";
-import WorkspaceCases from "./pages/workspace/WorkspaceCases";
+import WorkspaceCourtsContainer from "./pages/workspace/WorkspaceCourtsContainer";
 
 const queryClient = new QueryClient();
 
