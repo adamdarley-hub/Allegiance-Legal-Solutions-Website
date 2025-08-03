@@ -518,6 +518,7 @@ const WorkspaceServers = () => {
         certifications: "",
       });
       setZipServiceAreas([]);
+      setCountyServiceAreas([]);
       setDefaultRoutinePrice("");
       setDefaultRushPrice("");
       setServerAddressData({
