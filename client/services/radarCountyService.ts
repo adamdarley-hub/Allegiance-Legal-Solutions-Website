@@ -197,9 +197,9 @@ class RadarCountyService {
 
       const processedZips = new Set([sampleZip]);
 
-      // Sample in a smaller radius around the known location (much faster)
-      const radius = 0.1; // About 11km radius
-      const points = 20; // Much fewer points
+      // Sample in a larger radius to cover more of the county
+      const radius = 0.25; // About 28km radius - better for large counties
+      const points = 40; // More points for better coverage
 
       for (let i = 0; i < points; i++) {
         const angle = (i / points) * 2 * Math.PI;
