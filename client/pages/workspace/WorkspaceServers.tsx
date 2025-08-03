@@ -96,6 +96,19 @@ const WorkspaceServers = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  // Handle address change from autocomplete
+  const handleServerAddressChange = (newAddressData: AddressData) => {
+    setServerAddressData(newAddressData);
+    // Update legacy server form fields for compatibility
+    setServerForm(prev => ({
+      ...prev,
+      address: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
+      city: newAddressData.city,
+      state: newAddressData.stateAbbr,
+      zipCode: newAddressData.zipCode
+    }));
+  };
+
   // Load workspace servers
   const loadServers = async () => {
     setLoading(true);
