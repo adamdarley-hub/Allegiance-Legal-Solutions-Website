@@ -65,7 +65,25 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('Radar Autocomplete API error:', data);
+      console.error('Radar Autocomplete API error:', {
+        status: response.status,
+        statusText: response.statusText,
+        data: data,
+        headers: Object.fromEntries(response.headers.entries())
+      });
+
+      // Special handling for 401 errors
+      if (response.status === 401) {
+        return res.status(401).json({
+          success: false,
+          error: 'Radar API authentication failed. Please check your API key in Admin Settings.',
+          details: {
+            message: data.meta?.message || 'Unauthorized',
+            hint: 'Verify that your Radar secret key is correct and has the necessary permissions'
+          }
+        });
+      }
+
       return res.status(response.status).json({
         success: false,
         error: data.message || 'Radar Autocomplete API request failed',
