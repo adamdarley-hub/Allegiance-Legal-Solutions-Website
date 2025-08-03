@@ -906,14 +906,6 @@ const VisualFormBuilder = () => {
             {showFieldLibrary && (
               <div className="flex-1 overflow-y-auto p-3">
                 <div className="space-y-4">
-                  {fieldTypes.reduce((acc, field) => {
-                    const category = field.category;
-                    if (!acc[category]) {
-                      acc[category] = [];
-                    }
-                    acc[category].push(field);
-                    return acc;
-                  }, {} as Record<string, typeof fieldTypes>)}
                   {Object.entries(fieldTypes.reduce((acc, field) => {
                     const category = field.category;
                     if (!acc[category]) {
