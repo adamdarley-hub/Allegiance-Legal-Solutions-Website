@@ -183,10 +183,13 @@ const AdminClients = () => {
         let errorMessage = "Failed to create client";
         try {
           const errorData = await response.json();
+          console.error('Client creation error response:', JSON.stringify(errorData, null, 2));
           errorMessage = errorData.error || errorMessage;
-        } catch {
+        } catch (parseError) {
+          console.error('Failed to parse error response:', parseError);
           errorMessage = `HTTP ${response.status}: ${response.statusText}`;
         }
+        console.error('Client creation request data:', JSON.stringify(newClient, null, 2));
         throw new Error(errorMessage);
       }
 
