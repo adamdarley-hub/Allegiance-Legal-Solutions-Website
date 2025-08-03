@@ -83,19 +83,24 @@ const calculateCost = (
   metadata?: Record<string, any>
 ): number => {
   const key = `${service}_${endpoint}`;
-  
+
   switch (key) {
-    case 'google_places_autocomplete':
-    case 'google_places_details':
+    case 'radar_autocomplete':
+    case 'radar_geocode':
+    case 'radar_reverse_geocode':
+    case 'radar_route':
+    case 'radar_geofence_create':
+    case 'radar_track':
+    case 'radar_trips':
       return API_COSTS[key as keyof typeof API_COSTS] || 0;
-    
+
     case 'stripe_transaction':
       const amount = metadata?.amount || 0;
       return (amount * API_COSTS.stripe_transaction) + API_COSTS.stripe_fixed_fee;
-    
+
     case 'supabase_monthly':
       return API_COSTS.supabase_monthly;
-    
+
     default:
       return 0;
   }
