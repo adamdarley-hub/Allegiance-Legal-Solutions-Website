@@ -30,17 +30,13 @@ import {
 } from "./ui/dropdown-menu";
 
 const navigation = [
-  { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-  { name: "Workspaces", href: "/admin/workspaces", icon: Building },
-  { name: "Users", href: "/admin/users", icon: Shield },
+  { name: "Business Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Subscribers", href: "/admin/workspaces", icon: Building },
   { name: "Subscription Plans", href: "/admin/subscription-plans", icon: Crown },
-  { name: "The Hive", href: "/admin/hive", icon: Activity },
-  { name: "All Jobs", href: "/admin/jobs", icon: Briefcase },
-  { name: "Attorney Clients", href: "/admin/clients", icon: Users },
-  { name: "Process Servers", href: "/admin/servers", icon: UserCog },
-  { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-  { name: "Pricing", href: "/admin/pricing", icon: DollarSign },
-  { name: "Settings", href: "/admin/settings", icon: Settings },
+  { name: "Usage & Billing", href: "/admin/analytics", icon: BarChart3 },
+  { name: "Platform Analytics", href: "/admin/hive", icon: Activity },
+  { name: "Storage Management", href: "/admin/pricing", icon: DollarSign },
+  { name: "Platform Settings", href: "/admin/settings", icon: Settings },
 ];
 
 const AdminLayout = () => {
@@ -245,7 +241,7 @@ const AdminLayout = () => {
                       className="text-xs"
                       style={{ color: `${themeSettings.sidebarTextColor}80` }}
                     >
-                      Administrator
+                      Platform Owner
                     </div>
                   </div>
                 </Button>
