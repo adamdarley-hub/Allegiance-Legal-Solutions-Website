@@ -339,7 +339,8 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
       serveManagerBaseUrl,
       stripeSecretKey,
       stripePublishableKey,
-      googlePlacesKey,
+      radarSecretKey,
+      radarPublishableKey,
     } = req.body;
 
     // Update shared config (in production, save to encrypted database)
