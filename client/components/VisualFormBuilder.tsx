@@ -2231,34 +2231,69 @@ const VisualFormBuilder = () => {
                             </Select>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <Label className="text-xs">Margin Top</Label>
-                              <Input
-                                value={selectedField.styling?.margin?.split(' ')[0] || '0px'}
-                                onChange={(e) => {
-                                  const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
-                                  margins[0] = e.target.value;
-                                  updateField(selectedField.id, {
-                                    styling: { ...selectedField.styling, margin: margins.join(' ') }
-                                  });
-                                }}
-                                placeholder="0px"
-                              />
-                            </div>
-                            <div>
-                              <Label className="text-xs">Margin Bottom</Label>
-                              <Input
-                                value={selectedField.styling?.margin?.split(' ')[2] || '0px'}
-                                onChange={(e) => {
-                                  const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
-                                  margins[2] = e.target.value;
-                                  updateField(selectedField.id, {
-                                    styling: { ...selectedField.styling, margin: margins.join(' ') }
-                                  });
-                                }}
-                                placeholder="0px"
-                              />
+                          <div>
+                            <Label className="text-xs mb-2 block">Margins (Top, Right, Bottom, Left)</Label>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <Label className="text-xs text-gray-600">Top</Label>
+                                <Input
+                                  value={selectedField.styling?.margin?.split(' ')[0] || '0px'}
+                                  onChange={(e) => {
+                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
+                                    margins[0] = e.target.value;
+                                    updateField(selectedField.id, {
+                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
+                                    });
+                                  }}
+                                  placeholder="0px"
+                                  className="text-xs"
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs text-gray-600">Right</Label>
+                                <Input
+                                  value={selectedField.styling?.margin?.split(' ')[1] || '0px'}
+                                  onChange={(e) => {
+                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
+                                    margins[1] = e.target.value;
+                                    updateField(selectedField.id, {
+                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
+                                    });
+                                  }}
+                                  placeholder="0px"
+                                  className="text-xs"
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs text-gray-600">Bottom</Label>
+                                <Input
+                                  value={selectedField.styling?.margin?.split(' ')[2] || '0px'}
+                                  onChange={(e) => {
+                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
+                                    margins[2] = e.target.value;
+                                    updateField(selectedField.id, {
+                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
+                                    });
+                                  }}
+                                  placeholder="0px"
+                                  className="text-xs"
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs text-gray-600">Left</Label>
+                                <Input
+                                  value={selectedField.styling?.margin?.split(' ')[3] || '0px'}
+                                  onChange={(e) => {
+                                    const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
+                                    margins[3] = e.target.value;
+                                    updateField(selectedField.id, {
+                                      styling: { ...selectedField.styling, margin: margins.join(' ') }
+                                    });
+                                  }}
+                                  placeholder="0px"
+                                  className="text-xs"
+                                />
+                              </div>
                             </div>
                           </div>
 
