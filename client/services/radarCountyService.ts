@@ -204,8 +204,31 @@ class RadarCountyService {
     }
   }
 
-  // Fast discovery: start with a ZIP code, find its county, then find other ZIPs in that county
+  // Fast discovery using HUD official data: start with a ZIP code, find its county, then get all ZIPs
   async discoverZipCodesFromSampleZip(sampleZip: string, county: string, state: string): Promise<RadarCountyData[]> {
+    try {
+      console.log(`Fast discovery using HUD data: Finding ZIP codes in ${county}, ${state}...`);
+
+      // Use HUD official data for fast, comprehensive results
+      const zipCodes = await this.discoverZipCodesInCounty(county, state);
+
+      if (zipCodes.length > 0) {
+        console.log(`HUD fast discovery complete: found ${zipCodes.length} ZIP codes instantly`);
+        return zipCodes;
+      }
+
+      // If HUD fails, fall back to Nominatim sampling
+      console.log('HUD data not available, falling back to Nominatim sampling...');
+      return await this.discoverZipCodesFromSampleZipFallback(sampleZip, county, state);
+
+    } catch (error) {
+      console.error('HUD fast discovery failed, falling back to Nominatim:', error);
+      return await this.discoverZipCodesFromSampleZipFallback(sampleZip, county, state);
+    }
+  }
+
+  // Fallback fast discovery using Nominatim geocoding (slower)
+  async discoverZipCodesFromSampleZipFallback(sampleZip: string, county: string, state: string): Promise<RadarCountyData[]> {
     try {
       console.log(`Fast discovery: Finding ZIP codes in ${county}, ${state} starting from ${sampleZip}...`);
 
