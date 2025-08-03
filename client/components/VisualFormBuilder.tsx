@@ -1018,14 +1018,18 @@ const VisualFormBuilder = () => {
                 <div className="p-8">
                   {/* All fields are editable - no hardcoded content */}
                   {editingTemplate.fields.length > 0 ? (
-                    <div className="space-y-4">
+                    <div className="space-y-2">
                       {editingTemplate.fields
                         .sort((a, b) => a.order - b.order)
                         .reduce((acc, field, index, array) => {
                           // Check if this field and adjacent fields should be inline
-                          const isInline = field.styling?.display === 'inline';
+                          const display = field.styling?.display || 'block';
+                          const isInline = display === 'inline';
+                          const isInlineBlock = display === 'inline-block';
+                          const float = field.styling?.float || 'none';
                           const nextField = array[index + 1];
-                          const nextIsInline = nextField?.styling?.display === 'inline';
+                          const nextDisplay = nextField?.styling?.display || 'block';
+                          const nextIsInline = nextDisplay === 'inline';
 
                           if (isInline) {
                             // Start a new inline group or add to existing
@@ -1039,28 +1043,45 @@ const VisualFormBuilder = () => {
                             if (!nextIsInline) {
                               acc[acc.length - 1].closed = true;
                             }
+                          } else if (isInlineBlock || float !== 'none') {
+                            // Inline-block or floated elements
+                            acc.push({ type: 'flex', field });
                           } else {
                             // Block level element
                             acc.push({ type: 'block', field });
                           }
 
                           return acc;
-                        }, [] as Array<{ type: 'inline' | 'block', fields?: FormField[], field?: FormField, closed?: boolean }>)
-                        .map((group, groupIndex) => (
-                          <div key={groupIndex}>
-                            {group.type === 'inline' ? (
-                              <p className="leading-relaxed">
-                                {group.fields?.map((field) => (
-                                  <span key={field.id} className="inline-block">
-                                    {getFieldPreview(field)}
-                                  </span>
-                                ))}
-                              </p>
-                            ) : (
-                              getFieldPreview(group.field!)
-                            )}
-                          </div>
-                        ))}
+                        }, [] as Array<{ type: 'inline' | 'block' | 'flex', fields?: FormField[], field?: FormField, closed?: boolean }>)
+                        .map((group, groupIndex, array) => {
+                          const nextGroup = array[groupIndex + 1];
+                          const needsClearfix = group.field?.styling?.float !== 'none' &&
+                                              (!nextGroup || nextGroup.field?.styling?.float === 'none');
+
+                          return (
+                            <div key={groupIndex}>
+                              {group.type === 'inline' ? (
+                                <div className="leading-relaxed">
+                                  {group.fields?.map((field) => (
+                                    <span key={field.id}>
+                                      {getFieldPreview(field)}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : group.type === 'flex' ? (
+                                <>
+                                  {getFieldPreview(group.field!)}
+                                  {needsClearfix && <div className="clear-both"></div>}
+                                </>
+                              ) : (
+                                <>
+                                  {getFieldPreview(group.field!)}
+                                  {needsClearfix && <div className="clear-both"></div>}
+                                </>
+                              )}
+                            </div>
+                          );
+                        })}
                     </div>
                   ) : (
                     <div className="text-center py-16 text-slate-400">
