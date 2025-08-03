@@ -276,7 +276,7 @@ const AdminWorkspaces = () => {
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
-              Create Workspace
+              Add Subscriber
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
