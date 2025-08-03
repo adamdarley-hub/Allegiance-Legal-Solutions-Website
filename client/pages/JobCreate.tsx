@@ -230,23 +230,44 @@ const JobCreate = () => {
     }
   };
 
-  const createNewClient = async (name: string) => {
-    const newClient = {
-      id: `client_${Date.now()}`,
-      workspaceId: localStorage.getItem('workspaceId'),
-      name: name,
-      contactName: name, // Use the name as contact name for now
-      firstName: name.split(' ')[0] || name,
-      lastName: name.split(' ').slice(1).join(' ') || '',
-      email: `${name.toLowerCase().replace(/\s+/g, '')}@example.com`, // Placeholder email
+  const openClientModal = (name: string) => {
+    const nameParts = name.split(' ');
+    setClientModalData({
+      firstName: nameParts[0] || '',
+      lastName: nameParts.slice(1).join(' ') || '',
+      companyName: name,
+      email: '',
       phone: '',
       address: '',
-      status: 'active',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
+      city: '',
+      state: '',
+      zipCode: ''
+    });
+    setShowClientDropdown(false);
+    setShowClientModal(true);
+  };
 
+  const createClientFromModal = async () => {
     try {
+      const newClient = {
+        id: `client_${Date.now()}`,
+        workspaceId: localStorage.getItem('workspaceId'),
+        name: clientModalData.companyName,
+        contactName: `${clientModalData.firstName} ${clientModalData.lastName}`.trim(),
+        firstName: clientModalData.firstName,
+        lastName: clientModalData.lastName,
+        email: clientModalData.email,
+        phone: clientModalData.phone,
+        address: `${clientModalData.address}, ${clientModalData.city}, ${clientModalData.state} ${clientModalData.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim(),
+        companyAddress: clientModalData.address,
+        companyCity: clientModalData.city,
+        companyState: clientModalData.state,
+        companyZip: clientModalData.zipCode,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
       const response = await fetch('/api/clients/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -258,9 +279,9 @@ const JobCreate = () => {
         if (data.success) {
           setClients(prev => [...prev, data.client]);
           setFormData(prev => ({ ...prev, client: data.client }));
-          setClientSearch(name);
-          setShowClientDropdown(false);
-          toast.success('New client created');
+          setClientSearch(data.client.name);
+          setShowClientModal(false);
+          toast.success('New client created successfully!');
         } else {
           throw new Error(data.error || 'Failed to create client');
         }
