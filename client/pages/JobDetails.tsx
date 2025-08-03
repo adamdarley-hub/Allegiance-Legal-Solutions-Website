@@ -482,10 +482,10 @@ const JobDetails = () => {
               <Button
                 size="sm"
                 onClick={saveChanges}
-                disabled={loading}
+                disabled={loading || uploading}
                 className="bg-green-600 hover:bg-green-700"
               >
-                {loading ? 'Saving...' : 'Save Changes'}
+                {uploading ? 'Uploading documents...' : loading ? 'Saving...' : 'Save Changes'}
               </Button>
             </>
           ) : (
