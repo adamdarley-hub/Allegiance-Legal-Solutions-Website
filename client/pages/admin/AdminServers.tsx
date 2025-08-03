@@ -125,11 +125,11 @@ const AdminServers = () => {
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
-          console.error('Server creation error response:', errorData);
+          console.error('Server creation error response:', JSON.stringify(errorData, null, 2));
         } catch {
           errorMessage = `HTTP ${response.status}: ${response.statusText}`;
         }
-        console.error('Server creation request data:', newServer);
+        console.error('Server creation request data:', JSON.stringify(newServer, null, 2));
         throw new Error(errorMessage);
       }
 
