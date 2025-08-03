@@ -495,6 +495,205 @@ const WorkspaceSettings = () => {
               </div>
             </CardContent>
           </Card>
+
+          {/* Custom Domain */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Globe className="h-5 w-5 mr-2" />
+                Custom Domain
+              </CardTitle>
+              <CardDescription>
+                Set up your own domain for professional branding (e.g., yourfirm.com)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-start space-x-3">
+                  <Globe className="h-5 w-5 text-blue-600 mt-0.5" />
+                  <div>
+                    <h4 className="font-medium text-blue-900">Professional Custom Domain</h4>
+                    <p className="text-sm text-blue-700 mt-1">
+                      Use your own domain (like yourfirm.com) instead of the default subdomain.
+                      Perfect for white-labeling and professional client interactions.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <Label>Your Custom Domain</Label>
+                  <div className="flex space-x-2 mt-1">
+                    <Input
+                      value={customDomain.domain}
+                      onChange={(e) => {
+                        setCustomDomain(prev => ({ ...prev, domain: e.target.value }));
+                        // Reset domain check when domain changes
+                        setDomainCheck({ isChecking: false, isAvailable: null, lastChecked: null });
+                      }}
+                      placeholder="yourfirm.com"
+                      className="flex-1"
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={() => checkDomainAvailability(customDomain.domain)}
+                      disabled={!customDomain.domain || domainCheck.isChecking}
+                    >
+                      {domainCheck.isChecking ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Checking...
+                        </>
+                      ) : (
+                        'Check Availability'
+                      )}
+                    </Button>
+                  </div>
+
+                  {/* Domain Check Results */}
+                  {domainCheck.lastChecked && (
+                    <div className={`mt-2 p-3 rounded-lg ${
+                      domainCheck.isAvailable
+                        ? 'bg-green-50 border border-green-200'
+                        : 'bg-red-50 border border-red-200'
+                    }`}>
+                      <div className="flex items-center space-x-2">
+                        {domainCheck.isAvailable ? (
+                          <>
+                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span className="text-green-800 font-medium">
+                              {customDomain.domain} is available!
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <span className="text-red-800 font-medium">
+                              {customDomain.domain} is already taken
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Domain Status */}
+                {customDomain.domain && (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-3 h-3 rounded-full ${
+                          customDomain.verificationStatus === 'verified' ? 'bg-green-500' :
+                          customDomain.verificationStatus === 'pending' ? 'bg-yellow-500' :
+                          'bg-red-500'
+                        }`}></div>
+                        <div>
+                          <p className="font-medium text-slate-900">
+                            Status: {customDomain.verificationStatus === 'verified' ? 'Verified' :
+                                    customDomain.verificationStatus === 'pending' ? 'Pending Verification' :
+                                    'Setup Required'}
+                          </p>
+                          <p className="text-sm text-slate-600">
+                            {customDomain.verificationStatus === 'verified'
+                              ? `${customDomain.domain} is live and working!`
+                              : customDomain.verificationStatus === 'pending'
+                              ? 'Waiting for DNS configuration'
+                              : 'Domain needs to be configured'
+                            }
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        {customDomain.verificationStatus === 'pending' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={verifyCustomDomain}
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            Verify Now
+                          </Button>
+                        )}
+                        {domainCheck.isAvailable && customDomain.verificationStatus !== 'verified' && (
+                          <Button
+                            size="sm"
+                            onClick={setupCustomDomain}
+                            disabled={!domainCheck.isAvailable}
+                          >
+                            <Settings className="h-4 w-4 mr-2" />
+                            Setup Domain
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* DNS Records (shown when domain is being set up) */}
+                    {customDomain.dnsRecords && customDomain.verificationStatus === 'pending' && (
+                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <h4 className="font-medium text-yellow-900 mb-3">
+                          DNS Configuration Required
+                        </h4>
+                        <p className="text-sm text-yellow-800 mb-3">
+                          Add these DNS records to your domain provider (GoDaddy, Cloudflare, etc.):
+                        </p>
+                        <div className="bg-white rounded border p-3 font-mono text-sm">
+                          <div className="grid grid-cols-4 gap-4 text-xs font-semibold text-gray-600 mb-2">
+                            <span>Type</span>
+                            <span>Name</span>
+                            <span>Value</span>
+                            <span>TTL</span>
+                          </div>
+                          {customDomain.dnsRecords && Object.entries(customDomain.dnsRecords).map(([key, record]: [string, any]) => (
+                            <div key={key} className="grid grid-cols-4 gap-4 py-1 border-t text-xs">
+                              <span className="font-semibold">{record.type}</span>
+                              <span>{record.name}</span>
+                              <span className="break-all">{record.value}</span>
+                              <span>{record.ttl || '3600'}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-xs text-yellow-700 mt-2">
+                          DNS changes can take up to 48 hours to propagate. Click "Verify Now" once you've added these records.
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Success State */}
+                    {customDomain.verificationStatus === 'verified' && (
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                            <Globe className="h-4 w-4 text-green-600" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-green-900">Domain Active!</h4>
+                            <p className="text-sm text-green-700">
+                              Your custom domain <strong>{customDomain.domain}</strong> is now live.
+                              Clients can access your portal at your branded URL.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Benefits */}
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="font-medium text-gray-900 mb-2">Benefits of Custom Domains</h4>
+                  <ul className="text-sm text-gray-700 space-y-1">
+                    <li>• Professional branded client portal</li>
+                    <li>• Improved trust and credibility</li>
+                    <li>• White-label your service offering</li>
+                    <li>• Better SEO and marketing opportunities</li>
+                    <li>• Custom email addresses (contact@yourfirm.com)</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Branding & Appearance */}
