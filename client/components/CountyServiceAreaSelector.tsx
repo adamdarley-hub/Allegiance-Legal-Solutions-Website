@@ -314,44 +314,65 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
               </DialogHeader>
 
               <div className="space-y-6">
-                {/* County Information */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="col-span-2 space-y-2">
-                    <Label htmlFor="county-name">County Name</Label>
+                {/* ZIP Code Input - Fast Discovery Method */}
+                <div className="space-y-2">
+                  <Label htmlFor="zip-code-input">ZIP Code (for fast discovery)</Label>
+                  <div className="flex gap-2">
                     <Input
-                      id="county-name"
-                      value={manualCountyName}
-                      onChange={(e) => setManualCountyName(e.target.value)}
-                      placeholder="e.g., Travis County"
-                      disabled={!!editingArea || isDiscovering}
+                      id="zip-code-input"
+                      value={zipCodeInput}
+                      onChange={(e) => setZipCodeInput(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                      placeholder="Enter any ZIP code in the county (e.g., 78642)"
+                      maxLength={5}
+                      disabled={isDiscovering}
+                      className="flex-1"
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="state-code">State</Label>
-                    <Select
-                      value={manualStateCode}
-                      onValueChange={setManualStateCode}
-                      disabled={!!editingArea || isDiscovering}
+                    <Button
+                      type="button"
+                      onClick={handleDiscoverFromZip}
+                      disabled={isDiscovering || zipCodeInput.length !== 5}
+                      className="shrink-0"
                     >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="TX">TX</SelectItem>
-                        <SelectItem value="CA">CA</SelectItem>
-                        <SelectItem value="NY">NY</SelectItem>
-                        <SelectItem value="FL">FL</SelectItem>
-                        <SelectItem value="PA">PA</SelectItem>
-                        <SelectItem value="IL">IL</SelectItem>
-                        <SelectItem value="OH">OH</SelectItem>
-                        <SelectItem value="GA">GA</SelectItem>
-                        <SelectItem value="NC">NC</SelectItem>
-                        <SelectItem value="MI">MI</SelectItem>
-                        {/* Add more states as needed */}
-                      </SelectContent>
-                    </Select>
+                      {isDiscovering ? (
+                        <RefreshCw className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <>
+                          <MapPin className="h-4 w-4 mr-2" />
+                          Find County
+                        </>
+                      )}
+                    </Button>
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Enter any ZIP code within the county you want to cover. We'll find the county and discover other ZIP codes in it.
+                  </p>
                 </div>
+
+                {/* Auto-populated County Information */}
+                {(manualCountyName || manualStateCode !== 'TX') && (
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="col-span-2 space-y-2">
+                      <Label htmlFor="county-name">County (auto-detected)</Label>
+                      <Input
+                        id="county-name"
+                        value={manualCountyName}
+                        readOnly
+                        disabled
+                        className="bg-gray-50"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="state-code">State</Label>
+                      <Input
+                        id="state-code"
+                        value={manualStateCode}
+                        readOnly
+                        disabled
+                        className="bg-gray-50"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* Discover ZIP codes using geographic data */}
                 {manualCountyName.trim() && manualStateCode.trim() && discoveredZipCodes.length === 0 && !isDiscovering && (
