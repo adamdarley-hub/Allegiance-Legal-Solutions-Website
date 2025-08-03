@@ -237,9 +237,9 @@ const Login = () => {
               <span className="text-2xl font-bold text-slate-900">ServeManager</span>
             </div>
           </div>
-          <CardTitle className="text-2xl">Client Portal</CardTitle>
+          <CardTitle className="text-2xl">ServeManager Portal</CardTitle>
           <CardDescription>
-            Access your process service tracking dashboard
+            Sign in to your workspace or create a new process service firm account
           </CardDescription>
         </CardHeader>
         <CardContent>
