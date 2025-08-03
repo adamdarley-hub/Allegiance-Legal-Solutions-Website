@@ -248,8 +248,10 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   };
 
   const getTotalZipCount = (countyName: string, state: string) => {
-    const county = availableCounties.find(c => c.county === countyName && c.stateAbbr === state);
-    return county ? county.zipCodes.length : 0;
+    // For now, just return the count of ZIP codes in the area
+    // In a real implementation, you might want to query all ZIP codes for a county
+    const area = countyServiceAreas.find(a => a.county === countyName && a.state === state);
+    return area ? area.zipCodes.length : 0;
   };
 
   return (
