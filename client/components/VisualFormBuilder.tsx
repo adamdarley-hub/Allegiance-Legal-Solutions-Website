@@ -1296,8 +1296,8 @@ const VisualFormBuilder = () => {
     }
   };
 
-  return (
-    <div className="h-full flex flex-col">
+  const FormBuilderContent = () => (
+    <div className={isFullscreen ? "fixed inset-0 z-50 bg-white flex flex-col" : "h-full flex flex-col"}>
       {/* Main Interface */}
       {!editingTemplate ? (
         /* Template Library View */
