@@ -7,5 +7,14 @@
     "county": "",
     "createdAt": "2025-08-03T05:37:36.124Z",
     "updatedAt": "2025-08-03T05:37:36.124Z"
+  },
+  {
+    "id": "court_1754260007172",
+    "courtName": "Court name",
+    "address": "10512 Cooper Hill Dr",
+    "cityStateZip": "Austin, TX 78758",
+    "county": "Travis",
+    "createdAt": "2025-08-03T22:26:47.172Z",
+    "updatedAt": "2025-08-03T22:26:47.172Z"
   }
 ]
