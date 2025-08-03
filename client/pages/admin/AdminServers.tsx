@@ -234,8 +234,8 @@ const AdminServers = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Process Servers</h1>
-          <p className="text-slate-600">Manage your network of process servers</p>
+          <h1 className="text-2xl font-bold text-slate-900">Process Server Network</h1>
+          <p className="text-slate-600">Manage actual process servers who perform document service work</p>
         </div>
         <div className="flex items-center space-x-2">
           <Button variant="outline" onClick={handleRefresh} disabled={loadingServers}>
