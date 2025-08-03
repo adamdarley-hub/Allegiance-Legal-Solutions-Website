@@ -157,22 +157,22 @@ const JobCreate = () => {
 
   const sections = [
     {
-      title: 'Job Overview',
-      description: 'Basic job information and priority',
-      icon: FileText,
-      fields: ['jobType', 'priority', 'deadline']
-    },
-    {
-      title: 'Client & Case',
-      description: 'Select client and case details',
+      title: 'Client',
+      description: 'Select client for this service job',
       icon: User,
-      fields: ['client', 'court', 'caseNumber']
+      fields: ['client']
     },
     {
       title: 'Documents',
       description: 'Upload documents to be served',
       icon: Upload,
       fields: ['documents']
+    },
+    {
+      title: 'Case Details',
+      description: 'Case information (AI-extracted from documents)',
+      icon: FileText,
+      fields: ['court', 'caseNumber', 'jobType', 'priority', 'deadline']
     },
     {
       title: 'Recipients',
