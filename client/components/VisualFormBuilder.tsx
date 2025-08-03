@@ -1048,16 +1048,7 @@ const VisualFormBuilder = () => {
               >
                 {renderContentWithMergeFields(field.content || '')}
               </span>
-              {selectedFieldId === field.id && (
-                <span className="absolute z-10 -top-6 -right-2 flex space-x-1 bg-white rounded shadow-lg p-1">
-                  <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                    <Copy className="h-3 w-3" />
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </span>
-              )}
+              {renderFieldControls(field)}
             </span>
           );
         }
