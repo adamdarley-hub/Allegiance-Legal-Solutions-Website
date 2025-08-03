@@ -148,11 +148,10 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
         setPredictions([]);
         setShowPredictions(false);
 
-        // If it's a 401 error, update the API status to show manual entry
+        // If it's a 401 error, update the API status
         if (error instanceof Error && error.message.includes('401')) {
           setPlacesApiAvailable(false);
           setPlacesApiError('Radar API authentication failed. Please check your API key.');
-          setManualEntry(true);
         }
       } finally {
         setIsLoadingPlaces(false);
