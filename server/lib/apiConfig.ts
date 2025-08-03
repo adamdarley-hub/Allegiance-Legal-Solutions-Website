@@ -6,7 +6,8 @@ interface ApiConfig {
   serveManagerBaseUrl: string;
   stripeSecretKey: string;
   stripePublishableKey: string;
-  googlePlacesKey: string;
+  radarSecretKey: string;
+  radarPublishableKey: string;
 }
 
 // In-memory storage for API keys (in production, use encrypted database)
