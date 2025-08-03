@@ -201,15 +201,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     onCountyServiceAreasChange(updatedAreas);
   };
 
-  const toggleCountyExpansion = (countyKey: string) => {
-    const newExpanded = new Set(expandedCounties);
-    if (newExpanded.has(countyKey)) {
-      newExpanded.delete(countyKey);
-    } else {
-      newExpanded.add(countyKey);
-    }
-    setExpandedCounties(newExpanded);
-  };
+
 
   const getActiveZipCount = (area: CountyServiceArea) => {
     return area.zipCodes.filter(zip => zip.isActive).length;
