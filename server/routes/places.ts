@@ -124,6 +124,13 @@ export const placeDetails: RequestHandler = async (req, res) => {
       });
     }
 
+    // Track API usage for billing
+    trackApiUsage('google_places', 'details', {
+      placeId: placeId,
+      requestsCount: 1,
+      fieldsRequested: fields
+    });
+
     // Return the place details in a consistent format
     res.json({
       success: true,
