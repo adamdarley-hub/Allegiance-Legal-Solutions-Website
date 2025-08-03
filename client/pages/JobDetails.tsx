@@ -1040,21 +1040,22 @@ const JobDetails = () => {
                         const documents = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
                         const currentDocument = documents[currentDocumentIndex];
                         return (
-                          <div key={currentDocument.id}>
+                          <div key={currentDocument.id || currentDocumentIndex}>
                             {/* Document Header */}
                             <div className="flex items-center justify-between mb-4">
                               <div>
                                 <h3 className="text-lg font-semibold">
-                                  {currentDocument.title}
+                                  {currentDocument.title || currentDocument.name || `Document ${currentDocumentIndex + 1}`}
                                 </h3>
                                 <p className="text-sm text-slate-500">
                                   {currentDocument.upload?.page_count > 0 &&
                                     `${currentDocument.upload.page_count} pages • `}
+                                  {currentDocument.size && `${(currentDocument.size / 1024 / 1024).toFixed(1)} MB • `}
                                   Received:{" "}
                                   {currentDocument.received_at
-                                    ? new Date(
-                                        currentDocument.received_at,
-                                      ).toLocaleDateString()
+                                    ? new Date(currentDocument.received_at).toLocaleDateString()
+                                    : jobDetails?.createdAt
+                                    ? new Date(jobDetails.createdAt).toLocaleDateString()
                                     : "N/A"}
                                 </p>
                               </div>
