@@ -48,7 +48,7 @@ import {
   DropdownMenuTrigger,
 } from "../../components/ui/dropdown-menu";
 import { toast } from "sonner";
-import AddressAutocomplete, { AddressData } from "../../components/AddressAutocomplete";
+import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
 
 const WorkspaceClients = () => {
   const location = useLocation();
