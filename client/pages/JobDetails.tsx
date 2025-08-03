@@ -109,6 +109,9 @@ const JobDetails = memo(() => {
   const [showCreateAffidavitDialog, setShowCreateAffidavitDialog] = useState(false);
   const [creatingInvoice, setCreatingInvoice] = useState(false);
   const [creatingAffidavit, setCreatingAffidavit] = useState(false);
+  const [selectedInvoiceTemplate, setSelectedInvoiceTemplate] = useState<string>('');
+  const [selectedAffidavitTemplate, setSelectedAffidavitTemplate] = useState<string>('');
+  const [availableTemplates, setAvailableTemplates] = useState<any[]>([]);
 
   // Manual attempt states
   const [showNewAttemptDialog, setShowNewAttemptDialog] = useState(false);
