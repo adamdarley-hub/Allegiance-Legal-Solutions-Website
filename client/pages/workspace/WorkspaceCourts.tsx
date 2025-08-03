@@ -164,20 +164,13 @@ const WorkspaceCourts = () => {
         body: JSON.stringify(newCourt)
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        let errorMessage = "Failed to create court";
-        try {
-          const errorData = await response.json();
-          console.error('Court creation error response:', JSON.stringify(errorData, null, 2));
-          errorMessage = errorData.error || errorMessage;
-        } catch (parseError) {
-          console.error('Failed to parse error response:', parseError);
-          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        }
+        const errorMessage = data.error || `HTTP ${response.status}: ${response.statusText}`;
+        console.error('Court creation error response:', JSON.stringify(data, null, 2));
         throw new Error(errorMessage);
       }
-
-      const data = await response.json();
 
       if (!data.success) {
         throw new Error(data.error || "Failed to create court");
