@@ -2215,6 +2215,16 @@ const JobCreate = () => {
                 <CardTitle>Service Quote</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Client Information for Admin */}
+                {isAdmin && selectedClient && (
+                  <div className="bg-blue-50 p-3 rounded border-l-4 border-blue-400">
+                    <div className="text-xs font-medium text-blue-900 mb-1">SERVICE REQUEST FOR:</div>
+                    <div className="text-sm font-medium text-blue-800">{selectedClient.name}</div>
+                    <div className="text-xs text-blue-700">{selectedClient.contactName}</div>
+                    <div className="text-xs text-blue-600">{selectedClient.email}</div>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm font-medium">
                     <span>Legal Service ({parties.length} defendant{parties.length === 1 ? '' : 's'})</span>
