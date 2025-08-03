@@ -99,5 +99,42 @@
     "totalEarnings": 0,
     "createdAt": "2025-08-03T22:39:32.636Z",
     "updatedAt": "2025-08-03T22:39:32.636Z"
+  },
+  {
+    "id": "server_1754261020557",
+    "workspaceId": "demo-workspace",
+    "name": "Adam Darley",
+    "firstName": "Adam",
+    "lastName": "Darley",
+    "companyName": "Action Civil Process",
+    "email": "adams@actioncivilprocess.com",
+    "phone": "5126590421",
+    "address": "119 Ravello St, Liberty Hill, TX 78642",
+    "city": "Liberty Hill",
+    "state": "TX",
+    "zipCode": "78642",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "78642",
+        "city": "Liberty Hill",
+        "county": "Williamson County",
+        "state": "TX",
+        "routinePrice": 85,
+        "rushPrice": 120
+      }
+    ],
+    "defaultRoutinePrice": 22.5,
+    "defaultRushPrice": 11,
+    "serviceAreas": "78642 (Liberty Hill, Williamson County)",
+    "serviceAreasText": "78642 (Liberty Hill, Williamson County)",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-03T22:43:40.278Z",
+    "updatedAt": "2025-08-03T22:43:40.278Z"
   }
 ]
