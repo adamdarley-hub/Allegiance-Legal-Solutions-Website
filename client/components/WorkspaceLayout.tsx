@@ -39,7 +39,6 @@ const navigation = [
   { name: "Clients", href: "/workspace/clients", icon: Users },
   { name: "Process Servers", href: "/workspace/servers", icon: UserCog },
   { name: "Courts", href: "/workspace/courts", icon: Building2 },
-  { name: "Court Cases", href: "/workspace/cases", icon: Scale },
   { name: "Analytics", href: "/workspace/analytics", icon: BarChart3 },
   { name: "Invoices", href: "/workspace/invoices", icon: FileText },
   { name: "Settings", href: "/workspace/settings", icon: Settings },
