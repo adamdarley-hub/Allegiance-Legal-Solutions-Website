@@ -16,7 +16,8 @@ const apiConfig: ApiConfig = {
   serveManagerBaseUrl: "https://www.servemanager.com/api",
   stripeSecretKey: "",
   stripePublishableKey: "",
-  googlePlacesKey: "",
+  radarSecretKey: "",
+  radarPublishableKey: "",
 };
 
 // Getter functions
