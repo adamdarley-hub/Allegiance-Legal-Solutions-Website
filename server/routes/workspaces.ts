@@ -168,6 +168,10 @@ export const createWorkspace: RequestHandler = async (req, res) => {
       currentJobsThisMonth: 0,
       totalJobsAllTime: 0,
       totalRevenue: 0,
+
+      // Storage tracking (S3 usage)
+      storageUsedBytes: 0,
+      storageQuotaBytes: 5 * 1024 * 1024 * 1024, // 5GB default quota
       
       // Settings
       allowHiveJobs: workspaceData.allowHiveJobs !== false, // default true
