@@ -506,21 +506,63 @@ const JobDetails = () => {
                   <label className="text-sm font-medium text-slate-700">
                     Client Job #
                   </label>
-                  <p className="text-sm text-slate-900">
-                    {job.clientJobNumber}
-                  </p>
+                  {isEditing ? (
+                    <Input
+                      value={editData.clientJobNumber || ''}
+                      onChange={(e) => setEditData({...editData, clientJobNumber: e.target.value})}
+                      className="mt-1"
+                    />
+                  ) : (
+                    <p className="text-sm text-slate-900">
+                      {job.clientJobNumber}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">
                     Service Type
                   </label>
-                  <p className="text-sm text-slate-900">{job.serviceType}</p>
+                  {isEditing ? (
+                    <Select
+                      value={editData.serviceType || ''}
+                      onValueChange={(value) => setEditData({...editData, serviceType: value})}
+                    >
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="standard-service">Standard Service</SelectItem>
+                        <SelectItem value="subpoena">Subpoena Service</SelectItem>
+                        <SelectItem value="citation">Citation Service</SelectItem>
+                        <SelectItem value="notice">Notice Service</SelectItem>
+                        <SelectItem value="special">Special Service</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <p className="text-sm text-slate-900">{job.serviceType}</p>
+                  )}
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">
                     Priority
                   </label>
-                  <Badge variant="outline">{job.priority}</Badge>
+                  {isEditing ? (
+                    <Select
+                      value={editData.priority || ''}
+                      onValueChange={(value) => setEditData({...editData, priority: value})}
+                    >
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="standard">Standard</SelectItem>
+                        <SelectItem value="rush">Rush (+$50)</SelectItem>
+                        <SelectItem value="urgent">Urgent (+$100)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Badge variant="outline">{job.priority}</Badge>
+                  )}
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">
