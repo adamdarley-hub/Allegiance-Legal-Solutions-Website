@@ -164,37 +164,67 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
 
   // Handle place selection from predictions
   const handlePlaceSelect = useCallback(async (placeId: string, description: string) => {
-    setSearchTerm(description);
     setShowPredictions(false);
     setIsLoadingPlaces(true);
 
-    try {
-      const response = await fetch(`/api/radar/geocode/forward?query=${encodeURIComponent(placeId)}`);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      const data = await response.json();
+    // Find the selected prediction to get the raw address data
+    const selectedPrediction = predictions.find(p => p.place_id === placeId);
 
-      if (data.success && data.result) {
-        const place = data.result;
-        const addressComponents = place.address_components;
-        const newAddress = parseGooglePlaceResult(addressComponents, place.formatted_address, place.place_id);
+    if (selectedPrediction && (selectedPrediction as any).raw_address) {
+      // Use the raw Radar address data directly
+      const radarAddress = (selectedPrediction as any).raw_address;
 
-        // Look up county using ZIP code
+      const newAddress: AddressData = {
+        addressLine1: radarAddress.addressLabel || radarAddress.placeLabel || '',
+        addressLine2: '',
+        city: radarAddress.city || radarAddress.locality || '',
+        state: radarAddress.state || '',
+        stateAbbr: radarAddress.stateCode || radarAddress.state || '',
+        zipCode: radarAddress.postalCode || '',
+        county: radarAddress.county || '',
+        formattedAddress: radarAddress.formattedAddress || description,
+        placeId: placeId
+      };
+
+      setAddressData(newAddress);
+      setSearchTerm(''); // Clear search term since we're using the field value now
+
+      // Look up county using ZIP code if not provided
+      if (newAddress.zipCode && !newAddress.county) {
         await lookupCountyFromZip(newAddress);
       } else {
-        console.error('Place details error:', {
-          error: data.error,
-          message: data.message,
-          fullResponse: data
-        });
+        onAddressChange(newAddress);
       }
-    } catch (error) {
-      console.error('Place details request failed:', error);
-    } finally {
-      setIsLoadingPlaces(false);
+    } else {
+      // Fallback to geocoding API
+      try {
+        const response = await fetch(`/api/radar/geocode/forward?query=${encodeURIComponent(description)}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
+
+        if (data.success && data.result) {
+          const place = data.result;
+          const addressComponents = place.address_components;
+          const newAddress = parseGooglePlaceResult(addressComponents, place.formatted_address, place.place_id);
+
+          // Look up county using ZIP code
+          await lookupCountyFromZip(newAddress);
+        } else {
+          console.error('Place details error:', {
+            error: data.error,
+            message: data.message,
+            fullResponse: data
+          });
+        }
+      } catch (error) {
+        console.error('Place details request failed:', error);
+      }
     }
-  }, []);
+
+    setIsLoadingPlaces(false);
+  }, [predictions, onAddressChange]);
 
   // Parse Google Places result into our address format
   const parseGooglePlaceResult = (components: any[], formattedAddress: string, placeId: string): AddressData => {
