@@ -110,14 +110,23 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
         const response = await fetch(`/api/radar/search/autocomplete?query=${encodeURIComponent(value)}&country=US&layers=address`);
         const data = await response.json();
 
-        if (data.success && data.predictions) {
-          setPredictions(data.predictions);
+        if (data.success && data.addresses) {
+          // Convert Radar addresses to Google Places format for compatibility
+          const formattedPredictions = data.addresses.map((address: any) => ({
+            place_id: address.placeId || address._id,
+            description: address.formattedAddress || `${address.addressLabel || address.placeLabel}`,
+            structured_formatting: {
+              main_text: address.addressLabel || address.placeLabel || '',
+              secondary_text: address.administrativeArea || address.locality || '',
+            }
+          }));
+          setPredictions(formattedPredictions);
           setShowPredictions(true);
         } else {
           setPredictions([]);
           setShowPredictions(false);
           if (data.error) {
-            console.error('Places API error:', data.error);
+            console.error('Radar API error:', data.error);
           }
         }
       } catch (error) {
