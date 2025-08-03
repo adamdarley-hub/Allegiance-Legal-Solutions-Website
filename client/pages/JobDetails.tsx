@@ -1104,10 +1104,10 @@ const JobDetails = () => {
                               <div className="border rounded-lg p-8 text-center bg-slate-50">
                                 <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                                 <p className="text-slate-600 mb-2">
-                                  PDF not available for preview
+                                  {currentDocument.name ? `Document: ${currentDocument.name}` : 'Document uploaded'}
                                 </p>
                                 <p className="text-sm text-slate-500">
-                                  This document doesn't have a downloadable PDF
+                                  {currentDocument.type || 'File uploaded for service'}
                                   file
                                 </p>
                               </div>
