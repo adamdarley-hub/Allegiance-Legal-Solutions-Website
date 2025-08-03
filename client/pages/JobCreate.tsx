@@ -2169,7 +2169,12 @@ const JobCreate = () => {
                 <div className="flex justify-end pt-6 border-t">
                   <Button
                     onClick={handleSubmit}
-                    disabled={isSubmitting || serviceDetails.documents.length === 0 || !parties.every(p => p.name?.trim() && p.address?.trim())}
+                    disabled={
+                      isSubmitting ||
+                      serviceDetails.documents.length === 0 ||
+                      !parties.every(p => p.name?.trim() && p.address?.trim()) ||
+                      (isAdmin && !selectedClient)
+                    }
                     className="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300"
                   >
                     {isSubmitting ? 'Submitting Legal Service Order...' : 'Submit Service Order'}
