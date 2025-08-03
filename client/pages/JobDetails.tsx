@@ -73,6 +73,18 @@ const JobDetails = () => {
   );
   const [previewDocument, setPreviewDocument] = useState<any>(null);
 
+  // Manual attempt states
+  const [showNewAttemptDialog, setShowNewAttemptDialog] = useState(false);
+  const [newAttemptForm, setNewAttemptForm] = useState({
+    attemptDate: new Date().toISOString().split('T')[0],
+    attemptTime: new Date().toTimeString().slice(0, 5),
+    status: 'attempted',
+    notes: '',
+    recipientName: '',
+    relationshipToRecipient: ''
+  });
+  const [submittingAttempt, setSubmittingAttempt] = useState(false);
+
   // Edit states
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<any>({});
