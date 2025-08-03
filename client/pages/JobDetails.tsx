@@ -993,11 +993,11 @@ const JobDetails = () => {
                         Legal documents that need to be served to the recipient
                       </CardDescription>
                     </div>
-                    {jobDetails?.documentsToBeServed?.length > 1 && (
+                    {(jobDetails?.documentsToBeServed?.length > 1 || jobDetails?.documents?.length > 1) && (
                       <div className="flex items-center space-x-2">
                         <span className="text-sm text-slate-600">
                           {currentDocumentIndex + 1} of{" "}
-                          {jobDetails.documentsToBeServed.length}
+                          {(jobDetails?.documentsToBeServed?.length || jobDetails?.documents?.length || 0)}
                         </span>
                         <Button
                           variant="outline"
