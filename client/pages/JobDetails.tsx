@@ -1569,9 +1569,24 @@ const JobDetails = () => {
                   {(() => {
                     // Filter out empty or invalid documents
                     const allDocuments = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
-                    const validDocuments = allDocuments.filter(doc =>
-                      doc && (doc.title || doc.name || doc.upload?.links?.download_url || doc.external_url)
-                    );
+                    console.log('📄 Document debugging:', {
+                      allDocumentsCount: allDocuments.length,
+                      allDocuments: allDocuments,
+                      jobDetails: jobDetails,
+                      documentsToBeServed: jobDetails?.documentsToBeServed,
+                      documents: jobDetails?.documents
+                    });
+
+                    const validDocuments = allDocuments.filter(doc => {
+                      const isValid = doc && (doc.title || doc.name || doc.upload?.links?.download_url || doc.external_url);
+                      console.log('📄 Document validation:', { doc, isValid });
+                      return isValid;
+                    });
+
+                    console.log('📄 Valid documents:', {
+                      validCount: validDocuments.length,
+                      validDocuments
+                    });
 
                     return validDocuments.length > 0 ? (
                       <div className="space-y-6">
