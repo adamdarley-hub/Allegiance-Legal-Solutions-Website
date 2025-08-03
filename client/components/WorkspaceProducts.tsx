@@ -541,28 +541,57 @@ const WorkspaceProducts = () => {
 
               <div>
                 <Label>Applicable Job Types</Label>
-                <div className="grid grid-cols-2 gap-2 mt-2">
+                <div className="grid grid-cols-2 gap-2 mt-2 max-h-32 overflow-y-auto border rounded p-2">
                   {jobTypes.map(type => (
-                    <label key={type} className="flex items-center space-x-2">
+                    <label key={type.id} className="flex items-center space-x-2">
                       <input
                         type="checkbox"
-                        checked={editingProduct.jobTypes.includes(type)}
+                        checked={editingProduct.jobTypes.includes(type.name)}
                         onChange={(e) => {
                           const checked = e.target.checked;
                           setEditingProduct(prev => {
                             if (!prev) return null;
                             const newJobTypes = checked
-                              ? [...prev.jobTypes, type]
-                              : prev.jobTypes.filter(t => t !== type);
+                              ? [...prev.jobTypes, type.name]
+                              : prev.jobTypes.filter(t => t !== type.name);
                             return { ...prev, jobTypes: newJobTypes };
                           });
                         }}
                         className="rounded"
                       />
-                      <span className="text-sm">{type}</span>
+                      <span className="text-sm flex items-center">
+                        <span className="mr-1">{type.icon}</span>
+                        {type.name}
+                      </span>
                     </label>
                   ))}
                 </div>
+
+                {/* Quick Add Job Type */}
+                <div className="flex items-center space-x-2 mt-2">
+                  <Input
+                    placeholder="Quick add job type..."
+                    value={newJobTypeName}
+                    onChange={(e) => setNewJobTypeName(e.target.value)}
+                    className="text-sm"
+                    onKeyPress={(e) => e.key === 'Enter' && quickAddJobType()}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={quickAddJobType}
+                    disabled={!newJobTypeName.trim()}
+                  >
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add
+                  </Button>
+                </div>
+                {newJobTypeName.trim() && (
+                  <p className="text-xs text-blue-600 mt-1">
+                    ✨ Create new job type: "{newJobTypeName}"
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center space-x-2">
