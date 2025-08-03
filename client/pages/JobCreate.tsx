@@ -524,14 +524,8 @@ const JobCreate = () => {
         instructions: formData.serviceInstructions,
         specialInstructions: formData.specialInstructions,
 
-        // Documents to be served
-        documents: formData.documents.map(file => ({
-          id: `doc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          uploadedAt: new Date().toISOString()
-        })),
+        // Documents to be served (uploaded documents)
+        documents: uploadedDocuments,
 
         // Additional recipients (if any)
         additionalRecipients: formData.recipients.slice(1),
