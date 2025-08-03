@@ -202,10 +202,49 @@ const JobDetails = () => {
     try {
       setLoading(true);
 
-      // Prepare updated job data
+      // First, upload any new files
+      let newDocuments: any[] = [];
+      if (uploadedFiles.length > 0) {
+        setUploading(true);
+
+        for (const file of uploadedFiles) {
+          const formData = new FormData();
+          formData.append('document', file);
+          formData.append('jobId', job.id.toString());
+          formData.append('documentType', 'general');
+          formData.append('uploadedBy', 'user');
+
+          const uploadResponse = await fetch('/api/documents/upload', {
+            method: 'POST',
+            body: formData
+          });
+
+          if (uploadResponse.ok) {
+            const uploadData = await uploadResponse.json();
+            if (uploadData.success) {
+              newDocuments.push({
+                id: uploadData.document.id,
+                name: uploadData.document.name,
+                title: uploadData.document.name,
+                external_url: uploadData.document.url,
+                size: uploadData.document.size,
+                type: uploadData.document.type,
+                received_at: uploadData.document.uploadedAt
+              });
+            } else {
+              throw new Error(uploadData.error || `Failed to upload ${file.name}`);
+            }
+          } else {
+            throw new Error(`Failed to upload ${file.name}`);
+          }
+        }
+        setUploading(false);
+      }
+
+      // Prepare updated job data with properly formatted documents
       const updatedJob = {
         ...editData,
-        documents: [...(editData.documents || []), ...uploadedFiles],
+        documents: [...(editData.documents || []), ...newDocuments],
         updatedAt: new Date().toISOString()
       };
 
@@ -235,6 +274,7 @@ const JobDetails = () => {
       toast.error(`Failed to save changes: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setLoading(false);
+      setUploading(false);
     }
   };
 
