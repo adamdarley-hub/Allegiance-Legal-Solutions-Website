@@ -2431,11 +2431,43 @@ const JobDetails = memo(() => {
 
       {/* Create Affidavit Dialog */}
       <Dialog open={showCreateAffidavitDialog} onOpenChange={setShowCreateAffidavitDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Create Affidavit of Service</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            {/* Template Selection */}
+            <div>
+              <Label htmlFor="affidavitTemplate">Affidavit Template</Label>
+              <Select
+                value={selectedAffidavitTemplate}
+                onValueChange={setSelectedAffidavitTemplate}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select an affidavit template" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableTemplates
+                    .filter(t => t.type === 'affidavit' && t.isActive)
+                    .map(template => (
+                      <SelectItem key={template.id} value={template.id}>
+                        <div className="flex items-center justify-between w-full">
+                          <span>{template.name}</span>
+                          {template.isDefault && (
+                            <Badge variant="secondary" className="ml-2 text-xs">
+                              Default
+                            </Badge>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-slate-500 mt-1">
+                Choose the appropriate affidavit type for this service
+              </p>
+            </div>
+
             <div className="bg-slate-50 p-4 rounded-lg">
               <h4 className="font-medium mb-2">Service Details</h4>
               <div className="space-y-2 text-sm">
@@ -2468,7 +2500,7 @@ const JobDetails = memo(() => {
               </div>
             </div>
             <p className="text-sm text-slate-600">
-              This will generate an affidavit of service document based on the service attempt details.
+              This will generate an affidavit using the selected template with all service details automatically populated.
             </p>
             <div className="flex justify-end space-x-2">
               <Button variant="outline" onClick={() => setShowCreateAffidavitDialog(false)}>
@@ -2476,7 +2508,7 @@ const JobDetails = memo(() => {
               </Button>
               <Button
                 onClick={createAffidavit}
-                disabled={creatingAffidavit}
+                disabled={creatingAffidavit || !selectedAffidavitTemplate}
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 {creatingAffidavit ? 'Creating...' : 'Create Affidavit'}
