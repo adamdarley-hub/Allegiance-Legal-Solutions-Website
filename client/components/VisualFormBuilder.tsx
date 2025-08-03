@@ -1126,7 +1126,11 @@ const VisualFormBuilder = () => {
             }}
           >
             <h3
-              style={fieldStyle}
+              style={{
+                ...fieldStyle,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word'
+              }}
               onBlur={handleContentBlur}
               suppressContentEditableWarning={true}
               dangerouslySetInnerHTML={{
