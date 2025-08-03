@@ -33,10 +33,10 @@ const navigation = [
   { name: "Business Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { name: "Subscribers", href: "/admin/workspaces", icon: Building },
   { name: "Subscription Plans", href: "/admin/subscription-plans", icon: Crown },
-  { name: "Usage & Billing", href: "/admin/analytics", icon: BarChart3 },
-  { name: "Platform Analytics", href: "/admin/hive", icon: Activity },
-  { name: "Storage Management", href: "/admin/pricing", icon: DollarSign },
-  { name: "Platform Settings", href: "/admin/settings", icon: Settings },
+  { name: "Usage & Billing", href: "/admin/billing", icon: DollarSign },
+  { name: "Platform Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { name: "Storage Management", href: "/admin/pricing", icon: Activity },
+  { name: "API Settings", href: "/admin/settings", icon: Settings },
 ];
 
 const AdminLayout = () => {
