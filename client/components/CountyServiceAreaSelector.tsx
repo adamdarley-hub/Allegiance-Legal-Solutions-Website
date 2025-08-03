@@ -385,12 +385,12 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                     </div>
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                       <p className="text-sm text-blue-800 mb-2">
-                        <strong>Fast County Discovery</strong>
+                        <strong>Official ZIP Code Discovery</strong>
                       </p>
                       <p className="text-xs text-blue-700">
                         • Looking up county for ZIP code {zipCodeInput}<br/>
-                        • Finding nearby ZIP codes in the same county<br/>
-                        • This should complete in under 15 seconds
+                        • Finding all ZIP codes using official HUD database<br/>
+                        • This should complete in under 3 seconds
                       </p>
                     </div>
                   </div>
