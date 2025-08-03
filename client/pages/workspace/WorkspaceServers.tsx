@@ -204,15 +204,18 @@ const WorkspaceServers = () => {
         companyName: serverForm.companyName.trim(),
         email: serverForm.email.trim().toLowerCase(),
         phone: serverForm.phone.trim(),
-        address: [
-          serverForm.address.trim(),
-          serverForm.city.trim(),
-          serverForm.state.trim(),
-          serverForm.zipCode.trim()
-        ].filter(Boolean).join(', '),
-        city: serverForm.city.trim(),
-        state: serverForm.state.trim(),
-        zipCode: serverForm.zipCode.trim(),
+        address: serverAddressData.addressLine1
+          ? `${serverAddressData.addressLine1}${serverAddressData.addressLine2 ? ' ' + serverAddressData.addressLine2 : ''}, ${serverAddressData.city}, ${serverAddressData.stateAbbr} ${serverAddressData.zipCode}`.trim()
+          : [
+              serverForm.address.trim(),
+              serverForm.city.trim(),
+              serverForm.state.trim(),
+              serverForm.zipCode.trim()
+            ].filter(Boolean).join(', '),
+        city: serverAddressData.city || serverForm.city.trim(),
+        state: serverAddressData.stateAbbr || serverForm.state.trim(),
+        zipCode: serverAddressData.zipCode || serverForm.zipCode.trim(),
+        county: serverAddressData.county,
         hourlyRate: serverForm.hourlyRate ? Number(serverForm.hourlyRate) : 0,
 
         // ZIP-based service areas (convert for server storage)
