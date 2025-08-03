@@ -942,7 +942,7 @@ const JobDetails = memo(() => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Job
               </Button>
-              <HeaderServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
+              <SmartServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
             </>
           )}
         </div>
