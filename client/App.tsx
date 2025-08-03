@@ -78,6 +78,20 @@ const App = () => (
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
 
+              {/* Workspace Routes (for workspace owners) */}
+              <Route path="/workspace" element={<ProtectedRoute><WorkspaceLayout /></ProtectedRoute>}>
+                <Route index element={<Navigate to="/workspace/dashboard" replace />} />
+                <Route path="dashboard" element={<WorkspaceDashboard />} />
+                <Route path="jobs" element={<Jobs />} />
+                <Route path="jobs/new" element={<JobCreate />} />
+                <Route path="jobs/:jobId" element={<JobDetails />} />
+                <Route path="clients" element={<AdminClients />} />
+                <Route path="servers" element={<AdminServers />} />
+                <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="invoices" element={<Invoices />} />
+                <Route path="settings" element={<Profile />} />
+              </Route>
+
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
