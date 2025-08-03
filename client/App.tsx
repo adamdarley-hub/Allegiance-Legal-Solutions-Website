@@ -88,8 +88,8 @@ const App = () => (
                 <Route path="jobs" element={<Jobs />} />
                 <Route path="jobs/new" element={<JobCreate />} />
                 <Route path="jobs/:jobId" element={<JobDetails />} />
-                <Route path="clients" element={<AdminClients />} />
-                <Route path="servers" element={<AdminServers />} />
+                <Route path="clients" element={<WorkspaceClients />} />
+                <Route path="servers" element={<WorkspaceServers />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="invoices" element={<Invoices />} />
                 <Route path="settings" element={<WorkspaceSettings />} />
