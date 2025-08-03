@@ -262,10 +262,8 @@ const WorkspaceClients = () => {
   );
 
   const isWorkspace = location.pathname.startsWith('/workspace');
-  const pageTitle = isWorkspace ? "Attorney Clients" : "Clients";
-  const pageDescription = isWorkspace 
-    ? "Manage your attorney clients and their information"
-    : "View and manage all clients in the system";
+  const pageTitle = "Clients";
+  const pageDescription = "Manage your clients and their information";
 
   return (
     <div className="space-y-6">
