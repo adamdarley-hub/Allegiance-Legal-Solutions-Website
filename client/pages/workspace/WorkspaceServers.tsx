@@ -733,17 +733,34 @@ const WorkspaceServers = () => {
                 </div>
                 </TabsContent>
 
-                <TabsContent value="coverage">
-                  <ZipServiceAreaSelector
-                    zipServiceAreas={zipServiceAreas}
-                    onZipServiceAreasChange={setZipServiceAreas}
+                <TabsContent value="coverage" className="space-y-6">
+                  {/* County-based Coverage (Recommended) */}
+                  <CountyServiceAreaSelector
+                    countyServiceAreas={countyServiceAreas}
+                    onCountyServiceAreasChange={setCountyServiceAreas}
                     defaultRoutinePrice={defaultRoutinePrice}
                     defaultRushPrice={defaultRushPrice}
-                    onDefaultRatesChange={(routine, rush) => {
-                      setDefaultRoutinePrice(routine);
-                      setDefaultRushPrice(rush);
-                    }}
                   />
+
+                  {/* Legacy ZIP-based Coverage */}
+                  <div className="border-t pt-6">
+                    <div className="mb-4">
+                      <h3 className="text-lg font-medium text-gray-900">Legacy ZIP Code Coverage</h3>
+                      <p className="text-sm text-gray-500">
+                        Individual ZIP code management. Consider using county-based coverage above for better organization.
+                      </p>
+                    </div>
+                    <ZipServiceAreaSelector
+                      zipServiceAreas={zipServiceAreas}
+                      onZipServiceAreasChange={setZipServiceAreas}
+                      defaultRoutinePrice={defaultRoutinePrice}
+                      defaultRushPrice={defaultRushPrice}
+                      onDefaultRatesChange={(routine, rush) => {
+                        setDefaultRoutinePrice(routine);
+                        setDefaultRushPrice(rush);
+                      }}
+                    />
+                  </div>
                 </TabsContent>
               </Tabs>
 
