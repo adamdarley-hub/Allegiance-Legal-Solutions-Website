@@ -759,8 +759,8 @@ const WorkspaceSettings = () => {
         </TabsContent>
 
         {/* Form Templates */}
-        <TabsContent value="forms" className="space-y-6">
-          <FormBuilder />
+        <TabsContent value="forms" className="h-[calc(100vh-200px)]">
+          <VisualFormBuilder />
         </TabsContent>
 
         {/* Notifications */}
