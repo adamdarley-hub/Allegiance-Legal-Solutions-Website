@@ -759,9 +759,14 @@ const WorkspaceSettings = () => {
           <WorkspaceJobTypes />
         </TabsContent>
 
-        {/* Form Templates */}
+        {/* Visual Form Builder */}
         <TabsContent value="forms" className="h-[calc(100vh-200px)]">
           <VisualFormBuilder />
+        </TabsContent>
+
+        {/* Legacy Form Builder */}
+        <TabsContent value="forms-legacy" className="space-y-6">
+          <FormBuilder />
         </TabsContent>
 
         {/* Notifications */}
