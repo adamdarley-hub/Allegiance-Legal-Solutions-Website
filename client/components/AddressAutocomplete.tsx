@@ -50,6 +50,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   const [isLoadingPlaces, setIsLoadingPlaces] = useState(false);
   const [isLoadingCounty, setIsLoadingCounty] = useState(false);
   const [googleMapsLoaded, setGoogleMapsLoaded] = useState(false);
+  const [googleMapsError, setGoogleMapsError] = useState<string | null>(null);
   const [manualEntry, setManualEntry] = useState(false);
   const [validationStatus, setValidationStatus] = useState<'valid' | 'invalid' | null>(null);
   
@@ -73,6 +74,15 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   // Load Google Maps API
   useEffect(() => {
     const loadGoogleMaps = () => {
+      // Check if API key is available
+      const apiKey = import.meta.env.VITE_GOOGLE_PLACES_API_KEY;
+
+      if (!apiKey || apiKey === 'your_google_places_api_key_here') {
+        setGoogleMapsError('Google Places API key not configured. Please add VITE_GOOGLE_PLACES_API_KEY to your .env file.');
+        setManualEntry(true); // Default to manual entry
+        return;
+      }
+
       if (window.google) {
         setGoogleMapsLoaded(true);
         initializeServices();
@@ -82,15 +92,26 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
       // Create a callback function for when Google Maps loads
       window.initGooglePlaces = () => {
         setGoogleMapsLoaded(true);
+        setGoogleMapsError(null);
         initializeServices();
+      };
+
+      // Create error handler for API loading issues
+      window.gm_authFailure = () => {
+        setGoogleMapsError('Google Maps API authentication failed. Please check your API key and permissions.');
+        setManualEntry(true);
       };
 
       // Load Google Maps script if not already loaded
       if (!document.querySelector('script[src*="maps.googleapis.com"]')) {
         const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${import.meta.env.VITE_GOOGLE_PLACES_API_KEY}&libraries=places&callback=initGooglePlaces`;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=initGooglePlaces`;
         script.async = true;
         script.defer = true;
+        script.onerror = () => {
+          setGoogleMapsError('Failed to load Google Maps API. Please check your internet connection and API key.');
+          setManualEntry(true);
+        };
         document.head.appendChild(script);
       }
     };
@@ -275,24 +296,40 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* API Error Message */}
+      {googleMapsError && (
+        <div className="mb-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+          <div className="flex items-center space-x-2">
+            <AlertCircle className="h-4 w-4 text-orange-600" />
+            <span className="text-sm text-orange-800 font-medium">Google Maps API Issue</span>
+          </div>
+          <p className="text-sm text-orange-700 mt-1">{googleMapsError}</p>
+          <p className="text-xs text-orange-600 mt-2">
+            Manual entry mode is enabled. You can still enter addresses manually.
+          </p>
+        </div>
+      )}
+
       {/* Main Address Search */}
       <div className="space-y-2">
         <div className="flex justify-between items-center">
           <Label htmlFor="address-search">
             {label} {required && <span className="text-red-500">*</span>}
           </Label>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={toggleManualEntry}
-            disabled={disabled}
-          >
-            {manualEntry ? 'Use Autocomplete' : 'Manual Entry'}
-          </Button>
+          {!googleMapsError && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={toggleManualEntry}
+              disabled={disabled}
+            >
+              {manualEntry ? 'Use Autocomplete' : 'Manual Entry'}
+            </Button>
+          )}
         </div>
 
-        {!manualEntry ? (
+        {!manualEntry && !googleMapsError ? (
           <div className="relative">
             <Input
               ref={inputRef}
@@ -300,7 +337,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
               value={searchTerm}
               onChange={(e) => handleSearchChange(e.target.value)}
               onBlur={handleManualAddressParse}
-              placeholder={placeholder}
+              placeholder={googleMapsLoaded ? placeholder : "Loading Google Maps..."}
               disabled={disabled || !googleMapsLoaded}
               className="pl-10"
             />
@@ -335,8 +372,8 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
               </Card>
             )}
 
-            {!googleMapsLoaded && (
-              <p className="text-sm text-gray-500 mt-1">Loading address suggestions...</p>
+            {!googleMapsLoaded && !googleMapsError && (
+              <p className="text-sm text-gray-500 mt-1">Loading Google Maps API...</p>
             )}
           </div>
         ) : (
