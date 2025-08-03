@@ -1450,7 +1450,7 @@ const VisualFormBuilder = () => {
                 }}
                 onClick={() => setSelectedFieldId(null)}
               >
-                <div className="p-8">
+                <div>
                   {/* All fields are editable - no hardcoded content */}
                   {editingTemplate.fields.length > 0 ? (
                     <div className="min-h-96">
