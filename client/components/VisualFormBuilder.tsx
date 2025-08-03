@@ -2146,11 +2146,14 @@ const VisualFormBuilder = () => {
                       ...selectedField.styling,
                       float: 'left',
                       textAlign: 'center',
-                      margin: '2px 4px',
+                      margin: '2px auto',
                       display: 'inline-block',
-                      position: 'relative',
+                      position: 'absolute',
                       left: '50%',
-                      transform: 'translateX(-50%)'
+                      transform: 'translateX(-50%)',
+                      top: 'auto',
+                      maxWidth: '30%',
+                      zIndex: '1'
                     }
                   });
                 } else {
