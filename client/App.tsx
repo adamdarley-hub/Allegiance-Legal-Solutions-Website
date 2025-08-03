@@ -36,6 +36,8 @@ import AdminPricing from "./pages/admin/AdminPricing";
 import WorkspaceLayout from "./components/WorkspaceLayout";
 import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
 import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
+import WorkspaceClients from "./pages/workspace/WorkspaceClients";
+import WorkspaceServers from "./pages/workspace/WorkspaceServers";
 
 const queryClient = new QueryClient();
 
