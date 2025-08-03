@@ -1,10 +1,50 @@
 import { RequestHandler } from "express";
-import { supabase } from "../lib/supabase";
 import { v4 as uuidv4 } from 'uuid';
+import { promises as fs } from "fs";
+import path from "path";
+
+// Fallback local storage paths
+const DATA_DIR = path.join(process.cwd(), 'data');
+const WORKSPACES_FILE = path.join(DATA_DIR, 'workspaces.json');
+
+// Check if Supabase is configured
+const isSupabaseConfigured = () => {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return supabaseUrl &&
+         supabaseServiceKey &&
+         !supabaseUrl.includes('your-project-id') &&
+         !supabaseServiceKey.includes('your-service-role-key');
+};
+
+// Helper function to read workspaces from local file
+const readWorkspacesFromFile = async () => {
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const data = await fs.readFile(WORKSPACES_FILE, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    // File doesn't exist yet, return empty array
+    return [];
+  }
+};
 
 // Get all workspaces (admin only - for debugging)
 export const getWorkspaces: RequestHandler = async (req, res) => {
   try {
+    // Check if Supabase is configured
+    if (!isSupabaseConfigured()) {
+      console.log('Supabase not configured, using local file storage for workspaces');
+      const workspaces = await readWorkspacesFromFile();
+      return res.json({
+        success: true,
+        workspaces: workspaces || [],
+        source: 'local_file'
+      });
+    }
+
+    // Use Supabase if configured
+    const { supabase } = await import("../lib/supabase");
     const { data: workspaces, error } = await supabase
       .from('workspaces')
       .select('*')
@@ -16,15 +56,27 @@ export const getWorkspaces: RequestHandler = async (req, res) => {
 
     res.json({
       success: true,
-      workspaces: workspaces || []
+      workspaces: workspaces || [],
+      source: 'supabase'
     });
 
   } catch (error) {
     console.error('Failed to get workspaces:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to fetch workspaces'
-    });
+
+    // Try fallback to local file if Supabase fails
+    try {
+      const workspaces = await readWorkspacesFromFile();
+      res.json({
+        success: true,
+        workspaces: workspaces || [],
+        source: 'local_file_fallback'
+      });
+    } catch (fallbackError) {
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch workspaces from both Supabase and local storage'
+      });
+    }
   }
 };
 
