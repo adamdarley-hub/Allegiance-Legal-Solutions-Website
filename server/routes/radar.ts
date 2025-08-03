@@ -622,6 +622,228 @@ export const radarTrips: RequestHandler = async (req, res) => {
   }
 };
 
+// Nominatim-based county ZIP discovery endpoint
+export const nominatimCountyZipDiscovery: RequestHandler = async (req, res) => {
+  try {
+    const { county, state } = req.query;
+
+    if (!county || !state || typeof county !== 'string' || typeof state !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'County and state parameters are required'
+      });
+    }
+
+    const discoveredZips = [];
+    const processedZips = new Set();
+
+    try {
+      // Step 1: Get county boundary from Nominatim
+      const countyQuery = `${county}, ${state}, USA`;
+      const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(countyQuery)}&format=json&addressdetails=1&limit=1&polygon_geojson=1`;
+
+      console.log('Searching for county:', countyQuery);
+
+      const countyResponse = await fetch(nominatimUrl, {
+        headers: {
+          'User-Agent': 'ServeManager-Process-Server-App/1.0'
+        }
+      });
+
+      if (!countyResponse.ok) {
+        throw new Error(`Nominatim API error: ${countyResponse.status}`);
+      }
+
+      const countyData = await countyResponse.json();
+
+      if (!countyData || countyData.length === 0) {
+        return res.json({
+          success: false,
+          error: `County "${county}, ${state}" not found. Please check the county name and try again.`,
+          zipCodes: []
+        });
+      }
+
+      const countyInfo = countyData[0];
+      const boundingBox = countyInfo.boundingbox; // [south, north, west, east]
+
+      if (!boundingBox || boundingBox.length !== 4) {
+        throw new Error('No bounding box available for county');
+      }
+
+      console.log('County found with bounding box:', boundingBox);
+
+      // Step 2: Sample points within the county bounding box
+      const [south, north, west, east] = boundingBox.map(Number);
+      const latStep = (north - south) / 10; // 10x10 grid
+      const lonStep = (east - west) / 10;
+
+      const samplePoints = [];
+      for (let i = 0; i <= 10; i++) {
+        for (let j = 0; j <= 10; j++) {
+          const lat = south + (i * latStep);
+          const lon = west + (j * lonStep);
+          samplePoints.push({ lat, lon });
+        }
+      }
+
+      console.log(`Generated ${samplePoints.length} sample points for reverse geocoding`);
+
+      // Step 3: Reverse geocode each sample point to find ZIP codes
+      for (const point of samplePoints) {
+        try {
+          const reverseUrl = `https://nominatim.openstreetmap.org/reverse?lat=${point.lat}&lon=${point.lon}&format=json&addressdetails=1&zoom=18`;
+
+          const reverseResponse = await fetch(reverseUrl, {
+            headers: {
+              'User-Agent': 'ServeManager-Process-Server-App/1.0'
+            }
+          });
+
+          if (reverseResponse.ok) {
+            const reverseData = await reverseResponse.json();
+
+            if (reverseData && reverseData.address) {
+              const address = reverseData.address;
+              const zipCode = address.postcode;
+              const city = address.city || address.town || address.village || address.hamlet;
+              const addressCounty = address.county;
+              const addressState = address.state;
+
+              // Verify this point is actually in our target county
+              if (zipCode &&
+                  addressCounty &&
+                  addressState &&
+                  addressCounty.toLowerCase().includes(county.toLowerCase()) &&
+                  addressState.toLowerCase().includes(state.toLowerCase()) &&
+                  !processedZips.has(zipCode)) {
+
+                processedZips.add(zipCode);
+                discoveredZips.push({
+                  zipCode: zipCode,
+                  city: city || 'Unknown',
+                  county: addressCounty,
+                  state: addressState,
+                  stateCode: state.toUpperCase(),
+                  coordinates: {
+                    latitude: point.lat,
+                    longitude: point.lon
+                  },
+                  formattedAddress: reverseData.display_name
+                });
+              }
+            }
+          }
+
+          // Rate limiting - Nominatim requires 1 request per second
+          await new Promise(resolve => setTimeout(resolve, 1100));
+
+        } catch (error) {
+          console.error(`Error reverse geocoding point ${point.lat}, ${point.lon}:`, error);
+          // Continue with other points
+        }
+      }
+
+      // Step 4: If we found few ZIP codes, try a denser sampling
+      if (discoveredZips.length < 5 && samplePoints.length < 200) {
+        console.log('Few ZIP codes found, trying denser sampling...');
+
+        const denseLatStep = (north - south) / 20; // 20x20 grid
+        const denseLonStep = (east - west) / 20;
+
+        for (let i = 0; i <= 20; i += 2) { // Sample every other point to avoid too many requests
+          for (let j = 0; j <= 20; j += 2) {
+            const lat = south + (i * denseLatStep);
+            const lon = west + (j * denseLonStep);
+
+            try {
+              const reverseUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&zoom=18`;
+
+              const reverseResponse = await fetch(reverseUrl, {
+                headers: {
+                  'User-Agent': 'ServeManager-Process-Server-App/1.0'
+                }
+              });
+
+              if (reverseResponse.ok) {
+                const reverseData = await reverseResponse.json();
+
+                if (reverseData && reverseData.address) {
+                  const address = reverseData.address;
+                  const zipCode = address.postcode;
+                  const city = address.city || address.town || address.village || address.hamlet;
+                  const addressCounty = address.county;
+                  const addressState = address.state;
+
+                  if (zipCode &&
+                      addressCounty &&
+                      addressState &&
+                      addressCounty.toLowerCase().includes(county.toLowerCase()) &&
+                      addressState.toLowerCase().includes(state.toLowerCase()) &&
+                      !processedZips.has(zipCode)) {
+
+                    processedZips.add(zipCode);
+                    discoveredZips.push({
+                      zipCode: zipCode,
+                      city: city || 'Unknown',
+                      county: addressCounty,
+                      state: addressState,
+                      stateCode: state.toUpperCase(),
+                      coordinates: {
+                        latitude: lat,
+                        longitude: lon
+                      },
+                      formattedAddress: reverseData.display_name
+                    });
+                  }
+                }
+              }
+
+              await new Promise(resolve => setTimeout(resolve, 1100));
+
+            } catch (error) {
+              console.error(`Error in dense sampling at ${lat}, ${lon}:`, error);
+            }
+          }
+        }
+      }
+
+    } catch (error) {
+      console.error('Error in county ZIP discovery:', error);
+      return res.status(500).json({
+        success: false,
+        error: 'Failed to discover ZIP codes using geographic data',
+        details: error.message
+      });
+    }
+
+    // Remove duplicates and sort
+    const uniqueZips = Array.from(
+      new Map(discoveredZips.map(zip => [zip.zipCode, zip])).values()
+    ).sort((a, b) => a.zipCode.localeCompare(b.zipCode));
+
+    console.log(`Discovery complete: found ${uniqueZips.length} unique ZIP codes`);
+
+    res.json({
+      success: true,
+      zipCodes: uniqueZips,
+      meta: {
+        county: county,
+        state: state,
+        discovered: uniqueZips.length,
+        method: 'nominatim-geographic-sampling'
+      }
+    });
+
+  } catch (error) {
+    console.error('Nominatim county ZIP discovery error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to discover ZIP codes for county using geographic data'
+    });
+  }
+};
+
 // County ZIP discovery endpoint - find all ZIP codes in a county using Radar
 export const radarCountyZipDiscovery: RequestHandler = async (req, res) => {
   try {
