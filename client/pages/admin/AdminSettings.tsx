@@ -574,6 +574,203 @@ const AdminSettings = () => {
           </Card>
         </TabsContent>
 
+        {/* Billing & API Costs Tab */}
+        <TabsContent value="billing" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <DollarSign className="mr-2 h-5 w-5" />
+                API Cost Monitoring
+              </CardTitle>
+              <CardDescription>
+                Monitor costs across all integrated APIs and services
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Current Month Overview */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-blue-900">Google Places API</p>
+                      <p className="text-2xl font-bold text-blue-700">$12.45</p>
+                      <p className="text-xs text-blue-600">This month</p>
+                    </div>
+                    <Globe className="h-8 w-8 text-blue-500" />
+                  </div>
+                  <div className="mt-2 text-xs text-blue-600">
+                    1,245 requests • $0.01/request
+                  </div>
+                </div>
+
+                <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-purple-900">Stripe Payments</p>
+                      <p className="text-2xl font-bold text-purple-700">$34.67</p>
+                      <p className="text-xs text-purple-600">This month</p>
+                    </div>
+                    <CreditCard className="h-8 w-8 text-purple-500" />
+                  </div>
+                  <div className="mt-2 text-xs text-purple-600">
+                    2.9% + $0.30 per transaction
+                  </div>
+                </div>
+
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-green-900">Supabase</p>
+                      <p className="text-2xl font-bold text-green-700">$25.00</p>
+                      <p className="text-xs text-green-600">This month</p>
+                    </div>
+                    <Shield className="h-8 w-8 text-green-500" />
+                  </div>
+                  <div className="mt-2 text-xs text-green-600">
+                    Pro plan • Includes 2GB storage
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Cost History */}
+              <div>
+                <h4 className="font-medium mb-4">Monthly Cost History</h4>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 border rounded">
+                    <div>
+                      <p className="font-medium">December 2024</p>
+                      <p className="text-sm text-slate-600">3 active APIs</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">$72.12</p>
+                      <p className="text-sm text-green-600">-5% vs Nov</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between p-3 border rounded">
+                    <div>
+                      <p className="font-medium">November 2024</p>
+                      <p className="text-sm text-slate-600">3 active APIs</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">$75.89</p>
+                      <p className="text-sm text-red-600">+12% vs Oct</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between p-3 border rounded">
+                    <div>
+                      <p className="font-medium">October 2024</p>
+                      <p className="text-sm text-slate-600">2 active APIs</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold">$67.45</p>
+                      <p className="text-sm text-slate-600">Baseline</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Cost Alerts */}
+              <div>
+                <h4 className="font-medium mb-4">Cost Alert Settings</h4>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label>Monthly Spending Alert</Label>
+                      <p className="text-sm text-slate-600">
+                        Get notified when monthly API costs exceed threshold
+                      </p>
+                    </div>
+                    <Switch defaultChecked />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cost-threshold">Alert Threshold ($)</Label>
+                    <Input
+                      id="cost-threshold"
+                      type="number"
+                      defaultValue="100"
+                      className="w-32"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label>Daily Usage Reports</Label>
+                      <p className="text-sm text-slate-600">
+                        Receive daily email reports of API usage
+                      </p>
+                    </div>
+                    <Switch />
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* API Usage Details */}
+              <div>
+                <h4 className="font-medium mb-4">Detailed Usage (Last 7 Days)</h4>
+                <div className="space-y-3">
+                  <div className="p-3 border rounded">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-medium">Google Places API</span>
+                      <span className="text-sm text-slate-600">$2.87</span>
+                    </div>
+                    <div className="space-y-1 text-sm text-slate-600">
+                      <div className="flex justify-between">
+                        <span>Autocomplete requests:</span>
+                        <span>234 requests</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Place Details requests:</span>
+                        <span>87 requests</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Average per day:</span>
+                        <span>46 requests</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-3 border rounded">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-medium">Stripe Processing</span>
+                      <span className="text-sm text-slate-600">$8.42</span>
+                    </div>
+                    <div className="space-y-1 text-sm text-slate-600">
+                      <div className="flex justify-between">
+                        <span>Transactions processed:</span>
+                        <span>12 payments</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Total volume:</span>
+                        <span>$2,840.00</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Average transaction:</span>
+                        <span>$236.67</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <Button onClick={() => toast.success("Billing settings saved")}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Billing Settings
+                </Button>
+                <Button variant="outline" onClick={() => window.open('mailto:billing@servemanager.com', '_blank')}>
+                  <Mail className="h-4 w-4 mr-2" />
+                  Contact Billing Support
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* System Settings Tab */}
         <TabsContent value="system" className="space-y-6">
           <Card>
