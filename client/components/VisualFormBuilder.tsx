@@ -135,11 +135,7 @@ const VisualFormBuilder = () => {
   const [zoom, setZoom] = useState(100);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Drag and resize states
-  const [isDragging, setIsDragging] = useState(false);
-  const [isResizing, setIsResizing] = useState(false);
-  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
-  const [resizeStartSize, setResizeStartSize] = useState({ width: 0, height: 0 });
+  // No more drag/resize - using column-based layout instead
 
   // Undo/Redo history
   const [history, setHistory] = useState<FormTemplate[]>([]);
