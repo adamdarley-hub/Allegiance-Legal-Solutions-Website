@@ -34,6 +34,7 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
+  DollarSign,
 } from "lucide-react";
 import { toast } from "sonner";
 import AdminMigration from "./AdminMigration";
