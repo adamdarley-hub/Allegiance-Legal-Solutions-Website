@@ -52,42 +52,48 @@ const writeUsers = async (users: any[]) => {
 
 // User roles and permissions
 export const USER_ROLES = {
-  PLATFORM_ADMIN: 'platform_admin',     // Platform owner (you)
-  WORKSPACE_OWNER: 'workspace_owner',   // Process service firm owner
-  WORKSPACE_ADMIN: 'workspace_admin',   // Firm administrator
-  WORKSPACE_USER: 'workspace_user',     // Firm employee
-  CLIENT: 'client',                     // Attorney/Legal staff
-  PROCESS_SERVER: 'process_server'      // Process server (can work for multiple firms)
+  PLATFORM_ADMIN: 'platform_admin',     // Platform owner (Adam) - Can create/manage all workspaces
+  WORKSPACE_OWNER: 'workspace_owner',   // Process service firm owner - Manages their own workspace only
+  WORKSPACE_ADMIN: 'workspace_admin',   // Firm administrator - Manages workspace operations
+  WORKSPACE_USER: 'workspace_user',     // Firm employee - Basic workspace access
+  CLIENT: 'client',                     // Attorney/Legal staff (the workspace owner's clients)
+  PROCESS_SERVER: 'process_server'      // Actual process servers who perform services
 };
 
 export const PERMISSIONS = {
-  // Platform-level permissions
-  MANAGE_WORKSPACES: 'manage_workspaces',
+  // Platform-level permissions (Platform Admin only)
+  MANAGE_WORKSPACES: 'manage_workspaces',              // Create/delete workspaces
   MANAGE_SUBSCRIPTION_PLANS: 'manage_subscription_plans',
   VIEW_ALL_ANALYTICS: 'view_all_analytics',
   MANAGE_HIVE_SETTINGS: 'manage_hive_settings',
-  
-  // Workspace-level permissions
+  MANAGE_PLATFORM_USERS: 'manage_platform_users',
+
+  // Workspace-level permissions (Workspace Owner/Admin)
   MANAGE_WORKSPACE_SETTINGS: 'manage_workspace_settings',
   MANAGE_WORKSPACE_USERS: 'manage_workspace_users',
-  MANAGE_CLIENTS: 'manage_clients',
+  MANAGE_CLIENTS: 'manage_clients',                    // Manage attorney/legal clients
   MANAGE_JOBS: 'manage_jobs',
-  MANAGE_SERVERS: 'manage_servers',
+  MANAGE_PROCESS_SERVERS: 'manage_process_servers',    // Manage actual process servers
   MANAGE_INVOICES: 'manage_invoices',
   VIEW_ANALYTICS: 'view_analytics',
-  
+
   // Job-level permissions
   CREATE_JOBS: 'create_jobs',
   ASSIGN_JOBS: 'assign_jobs',
   VIEW_JOBS: 'view_jobs',
   COMPLETE_JOBS: 'complete_jobs',
   BROADCAST_TO_HIVE: 'broadcast_to_hive',
-  
-  // Client-level permissions
+
+  // Client-level permissions (Attorneys/Legal staff)
   VIEW_OWN_JOBS: 'view_own_jobs',
   CREATE_OWN_JOBS: 'create_own_jobs',
   UPLOAD_DOCUMENTS: 'upload_documents',
-  MAKE_PAYMENTS: 'make_payments'
+  MAKE_PAYMENTS: 'make_payments',
+
+  // Process Server permissions
+  ACCEPT_JOBS: 'accept_jobs',
+  UPDATE_JOB_STATUS: 'update_job_status',
+  UPLOAD_PROOF_OF_SERVICE: 'upload_proof_of_service'
 };
 
 // Get permissions for role
@@ -98,17 +104,18 @@ const getPermissionsForRole = (role: string) => {
       
     case USER_ROLES.WORKSPACE_OWNER:
       return [
-        PERMISSIONS.MANAGE_WORKSPACE_SETTINGS,
+        PERMISSIONS.MANAGE_WORKSPACE_SETTINGS,   // Can manage their own workspace only
         PERMISSIONS.MANAGE_WORKSPACE_USERS,
-        PERMISSIONS.MANAGE_CLIENTS,
+        PERMISSIONS.MANAGE_CLIENTS,              // Manage attorney/legal clients
         PERMISSIONS.MANAGE_JOBS,
-        PERMISSIONS.MANAGE_SERVERS,
+        PERMISSIONS.MANAGE_PROCESS_SERVERS,      // Manage actual process servers
         PERMISSIONS.MANAGE_INVOICES,
         PERMISSIONS.VIEW_ANALYTICS,
         PERMISSIONS.CREATE_JOBS,
         PERMISSIONS.ASSIGN_JOBS,
         PERMISSIONS.VIEW_JOBS,
         PERMISSIONS.BROADCAST_TO_HIVE
+        // NOTE: Cannot create new workspaces - only Platform Admin can do that
       ];
       
     case USER_ROLES.WORKSPACE_ADMIN:
@@ -116,7 +123,7 @@ const getPermissionsForRole = (role: string) => {
         PERMISSIONS.MANAGE_WORKSPACE_USERS,
         PERMISSIONS.MANAGE_CLIENTS,
         PERMISSIONS.MANAGE_JOBS,
-        PERMISSIONS.MANAGE_SERVERS,
+        PERMISSIONS.MANAGE_PROCESS_SERVERS,
         PERMISSIONS.VIEW_ANALYTICS,
         PERMISSIONS.CREATE_JOBS,
         PERMISSIONS.ASSIGN_JOBS,
@@ -142,7 +149,10 @@ const getPermissionsForRole = (role: string) => {
       
     case USER_ROLES.PROCESS_SERVER:
       return [
-        PERMISSIONS.VIEW_JOBS,
+        PERMISSIONS.VIEW_JOBS,                   // Can see jobs assigned to them
+        PERMISSIONS.ACCEPT_JOBS,                 // Can accept jobs from Hive
+        PERMISSIONS.UPDATE_JOB_STATUS,           // Can update job progress
+        PERMISSIONS.UPLOAD_PROOF_OF_SERVICE,    // Can upload service completion proof
         PERMISSIONS.COMPLETE_JOBS
       ];
       
@@ -269,17 +279,28 @@ export const createUser: RequestHandler = async (req, res) => {
       avatar: userData.avatar || '',
       bio: userData.bio?.trim() || '',
       
-      // Process Server specific fields
+      // Process Server specific fields (for actual process servers)
       ...(userData.role === USER_ROLES.PROCESS_SERVER && {
         location: userData.location?.trim() || '',
         coverageAreas: userData.coverageAreas || [],
-        skills: userData.skills || [],
+        specialties: userData.specialties || [], // Legal specialties (civil, criminal, etc.)
         rating: 5.0,
         completionRate: 100,
         isAvailable: true,
         vehicleInfo: userData.vehicleInfo || '',
         licenseNumber: userData.licenseNumber?.trim() || '',
-        bondInfo: userData.bondInfo?.trim() || ''
+        bondInfo: userData.bondInfo?.trim() || '',
+        hourlyRate: userData.hourlyRate || 0,
+        mileageRate: userData.mileageRate || 0
+      }),
+
+      // Client specific fields (for attorneys/legal staff)
+      ...(userData.role === USER_ROLES.CLIENT && {
+        lawFirm: userData.lawFirm?.trim() || '',
+        barNumber: userData.barNumber?.trim() || '',
+        practiceAreas: userData.practiceAreas || [],
+        billingAddress: userData.billingAddress?.trim() || '',
+        paymentMethod: userData.paymentMethod || 'invoice'
       }),
       
       // Permissions
