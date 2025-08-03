@@ -403,12 +403,12 @@ const JobCreate = () => {
     const section = sections[currentSection];
     
     switch (section.title) {
-      case 'Job Overview':
-        return formData.jobType && formData.priority;
-      case 'Client & Case':
-        return formData.client && formData.caseNumber;
+      case 'Client':
+        return formData.client;
       case 'Documents':
         return formData.documents.length > 0;
+      case 'Case Details':
+        return formData.jobType && formData.priority && formData.caseNumber;
       case 'Recipients':
         return formData.recipients.every(r => r.name && r.address);
       case 'Service Details':
