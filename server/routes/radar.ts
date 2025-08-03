@@ -622,6 +622,115 @@ export const radarTrips: RequestHandler = async (req, res) => {
   }
 };
 
+// County lookup endpoint - get county info for ZIP codes using Radar
+export const radarCountyLookup: RequestHandler = async (req, res) => {
+  try {
+    const { zipCodes } = req.query;
+
+    if (!zipCodes || typeof zipCodes !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'zipCodes parameter is required (comma-separated list)'
+      });
+    }
+
+    const apiKey = getApiKey(true);
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'Radar API not configured on server'
+      });
+    }
+
+    const zipCodeList = zipCodes.split(',').map(zip => zip.trim());
+    const countyResults = [];
+
+    // Process ZIP codes in batches to avoid overwhelming the API
+    for (const zipCode of zipCodeList) {
+      try {
+        const params = new URLSearchParams({
+          query: zipCode,
+        });
+
+        const response = await fetch(
+          `${RADAR_API_BASE}/geocode/forward?${params}`,
+          {
+            method: 'GET',
+            headers: {
+              'Authorization': apiKey,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+
+        const data = await response.json();
+
+        if (response.ok && data.addresses && data.addresses.length > 0) {
+          const address = data.addresses[0];
+          countyResults.push({
+            zipCode: zipCode,
+            city: address.city,
+            county: address.county,
+            state: address.state,
+            stateCode: address.stateCode,
+            country: address.country,
+            countryCode: address.countryCode,
+            formattedAddress: address.formattedAddress,
+            coordinates: address.coordinate
+          });
+        } else {
+          // If geocoding fails, add empty result
+          countyResults.push({
+            zipCode: zipCode,
+            city: null,
+            county: null,
+            state: null,
+            stateCode: null,
+            error: 'No geocoding results found'
+          });
+        }
+
+        // Add small delay to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+      } catch (error) {
+        console.error(`Error geocoding ZIP ${zipCode}:`, error);
+        countyResults.push({
+          zipCode: zipCode,
+          city: null,
+          county: null,
+          state: null,
+          stateCode: null,
+          error: 'Geocoding failed'
+        });
+      }
+    }
+
+    // Track API usage for billing
+    trackApiUsage('radar', 'county_lookup', {
+      zipCodes: zipCodes,
+      requestsCount: zipCodeList.length,
+      successCount: countyResults.filter(r => !r.error).length
+    });
+
+    res.json({
+      success: true,
+      counties: countyResults,
+      meta: {
+        processed: zipCodeList.length,
+        successful: countyResults.filter(r => !r.error).length
+      }
+    });
+
+  } catch (error) {
+    console.error('Radar county lookup error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to lookup county information'
+    });
+  }
+};
+
 // API status endpoint - check if Radar API is available
 export const radarStatus: RequestHandler = async (req, res) => {
   try {
