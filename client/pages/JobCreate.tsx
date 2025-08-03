@@ -1502,8 +1502,8 @@ const JobCreate = () => {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
-          <h1 className="text-3xl font-bold text-slate-900">Create New Service Order</h1>
-          <p className="text-slate-600">Complete the form below to place your service request</p>
+          <h1 className="text-3xl font-bold text-slate-900">New Process Service Request</h1>
+          <p className="text-slate-600">Submit legal documents for professional service of process</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -1511,8 +1511,8 @@ const JobCreate = () => {
           <div className="lg:col-span-3">
             <Card>
               <CardHeader>
-                <CardTitle>Service Details</CardTitle>
-                <CardDescription>Upload documents and specify parties to be served</CardDescription>
+                <CardTitle>Legal Documents & Service Requirements</CardTitle>
+                <CardDescription>Upload case documents and specify defendant information</CardDescription>
 
               </CardHeader>
               <CardContent>
@@ -1524,8 +1524,8 @@ const JobCreate = () => {
                     {/* Document Upload */}
                     <div>
                       <Label className="text-base font-medium">
-                        Please upload your service documents *
-                        <span className="text-slate-500 ml-1">Required</span>
+                        Legal Documents for Service *
+                        <span className="text-slate-500 ml-1">(Summons, Petition, Citation, etc.)</span>
                       </Label>
                       <div className={`mt-2 border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
                         serviceDetails.documents.length === 0
