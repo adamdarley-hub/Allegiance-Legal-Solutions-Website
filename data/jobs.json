@@ -1,1 +1,55 @@
-[]
+[
+  {
+    "id": "job_1754191132992",
+    "clientJobNumber": "6505",
+    "status": "pending",
+    "priority": "urgent",
+    "serviceType": "citation",
+    "recipient": {
+      "name": "Adam Darley",
+      "address": "119 Ravello Street, Liberty Hill, TX 78642",
+      "phone": "",
+      "email": "",
+      "description": ""
+    },
+    "client": {
+      "id": "unknown",
+      "name": "Action Civil Process",
+      "email": "adam@actioncivilprocess.com",
+      "contactName": "Adam Darley"
+    },
+    "server": null,
+    "documents": [],
+    "attempts": [],
+    "invoices": [],
+    "courtCase": {
+      "caseNumber": "asdf",
+      "plaintiff": "",
+      "defendant": "",
+      "dateFiled": "",
+      "courtDate": ""
+    },
+    "courtLocation": {
+      "courtName": "",
+      "address": "",
+      "cityStateZip": "",
+      "county": ""
+    },
+    "serviceAddresses": [
+      {
+        "locationLabel": "",
+        "address": "119 Ravello Street, Liberty Hill, TX 78642",
+        "cityStateZip": "",
+        "county": "",
+        "isPrimary": true
+      }
+    ],
+    "createdAt": "2025-08-03T03:18:52.230Z",
+    "updatedAt": "2025-08-03T03:18:52.230Z",
+    "dueDate": "2025-08-10T03:18:52.230Z",
+    "instructions": "",
+    "amount": 95,
+    "attemptCount": 0,
+    "isArchived": false
+  }
+]
