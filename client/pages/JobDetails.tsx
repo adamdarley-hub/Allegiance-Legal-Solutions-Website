@@ -801,6 +801,64 @@ const JobDetails = memo(() => {
     }
   };
 
+  const loadTemplates = async () => {
+    try {
+      // TODO: Implement API call to load templates
+      // For now, use mock data
+      const mockTemplates = [
+        {
+          id: 'invoice-standard',
+          name: 'Standard Invoice',
+          type: 'invoice',
+          isDefault: true,
+          isActive: true
+        },
+        {
+          id: 'invoice-rush',
+          name: 'Rush Service Invoice',
+          type: 'invoice',
+          isDefault: false,
+          isActive: true
+        },
+        {
+          id: 'affidavit-service',
+          name: 'Standard Affidavit of Service',
+          type: 'affidavit',
+          isDefault: true,
+          isActive: true
+        },
+        {
+          id: 'affidavit-substitute',
+          name: 'Substitute Service Affidavit',
+          type: 'affidavit',
+          isDefault: false,
+          isActive: true
+        },
+        {
+          id: 'affidavit-posting',
+          name: 'Posting Service Affidavit',
+          type: 'affidavit',
+          isDefault: false,
+          isActive: true
+        }
+      ];
+      setAvailableTemplates(mockTemplates);
+
+      // Set default templates
+      const defaultInvoice = mockTemplates.find(t => t.type === 'invoice' && t.isDefault);
+      const defaultAffidavit = mockTemplates.find(t => t.type === 'affidavit' && t.isDefault);
+      if (defaultInvoice) setSelectedInvoiceTemplate(defaultInvoice.id);
+      if (defaultAffidavit) setSelectedAffidavitTemplate(defaultAffidavit.id);
+    } catch (error) {
+      console.error('Failed to load templates:', error);
+    }
+  };
+
+  // Load templates when component mounts
+  useEffect(() => {
+    loadTemplates();
+  }, []);
+
   if (loading) {
     return <JobDetailsSkeleton />;
   }
