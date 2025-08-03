@@ -566,11 +566,24 @@ const JobDetails = () => {
           <TabsTrigger value="affidavit">Affidavit</TabsTrigger>
         </TabsList>
 
-        {/* Overview Tab with Sub-tabs */}
+        {/* Attempts Tab */}
         <TabsContent value="overview">
           <div className="space-y-6">
+            {/* Server Assignment Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Server Assignment</CardTitle>
+                <CardDescription>
+                  Assign a process server to handle this job
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
+              </CardContent>
+            </Card>
+
             {/* Service Attempts */}
-            {jobDetails?.attempts && jobDetails.attempts.length > 0 && (
+            {jobDetails?.attempts && jobDetails.attempts.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Service Attempts</CardTitle>
@@ -930,6 +943,26 @@ const JobDetails = () => {
                           </div>
                         );
                       })}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Service Attempts</CardTitle>
+                  <CardDescription>
+                    History of service attempts for this job
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8">
+                    <div className="text-slate-400 mb-2">
+                      <svg className="h-12 w-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-medium text-slate-900 mb-1">No service attempts yet</h3>
+                    <p className="text-slate-500">Service attempts will appear here once the process server begins work on this job.</p>
                   </div>
                 </CardContent>
               </Card>
