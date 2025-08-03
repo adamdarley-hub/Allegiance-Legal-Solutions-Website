@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { useParams, Link } from "react-router-dom";
-import HeaderServerAssignment from "../components/HeaderServerAssignment";
+import SmartServerAssignment from "../components/SmartServerAssignment";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
