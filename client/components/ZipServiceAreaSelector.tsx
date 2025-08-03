@@ -20,7 +20,9 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Plus, MapPin, DollarSign, Trash2, Edit } from "lucide-react";
-import { ZipServiceArea, ZipCodeInfo, TEXAS_ZIP_CODES, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../shared/types/server";
+import { ZipServiceArea, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../shared/types/server";
+import SearchableZipSelector from "./SearchableZipSelector";
+import zipCodeService, { ZipCodeData } from "../services/zipCodeService";
 
 interface ZipServiceAreaSelectorProps {
   zipServiceAreas: ZipServiceArea[];
@@ -38,7 +40,7 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
   onDefaultRatesChange,
 }) => {
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [selectedZipInfo, setSelectedZipInfo] = useState<ZipCodeInfo | null>(null);
+  const [selectedZipInfo, setSelectedZipInfo] = useState<ZipCodeData | null>(null);
   const [customZipCode, setCustomZipCode] = useState("");
   const [customCity, setCustomCity] = useState("");
   const [customCounty, setCustomCounty] = useState("");
@@ -60,10 +62,9 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
     setUseCustomZip(false);
   };
 
-  const handleZipSelect = (zipCode: string) => {
-    const zipInfo = TEXAS_ZIP_CODES.find(z => z.zipCode === zipCode);
-    if (zipInfo) {
-      setSelectedZipInfo(zipInfo);
+  const handleZipSelect = (zipData: ZipCodeData) => {
+    if (zipData) {
+      setSelectedZipInfo(zipData);
       setUseCustomZip(false);
       setCustomZipCode("");
       setCustomCity("");
@@ -71,14 +72,26 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
     }
   };
 
-  const handleCustomZip = () => {
-    if (customZipCode.trim() && customCity.trim()) {
-      setSelectedZipInfo({
-        zipCode: customZipCode.trim(),
-        city: customCity.trim(),
-        county: customCounty.trim() || "Unknown County",
-        state: customState
-      });
+  const handleCustomZip = async () => {
+    if (customZipCode.trim()) {
+      // Try to get ZIP info from service first
+      const zipData = await zipCodeService.getZipCodeInfo(customZipCode.trim());
+
+      if (zipData) {
+        setSelectedZipInfo(zipData);
+        setCustomCity(zipData.city);
+        setCustomCounty(zipData.county);
+        setCustomState(zipData.stateAbbr);
+      } else if (customCity.trim()) {
+        // Fallback to manual entry
+        setSelectedZipInfo({
+          zipCode: customZipCode.trim(),
+          city: customCity.trim(),
+          county: customCounty.trim() || "Unknown County",
+          state: customState,
+          stateAbbr: customState
+        });
+      }
     }
   };
 
@@ -120,21 +133,22 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
     resetForm();
   };
 
-  const handleEditZipArea = (area: ZipServiceArea) => {
+  const handleEditZipArea = async (area: ZipServiceArea) => {
     setEditingArea(area);
     
-    // Check if this is a predefined ZIP code
-    const zipInfo = TEXAS_ZIP_CODES.find(z => z.zipCode === area.zipCode);
-    
-    if (zipInfo) {
-      setSelectedZipInfo(zipInfo);
+    // Try to get ZIP info from service
+    const zipData = await zipCodeService.getZipCodeInfo(area.zipCode);
+
+    if (zipData) {
+      setSelectedZipInfo(zipData);
       setUseCustomZip(false);
     } else {
       setSelectedZipInfo({
         zipCode: area.zipCode,
         city: area.city || "",
         county: area.county || "",
-        state: area.state
+        state: area.state,
+        stateAbbr: area.state
       });
       setCustomZipCode(area.zipCode);
       setCustomCity(area.city || "");
@@ -255,21 +269,11 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
                 </div>
 
                 {!useCustomZip ? (
-                  <div className="space-y-2">
-                    <Label>Select ZIP Code</Label>
-                    <Select onValueChange={handleZipSelect}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a ZIP code..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TEXAS_ZIP_CODES.map((zipInfo) => (
-                          <SelectItem key={zipInfo.zipCode} value={zipInfo.zipCode}>
-                            {zipInfo.zipCode} - {zipInfo.city}, {zipInfo.county}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <SearchableZipSelector
+                    onZipSelect={handleZipSelect}
+                    selectedZip={selectedZipInfo}
+                    placeholder="Search ZIP codes, cities, or counties..."
+                  />
                 ) : (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -314,14 +318,14 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
               </div>
 
               {/* Selected ZIP Info */}
-              {selectedZipInfo && (
+              {selectedZipInfo && useCustomZip && (
                 <Card className="bg-gray-50">
                   <CardContent className="pt-4">
                     <div className="text-sm">
                       <p><strong>ZIP:</strong> {selectedZipInfo.zipCode}</p>
                       <p><strong>City:</strong> {selectedZipInfo.city}</p>
                       <p><strong>County:</strong> {selectedZipInfo.county}</p>
-                      <p><strong>State:</strong> {selectedZipInfo.state}</p>
+                      <p><strong>State:</strong> {selectedZipInfo.stateAbbr}</p>
                     </div>
                   </CardContent>
                 </Card>
