@@ -1292,28 +1292,50 @@ const JobDetails = memo(() => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-2">
-                    {uploadedFiles.map((file, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-white border rounded">
-                        <div className="flex items-center">
-                          <FileText className="h-5 w-5 mr-3 text-blue-600" />
-                          <div>
-                            <span className="font-medium">{file.name}</span>
-                            <span className="text-sm text-slate-500 ml-2">
-                              ({(file.size / 1024 / 1024).toFixed(1)} MB)
-                            </span>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      {uploadedFiles.map((file, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 bg-white border rounded">
+                          <div className="flex items-center">
+                            <FileText className="h-5 w-5 mr-3 text-blue-600" />
+                            <div>
+                              <span className="font-medium">{file.name}</span>
+                              <span className="text-sm text-slate-500 ml-2">
+                                ({(file.size / 1024 / 1024).toFixed(1)} MB)
+                              </span>
+                            </div>
                           </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeUploadedFile(index)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeUploadedFile(index)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+
+                    {/* Save/Cancel buttons for pending documents */}
+                    <div className="flex justify-end space-x-2 pt-2 border-t">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setUploadedFiles([])}
+                        disabled={uploading}
+                      >
+                        Cancel Upload
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={saveChanges}
+                        disabled={uploading}
+                        className="bg-blue-600 hover:bg-blue-700"
+                      >
+                        {uploading ? 'Saving...' : 'Save Documents'}
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
