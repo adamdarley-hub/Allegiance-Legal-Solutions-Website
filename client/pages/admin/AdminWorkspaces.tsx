@@ -281,10 +281,10 @@ const AdminWorkspaces = () => {
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Create New Workspace</DialogTitle>
+              <DialogTitle>Add New Subscriber</DialogTitle>
               <DialogDescription>
-              Set up a new customer subscription and workspace
-            </DialogDescription>
+                Onboard a new process service firm as a platform subscriber
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
