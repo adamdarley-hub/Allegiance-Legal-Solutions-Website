@@ -145,7 +145,7 @@ export const radarGeocode: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          'Authorization': apiKey,
           'Content-Type': 'application/json',
         },
       }
@@ -214,7 +214,7 @@ export const radarReverseGeocode: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          'Authorization': apiKey,
           'Content-Type': 'application/json',
         },
       }
@@ -284,7 +284,7 @@ export const radarRoute: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          'Authorization': apiKey,
           'Content-Type': 'application/json',
         },
       }
@@ -348,7 +348,7 @@ export const radarCreateGeofence: RequestHandler = async (req, res) => {
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          'Authorization': apiKey,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -418,7 +418,7 @@ export const radarTrack: RequestHandler = async (req, res) => {
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          'Authorization': apiKey,
           'Content-Type': 'application/json',
           'X-Radar-User-Id': userId,
         },
@@ -489,7 +489,7 @@ export const radarTrips: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
+          'Authorization': apiKey,
           'Content-Type': 'application/json',
         },
       }
