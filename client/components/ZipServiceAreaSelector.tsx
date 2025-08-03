@@ -49,6 +49,7 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
   const [rushPrice, setRushPrice] = useState(defaultRushPrice.toString());
   const [editingArea, setEditingArea] = useState<ZipServiceArea | null>(null);
   const [useCustomZip, setUseCustomZip] = useState(false);
+  const [zipValidationStatus, setZipValidationStatus] = useState<'valid' | 'invalid' | 'loading' | null>(null);
 
   const resetForm = () => {
     setSelectedZipInfo(null);
@@ -72,26 +73,51 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
     }
   };
 
-  const handleCustomZip = async () => {
-    if (customZipCode.trim()) {
-      // Try to get ZIP info from service first
-      const zipData = await zipCodeService.getZipCodeInfo(customZipCode.trim());
+  const handleCustomZipChange = async (zipCode: string) => {
+    setCustomZipCode(zipCode);
 
-      if (zipData) {
-        setSelectedZipInfo(zipData);
-        setCustomCity(zipData.city);
-        setCustomCounty(zipData.county);
-        setCustomState(zipData.stateAbbr);
-      } else if (customCity.trim()) {
-        // Fallback to manual entry
-        setSelectedZipInfo({
-          zipCode: customZipCode.trim(),
-          city: customCity.trim(),
-          county: customCounty.trim() || "Unknown County",
-          state: customState,
-          stateAbbr: customState
-        });
+    if (zipCode.length === 5 && /^\d{5}$/.test(zipCode)) {
+      setZipValidationStatus('loading');
+      try {
+        const zipData = await zipCodeService.getZipCodeInfo(zipCode);
+
+        if (zipData) {
+          setZipValidationStatus('valid');
+          setCustomCity(zipData.city);
+          setCustomCounty(zipData.county);
+          setCustomState(zipData.stateAbbr);
+          setSelectedZipInfo(zipData);
+        } else {
+          setZipValidationStatus('invalid');
+          // Keep manual entry available
+          if (customCity.trim()) {
+            setSelectedZipInfo({
+              zipCode: zipCode,
+              city: customCity.trim(),
+              county: customCounty.trim() || "Unknown County",
+              state: customState,
+              stateAbbr: customState
+            });
+          }
+        }
+      } catch (error) {
+        setZipValidationStatus('invalid');
+        console.error('ZIP validation failed:', error);
       }
+    } else {
+      setZipValidationStatus(null);
+    }
+  };
+
+  const handleCustomZip = () => {
+    if (customZipCode.trim() && customCity.trim()) {
+      setSelectedZipInfo({
+        zipCode: customZipCode.trim(),
+        city: customCity.trim(),
+        county: customCounty.trim() || "Unknown County",
+        state: customState,
+        stateAbbr: customState
+      });
     }
   };
 
@@ -168,8 +194,9 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
   };
 
   useEffect(() => {
+    if (!useCustomZip) return;
     handleCustomZip();
-  }, [customZipCode, customCity, customCounty, customState]);
+  }, [customCity, customCounty, customState]);
 
   const totalZips = zipServiceAreas.length;
   const avgRoutinePrice = zipServiceAreas.length > 0 
@@ -278,13 +305,45 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="customZip">ZIP Code</Label>
-                      <Input
-                        id="customZip"
-                        value={customZipCode}
-                        onChange={(e) => setCustomZipCode(e.target.value)}
-                        placeholder="78642"
-                        maxLength={5}
-                      />
+                      <div className="relative">
+                        <Input
+                          id="customZip"
+                          value={customZipCode}
+                          onChange={(e) => handleCustomZipChange(e.target.value)}
+                          placeholder="78642"
+                          maxLength={5}
+                          className={zipValidationStatus === 'invalid' ? 'border-red-500' : zipValidationStatus === 'valid' ? 'border-green-500' : ''}
+                        />
+                        {zipValidationStatus === 'loading' && (
+                          <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
+                          </div>
+                        )}
+                        {zipValidationStatus === 'valid' && (
+                          <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                            <div className="h-4 w-4 rounded-full bg-green-500 flex items-center justify-center">
+                              <svg className="h-3 w-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                          </div>
+                        )}
+                        {zipValidationStatus === 'invalid' && (
+                          <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                            <div className="h-4 w-4 rounded-full bg-red-500 flex items-center justify-center">
+                              <svg className="h-3 w-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                              </svg>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      {zipValidationStatus === 'valid' && (
+                        <p className="text-xs text-green-600">✓ Valid ZIP code - location auto-filled</p>
+                      )}
+                      {zipValidationStatus === 'invalid' && (
+                        <p className="text-xs text-red-500">⚠ ZIP code not found - please verify or enter manually</p>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="customCity">City</Label>
