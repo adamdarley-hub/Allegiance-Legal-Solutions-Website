@@ -223,6 +223,13 @@ export const radarGeocode: RequestHandler = async (req, res) => {
 
     const data = await response.json();
 
+    // Debug logging to understand Radar's geocoding response format
+    console.log('Radar geocoding response:', {
+      status: response.status,
+      addresses: data.addresses?.slice(0, 1), // Log only first address to avoid spam
+      query: query
+    });
+
     if (!response.ok) {
       console.error('Radar Geocoding API error:', data);
       return res.status(response.status).json({
