@@ -161,6 +161,9 @@ const VisualFormBuilder = () => {
     content: string;
   }>({ label: '', content: '' });
 
+  // Debounced update function
+  const debouncedUpdateField = useRef<NodeJS.Timeout | null>(null);
+
   const editorRef = useRef<HTMLDivElement>(null);
 
   // Drag and resize handlers
