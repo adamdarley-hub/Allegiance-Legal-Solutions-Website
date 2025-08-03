@@ -190,6 +190,48 @@ const WorkspaceServers = () => {
   }, [serverForm.zipCode, serverForm.city, serverForm.state, defaultRoutinePrice, defaultRushPrice, zipServiceAreas]);
 
   // Form validation
+  // Handle edit server
+  const handleEditServer = (server: any) => {
+    setEditingServer(server);
+
+    // Populate form with server data
+    setServerForm({
+      firstName: server.firstName || '',
+      lastName: server.lastName || '',
+      companyName: server.companyName || '',
+      email: server.email || '',
+      phone: server.phone || '',
+      address: server.address || '',
+      city: server.city || '',
+      state: server.state || '',
+      zipCode: server.zipCode || '',
+      hourlyRate: server.hourlyRate?.toString() || '',
+      serviceAreas: server.serviceAreas || '',
+      specializations: server.specializations || '',
+      certifications: server.certifications || '',
+    });
+
+    // Populate address data
+    setServerAddressData({
+      addressLine1: server.address?.split(',')[0] || '',
+      addressLine2: '',
+      city: server.city || '',
+      state: server.state || '',
+      stateAbbr: server.state || '',
+      zipCode: server.zipCode || '',
+      county: server.county || '',
+      formattedAddress: server.address || '',
+      placeId: ''
+    });
+
+    // Populate service areas and rates
+    setZipServiceAreas(server.zipServiceAreas || []);
+    setDefaultRoutinePrice(server.defaultRoutinePrice || DEFAULT_ROUTINE_PRICE);
+    setDefaultRushPrice(server.defaultRushPrice || DEFAULT_RUSH_PRICE);
+
+    setShowEditDialog(true);
+  };
+
   const validateServerForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
