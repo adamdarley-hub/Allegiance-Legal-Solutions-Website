@@ -297,6 +297,9 @@ export function createServer() {
   app.post("/api/register/workspace", registerWorkspace);
   app.get("/api/register/check-availability", checkAvailability);
 
+  // Workspace initialization
+  app.post("/api/workspaces/:workspaceId/initialize", initializeWorkspace);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
