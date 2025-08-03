@@ -57,15 +57,20 @@ export const setStripePublishableKey = (key: string): void => {
   apiConfig.stripePublishableKey = key;
 };
 
-export const setGooglePlacesApiKey = (key: string): void => {
-  apiConfig.googlePlacesKey = key;
+export const setRadarSecretKey = (key: string): void => {
+  apiConfig.radarSecretKey = key;
+};
+
+export const setRadarPublishableKey = (key: string): void => {
+  apiConfig.radarPublishableKey = key;
 };
 
 // Helper functions for API availability checks
 export const hasServeManagerKey = (): boolean => !!apiConfig.serveManagerApiKey;
 export const hasStripeSecretKey = (): boolean => !!apiConfig.stripeSecretKey;
 export const hasStripePublishableKey = (): boolean => !!apiConfig.stripePublishableKey;
-export const hasGooglePlacesKey = (): boolean => !!(apiConfig.googlePlacesKey || process.env.GOOGLE_PLACES_API_KEY);
+export const hasRadarSecretKey = (): boolean => !!(apiConfig.radarSecretKey || process.env.RADAR_SECRET_KEY);
+export const hasRadarPublishableKey = (): boolean => !!(apiConfig.radarPublishableKey || process.env.RADAR_PUBLISHABLE_KEY);
 
 // Export the config interface for type safety
 export type { ApiConfig };
