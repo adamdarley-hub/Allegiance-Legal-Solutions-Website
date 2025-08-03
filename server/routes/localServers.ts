@@ -140,7 +140,16 @@ export const createLocalServer: RequestHandler = async (req, res) => {
       state: serverData.state || '',
       zipCode: serverData.zipCode || '',
       hourlyRate: serverData.hourlyRate || 0,
+
+      // Enhanced ZIP-based service areas
+      zipServiceAreas: serverData.zipServiceAreas || [],
+      defaultRoutinePrice: serverData.defaultRoutinePrice || 85.00,
+      defaultRushPrice: serverData.defaultRushPrice || 120.00,
+
+      // Legacy service areas field
       serviceAreas: serverData.serviceAreas || '',
+      serviceAreasText: serverData.serviceAreasText || serverData.serviceAreas || '',
+
       specializations: serverData.specializations || '',
       certifications: serverData.certifications || '',
       status: serverData.status || 'active',
