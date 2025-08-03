@@ -138,10 +138,49 @@ class RadarCountyService {
     this.cache.clear();
   }
 
-  // Discover all ZIP codes in a county using Nominatim (free, no API key required)
+  // Discover all ZIP codes in a county using HUD official data (fast and comprehensive)
   async discoverZipCodesInCounty(county: string, state: string): Promise<RadarCountyData[]> {
     try {
-      console.log(`Starting ZIP code discovery for ${county}, ${state}...`);
+      console.log(`Starting ZIP code discovery for ${county}, ${state} using HUD official data...`);
+
+      const response = await fetch(`/api/hud/county-zip-lookup?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
+      const data = await response.json();
+
+      if (data.success) {
+        console.log(`Successfully discovered ${data.zipCodes.length} ZIP codes from official HUD database`);
+
+        // Convert HUD format to our RadarCountyData format
+        const zipCodes: RadarCountyData[] = data.zipCodes.map((hudZip: any) => ({
+          zipCode: hudZip.zipCode,
+          city: hudZip.city,
+          county: data.county,
+          state: data.state,
+          stateCode: data.state.length === 2 ? data.state : this.getStateCode(data.state),
+          country: 'United States',
+          countryCode: 'US',
+          coordinates: undefined // HUD data doesn't include coordinates
+        }));
+
+        // Cache the results
+        zipCodes.forEach((zipData: RadarCountyData) => {
+          this.cache.set(zipData.zipCode, zipData);
+        });
+
+        return zipCodes;
+      } else {
+        console.error('HUD County ZIP discovery failed:', data.error);
+        throw new Error(data.error || 'Failed to discover ZIP codes');
+      }
+    } catch (error) {
+      console.error('Failed to discover ZIP codes for county:', error);
+      throw error;
+    }
+  }
+
+  // Fallback: Discover all ZIP codes in a county using Nominatim (slower, less reliable)
+  async discoverZipCodesInCountyFallback(county: string, state: string): Promise<RadarCountyData[]> {
+    try {
+      console.log(`Fallback: Starting ZIP code discovery for ${county}, ${state}...`);
 
       const response = await fetch(`/api/nominatim/county-zip-discovery?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
       const data = await response.json();
