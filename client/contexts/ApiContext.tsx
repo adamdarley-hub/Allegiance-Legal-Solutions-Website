@@ -136,24 +136,21 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         return false;
       };
 
+      // Always set local mode first as a safe default
+      setIsLocalMode(true);
+      setIsConnected(true);
+      setConnectionError(null);
+
       try {
-        // Check migration status with retries
+        // Check migration status with retries (non-blocking)
         const migrationCompleted = await checkMigrationWithRetries();
 
         if (migrationCompleted) {
           setMigrationCompleted(true);
-          setIsLocalMode(true);
-          setIsConnected(true);
-          setConnectionError(null);
           console.log('Migration completed - using local data mode');
-          return;
+        } else {
+          console.log('No migration found - using local data mode by default');
         }
-
-        // If no migration completed, default to local mode for independent operation
-        console.log('No migration found - using local data mode by default');
-        setIsLocalMode(true);
-        setIsConnected(true);
-        setConnectionError(null);
 
         // Still try to connect to ServeManager if API key exists (for optional sync)
         const storedApiKey = localStorage.getItem("servemanager_api_key");
@@ -169,11 +166,8 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         }
       } catch (error) {
         console.error("Error during initial connection setup:", error);
-        // Set local mode as fallback - this ensures the app doesn't break
-        setIsLocalMode(true);
-        setIsConnected(true);
-        setConnectionError(null);
-        console.log('Falling back to local mode due to initialization error');
+        // App is already in local mode, so just log the error
+        console.log('Continuing with local mode despite initialization error');
       }
     };
 
