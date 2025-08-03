@@ -168,6 +168,7 @@ const VisualFormBuilder = () => {
     if (action === 'drag') {
       setIsDragging(true);
       setDraggedFieldId(fieldId);
+      console.log('Starting drag for field:', fieldId);
     } else if (action === 'resize') {
       setIsResizing(true);
       const field = editingTemplate?.fields.find(f => f.id === fieldId);
@@ -175,12 +176,14 @@ const VisualFormBuilder = () => {
         const currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
         const currentHeight = field.styling?.height ? parseInt(field.styling.height.replace('px', '')) : 50;
         setResizeStartSize({ width: currentWidth, height: currentHeight });
+        console.log('Starting resize for field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
       }
     }
   };
 
   const handleMouseMove = (e: MouseEvent) => {
     if (isDragging && draggedFieldId && editingTemplate) {
+      e.preventDefault();
       const deltaX = e.clientX - dragStartPos.x;
       const deltaY = e.clientY - dragStartPos.y;
 
@@ -188,10 +191,15 @@ const VisualFormBuilder = () => {
       const currentX = field?.position?.x || 0;
       const currentY = field?.position?.y || 0;
 
+      const newX = currentX + deltaX;
+      const newY = Math.max(0, currentY + deltaY); // Prevent negative Y
+
+      console.log('Dragging:', { deltaX, deltaY, newX, newY });
+
       updateField(draggedFieldId, {
         position: {
-          x: currentX + deltaX,
-          y: currentY + deltaY,
+          x: newX,
+          y: newY,
           absolute: true
         }
       });
@@ -200,10 +208,13 @@ const VisualFormBuilder = () => {
     }
 
     if (isResizing && selectedFieldId) {
+      e.preventDefault();
       const deltaX = e.clientX - dragStartPos.x;
       const deltaY = e.clientY - dragStartPos.y;
       const newWidth = Math.max(100, resizeStartSize.width + deltaX);
       const newHeight = Math.max(30, resizeStartSize.height + deltaY);
+
+      console.log('Resizing:', { deltaX, deltaY, newWidth, newHeight });
 
       updateField(selectedFieldId, {
         styling: {
@@ -212,10 +223,18 @@ const VisualFormBuilder = () => {
           height: `${newHeight}px`
         }
       });
+
+      setDragStartPos({ x: e.clientX, y: e.clientY });
     }
   };
 
   const handleMouseUp = () => {
+    if (isDragging) {
+      console.log('Finished dragging');
+    }
+    if (isResizing) {
+      console.log('Finished resizing');
+    }
     setIsDragging(false);
     setIsResizing(false);
     setDraggedFieldId(null);
