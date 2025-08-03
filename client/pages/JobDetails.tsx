@@ -1639,6 +1639,15 @@ const JobDetails = () => {
                                 const fileName = currentDocument.title || currentDocument.name || '';
                                 const fileType = getFileType(documentUrl || '', fileName);
 
+                                console.log('🎥 Document viewer debugging:', {
+                                  currentDocument,
+                                  documentUrl,
+                                  fileName,
+                                  fileType,
+                                  uploadLinks: currentDocument.upload?.links,
+                                  externalUrl: currentDocument.external_url
+                                });
+
                                 if (!documentUrl) {
                                   return (
                                     <div className="border rounded-lg p-8 text-center bg-slate-50">
