@@ -282,18 +282,23 @@ export function createServer() {
   app.get("/api/servers/:serverId", getLocalServer);
 
   // Radar.io API proxy routes
-  app.get("/api/radar/search/autocomplete", radarAutocomplete);
-  app.get("/api/radar/geocode/forward", radarGeocode);
-  app.get("/api/radar/geocode/reverse", radarReverseGeocode);
-  app.get("/api/radar/route/matrix", radarRoute);
-  app.post("/api/radar/geofences", radarCreateGeofence);
-  app.post("/api/radar/track", radarTrack);
-  app.get("/api/radar/trips", radarTrips);
-  app.get("/api/radar/county-lookup", radarCountyLookup);
-  app.get("/api/radar/county-zip-discovery", radarCountyZipDiscovery);
-  app.get("/api/nominatim/county-zip-discovery", nominatimCountyZipDiscovery);
-  app.get("/api/nominatim/zip-to-county", nominatimZipToCounty);
-  app.get("/api/radar/status", radarStatus);
+app.get("/api/radar/search/autocomplete", radarAutocomplete);
+app.get("/api/radar/geocode/forward", radarGeocode);
+app.get("/api/radar/geocode/reverse", radarReverseGeocode);
+app.get("/api/radar/route/matrix", radarRoute);
+app.post("/api/radar/geofences", radarCreateGeofence);
+app.post("/api/radar/track", radarTrack);
+app.get("/api/radar/trips", radarTrips);
+app.get("/api/radar/county-lookup", radarCountyLookup);
+app.get("/api/radar/county-zip-discovery", radarCountyZipDiscovery);
+app.get("/api/nominatim/county-zip-discovery", nominatimCountyZipDiscovery);
+app.get("/api/nominatim/zip-to-county", nominatimZipToCounty);
+app.get("/api/radar/status", radarStatus);
+
+// HUD USPS ZIP Code Crosswalk routes (official government data)
+app.get("/api/hud/county-zip-lookup", hudCountyZipLookup);
+app.get("/api/hud/zip-to-county", hudZipToCounty);
+app.post("/api/hud/clear-cache", hudClearCache);
 
   // API Billing and Usage Tracking routes
   app.get("/api/billing/data", getBillingData);
