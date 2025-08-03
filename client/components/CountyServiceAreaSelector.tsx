@@ -115,10 +115,8 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   };
 
   const handleSelectAllZips = () => {
-    if (selectedCounty) {
-      const allZipCodes = new Set(selectedCounty.zipCodes.map(zip => zip.zipCode));
-      setSelectedZipCodes(allZipCodes);
-    }
+    const validZipCodes = new Set(discoveredZipCodes.filter(zip => !zip.error).map(zip => zip.zipCode));
+    setSelectedZipCodes(validZipCodes);
   };
 
   const handleSelectNoneZips = () => {
