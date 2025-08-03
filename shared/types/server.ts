@@ -40,10 +40,14 @@ export interface EnhancedServer {
   zipCode?: string;
   hourlyRate?: number;
 
-  // ZIP-based service areas
+  // ZIP-based service areas (legacy)
   zipServiceAreas: ZipServiceArea[];
-  defaultRoutinePrice: number;  // Default pricing for new ZIP codes
-  defaultRushPrice: number;     // Default rush pricing for new ZIP codes
+
+  // County-based service areas (new approach)
+  countyServiceAreas?: CountyServiceArea[];
+
+  defaultRoutinePrice: number;  // Default pricing for new counties/ZIP codes
+  defaultRushPrice: number;     // Default rush pricing for new counties/ZIP codes
 
   // Legacy field for backward compatibility
   serviceAreasText?: string;    // Text description of service areas
