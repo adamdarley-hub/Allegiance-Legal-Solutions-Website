@@ -82,7 +82,53 @@ const Jobs = () => {
   // Auto-refresh data when this page loads
   useAutoRefresh();
   const { user } = useAuth();
-  const { jobs, loadingJobs, refreshJobs, isConnected, connectionError } = useApi();
+  const { jobs: apiJobs, loadingJobs: apiLoadingJobs, refreshJobs, isConnected, connectionError } = useApi();
+
+  // Local state for workspace jobs
+  const [workspaceJobs, setWorkspaceJobs] = useState<any[]>([]);
+  const [loadingWorkspaceJobs, setLoadingWorkspaceJobs] = useState(false);
+
+  // Use workspace jobs if in workspace context, otherwise use API jobs
+  const jobs = isWorkspace ? workspaceJobs : apiJobs;
+  const loadingJobs = isWorkspace ? loadingWorkspaceJobs : apiLoadingJobs;
+
+  // Load workspace jobs directly from local API
+  const loadWorkspaceJobs = async () => {
+    if (!isWorkspace) return;
+
+    setLoadingWorkspaceJobs(true);
+    try {
+      const response = await fetch('/api/jobs');
+      if (response.ok) {
+        const data = await response.json();
+        setWorkspaceJobs(data.jobs || []);
+      } else {
+        console.error('Failed to load workspace jobs:', response.status);
+        setWorkspaceJobs([]);
+      }
+    } catch (error) {
+      console.error('Failed to load workspace jobs:', error);
+      setWorkspaceJobs([]);
+    } finally {
+      setLoadingWorkspaceJobs(false);
+    }
+  };
+
+  // Load workspace jobs on mount and when switching to workspace
+  useEffect(() => {
+    if (isWorkspace) {
+      loadWorkspaceJobs();
+    }
+  }, [isWorkspace]);
+
+  // Override refresh function for workspace
+  const handleRefresh = () => {
+    if (isWorkspace) {
+      loadWorkspaceJobs();
+    } else {
+      refreshJobs();
+    }
+  };
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
