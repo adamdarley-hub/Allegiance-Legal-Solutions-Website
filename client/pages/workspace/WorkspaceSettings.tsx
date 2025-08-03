@@ -1,0 +1,731 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Textarea } from '../../components/ui/textarea';
+import { Switch } from '../../components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Badge } from '../../components/ui/badge';
+import { Separator } from '../../components/ui/separator';
+import {
+  Building,
+  Palette,
+  Upload,
+  Mail,
+  Phone,
+  Globe,
+  MapPin,
+  DollarSign,
+  Bell,
+  Shield,
+  Database,
+  Users,
+  Settings,
+  Crown,
+  Eye,
+  Save,
+  RefreshCw
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+const WorkspaceSettings = () => {
+  const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  // Form states
+  const [basicInfo, setBasicInfo] = useState({
+    firmName: '',
+    ownerName: '',
+    ownerEmail: '',
+    businessAddress: '',
+    businessPhone: '',
+    businessWebsite: '',
+    businessLicense: ''
+  });
+
+  const [branding, setBranding] = useState({
+    logoUrl: '',
+    primaryColor: '#3b82f6',
+    secondaryColor: '#60a5fa',
+    fontFamily: 'Inter',
+    customCss: ''
+  });
+
+  const [notifications, setNotifications] = useState({
+    emailNotifications: true,
+    smsNotifications: false,
+    jobUpdates: true,
+    hiveAlerts: true,
+    clientNotifications: true,
+    serverNotifications: true
+  });
+
+  const [features, setFeatures] = useState({
+    allowHiveJobs: true,
+    autoAssignJobs: true,
+    requireClientApproval: false,
+    enableGpsTracking: false,
+    enableTwoFactorAuth: false,
+    allowClientPortal: true
+  });
+
+  useEffect(() => {
+    loadWorkspaceSettings();
+  }, []);
+
+  const loadWorkspaceSettings = async () => {
+    try {
+      setLoading(true);
+      const workspaceId = localStorage.getItem('workspaceId');
+      
+      const response = await fetch(`/api/workspaces/${workspaceId}`);
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success) {
+          const workspace = result.workspace;
+          setWorkspaceInfo(workspace);
+          
+          // Populate form states
+          setBasicInfo({
+            firmName: workspace.firmName || '',
+            ownerName: workspace.ownerName || '',
+            ownerEmail: workspace.ownerEmail || '',
+            businessAddress: workspace.businessAddress || '',
+            businessPhone: workspace.businessPhone || '',
+            businessWebsite: workspace.businessWebsite || '',
+            businessLicense: workspace.businessLicense || ''
+          });
+
+          setBranding({
+            logoUrl: workspace.logoUrl || '',
+            primaryColor: workspace.primaryColor || '#3b82f6',
+            secondaryColor: workspace.secondaryColor || '#60a5fa',
+            fontFamily: workspace.fontFamily || 'Inter',
+            customCss: workspace.customCss || ''
+          });
+
+          setNotifications({
+            emailNotifications: workspace.emailNotifications !== false,
+            smsNotifications: workspace.smsNotifications || false,
+            jobUpdates: workspace.jobUpdates !== false,
+            hiveAlerts: workspace.hiveAlerts !== false,
+            clientNotifications: workspace.clientNotifications !== false,
+            serverNotifications: workspace.serverNotifications !== false
+          });
+
+          setFeatures({
+            allowHiveJobs: workspace.allowHiveJobs !== false,
+            autoAssignJobs: workspace.autoAssignJobs !== false,
+            requireClientApproval: workspace.requireClientApproval || false,
+            enableGpsTracking: workspace.enableGpsTracking || false,
+            enableTwoFactorAuth: workspace.enableTwoFactorAuth || false,
+            allowClientPortal: workspace.allowClientPortal !== false
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load workspace settings:', error);
+      toast.error('Failed to load workspace settings');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveWorkspaceSettings = async () => {
+    try {
+      setSaving(true);
+      const workspaceId = localStorage.getItem('workspaceId');
+      
+      const updatedWorkspace = {
+        ...basicInfo,
+        ...branding,
+        ...notifications,
+        ...features
+      };
+
+      const response = await fetch(`/api/workspaces/${workspaceId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedWorkspace)
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        if (result.success) {
+          toast.success('Workspace settings saved successfully!');
+          setWorkspaceInfo(result.workspace);
+          
+          // Trigger a page refresh to apply theme changes
+          setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+        } else {
+          throw new Error(result.error || 'Failed to save settings');
+        }
+      } else {
+        throw new Error('Failed to save settings');
+      }
+    } catch (error) {
+      console.error('Failed to save workspace settings:', error);
+      toast.error('Failed to save workspace settings');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const fontOptions = [
+    { value: 'Inter', label: 'Inter (Default)' },
+    { value: 'Roboto', label: 'Roboto' },
+    { value: 'Open Sans', label: 'Open Sans' },
+    { value: 'Lato', label: 'Lato' },
+    { value: 'Source Sans Pro', label: 'Source Sans Pro' },
+    { value: 'Poppins', label: 'Poppins' },
+    { value: 'Montserrat', label: 'Montserrat' },
+    { value: 'Georgia', label: 'Georgia (Serif)' },
+    { value: 'Times New Roman', label: 'Times New Roman (Serif)' }
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+        <span>Loading workspace settings...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">Workspace Settings</h1>
+          <p className="text-slate-600">Customize your workspace appearance, features, and preferences</p>
+        </div>
+        <div className="flex items-center space-x-3">
+          <Button variant="outline" onClick={loadWorkspaceSettings} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Button onClick={saveWorkspaceSettings} disabled={saving}>
+            <Save className="h-4 w-4 mr-2" />
+            {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
+      </div>
+
+      {/* Subscription Status */}
+      {workspaceInfo && (
+        <Card className={`border ${workspaceInfo.subscriptionStatus === 'trial' ? 'border-blue-200 bg-blue-50' : 'border-green-200 bg-green-50'}`}>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Crown className={`h-5 w-5 mr-3 ${workspaceInfo.subscriptionStatus === 'trial' ? 'text-blue-600' : 'text-green-600'}`} />
+                <div>
+                  <h3 className={`font-medium ${workspaceInfo.subscriptionStatus === 'trial' ? 'text-blue-900' : 'text-green-900'}`}>
+                    {workspaceInfo.subscriptionStatus === 'trial' ? 'Free Trial' : 'Active Subscription'}
+                  </h3>
+                  <p className={`text-sm ${workspaceInfo.subscriptionStatus === 'trial' ? 'text-blue-700' : 'text-green-700'}`}>
+                    {workspaceInfo.subscriptionStatus === 'trial' 
+                      ? `Trial expires on ${new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}`
+                      : 'All features unlocked'
+                    }
+                  </p>
+                </div>
+              </div>
+              <Badge className={workspaceInfo.subscriptionStatus === 'trial' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}>
+                {workspaceInfo.subscriptionStatus}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Settings Tabs */}
+      <Tabs defaultValue="basic" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="basic">Basic Info</TabsTrigger>
+          <TabsTrigger value="branding">Branding</TabsTrigger>
+          <TabsTrigger value="features">Features</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="billing">Billing</TabsTrigger>
+        </TabsList>
+
+        {/* Basic Information */}
+        <TabsContent value="basic" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Building className="h-5 w-5 mr-2" />
+                Company Information
+              </CardTitle>
+              <CardDescription>
+                Update your process service firm's basic information
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Firm Name</Label>
+                  <Input
+                    value={basicInfo.firmName}
+                    onChange={(e) => setBasicInfo(prev => ({ ...prev, firmName: e.target.value }))}
+                    placeholder="Your Process Service Firm"
+                  />
+                </div>
+                <div>
+                  <Label>Owner Name</Label>
+                  <Input
+                    value={basicInfo.ownerName}
+                    onChange={(e) => setBasicInfo(prev => ({ ...prev, ownerName: e.target.value }))}
+                    placeholder="John Smith"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Email Address</Label>
+                  <Input
+                    type="email"
+                    value={basicInfo.ownerEmail}
+                    onChange={(e) => setBasicInfo(prev => ({ ...prev, ownerEmail: e.target.value }))}
+                    placeholder="owner@firm.com"
+                  />
+                </div>
+                <div>
+                  <Label>Business Phone</Label>
+                  <Input
+                    value={basicInfo.businessPhone}
+                    onChange={(e) => setBasicInfo(prev => ({ ...prev, businessPhone: e.target.value }))}
+                    placeholder="(555) 123-4567"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label>Business Address</Label>
+                <Textarea
+                  value={basicInfo.businessAddress}
+                  onChange={(e) => setBasicInfo(prev => ({ ...prev, businessAddress: e.target.value }))}
+                  placeholder="123 Main Street, Austin, TX 78701"
+                  rows={3}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Website</Label>
+                  <Input
+                    value={basicInfo.businessWebsite}
+                    onChange={(e) => setBasicInfo(prev => ({ ...prev, businessWebsite: e.target.value }))}
+                    placeholder="https://yourfirm.com"
+                  />
+                </div>
+                <div>
+                  <Label>License Number</Label>
+                  <Input
+                    value={basicInfo.businessLicense}
+                    onChange={(e) => setBasicInfo(prev => ({ ...prev, businessLicense: e.target.value }))}
+                    placeholder="License #123456"
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Branding & Appearance */}
+        <TabsContent value="branding" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Palette className="h-5 w-5 mr-2" />
+                Branding & Appearance
+              </CardTitle>
+              <CardDescription>
+                Customize the look and feel of your workspace
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Logo Upload */}
+              <div>
+                <Label>Company Logo</Label>
+                <div className="flex items-center space-x-4 mt-2">
+                  {branding.logoUrl ? (
+                    <img src={branding.logoUrl} alt="Logo" className="h-16 w-16 object-contain border rounded" />
+                  ) : (
+                    <div className="h-16 w-16 border-2 border-dashed border-slate-300 rounded flex items-center justify-center">
+                      <Upload className="h-6 w-6 text-slate-400" />
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <Input
+                      value={branding.logoUrl}
+                      onChange={(e) => setBranding(prev => ({ ...prev, logoUrl: e.target.value }))}
+                      placeholder="https://your-logo-url.com/logo.png"
+                    />
+                    <p className="text-xs text-slate-500 mt-1">
+                      Enter a URL to your logo image (PNG, JPG, SVG)
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Color Scheme */}
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <Label>Primary Color</Label>
+                  <div className="flex items-center space-x-2 mt-2">
+                    <input
+                      type="color"
+                      value={branding.primaryColor}
+                      onChange={(e) => setBranding(prev => ({ ...prev, primaryColor: e.target.value }))}
+                      className="w-12 h-10 border rounded cursor-pointer"
+                    />
+                    <Input
+                      value={branding.primaryColor}
+                      onChange={(e) => setBranding(prev => ({ ...prev, primaryColor: e.target.value }))}
+                      placeholder="#3b82f6"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">Main brand color for buttons, links, etc.</p>
+                </div>
+
+                <div>
+                  <Label>Secondary Color</Label>
+                  <div className="flex items-center space-x-2 mt-2">
+                    <input
+                      type="color"
+                      value={branding.secondaryColor}
+                      onChange={(e) => setBranding(prev => ({ ...prev, secondaryColor: e.target.value }))}
+                      className="w-12 h-10 border rounded cursor-pointer"
+                    />
+                    <Input
+                      value={branding.secondaryColor}
+                      onChange={(e) => setBranding(prev => ({ ...prev, secondaryColor: e.target.value }))}
+                      placeholder="#60a5fa"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">Accent color for highlights and hover states</p>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Typography */}
+              <div>
+                <Label>Font Family</Label>
+                <Select value={branding.fontFamily} onValueChange={(value) => setBranding(prev => ({ ...prev, fontFamily: value }))}>
+                  <SelectTrigger className="mt-2">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {fontOptions.map(font => (
+                      <SelectItem key={font.value} value={font.value}>
+                        <span style={{ fontFamily: font.value }}>{font.label}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-slate-500 mt-1">Choose the font family for your workspace</p>
+              </div>
+
+              {/* Custom CSS */}
+              <div>
+                <Label>Custom CSS</Label>
+                <Textarea
+                  value={branding.customCss}
+                  onChange={(e) => setBranding(prev => ({ ...prev, customCss: e.target.value }))}
+                  placeholder="/* Add your custom CSS here */&#10;.custom-class {&#10;  color: #333;&#10;}"
+                  rows={6}
+                  className="font-mono text-sm mt-2"
+                />
+                <p className="text-xs text-slate-500 mt-1">Advanced: Add custom CSS to further customize your workspace appearance</p>
+              </div>
+
+              {/* Preview */}
+              <div>
+                <Label>Preview</Label>
+                <div 
+                  className="border rounded-lg p-4 mt-2"
+                  style={{ 
+                    backgroundColor: branding.primaryColor + '10',
+                    fontFamily: branding.fontFamily 
+                  }}
+                >
+                  <div className="flex items-center space-x-3">
+                    <div 
+                      className="w-8 h-8 rounded"
+                      style={{ backgroundColor: branding.primaryColor }}
+                    ></div>
+                    <div>
+                      <h4 style={{ color: branding.primaryColor }} className="font-medium">
+                        {basicInfo.firmName || 'Your Firm Name'}
+                      </h4>
+                      <p className="text-sm text-slate-600">Sample text with your chosen font</p>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <div 
+                      className="inline-block px-3 py-1 rounded text-white text-sm"
+                      style={{ backgroundColor: branding.primaryColor }}
+                    >
+                      Sample Button
+                    </div>
+                    <div 
+                      className="inline-block px-3 py-1 rounded text-sm ml-2"
+                      style={{ 
+                        backgroundColor: branding.secondaryColor,
+                        color: 'white'
+                      }}
+                    >
+                      Secondary Button
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Features */}
+        <TabsContent value="features" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Settings className="h-5 w-5 mr-2" />
+                Workspace Features
+              </CardTitle>
+              <CardDescription>
+                Enable or disable specific features for your workspace
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {[
+                {
+                  key: 'allowHiveJobs',
+                  title: 'Enable Hive Jobs',
+                  description: 'Allow broadcasting jobs to the process server marketplace',
+                  icon: Globe
+                },
+                {
+                  key: 'autoAssignJobs',
+                  title: 'Auto-Assign Jobs',
+                  description: 'Automatically assign jobs to available process servers',
+                  icon: Users
+                },
+                {
+                  key: 'requireClientApproval',
+                  title: 'Require Client Approval',
+                  description: 'Clients must approve jobs before processing',
+                  icon: Shield
+                },
+                {
+                  key: 'enableGpsTracking',
+                  title: 'GPS Tracking',
+                  description: 'Track process server locations during service attempts',
+                  icon: MapPin
+                },
+                {
+                  key: 'enableTwoFactorAuth',
+                  title: 'Two-Factor Authentication',
+                  description: 'Require 2FA for all workspace users',
+                  icon: Shield
+                },
+                {
+                  key: 'allowClientPortal',
+                  title: 'Client Portal Access',
+                  description: 'Allow clients to access their own portal to view jobs',
+                  icon: Eye
+                }
+              ].map((feature) => (
+                <div key={feature.key} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <feature.icon className="h-5 w-5 text-slate-500" />
+                    <div>
+                      <h4 className="font-medium">{feature.title}</h4>
+                      <p className="text-sm text-slate-600">{feature.description}</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={features[feature.key as keyof typeof features]}
+                    onCheckedChange={(checked) => setFeatures(prev => ({ ...prev, [feature.key]: checked }))}
+                  />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Notifications */}
+        <TabsContent value="notifications" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Bell className="h-5 w-5 mr-2" />
+                Notification Preferences
+              </CardTitle>
+              <CardDescription>
+                Configure how and when you receive notifications
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {[
+                {
+                  key: 'emailNotifications',
+                  title: 'Email Notifications',
+                  description: 'Receive notifications via email',
+                  icon: Mail
+                },
+                {
+                  key: 'smsNotifications',
+                  title: 'SMS Notifications',
+                  description: 'Receive notifications via text message',
+                  icon: Phone
+                },
+                {
+                  key: 'jobUpdates',
+                  title: 'Job Updates',
+                  description: 'Get notified when job status changes',
+                  icon: RefreshCw
+                },
+                {
+                  key: 'hiveAlerts',
+                  title: 'Hive Alerts',
+                  description: 'Notifications about Hive job broadcasts and bids',
+                  icon: Globe
+                },
+                {
+                  key: 'clientNotifications',
+                  title: 'Client Notifications',
+                  description: 'Notifications about client activities',
+                  icon: Users
+                },
+                {
+                  key: 'serverNotifications',
+                  title: 'Server Notifications',
+                  description: 'Notifications about process server activities',
+                  icon: Users
+                }
+              ].map((notification) => (
+                <div key={notification.key} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <notification.icon className="h-5 w-5 text-slate-500" />
+                    <div>
+                      <h4 className="font-medium">{notification.title}</h4>
+                      <p className="text-sm text-slate-600">{notification.description}</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={notifications[notification.key as keyof typeof notifications]}
+                    onCheckedChange={(checked) => setNotifications(prev => ({ ...prev, [notification.key]: checked }))}
+                  />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Billing */}
+        <TabsContent value="billing" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <DollarSign className="h-5 w-5 mr-2" />
+                Subscription & Billing
+              </CardTitle>
+              <CardDescription>
+                Manage your subscription plan and billing information
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {workspaceInfo && (
+                <>
+                  <div className="grid grid-cols-2 gap-6">
+                    <div>
+                      <Label>Current Plan</Label>
+                      <div className="mt-2 p-4 border rounded-lg">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium capitalize">{workspaceInfo.subscriptionPlanId}</span>
+                          <Badge>{workspaceInfo.subscriptionStatus}</Badge>
+                        </div>
+                        {workspaceInfo.subscriptionStatus === 'trial' && (
+                          <p className="text-sm text-slate-600 mt-2">
+                            Trial expires: {new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label>Storage Usage</Label>
+                      <div className="mt-2 p-4 border rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm">
+                            {((workspaceInfo.storageUsedBytes || 0) / (1024 * 1024 * 1024)).toFixed(2)} GB
+                          </span>
+                          <span className="text-sm text-slate-500">
+                            of {((workspaceInfo.storageQuotaBytes || 0) / (1024 * 1024 * 1024)).toFixed(0)} GB
+                          </span>
+                        </div>
+                        <div className="w-full bg-slate-200 rounded-full h-2">
+                          <div 
+                            className="bg-blue-500 h-2 rounded-full"
+                            style={{ 
+                              width: `${Math.min(((workspaceInfo.storageUsedBytes || 0) / (workspaceInfo.storageQuotaBytes || 1)) * 100, 100)}%` 
+                            }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div>
+                    <h4 className="font-medium mb-4">S3 Bucket Information</h4>
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-sm text-slate-600">Bucket Name:</span>
+                        <code className="text-sm bg-slate-100 px-2 py-1 rounded">{workspaceInfo.s3BucketName}</code>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-slate-600">Region:</span>
+                        <span className="text-sm">{workspaceInfo.s3BucketRegion}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm text-slate-600">Encryption:</span>
+                        <span className="text-sm">AES-256</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {workspaceInfo.subscriptionStatus === 'trial' && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <h4 className="font-medium text-blue-900 mb-2">Upgrade Your Plan</h4>
+                      <p className="text-sm text-blue-700 mb-4">
+                        Get access to unlimited jobs, advanced features, and priority support.
+                      </p>
+                      <Button className="bg-blue-600 hover:bg-blue-700">
+                        <Crown className="h-4 w-4 mr-2" />
+                        Upgrade Now
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default WorkspaceSettings;
