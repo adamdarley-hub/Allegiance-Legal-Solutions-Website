@@ -35,10 +35,6 @@ interface PricingZone {
   zipRanges?: string[];
   baseFee: number;
   rushFee: number;
-  skiptraceFee: number;
-  mailingFee: number;
-  witnessFee: number;
-  efileFee: number;
 }
 
 interface ServicePricing {
