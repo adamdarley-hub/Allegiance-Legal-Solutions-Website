@@ -177,7 +177,11 @@ const WorkspaceSettings = () => {
         ...basicInfo,
         ...branding,
         ...notifications,
-        ...features
+        ...features,
+        customDomain: customDomain.domain,
+        customDomainVerified: customDomain.isVerified,
+        customDomainStatus: customDomain.verificationStatus,
+        customDomainDnsRecords: customDomain.dnsRecords
       };
 
       const response = await fetch(`/api/workspaces/${workspaceId}`, {
