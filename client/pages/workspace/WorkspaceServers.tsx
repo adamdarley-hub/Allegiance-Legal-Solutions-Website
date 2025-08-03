@@ -769,14 +769,13 @@ const WorkspaceServers = () => {
                 city: "",
                 state: "",
                 zipCode: "",
-                hourlyRate: "",
                 serviceAreas: "",
                 specializations: "",
                 certifications: "",
               });
               setZipServiceAreas([]);
-              setDefaultRoutinePrice(DEFAULT_ROUTINE_PRICE);
-              setDefaultRushPrice(DEFAULT_RUSH_PRICE);
+              setDefaultRoutinePrice("");
+              setDefaultRushPrice("");
               setServerAddressData({
                 addressLine1: "",
                 addressLine2: "",
