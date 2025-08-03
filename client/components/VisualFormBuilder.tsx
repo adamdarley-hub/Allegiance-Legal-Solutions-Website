@@ -188,10 +188,25 @@ const VisualFormBuilder = () => {
       setIsResizing(true);
       const field = editingTemplate?.fields.find(f => f.id === fieldId);
       if (field) {
-        const currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
-        const currentHeight = field.styling?.height ? parseInt(field.styling.height.replace('px', '')) : 50;
+        // Try to get the actual rendered element size
+        const element = document.querySelector(`[data-field-id="${fieldId}"]`) as HTMLElement;
+        let currentWidth = 200;
+        let currentHeight = 50;
+
+        if (element) {
+          const rect = element.getBoundingClientRect();
+          currentWidth = rect.width;
+          currentHeight = rect.height;
+          console.log('📐 Got actual element size:', { width: currentWidth, height: currentHeight });
+        } else {
+          // Fallback to parsed values
+          currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
+          currentHeight = field.styling?.height ? parseInt(field.styling.height.replace('px', '')) : 50;
+          console.log('📐 Using fallback size:', { width: currentWidth, height: currentHeight });
+        }
+
         setResizeStartSize({ width: currentWidth, height: currentHeight });
-        console.log('🔧 Starting RESIZE for field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
+        console.log('🔧 Starting RESIZE for field:', fieldId, 'Initial size:', currentWidth, 'x', currentHeight);
       }
     }
   };
