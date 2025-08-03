@@ -1155,8 +1155,38 @@ const VisualFormBuilder = () => {
                               <Textarea
                                 value={selectedField.content || ''}
                                 onChange={(e) => updateField(selectedField.id, { content: e.target.value })}
-                                rows={3}
+                                rows={4}
+                                placeholder="Add your document content here. Click to edit this text or add merge fields. {{job.status}}"
                               />
+                              <div className="mt-2">
+                                <Label className="text-xs">Insert Merge Field</Label>
+                                <Select
+                                  value=""
+                                  onValueChange={(value) => {
+                                    const currentContent = selectedField.content || '';
+                                    const newContent = currentContent + value;
+                                    updateField(selectedField.id, { content: newContent });
+                                  }}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select a merge field to insert" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {mergeFields.map(category => (
+                                      <div key={category.category}>
+                                        <div className="px-2 py-1 text-xs font-medium text-slate-500 bg-slate-100">
+                                          {category.category}
+                                        </div>
+                                        {category.fields.map(field => (
+                                          <SelectItem key={field} value={field}>
+                                            {field}
+                                          </SelectItem>
+                                        ))}
+                                      </div>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             </div>
                           )}
                           
