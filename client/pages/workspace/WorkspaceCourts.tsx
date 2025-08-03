@@ -263,67 +263,12 @@ const WorkspaceCourts = () => {
                   )}
                 </div>
 
-                <div>
-                  <Label htmlFor="address">Address</Label>
-                  <Input
-                    id="address"
-                    value={courtForm.address}
-                    onChange={(e) =>
-                      setCourtForm({ ...courtForm, address: e.target.value })
-                    }
-                    placeholder="1000 Guadalupe St"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="city">City</Label>
-                    <Input
-                      id="city"
-                      value={courtForm.city}
-                      onChange={(e) =>
-                        setCourtForm({ ...courtForm, city: e.target.value })
-                      }
-                      placeholder="Austin"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="state">State</Label>
-                    <Input
-                      id="state"
-                      value={courtForm.state}
-                      onChange={(e) =>
-                        setCourtForm({ ...courtForm, state: e.target.value })
-                      }
-                      placeholder="TX"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="zipCode">ZIP Code</Label>
-                    <Input
-                      id="zipCode"
-                      value={courtForm.zipCode}
-                      onChange={(e) =>
-                        setCourtForm({ ...courtForm, zipCode: e.target.value })
-                      }
-                      placeholder="78701"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="county">County</Label>
-                    <Input
-                      id="county"
-                      value={courtForm.county}
-                      onChange={(e) =>
-                        setCourtForm({ ...courtForm, county: e.target.value })
-                      }
-                      placeholder="Travis"
-                    />
-                  </div>
-                </div>
+                <AddressAutocomplete
+                  onAddressChange={handleAddressChange}
+                  initialAddress={addressData}
+                  label="Court Address"
+                  placeholder="Enter court address..."
+                />
               </div>
 
               <div className="flex justify-end gap-2 pt-4">
