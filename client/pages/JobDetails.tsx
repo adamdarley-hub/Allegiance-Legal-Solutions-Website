@@ -133,6 +133,8 @@ const JobDetails = () => {
     const fileName = name || url;
     const extension = fileName.split('.').pop()?.toLowerCase();
 
+    console.log('🔍 File type detection:', { url, name, fileName, extension });
+
     switch (extension) {
       case 'pdf':
         return 'pdf';
