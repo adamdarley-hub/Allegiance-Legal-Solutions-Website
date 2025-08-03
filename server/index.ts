@@ -281,6 +281,7 @@ export function createServer() {
   app.post("/api/radar/geofences", radarCreateGeofence);
   app.post("/api/radar/track", radarTrack);
   app.get("/api/radar/trips", radarTrips);
+  app.get("/api/radar/county-lookup", radarCountyLookup);
   app.get("/api/radar/status", radarStatus);
 
   // API Billing and Usage Tracking routes
