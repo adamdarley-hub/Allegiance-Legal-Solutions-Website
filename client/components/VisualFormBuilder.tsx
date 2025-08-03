@@ -1114,10 +1114,18 @@ const VisualFormBuilder = () => {
     const baseClasses = isInline ? "relative" : "border rounded p-3 bg-white relative transition-all duration-200 hover:shadow-md";
     const selectedClasses = selectedFieldId === field.id ? "ring-2 ring-blue-500 shadow-lg" : "";
     const widthClasses = {
-      full: isInlineBlock ? "w-full" : "w-full",
-      half: isInlineBlock ? "w-1/2" : "w-1/2",
-      third: isInlineBlock ? "w-1/3" : "w-1/3",
-      quarter: isInlineBlock ? "w-1/4" : "w-1/4"
+      full: "w-full",           // 12/12 columns - 100%
+      eleven: "w-11/12",        // 11/12 columns - 91.7%
+      ten: "w-10/12",           // 10/12 columns - 83.3%
+      nine: "w-9/12",           // 9/12 columns - 75%
+      eight: "w-8/12",          // 8/12 columns - 66.7%
+      seven: "w-7/12",          // 7/12 columns - 58.3%
+      half: "w-6/12",           // 6/12 columns - 50%
+      five: "w-5/12",           // 5/12 columns - 41.7%
+      third: "w-4/12",          // 4/12 columns - 33.3%
+      quarter: "w-3/12",        // 3/12 columns - 25%
+      two: "w-2/12",            // 2/12 columns - 16.7%
+      one: "w-1/12"             // 1/12 columns - 8.3%
     };
 
     const fieldStyle = {
