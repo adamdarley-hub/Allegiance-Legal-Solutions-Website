@@ -85,6 +85,28 @@ export const getWorkspace: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
 
+    // Check if Supabase is configured
+    if (!isSupabaseConfigured()) {
+      console.log('Supabase not configured, using local file storage for workspace lookup');
+      const workspaces = await readWorkspacesFromFile();
+      const workspace = workspaces.find((w: any) => w.id === workspaceId);
+
+      if (!workspace) {
+        return res.status(404).json({
+          success: false,
+          error: 'Workspace not found'
+        });
+      }
+
+      return res.json({
+        success: true,
+        workspace,
+        source: 'local_file'
+      });
+    }
+
+    // Use Supabase if configured
+    const { supabase } = await import("../lib/supabase");
     const { data: workspace, error } = await supabase
       .from('workspaces')
       .select('*')
