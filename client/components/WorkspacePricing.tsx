@@ -102,11 +102,7 @@ const WorkspacePricing = () => {
           stateCode: 'CA',
           zipCodes: ['94102', '94114', '94133', '94105', '95112'],
           baseFee: 130.00,
-          rushFee: 75.00,
-          skiptraceFee: 40.00,
-          mailingFee: 22.00,
-          witnessFee: 140.00,
-          efileFee: 18.00
+          rushFee: 75.00
         },
         // Regional zones within Texas
         {
