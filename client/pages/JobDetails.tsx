@@ -504,7 +504,7 @@ const JobDetails = () => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Job
               </Button>
-              <ServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
+              <HeaderServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
             </>
           )}
         </div>
