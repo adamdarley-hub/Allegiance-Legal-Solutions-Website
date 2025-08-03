@@ -379,6 +379,12 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
         ) : (
           /* Manual Entry Fields */
           <div className="space-y-4">
+            {googleMapsError && (
+              <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                📍 <strong>Manual Address Entry</strong><br/>
+                Enter your address details below. The system will automatically look up the county when you enter a valid ZIP code.
+              </div>
+            )}
             <div>
               <Label htmlFor="addressLine1">Street Address</Label>
               <Input
