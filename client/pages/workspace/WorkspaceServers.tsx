@@ -1093,7 +1093,8 @@ const WorkspaceServers = () => {
               {filteredServers.map((server) => (
                 <div
                   key={server.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                  onClick={() => handleEditServer(server)}
                 >
                   <div className="flex items-center space-x-4">
                     <Avatar>
