@@ -1213,6 +1213,7 @@ const VisualFormBuilder = () => {
             <span
               className={`cursor-pointer ${selectedClasses} bg-blue-100 text-blue-800 px-1 py-0.5 rounded`}
               onClick={handleFieldClick}
+              onContextMenu={(e) => handleContextMenu(e, field.id)}
               style={fieldStyle}
             >
               {field.mergeField ? field.mergeField.replace(/[{}]/g, '') : 'merge.field'}
