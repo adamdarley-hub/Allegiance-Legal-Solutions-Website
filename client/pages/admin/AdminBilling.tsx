@@ -114,17 +114,8 @@ const AdminBilling = () => {
   };
 
   const handleRefresh = async () => {
-    setIsLoading(true);
-    try {
-      // Simulate API call to refresh billing data
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      // In real implementation, fetch from API
-      toast.success("Billing data refreshed");
-    } catch (error) {
-      toast.error("Failed to refresh billing data");
-    } finally {
-      setIsLoading(false);
-    }
+    await loadBillingData();
+    toast.success("Billing data refreshed");
   };
 
   const handleExportBilling = () => {
