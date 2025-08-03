@@ -271,6 +271,86 @@ const JobDetails = memo(() => {
     return url.toString();
   }, [getProxyDownloadUrl]);
 
+  // Memoized component for attempt items to prevent unnecessary re-renders
+  const AttemptItem = memo(({ attempt, index, isExpanded, onToggleExpanded }: {
+    attempt: any;
+    index: number;
+    isExpanded: boolean;
+    onToggleExpanded: (id: string) => void;
+  }) => (
+    <div key={attempt.id} className="border rounded-lg p-4">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center space-x-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onToggleExpanded(attempt.id)}
+            className="p-1 h-8 w-8"
+          >
+            {isExpanded ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </Button>
+          <h4 className="font-medium text-lg">Attempt #{index + 1}</h4>
+          <Badge
+            className={
+              attempt.success
+                ? "bg-green-100 text-green-800"
+                : "bg-red-100 text-red-800"
+            }
+          >
+            {attempt.success ? "Successful" : attempt.serve_type}
+          </Badge>
+          {attempt.mobile_app_attempt && (
+            <Badge variant="outline" className="bg-blue-50 text-blue-700">
+              Mobile App
+            </Badge>
+          )}
+        </div>
+        <div className="text-right">
+          <p className="text-sm text-slate-500">
+            {attempt.served_at
+              ? new Date(attempt.served_at).toLocaleDateString() +
+                " at " +
+                new Date(attempt.served_at).toLocaleTimeString()
+              : "No date"}
+          </p>
+          <div className="flex items-center text-sm text-slate-600">
+            <User className="h-4 w-4 mr-1" />
+            {attempt.process_server
+              ? `${attempt.process_server.first_name} ${attempt.process_server.last_name}`
+              : attempt.server_name || "Unknown Server"}
+          </div>
+        </div>
+      </div>
+
+      {/* Expandable content - only render when expanded */}
+      {isExpanded && (
+        <div className="space-y-4 border-t pt-4">
+          {/* Rest of the expandable content would go here */}
+          <div className="text-sm text-slate-600">
+            Expandable content for attempt details...
+          </div>
+        </div>
+      )}
+    </div>
+  ));
+  AttemptItem.displayName = 'AttemptItem';
+
+  const toggleAttemptExpanded = useCallback((attemptId: string) => {
+    setExpandedAttempts(prev => {
+      const newExpanded = new Set(prev);
+      if (newExpanded.has(attemptId)) {
+        newExpanded.delete(attemptId);
+      } else {
+        newExpanded.add(attemptId);
+      }
+      return newExpanded;
+    });
+  }, []);
+
   useEffect(() => {
     console.log('🔍 JobDetails useEffect triggered', {
       jobId,
