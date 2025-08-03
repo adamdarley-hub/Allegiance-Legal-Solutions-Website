@@ -136,5 +136,42 @@
     "totalEarnings": 0,
     "createdAt": "2025-08-03T22:43:40.278Z",
     "updatedAt": "2025-08-03T22:43:40.278Z"
+  },
+  {
+    "id": "server_1754261464610",
+    "workspaceId": "demo-workspace",
+    "name": "John Doe",
+    "firstName": "John",
+    "lastName": "Doe",
+    "companyName": "Doe And Doe",
+    "email": "adamdarley222@gmail.com",
+    "phone": "5126666666",
+    "address": "1234 The Knoll, Oyster Bay, NY 11771",
+    "city": "Oyster Bay",
+    "state": "NY",
+    "zipCode": "11771",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "11771",
+        "city": "Oyster Bay",
+        "county": "Nassau",
+        "state": "NY",
+        "routinePrice": 0,
+        "rushPrice": 0
+      }
+    ],
+    "defaultRoutinePrice": 50,
+    "defaultRushPrice": 25,
+    "serviceAreas": "11771 (Oyster Bay, Nassau)",
+    "serviceAreasText": "11771 (Oyster Bay, Nassau)",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-03T22:51:04.275Z",
+    "updatedAt": "2025-08-03T22:51:04.275Z"
   }
 ]
