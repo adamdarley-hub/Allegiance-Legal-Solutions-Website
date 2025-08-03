@@ -283,6 +283,8 @@ export function createServer() {
   // Workspace management routes
   app.get("/api/workspaces", getWorkspaces);
   app.post("/api/workspaces/create", createWorkspace);
+  app.post("/api/workspaces/auto-create", autoCreateWorkspace);
+  app.post("/api/workspaces/check-slug", checkSlugAvailability);
   app.get("/api/workspaces/:workspaceId", getWorkspace);
   app.put("/api/workspaces/:workspaceId", updateWorkspace);
   app.delete("/api/workspaces/:workspaceId", deleteWorkspace);
