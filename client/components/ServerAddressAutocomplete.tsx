@@ -117,15 +117,25 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
         const data = await response.json();
 
         if (data.success && data.addresses) {
-          // Convert Radar addresses to Google Places format for compatibility
-          const formattedPredictions = data.addresses.map((address: any, index: number) => ({
-            place_id: address.placeId || address._id || `prediction_${index}`,
-            description: address.formattedAddress || `${address.addressLabel || address.placeLabel}`,
-            structured_formatting: {
-              main_text: address.addressLabel || address.placeLabel || '',
-              secondary_text: address.administrativeArea || address.locality || '',
-            }
-          }));
+          // Convert Radar addresses to Google Places format with full address info
+          const formattedPredictions = data.addresses.map((address: any, index: number) => {
+            const streetAddress = address.addressLabel || address.placeLabel || '';
+            const cityStateZip = [
+              address.city || address.locality,
+              address.stateCode || address.state,
+              address.postalCode
+            ].filter(Boolean).join(', ');
+
+            return {
+              place_id: address.placeId || address._id || `prediction_${index}`,
+              description: address.formattedAddress || streetAddress,
+              structured_formatting: {
+                main_text: streetAddress,
+                secondary_text: cityStateZip,
+              },
+              raw_address: address // Store the raw address for selection
+            };
+          });
           setPredictions(formattedPredictions);
           setShowPredictions(true);
         } else {
