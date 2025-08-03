@@ -455,8 +455,12 @@ const WorkspaceServers = () => {
         zipCode: serverAddressData.zipCode || serverForm.zipCode.trim(),
         county: serverAddressData.county,
 
-        // ZIP-based service areas (convert for server storage)
+        // ZIP-based service areas (legacy)
         zipServiceAreas: zipServiceAreas,
+
+        // County-based service areas (new)
+        countyServiceAreas: countyServiceAreas,
+
         defaultRoutinePrice: Number(defaultRoutinePrice),
         defaultRushPrice: Number(defaultRushPrice),
 
