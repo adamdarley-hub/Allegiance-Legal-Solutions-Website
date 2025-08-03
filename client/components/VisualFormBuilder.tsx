@@ -235,7 +235,7 @@ const VisualFormBuilder = () => {
       const newX = currentX + deltaX;
       const newY = Math.max(0, currentY + deltaY); // Prevent negative Y
 
-      console.log('����� DRAGGING IN PROGRESS:', {
+      console.log('���� DRAGGING IN PROGRESS:', {
         deltaX, deltaY, newX, newY,
         fieldId: draggedFieldId,
         currentPos: { x: currentX, y: currentY },
@@ -2004,10 +2004,18 @@ const VisualFormBuilder = () => {
                             <Input
                               value={localFieldValues.label}
                               onChange={(e) => {
-                                setLocalFieldValues(prev => ({ ...prev, label: e.target.value }));
+                                const newValue = e.target.value;
+                                setLocalFieldValues(prev => ({ ...prev, label: newValue }));
+                                // Update immediately in local state, debounced update to template
+                                if (selectedFieldId) {
+                                  updateFieldDebounced(selectedFieldId, { label: newValue });
+                                }
                               }}
                               onBlur={() => {
-                                updateField(selectedField.id, { label: localFieldValues.label });
+                                // Force immediate update on blur
+                                if (selectedFieldId) {
+                                  updateField(selectedFieldId, { label: localFieldValues.label });
+                                }
                               }}
                             />
                           </div>
