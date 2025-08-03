@@ -62,12 +62,30 @@ export const getLocalClients: RequestHandler = async (req, res) => {
 export const createLocalClient: RequestHandler = async (req, res) => {
   try {
     const clientData = req.body;
-    
+    console.log('Client creation request data:', JSON.stringify(clientData, null, 2));
+
     // Validate required fields
-    if (!clientData.name || !clientData.email || !clientData.contactName) {
+    const missingFields = [];
+    if (!clientData.name || !clientData.name.trim()) {
+      missingFields.push('name');
+    }
+    if (!clientData.email || !clientData.email.trim()) {
+      missingFields.push('email');
+    }
+    if (!clientData.contactName || !clientData.contactName.trim()) {
+      missingFields.push('contactName');
+    }
+
+    if (missingFields.length > 0) {
+      console.error('Client creation validation failed. Missing fields:', missingFields);
+      console.error('Received data:', {
+        name: clientData.name,
+        email: clientData.email,
+        contactName: clientData.contactName
+      });
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, email, and contactName are required'
+        error: `Missing required fields: ${missingFields.join(', ')} are required`
       });
     }
 
