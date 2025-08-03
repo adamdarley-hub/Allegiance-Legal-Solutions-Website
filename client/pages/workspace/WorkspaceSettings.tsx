@@ -611,6 +611,121 @@ const WorkspaceSettings = () => {
           </Card>
         </TabsContent>
 
+        {/* Service Defaults */}
+        <TabsContent value="service" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Settings className="h-5 w-5 mr-2" />
+                Service Defaults
+              </CardTitle>
+              <CardDescription>
+                Configure default settings for new service jobs
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="defaultDeadlineDays">Default Service Deadline (Days)</Label>
+                  <Input
+                    id="defaultDeadlineDays"
+                    type="number"
+                    min="1"
+                    max="30"
+                    value={serviceDefaults.defaultServiceDeadlineDays}
+                    onChange={(e) => setServiceDefaults(prev => ({
+                      ...prev,
+                      defaultServiceDeadlineDays: parseInt(e.target.value) || 5
+                    }))}
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    Number of days from job creation to auto-fill deadline
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="defaultPriority">Default Priority</Label>
+                  <Select
+                    value={serviceDefaults.defaultPriority}
+                    onValueChange={(value) => setServiceDefaults(prev => ({ ...prev, defaultPriority: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="standard">Standard (3-5 days)</SelectItem>
+                      <SelectItem value="rush">Rush (1-2 days)</SelectItem>
+                      <SelectItem value="urgent">Urgent (Same day)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="defaultServiceType">Default Service Type</Label>
+                  <Select
+                    value={serviceDefaults.defaultServiceType}
+                    onValueChange={(value) => setServiceDefaults(prev => ({ ...prev, defaultServiceType: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="standard-service">Standard Service</SelectItem>
+                      <SelectItem value="subpoena">Subpoena Service</SelectItem>
+                      <SelectItem value="citation">Citation Service</SelectItem>
+                      <SelectItem value="notice">Notice Service</SelectItem>
+                      <SelectItem value="special">Special Service</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Exclude Sundays</Label>
+                    <p className="text-xs text-slate-500">
+                      Skip Sundays when calculating deadline dates
+                    </p>
+                  </div>
+                  <Switch
+                    checked={serviceDefaults.excludeSundays}
+                    onCheckedChange={(checked) => setServiceDefaults(prev => ({ ...prev, excludeSundays: checked }))}
+                  />
+                </div>
+              </div>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-start">
+                  <Settings className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-blue-900">Deadline Calculation</h3>
+                    <p className="text-sm text-blue-700 mt-1">
+                      When creating new jobs, the deadline will be automatically set to {serviceDefaults.defaultServiceDeadlineDays} business days from today
+                      {serviceDefaults.excludeSundays ? ', excluding Sundays' : ''}.
+                      Example: Job created today would have deadline of{' '}
+                      <strong>
+                        {(() => {
+                          const today = new Date();
+                          let deadline = new Date(today);
+                          let daysAdded = 0;
+                          while (daysAdded < serviceDefaults.defaultServiceDeadlineDays) {
+                            deadline.setDate(deadline.getDate() + 1);
+                            if (!(serviceDefaults.excludeSundays && deadline.getDay() === 0)) {
+                              daysAdded++;
+                            }
+                          }
+                          return deadline.toLocaleDateString();
+                        })()}
+                      </strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* Notifications */}
         <TabsContent value="notifications" className="space-y-6">
           <Card>
