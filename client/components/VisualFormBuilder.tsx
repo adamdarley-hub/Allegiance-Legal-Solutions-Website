@@ -1076,13 +1076,37 @@ const VisualFormBuilder = () => {
                     <div className="text-center py-16 text-slate-400">
                       <FileText className="h-16 w-16 mx-auto mb-4" />
                       <h3 className="text-lg font-medium">Start Building Your Document</h3>
-                      <p className="mt-2">Add fields from the left panel to begin creating your template</p>
-                      <Button
-                        className="mt-4"
-                        onClick={() => addField('heading')}
-                      >
-                        Add Your First Field
-                      </Button>
+                      <p className="mt-2">Click any field type from the left panel or use the buttons below</p>
+                      <div className="flex flex-wrap justify-center gap-2 mt-6">
+                        <Button
+                          variant="outline"
+                          onClick={() => addField('heading')}
+                        >
+                          <Type className="h-4 w-4 mr-2" />
+                          Add Heading
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => addField('paragraph')}
+                        >
+                          <FileText className="h-4 w-4 mr-2" />
+                          Add Text
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => addField('merge')}
+                        >
+                          <User className="h-4 w-4 mr-2" />
+                          Add Data Field
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => addField('signature')}
+                        >
+                          <Edit className="h-4 w-4 mr-2" />
+                          Add Signature
+                        </Button>
+                      </div>
                     </div>
                   )}
                 </div>
