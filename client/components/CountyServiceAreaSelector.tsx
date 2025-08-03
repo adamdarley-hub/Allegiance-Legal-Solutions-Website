@@ -370,7 +370,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                 </div>
 
                 {/* ZIP Code Selection */}
-                {selectedCounty && (
+                {discoveredZipCodes.length > 0 && (
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <Label>ZIP Codes Coverage</Label>
@@ -393,10 +393,10 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                         </Button>
                       </div>
                     </div>
-                    
+
                     <div className="border rounded-md p-4 max-h-64 overflow-y-auto">
                       <div className="grid grid-cols-2 gap-2">
-                        {selectedCounty.zipCodes.map((zip) => (
+                        {discoveredZipCodes.map((zip) => (
                           <div key={zip.zipCode} className="flex items-center space-x-2">
                             <Checkbox
                               id={zip.zipCode}
@@ -404,17 +404,21 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                               onCheckedChange={(checked) =>
                                 handleZipCodeToggle(zip.zipCode, checked as boolean)
                               }
+                              disabled={!!zip.error}
                             />
                             <Label htmlFor={zip.zipCode} className="text-sm">
-                              {zip.zipCode} - {zip.city}
+                              {zip.zipCode} - {zip.city || 'Unknown'}
+                              {zip.error && (
+                                <span className="text-red-500 text-xs ml-1">({zip.error})</span>
+                              )}
                             </Label>
                           </div>
                         ))}
                       </div>
                     </div>
-                    
+
                     <p className="text-sm text-muted-foreground">
-                      {selectedZipCodes.size} of {selectedCounty.zipCodes.length} ZIP codes selected
+                      {selectedZipCodes.size} of {discoveredZipCodes.filter(z => !z.error).length} valid ZIP codes selected
                     </p>
                   </div>
                 )}
