@@ -129,6 +129,9 @@ import {
   registerWorkspace,
   checkAvailability,
 } from "./routes/registration";
+import {
+  initializeWorkspace,
+} from "./routes/workspaceInit";
 
 export function createServer() {
   const app = express();
