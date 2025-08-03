@@ -1246,7 +1246,25 @@ const VisualFormBuilder = () => {
                               </Button>
                             </div>
                           </div>
-                          
+
+                          <div>
+                            <Label className="text-xs">Display Style</Label>
+                            <Select
+                              value={selectedField.styling?.display || 'block'}
+                              onValueChange={(value) => updateField(selectedField.id, {
+                                styling: { ...selectedField.styling, display: value as 'block' | 'inline' }
+                              })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="block">Block (New Line)</SelectItem>
+                                <SelectItem value="inline">Inline (Same Line)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
                           <div>
                             <Label className="text-xs">Background Color</Label>
                             <Input
@@ -1254,6 +1272,17 @@ const VisualFormBuilder = () => {
                               value={selectedField.styling?.backgroundColor || '#ffffff'}
                               onChange={(e) => updateField(selectedField.id, {
                                 styling: { ...selectedField.styling, backgroundColor: e.target.value }
+                              })}
+                            />
+                          </div>
+
+                          <div>
+                            <Label className="text-xs">Text Color</Label>
+                            <Input
+                              type="color"
+                              value={selectedField.styling?.color || '#000000'}
+                              onChange={(e) => updateField(selectedField.id, {
+                                styling: { ...selectedField.styling, color: e.target.value }
                               })}
                             />
                           </div>
