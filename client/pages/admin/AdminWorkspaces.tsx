@@ -46,9 +46,12 @@ interface Workspace {
   ownerEmail: string;
   subscriptionPlanId: string;
   subscriptionStatus: string;
+  subscriptionEndDate?: string;
   currentJobsThisMonth: number;
   totalJobsAllTime: number;
   totalRevenue: number;
+  storageUsedBytes?: number;
+  storageQuotaBytes?: number;
   status: string;
   createdAt: string;
   lastActiveAt: string;
