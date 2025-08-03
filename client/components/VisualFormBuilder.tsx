@@ -1117,7 +1117,7 @@ const VisualFormBuilder = () => {
     const isInline = display === 'inline';
     const isInlineBlock = display === 'inline-block';
     const float = field.styling?.float || 'none';
-    const isCenter = field.styling?.textAlign === 'center' && field.styling?.margin === '0 auto';
+    const isCenter = field.styling?.textAlign === 'center' && field.styling?.transform === 'translateX(-50%)';
 
     const baseClasses = isInline ? "relative" : "border rounded p-3 bg-white relative transition-all duration-200 hover:shadow-md";
     const selectedClasses = selectedFieldId === field.id ? "ring-2 ring-blue-500 shadow-lg" : "";
