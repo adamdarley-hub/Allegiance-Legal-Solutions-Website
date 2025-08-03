@@ -61,24 +61,7 @@ const WorkspaceProducts = () => {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newJobTypeName, setNewJobTypeName] = useState('');
 
-  // Available job types
-  const jobTypes = [
-    'All Standard',
-    'Standard Service',
-    'Rush Service', 
-    'Subpoena Service',
-    'Citation Service',
-    'Notice Service',
-    'Special Service'
-  ];
 
-  const categories = [
-    { value: 'service', label: 'Service Add-on' },
-    { value: 'filing', label: 'Filing/Court' },
-    { value: 'delivery', label: 'Delivery Method' },
-    { value: 'research', label: 'Research/Investigation' },
-    { value: 'other', label: 'Other' }
-  ];
 
   // Load products configuration
   useEffect(() => {
