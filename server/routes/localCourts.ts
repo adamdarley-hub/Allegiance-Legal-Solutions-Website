@@ -64,10 +64,22 @@ export const createLocalCourt: RequestHandler = async (req, res) => {
     const { courtName, address, cityStateZip, county } = req.body;
     
     // Validate required fields
-    if (!courtName || !address || !cityStateZip) {
+    const missingFields = [];
+    if (!courtName || !courtName.trim()) {
+      missingFields.push('courtName');
+    }
+    if (!address || !address.trim()) {
+      missingFields.push('address');
+    }
+    if (!cityStateZip || !cityStateZip.trim()) {
+      missingFields.push('cityStateZip');
+    }
+
+    if (missingFields.length > 0) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: courtName, address, and cityStateZip are required'
+        error: `Missing required fields: ${missingFields.join(', ')}`,
+        receivedData: { courtName, address, cityStateZip, county }
       });
     }
 
