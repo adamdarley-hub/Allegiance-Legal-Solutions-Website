@@ -118,8 +118,8 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
 
         if (data.success && data.addresses) {
           // Convert Radar addresses to Google Places format for compatibility
-          const formattedPredictions = data.addresses.map((address: any) => ({
-            place_id: address.placeId || address._id,
+          const formattedPredictions = data.addresses.map((address: any, index: number) => ({
+            place_id: address.placeId || address._id || `prediction_${index}`,
             description: address.formattedAddress || `${address.addressLabel || address.placeLabel}`,
             structured_formatting: {
               main_text: address.addressLabel || address.placeLabel || '',
