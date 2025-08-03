@@ -1022,15 +1022,7 @@ const VisualFormBuilder = () => {
                 onClick={() => setSelectedFieldId(null)}
               >
                 <div className="p-8">
-                  {/* Header HTML */}
-                  {editingTemplate.headerHtml && (
-                    <div
-                      dangerouslySetInnerHTML={{ __html: editingTemplate.headerHtml }}
-                      className="mb-6"
-                    />
-                  )}
-
-                  {/* Dynamic Fields - render inline elements in a flowing paragraph */}
+                  {/* All fields are editable - no hardcoded content */}
                   {editingTemplate.fields.length > 0 ? (
                     <div className="space-y-4">
                       {editingTemplate.fields
@@ -1081,15 +1073,13 @@ const VisualFormBuilder = () => {
                       <FileText className="h-16 w-16 mx-auto mb-4" />
                       <h3 className="text-lg font-medium">Start Building Your Document</h3>
                       <p className="mt-2">Add fields from the left panel to begin creating your template</p>
+                      <Button
+                        className="mt-4"
+                        onClick={() => addField('heading')}
+                      >
+                        Add Your First Field
+                      </Button>
                     </div>
-                  )}
-
-                  {/* Footer HTML */}
-                  {editingTemplate.footerHtml && (
-                    <div
-                      dangerouslySetInnerHTML={{ __html: editingTemplate.footerHtml }}
-                      className="mt-6"
-                    />
                   )}
                 </div>
               </div>
