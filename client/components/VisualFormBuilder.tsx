@@ -1282,7 +1282,7 @@ const VisualFormBuilder = () => {
                             <Select
                               value={selectedField.styling?.display || 'block'}
                               onValueChange={(value) => updateField(selectedField.id, {
-                                styling: { ...selectedField.styling, display: value as 'block' | 'inline' }
+                                styling: { ...selectedField.styling, display: value as 'block' | 'inline' | 'inline-block' }
                               })}
                             >
                               <SelectTrigger>
@@ -1291,8 +1291,40 @@ const VisualFormBuilder = () => {
                               <SelectContent>
                                 <SelectItem value="block">Block (New Line)</SelectItem>
                                 <SelectItem value="inline">Inline (Same Line)</SelectItem>
+                                <SelectItem value="inline-block">Inline Block (Side by Side)</SelectItem>
                               </SelectContent>
                             </Select>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs">Margin Top</Label>
+                              <Input
+                                value={selectedField.styling?.margin?.split(' ')[0] || '0px'}
+                                onChange={(e) => {
+                                  const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
+                                  margins[0] = e.target.value;
+                                  updateField(selectedField.id, {
+                                    styling: { ...selectedField.styling, margin: margins.join(' ') }
+                                  });
+                                }}
+                                placeholder="0px"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs">Margin Bottom</Label>
+                              <Input
+                                value={selectedField.styling?.margin?.split(' ')[2] || '0px'}
+                                onChange={(e) => {
+                                  const margins = selectedField.styling?.margin?.split(' ') || ['0px', '0px', '0px', '0px'];
+                                  margins[2] = e.target.value;
+                                  updateField(selectedField.id, {
+                                    styling: { ...selectedField.styling, margin: margins.join(' ') }
+                                  });
+                                }}
+                                placeholder="0px"
+                              />
+                            </div>
                           </div>
 
                           <div>
