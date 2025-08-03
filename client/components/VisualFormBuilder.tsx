@@ -1167,10 +1167,16 @@ const VisualFormBuilder = () => {
     };
 
     const handleContentBlur = (e: React.FocusEvent<HTMLElement>) => {
-      // Use innerHTML to preserve line breaks and formatting
-      const newContent = e.target.innerHTML || '';
-      console.log('Content changed:', { newContent, fieldId: field.id });
-      updateField(field.id, { content: newContent });
+      // Get text content and preserve line breaks, but clean up HTML
+      const rawContent = e.target.innerHTML || '';
+      const cleanContent = rawContent
+        .replace(/<br\s*\/?>/gi, '\n') // Convert <br> tags to line breaks
+        .replace(/<[^>]*>/g, '') // Remove all other HTML tags
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>') // Decode HTML entities
+        .trim();
+
+      console.log('Content changed:', { cleanContent, fieldId: field.id });
+      updateField(field.id, { content: cleanContent });
       e.target.contentEditable = 'false';
     };
 
