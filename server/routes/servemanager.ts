@@ -15,14 +15,14 @@ async function serveManagerRequest(
   endpoint: string,
   options: RequestInit = {},
 ) {
-  if (!apiConfig.serveManagerApiKey) {
+  if (!getServeManagerApiKey()) {
     throw new Error("ServeManager API key not configured");
   }
 
-  const url = `${apiConfig.serveManagerBaseUrl}${endpoint}`;
+  const url = `${getServeManagerBaseUrl()}${endpoint}`;
 
   // Use Basic Auth with API key as username, empty password
-  const credentials = Buffer.from(`${apiConfig.serveManagerApiKey}:`).toString(
+  const credentials = Buffer.from(`${getServeManagerApiKey()}:`).toString(
     "base64",
   );
 
