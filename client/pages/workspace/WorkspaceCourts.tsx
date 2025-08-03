@@ -60,6 +60,17 @@ const WorkspaceCourts = () => {
     county: "",
   });
 
+  // Address data from autocomplete
+  const [addressData, setAddressData] = useState<AddressData>({
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    stateAbbr: "",
+    zipCode: "",
+    county: "",
+  });
+
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Load courts
