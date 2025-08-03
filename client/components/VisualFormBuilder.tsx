@@ -312,7 +312,7 @@ const VisualFormBuilder = () => {
 
   useEffect(() => {
     if (isDragging || isResizing) {
-      console.log('🎯 Adding mouse event listeners for drag/resize', { isDragging, isResizing, draggedFieldId });
+      console.log('�� Adding mouse event listeners for drag/resize', { isDragging, isResizing, draggedFieldId });
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
 
@@ -2144,16 +2144,15 @@ const VisualFormBuilder = () => {
                   updateField(selectedField.id, {
                     styling: {
                       ...selectedField.styling,
-                      float: 'left',
+                      float: 'none',
                       textAlign: 'center',
                       margin: '2px auto',
                       display: 'inline-block',
-                      position: 'absolute',
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      top: 'auto',
-                      maxWidth: '30%',
-                      zIndex: '1'
+                      position: 'static',
+                      left: 'auto',
+                      transform: 'none',
+                      width: 'auto',
+                      maxWidth: '30%'
                     }
                   });
                 } else {
