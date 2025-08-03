@@ -1865,12 +1865,20 @@ const VisualFormBuilder = () => {
                           const nextField = array[index + 1];
                           const float = field.styling?.float || 'none';
                           const nextFloat = nextField?.styling?.float || 'none';
-                          const needsClearfix = float !== 'none' && nextFloat === 'none';
+
+                          // Only add clearfix if:
+                          // 1. This field is floated AND the next field is NOT floated (end of float group)
+                          // 2. OR this is the last field and it's floated
+                          const isLastField = index === array.length - 1;
+                          const needsClearfix = float !== 'none' && (nextFloat === 'none' || isLastField);
+
+                          // Don't clear if we're in a sequence of floated elements
+                          const isInFloatSequence = float !== 'none' && nextFloat !== 'none';
 
                           return (
                             <React.Fragment key={field.id}>
                               {getFieldPreview(field)}
-                              {needsClearfix && <div style={{ clear: 'both', height: '1px' }}></div>}
+                              {needsClearfix && !isInFloatSequence && <div style={{ clear: 'both', height: '1px' }}></div>}
                             </React.Fragment>
                           );
                         })}
