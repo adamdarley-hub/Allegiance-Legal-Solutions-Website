@@ -1092,13 +1092,21 @@ const VisualFormBuilder = () => {
                         <Button
                           variant="outline"
                           onClick={() => {
-                            const newField = addField('paragraph');
-                            // Set some example content with merge fields
-                            setTimeout(() => {
-                              updateField(newField, {
-                                content: 'Service was completed on {{service.dateOfService}} for {{recipient.name}}'
-                              });
-                            }, 100);
+                            if (!editingTemplate) return;
+                            const newField: FormField = {
+                              id: Date.now().toString(),
+                              type: 'paragraph',
+                              label: 'Text with Data',
+                              required: false,
+                              width: 'full',
+                              order: editingTemplate.fields.length + 1,
+                              content: 'Service was completed on {{service.dateOfService}} for {{recipient.name}} at {{service.serviceLocation}}.'
+                            };
+                            setEditingTemplate({
+                              ...editingTemplate,
+                              fields: [...editingTemplate.fields, newField]
+                            });
+                            setSelectedFieldId(newField.id);
                           }}
                         >
                           <User className="h-4 w-4 mr-2" />
