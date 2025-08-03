@@ -82,8 +82,8 @@ const WorkspaceServers = () => {
 
   // ZIP-based service area state
   const [zipServiceAreas, setZipServiceAreas] = useState<ZipServiceArea[]>([]);
-  const [defaultRoutinePrice, setDefaultRoutinePrice] = useState(DEFAULT_ROUTINE_PRICE);
-  const [defaultRushPrice, setDefaultRushPrice] = useState(DEFAULT_RUSH_PRICE);
+  const [defaultRoutinePrice, setDefaultRoutinePrice] = useState<number | string>("");
+  const [defaultRushPrice, setDefaultRushPrice] = useState<number | string>("");
 
   // Address data from autocomplete
   const [serverAddressData, setServerAddressData] = useState<AddressData>({
