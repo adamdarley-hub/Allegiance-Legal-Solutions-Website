@@ -58,11 +58,48 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   }, [defaultRoutinePrice, defaultRushPrice, editingArea]);
 
   const resetForm = () => {
-    setSelectedCounty(null);
+    setManualCountyName("");
+    setManualStateCode("TX");
+    setZipCodeInput("");
+    setDiscoveredZipCodes([]);
     setRoutinePrice(defaultRoutinePrice.toString() || "");
     setRushPrice(defaultRushPrice.toString() || "");
     setSelectedZipCodes(new Set());
     setEditingArea(null);
+  };
+
+  // Handle ZIP code input and lookup county information
+  const handleZipCodeLookup = async () => {
+    if (!zipCodeInput.trim()) return;
+
+    setIsLoadingZips(true);
+    try {
+      const zipCodes = zipCodeInput.split(',').map(zip => zip.trim()).filter(zip => zip.length === 5);
+      if (zipCodes.length === 0) {
+        alert('Please enter valid 5-digit ZIP codes, separated by commas');
+        return;
+      }
+
+      const countyData = await radarCountyService.getCountyInfoForZipCodes(zipCodes);
+      setDiscoveredZipCodes(countyData);
+
+      // Auto-fill county name from first valid result
+      const firstValidResult = countyData.find(data => data.county && !data.error);
+      if (firstValidResult && firstValidResult.county) {
+        setManualCountyName(firstValidResult.county);
+        setManualStateCode(firstValidResult.stateCode || "TX");
+      }
+
+      // Auto-select all valid ZIP codes
+      const validZips = countyData.filter(data => !data.error).map(data => data.zipCode);
+      setSelectedZipCodes(new Set(validZips));
+
+    } catch (error) {
+      console.error('Error looking up ZIP codes:', error);
+      alert('Failed to lookup ZIP code information. Please try again.');
+    } finally {
+      setIsLoadingZips(false);
+    }
   };
 
   const handleCountySelect = (countyName: string) => {
