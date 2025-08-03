@@ -830,22 +830,61 @@ const VisualFormBuilder = () => {
         );
 
       case 'paragraph':
-        // Function to render content with merge fields highlighted
+        // Function to render content with merge fields highlighted like real documents
         const renderContentWithMergeFields = (content: string) => {
           if (!content) return 'Add your document content here. Click to edit this text or add merge fields.';
 
-          // Split content by merge field pattern and render with highlighting
+          // Split content by merge field pattern and render with realistic highlighting
           const parts = content.split(/({{[^}]+}})/g);
           return parts.map((part, index) => {
             if (part.match(/{{[^}]+}}/)) {
+              // Remove brackets and make it look like filled data
+              const fieldName = part.replace(/[{}]/g, '');
+              const sampleData = getSampleDataForField(fieldName);
               return (
-                <span key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded mx-0.5">
-                  {part}
+                <span
+                  key={index}
+                  className="bg-blue-50 text-blue-900 px-1 border-b border-blue-300"
+                  style={{
+                    backgroundColor: '#e3f2fd',
+                    borderBottom: '1px solid #1976d2',
+                    fontWeight: 'normal'
+                  }}
+                  title={`Merge field: ${part}`}
+                >
+                  {sampleData}
                 </span>
               );
             }
             return part;
           });
+        };
+
+        // Function to get sample data for merge fields to make preview realistic
+        const getSampleDataForField = (fieldName: string): string => {
+          const sampleData: Record<string, string> = {
+            'job.caseNumber': 'UWY-CV25-6083771',
+            'job.documentType': 'SUMMONS (DATED 3/3/25), PRESENTMENT OF ATTORNEY FOR MISCONDUCT, ORDER, ADA NOTICE MOTION FOR CONTINUANCE, ORDER REGARDING 03/11/2025 105:00 MOTION FOR CONTINUANCE',
+            'client.name': 'OFFICE OF CHIEF DISCIPLINARY COUNSEL',
+            'court.name': 'SUPERIOR COURT',
+            'court.district': 'JUDICIAL DISTRICT OF WATERBURY',
+            'court.city': 'WATERBURY',
+            'recipient.name': 'MICHAEL JOHN-TRACY LARTIGUE',
+            'service.dateReceived': 'Mar 20, 2025, 9:58 am',
+            'service.serviceLocation': '3104 PORT ANNE WAY, LEANDER, TX 78641',
+            'service.county': 'WILLIAMSON',
+            'service.timeOfService': '06:29 PM',
+            'service.dateOfService': 'Thu, Mar 20 2025',
+            'service.state': 'Texas',
+            'service.executionDate': 'March 20, 2025',
+            'server.name': 'Adam Darley',
+            'server.dateOfBirth': '05/01/1984',
+            'server.address': '119 RAVELLO STREET, LIBERTY HILL, TX 78642',
+            'server.certificationNumber': 'PSC-23492',
+            'server.certificationExpiration': '11/30/2025'
+          };
+
+          return sampleData[fieldName] || `[${fieldName}]`;
         };
 
         if (isInline || isInlineBlock) {
