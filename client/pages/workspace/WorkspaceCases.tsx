@@ -1,0 +1,595 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../components/ui/card";
+import { Button } from "../../components/ui/button";
+import { Badge } from "../../components/ui/badge";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Textarea } from "../../components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../../components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
+import {
+  Scale,
+  User,
+  Calendar,
+  MapPin,
+  Plus,
+  Eye,
+  Edit,
+  MoreHorizontal,
+  RefreshCw,
+  Search,
+  AlertCircle,
+  Building2,
+  FileText,
+  Clock,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
+import { toast } from "sonner";
+
+const WorkspaceCases = () => {
+  const location = useLocation();
+  const [cases, setCases] = useState<any[]>([]);
+  const [courts, setCourts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+
+  // Case form state
+  const [caseForm, setCaseForm] = useState({
+    caseNumber: "",
+    caseName: "",
+    courtId: "",
+    plaintiff: "",
+    defendant: "",
+    caseType: "",
+    filingDate: "",
+    description: "",
+    status: "active",
+  });
+
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  // Load cases and courts
+  const loadCases = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/cases');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        setCases(data.cases || []);
+      } else {
+        throw new Error(data.error || 'Failed to load cases');
+      }
+    } catch (error) {
+      console.error('Failed to load cases:', error);
+      toast.error('Failed to load cases');
+      setCases([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadCourts = async () => {
+    try {
+      const response = await fetch('/api/courts');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setCourts(data.courts || []);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load courts:', error);
+    }
+  };
+
+  useEffect(() => {
+    loadCases();
+    loadCourts();
+  }, []);
+
+  // Form validation
+  const validateCaseForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    // Required fields
+    if (!caseForm.caseNumber.trim())
+      newErrors.caseNumber = "Case number is required";
+    if (!caseForm.caseName.trim())
+      newErrors.caseName = "Case name is required";
+    if (!caseForm.plaintiff.trim())
+      newErrors.plaintiff = "Plaintiff is required";
+    if (!caseForm.defendant.trim())
+      newErrors.defendant = "Defendant is required";
+
+    setFormErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Handle case creation
+  const handleCreateCase = async () => {
+    if (!validateCaseForm()) {
+      toast.error("Please correct the errors in the form");
+      return;
+    }
+
+    setIsCreating(true);
+
+    try {
+      const newCase = {
+        id: `case_${Date.now()}`,
+        caseNumber: caseForm.caseNumber.trim(),
+        caseName: caseForm.caseName.trim(),
+        courtId: caseForm.courtId,
+        plaintiff: caseForm.plaintiff.trim(),
+        defendant: caseForm.defendant.trim(),
+        caseType: caseForm.caseType,
+        filingDate: caseForm.filingDate,
+        description: caseForm.description.trim(),
+        status: caseForm.status,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      console.log('Creating case with data:', JSON.stringify(newCase, null, 2));
+
+      const response = await fetch("/api/cases/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newCase)
+      });
+
+      if (!response.ok) {
+        let errorMessage = "Failed to create case";
+        try {
+          const errorData = await response.json();
+          console.error('Case creation error response:', JSON.stringify(errorData, null, 2));
+          errorMessage = errorData.error || errorMessage;
+        } catch (parseError) {
+          console.error('Failed to parse error response:', parseError);
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error || "Failed to create case");
+      }
+
+      toast.success("Court case created successfully!");
+
+      // Reset form and close dialog
+      setCaseForm({
+        caseNumber: "",
+        caseName: "",
+        courtId: "",
+        plaintiff: "",
+        defendant: "",
+        caseType: "",
+        filingDate: "",
+        description: "",
+        status: "active",
+      });
+      setFormErrors({});
+      setShowAddDialog(false);
+
+      // Reload cases
+      await loadCases();
+    } catch (error) {
+      console.error("Case creation failed:", error);
+      toast.error(`Case creation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  // Filter cases based on search term
+  const filteredCases = cases.filter((caseItem) =>
+    caseItem.caseNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    caseItem.caseName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    caseItem.plaintiff?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    caseItem.defendant?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const pageTitle = "Court Cases";
+  const pageDescription = "Manage court cases and legal proceedings";
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">{pageTitle}</h2>
+          <p className="text-muted-foreground">{pageDescription}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={loadCases} variant="outline" disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Case
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Add New Court Case</DialogTitle>
+                <DialogDescription>
+                  Add a new court case to track legal proceedings.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="caseNumber">Case Number *</Label>
+                  <Input
+                    id="caseNumber"
+                    value={caseForm.caseNumber}
+                    onChange={(e) =>
+                      setCaseForm({ ...caseForm, caseNumber: e.target.value })
+                    }
+                    className={formErrors.caseNumber ? "border-red-500" : ""}
+                    placeholder="2024-CV-001234"
+                  />
+                  {formErrors.caseNumber && (
+                    <p className="text-sm text-red-500">{formErrors.caseNumber}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="court">Court</Label>
+                  <Select
+                    value={caseForm.courtId}
+                    onValueChange={(value) => setCaseForm({ ...caseForm, courtId: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select court" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {courts.map(court => (
+                        <SelectItem key={court.id} value={court.id}>
+                          {court.courtName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="col-span-2">
+                  <Label htmlFor="caseName">Case Name *</Label>
+                  <Input
+                    id="caseName"
+                    value={caseForm.caseName}
+                    onChange={(e) =>
+                      setCaseForm({ ...caseForm, caseName: e.target.value })
+                    }
+                    className={formErrors.caseName ? "border-red-500" : ""}
+                    placeholder="Smith v. Jones"
+                  />
+                  {formErrors.caseName && (
+                    <p className="text-sm text-red-500">{formErrors.caseName}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="plaintiff">Plaintiff *</Label>
+                  <Input
+                    id="plaintiff"
+                    value={caseForm.plaintiff}
+                    onChange={(e) =>
+                      setCaseForm({ ...caseForm, plaintiff: e.target.value })
+                    }
+                    className={formErrors.plaintiff ? "border-red-500" : ""}
+                    placeholder="John Smith"
+                  />
+                  {formErrors.plaintiff && (
+                    <p className="text-sm text-red-500">{formErrors.plaintiff}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="defendant">Defendant *</Label>
+                  <Input
+                    id="defendant"
+                    value={caseForm.defendant}
+                    onChange={(e) =>
+                      setCaseForm({ ...caseForm, defendant: e.target.value })
+                    }
+                    className={formErrors.defendant ? "border-red-500" : ""}
+                    placeholder="Jane Jones"
+                  />
+                  {formErrors.defendant && (
+                    <p className="text-sm text-red-500">{formErrors.defendant}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="caseType">Case Type</Label>
+                  <Select
+                    value={caseForm.caseType}
+                    onValueChange={(value) => setCaseForm({ ...caseForm, caseType: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select case type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="civil">Civil</SelectItem>
+                      <SelectItem value="criminal">Criminal</SelectItem>
+                      <SelectItem value="family">Family</SelectItem>
+                      <SelectItem value="probate">Probate</SelectItem>
+                      <SelectItem value="bankruptcy">Bankruptcy</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="filingDate">Filing Date</Label>
+                  <Input
+                    id="filingDate"
+                    type="date"
+                    value={caseForm.filingDate}
+                    onChange={(e) =>
+                      setCaseForm({ ...caseForm, filingDate: e.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="col-span-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={caseForm.description}
+                    onChange={(e) =>
+                      setCaseForm({ ...caseForm, description: e.target.value })
+                    }
+                    placeholder="Brief description of the case..."
+                    rows={3}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAddDialog(false)}
+                  disabled={isCreating}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleCreateCase} disabled={isCreating}>
+                  {isCreating ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Creating...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Case
+                    </>
+                  )}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      {/* Search */}
+      <div className="flex gap-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search cases..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Cases</CardTitle>
+            <Scale className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{cases.length}</div>
+            <p className="text-xs text-muted-foreground">
+              Cases in your database
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Cases</CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {cases.filter(c => c.status === 'active').length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Currently active cases
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">This Month</CardTitle>
+            <Calendar className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {cases.filter(c => {
+                const created = new Date(c.createdAt || c.filingDate);
+                const thisMonth = new Date();
+                return created.getMonth() === thisMonth.getMonth() && 
+                       created.getFullYear() === thisMonth.getFullYear();
+              }).length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Cases added this month
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Case Types</CardTitle>
+            <FileText className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {new Set(cases.filter(c => c.caseType).map(c => c.caseType)).size}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Different case types
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Cases List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Court Cases</CardTitle>
+          <CardDescription>
+            {loading
+              ? "Loading cases..."
+              : filteredCases.length === 0 && cases.length === 0
+              ? "No court cases found. Add your first case to get started."
+              : filteredCases.length === 0
+              ? "No cases match your search criteria."
+              : `Showing ${filteredCases.length} of ${cases.length} cases`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="h-6 w-6 animate-spin" />
+              <span className="ml-2">Loading cases...</span>
+            </div>
+          ) : filteredCases.length === 0 ? (
+            <div className="text-center py-8">
+              <Scale className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                {cases.length === 0 ? "No court cases yet" : "No cases found"}
+              </h3>
+              <p className="text-gray-500 mb-4">
+                {cases.length === 0
+                  ? "Add your first court case to start tracking legal proceedings."
+                  : "Try adjusting your search criteria to find the case you're looking for."}
+              </p>
+              {cases.length === 0 && (
+                <Button onClick={() => setShowAddDialog(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add First Case
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {filteredCases.map((caseItem) => (
+                <div
+                  key={caseItem.id}
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                >
+                  <div className="flex items-center space-x-4">
+                    <div className="p-2 bg-purple-100 rounded-lg">
+                      <Scale className="h-6 w-6 text-purple-600" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium">{caseItem.caseName}</h3>
+                      <div className="text-sm text-gray-500 space-y-1">
+                        <div>Case #{caseItem.caseNumber}</div>
+                        <div className="flex items-center">
+                          <User className="h-3 w-3 mr-1" />
+                          {caseItem.plaintiff} v. {caseItem.defendant}
+                        </div>
+                        {caseItem.caseType && (
+                          <Badge variant="outline" className="text-xs">
+                            {caseItem.caseType}
+                          </Badge>
+                        )}
+                        {caseItem.filingDate && (
+                          <div className="flex items-center text-xs text-gray-500">
+                            <Calendar className="h-3 w-3 mr-1" />
+                            Filed: {new Date(caseItem.filingDate).toLocaleDateString()}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Badge
+                      variant={caseItem.status === "active" ? "default" : "secondary"}
+                    >
+                      {caseItem.status || "active"}
+                    </Badge>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Eye className="h-4 w-4 mr-2" />
+                          View Details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Edit className="h-4 w-4 mr-2" />
+                          Edit Case
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <FileText className="h-4 w-4 mr-2" />
+                          View Documents
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default WorkspaceCases;
