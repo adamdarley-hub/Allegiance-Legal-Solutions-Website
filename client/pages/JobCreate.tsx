@@ -1256,7 +1256,7 @@ const JobCreate = () => {
             </Button>
             <Button
               onClick={createCourtFromModal}
-              disabled={!courtModalData.courtName || !courtModalData.address || !courtModalData.city || !courtModalData.state}
+              disabled={!courtModalData.courtName}
             >
               Create Court
             </Button>
