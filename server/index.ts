@@ -83,7 +83,8 @@ import {
   radarCreateGeofence,
   radarTrack,
   radarTrips,
-  radarStatus
+  radarStatus,
+  radarCountyLookup
 } from "./routes/radar";
 import {
   getBillingData,
