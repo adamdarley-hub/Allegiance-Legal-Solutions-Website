@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useCallback, useState } from 'react';
+import React, { memo, useMemo, useCallback } from 'react';
 import { VariableSizeList as List } from 'react-window';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
