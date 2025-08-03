@@ -609,8 +609,9 @@ const JobDetails = memo(() => {
       const response = await fetch(`/api/servemanager/jobs/${id}`);
       console.log('📡 ServeManager response status:', response.status);
 
+      const data = await response.json();
+
       if (response.ok) {
-        const data = await response.json();
         console.log('📦 ServeManager job details:', {
           success: data.success,
           hasJob: !!data.job,
@@ -624,9 +625,8 @@ const JobDetails = memo(() => {
           console.log('❌ ServeManager job details failed:', data);
         }
       } else {
-        const errorData = await response.json();
-        console.log('❌ ServeManager fetch error:', errorData);
-        toast.error(errorData.error || "Failed to load job details");
+        console.log('❌ ServeManager fetch error:', data);
+        toast.error(data.error || "Failed to load job details");
       }
     } catch (error) {
       console.error("❌ Failed to fetch ServeManager job details:", error);
