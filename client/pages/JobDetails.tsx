@@ -87,7 +87,7 @@ const JobDetails = memo(() => {
   }, [job]);
 
   useEffect(() => {
-    console.log('���️ JobDetails state changed:', {
+    console.log('�����️ JobDetails state changed:', {
       hasJobDetails: !!jobDetails,
       jobDetailsId: jobDetails?.id,
       documentsCount: jobDetails?.documents?.length || 0,
@@ -733,14 +733,7 @@ const JobDetails = memo(() => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-          <p className="text-sm text-slate-600">Loading job details...</p>
-        </div>
-      </div>
-    );
+    return <JobDetailsSkeleton />;
   }
 
   if (!job) {
