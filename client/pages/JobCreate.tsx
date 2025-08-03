@@ -440,7 +440,7 @@ const JobCreate = () => {
   );
 
   const filteredCourts = courts.filter(court =>
-    court.name.toLowerCase().includes(courtSearch.toLowerCase())
+    (court.courtName || court.name || '').toLowerCase().includes(courtSearch.toLowerCase())
   );
 
   const renderSection = () => {
