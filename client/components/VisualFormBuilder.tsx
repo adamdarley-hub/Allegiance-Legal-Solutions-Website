@@ -1204,7 +1204,7 @@ const VisualFormBuilder = () => {
               onBlur={handleContentBlur}
               suppressContentEditableWarning={true}
               dangerouslySetInnerHTML={{
-                __html: field.content || 'Heading Text'
+                __html: (field.content || 'Heading Text').replace(/\n/g, '<br>')
               }}
             />
             {renderFieldControls(field)}
