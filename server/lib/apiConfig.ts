@@ -27,9 +27,13 @@ export const getServeManagerApiKey = (): string => apiConfig.serveManagerApiKey;
 export const getServeManagerBaseUrl = (): string => apiConfig.serveManagerBaseUrl;
 export const getStripeSecretKey = (): string => apiConfig.stripeSecretKey;
 export const getStripePublishableKey = (): string => apiConfig.stripePublishableKey;
-export const getGooglePlacesApiKey = (): string => {
+export const getRadarSecretKey = (): string => {
   // Fallback to environment variable if not set in config
-  return apiConfig.googlePlacesKey || process.env.GOOGLE_PLACES_API_KEY || '';
+  return apiConfig.radarSecretKey || process.env.RADAR_SECRET_KEY || '';
+};
+export const getRadarPublishableKey = (): string => {
+  // Fallback to environment variable if not set in config
+  return apiConfig.radarPublishableKey || process.env.RADAR_PUBLISHABLE_KEY || '';
 };
 
 // Setter functions
