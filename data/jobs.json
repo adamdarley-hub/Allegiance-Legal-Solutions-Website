@@ -58,6 +58,19 @@
             "download_url": "/uploads/1754110540_File Stamped Original Petition.pdf"
           }
         }
+      },
+      {
+        "id": "doc_1754238060152",
+        "name": "Azure AD Provider for RIP.pdf",
+        "title": "Azure AD Provider for RIP.pdf",
+        "external_url": "/uploads/1754238059759_Azure_AD_Provider_for_RIP.pdf",
+        "size": 511317,
+        "received_at": "2025-08-03T16:21:00.152Z",
+        "upload": {
+          "links": {
+            "download_url": "/uploads/1754238059759_Azure_AD_Provider_for_RIP.pdf"
+          }
+        }
       }
     ],
     "attempts": [
@@ -92,7 +105,7 @@
       }
     ],
     "createdAt": "2025-08-03T03:18:52.230Z",
-    "updatedAt": "2025-08-03T06:31:04.744Z",
+    "updatedAt": "2025-08-03T16:21:00.298Z",
     "dueDate": "2025-08-10T03:18:52.230Z",
     "instructions": "",
     "amount": 95,
