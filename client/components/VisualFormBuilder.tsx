@@ -1864,41 +1864,68 @@ const VisualFormBuilder = () => {
                   {/* All fields are editable - no hardcoded content */}
                   {editingTemplate.fields.length > 0 ? (
                     <div className="min-h-96 relative overflow-hidden" style={{ minHeight: '11in' }}>
-                      {editingTemplate.fields
-                        .sort((a, b) => a.order - b.order)
-                        .map((field, index, array) => {
-                          // For absolutely positioned fields, render them separately
+                      {(() => {
+                        const sortedFields = editingTemplate.fields.sort((a, b) => a.order - b.order);
+                        const result: JSX.Element[] = [];
+                        let currentFloatGroup: any[] = [];
+
+                        sortedFields.forEach((field, index) => {
+                          // Handle absolutely positioned fields separately
                           if (field.position?.absolute) {
-                            return (
+                            // Flush any pending float group
+                            if (currentFloatGroup.length > 0) {
+                              result.push(
+                                <div key={`float-group-${index}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '4px' }}>
+                                  {currentFloatGroup.map(f => getFieldPreview(f))}
+                                </div>
+                              );
+                              currentFloatGroup = [];
+                            }
+                            result.push(
+                              <React.Fragment key={field.id}>
+                                {getFieldPreview(field)}
+                              </React.Fragment>
+                            );
+                            return;
+                          }
+
+                          const float = field.styling?.float || 'none';
+                          const isCenter = field.styling?.textAlign === 'center' && field.styling?.display === 'inline-block';
+
+                          // If this field is floated or centered, add to float group
+                          if (float !== 'none' || isCenter) {
+                            currentFloatGroup.push(field);
+                          } else {
+                            // This is a normal block field
+                            // First, flush any pending float group
+                            if (currentFloatGroup.length > 0) {
+                              result.push(
+                                <div key={`float-group-${index}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '4px', minHeight: '1em' }}>
+                                  {currentFloatGroup.map(f => getFieldPreview(f))}
+                                </div>
+                              );
+                              currentFloatGroup = [];
+                            }
+                            // Then add the normal field
+                            result.push(
                               <React.Fragment key={field.id}>
                                 {getFieldPreview(field)}
                               </React.Fragment>
                             );
                           }
+                        });
 
-                          // For normal flow fields
-                          const nextField = array[index + 1];
-                          const float = field.styling?.float || 'none';
-                          const nextFloat = nextField?.styling?.float || 'none';
-
-                          // Only add clearfix if:
-                          // 1. This field is floated AND the next field is NOT floated (end of float group)
-                          // 2. OR this is the last field and it's floated
-                          const isLastField = index === array.length - 1;
-                          const needsClearfix = float !== 'none' && (nextFloat === 'none' || isLastField);
-
-                          // Don't clear if we're in a sequence of floated elements
-                          const isInFloatSequence = float !== 'none' && nextFloat !== 'none';
-
-                          return (
-                            <React.Fragment key={field.id}>
-                              {getFieldPreview(field)}
-                              {needsClearfix && !isInFloatSequence && <div style={{ clear: 'both', height: '1px' }}></div>}
-                            </React.Fragment>
+                        // Flush any remaining float group
+                        if (currentFloatGroup.length > 0) {
+                          result.push(
+                            <div key="final-float-group" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '4px', minHeight: '1em' }}>
+                              {currentFloatGroup.map(f => getFieldPreview(f))}
+                            </div>
                           );
-                        })}
-                      {/* Final clearfix */}
-                      <div style={{ clear: 'both' }}></div>
+                        }
+
+                        return result;
+                      })()}
                     </div>
                   ) : (
                     <div className="text-center py-16 text-slate-400">
