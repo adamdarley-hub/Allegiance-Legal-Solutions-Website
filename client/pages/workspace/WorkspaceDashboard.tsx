@@ -58,7 +58,7 @@ const WorkspaceDashboard = () => {
     try {
       setLoading(true);
       const workspaceId = localStorage.getItem('workspaceId');
-      
+
       // Load workspace info
       const workspaceResponse = await fetch(`/api/workspaces/${workspaceId}`);
       if (workspaceResponse.ok) {
@@ -67,7 +67,7 @@ const WorkspaceDashboard = () => {
           setWorkspaceInfo(workspaceResult.workspace);
         }
       }
-      
+
       // Load jobs
       const jobsResponse = await fetch('/api/jobs');
       if (jobsResponse.ok) {
@@ -76,7 +76,7 @@ const WorkspaceDashboard = () => {
           setJobs(jobsResult.jobs || []);
         }
       }
-      
+
       // Load clients
       const clientsResponse = await fetch('/api/clients');
       if (clientsResponse.ok) {
@@ -85,7 +85,31 @@ const WorkspaceDashboard = () => {
           setClients(clientsResult.clients || []);
         }
       }
-      
+
+      // Auto-initialize workspace with sample data if empty
+      if ((jobs.length === 0 && clients.length === 0) && workspaceId && workspaceId !== 'demo-workspace') {
+        console.log('Workspace appears empty, initializing with sample data...');
+        try {
+          const initResponse = await fetch(`/api/workspaces/${workspaceId}/initialize`, {
+            method: 'POST'
+          });
+
+          if (initResponse.ok) {
+            const initResult = await initResponse.json();
+            if (initResult.success) {
+              toast.success(`Workspace initialized with ${initResult.stats.clients} clients, ${initResult.stats.servers} servers, and ${initResult.stats.jobs} sample jobs!`);
+              // Reload data after initialization
+              setTimeout(() => {
+                loadDashboardData();
+              }, 1000);
+              return;
+            }
+          }
+        } catch (initError) {
+          console.error('Failed to initialize workspace:', initError);
+        }
+      }
+
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
       toast.error('Failed to load dashboard data');
