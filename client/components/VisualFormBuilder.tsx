@@ -1338,6 +1338,7 @@ const VisualFormBuilder = () => {
       case 'textarea':
         return (
           <div
+            data-field-id={field.id}
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onContextMenu={(e) => handleContextMenu(e, field.id)}
@@ -1460,7 +1461,7 @@ const VisualFormBuilder = () => {
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('🎯 RESIZE HANDLE (corner) clicked for field:', field.id);
+            console.log('�� RESIZE HANDLE (corner) clicked for field:', field.id);
             handleMouseDown(e, field.id, 'resize');
           }}
           title={isResizing && selectedFieldId === field.id ? "RESIZING NOW!" : "Resize both dimensions (Excel-like)"}
