@@ -229,7 +229,12 @@ const JobDetails = () => {
                 external_url: uploadData.document.url,
                 size: uploadData.document.size,
                 type: uploadData.document.type,
-                received_at: uploadData.document.uploadedAt
+                received_at: uploadData.document.uploadedAt,
+                upload: {
+                  links: {
+                    download_url: uploadData.document.url
+                  }
+                }
               });
             } else {
               throw new Error(uploadData.error || `Failed to upload ${file.name}`);
