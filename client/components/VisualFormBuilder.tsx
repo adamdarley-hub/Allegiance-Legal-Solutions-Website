@@ -1405,14 +1405,18 @@ const VisualFormBuilder = () => {
       <>
         {/* Drag handle - Excel-like behavior */}
         <div
-          className="absolute -top-3 -left-3 w-6 h-6 bg-blue-500 rounded-full cursor-move z-30 flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg border-2 border-white"
+          className={`absolute -top-3 -left-3 w-6 h-6 rounded-full cursor-move z-30 flex items-center justify-center transition-colors shadow-lg border-2 border-white ${
+            isDragging && draggedFieldId === field.id
+              ? 'bg-red-500 hover:bg-red-600'
+              : 'bg-blue-500 hover:bg-blue-600'
+          }`}
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('Drag handle clicked for field:', field.id);
+            console.log('🎯 DRAG HANDLE CLICKED for field:', field.id, 'at', e.clientX, e.clientY);
             handleMouseDown(e, field.id, 'drag');
           }}
-          title="Drag to move (Excel-like)"
+          title={isDragging && draggedFieldId === field.id ? "DRAGGING NOW!" : "Drag to move (Excel-like)"}
         >
           <GripVertical className="h-3 w-3 text-white" />
         </div>
