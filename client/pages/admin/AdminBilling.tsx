@@ -240,13 +240,13 @@ const AdminBilling = () => {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Google Places</CardTitle>
+            <CardTitle className="text-sm font-medium">Radar.io</CardTitle>
             <Globe className="h-4 w-4 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${billingData.currentMonth.googlePlaces.cost}</div>
+            <div className="text-2xl font-bold">${billingData.currentMonth.radar.cost}</div>
             <div className="text-xs text-slate-600">
-              {billingData.currentMonth.googlePlaces.requests} requests
+              {billingData.currentMonth.radar.requests} requests
             </div>
           </CardContent>
         </Card>
