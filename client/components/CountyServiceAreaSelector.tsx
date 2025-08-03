@@ -139,6 +139,33 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
         { zipCode: '77008', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
         { zipCode: '77009', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
         { zipCode: '77010', city: 'Houston', county: 'Harris County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+      ],
+      'dallas-TX': [
+        { zipCode: '75201', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75202', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75203', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75204', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75205', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75206', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75207', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '75208', city: 'Dallas', county: 'Dallas County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+      ],
+      'bexar-TX': [
+        { zipCode: '78201', city: 'San Antonio', county: 'Bexar County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78202', city: 'San Antonio', county: 'Bexar County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78203', city: 'San Antonio', county: 'Bexar County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78204', city: 'San Antonio', county: 'Bexar County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78205', city: 'San Antonio', county: 'Bexar County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+        { zipCode: '78206', city: 'San Antonio', county: 'Bexar County', state: 'Texas', stateCode: 'TX', country: 'US', countryCode: 'US' },
+      ],
+      'nassau-NY': [
+        { zipCode: '11501', city: 'Mineola', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
+        { zipCode: '11507', city: 'Albertson', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
+        { zipCode: '11510', city: 'Baldwin', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
+        { zipCode: '11516', city: 'Carle Place', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
+        { zipCode: '11542', city: 'Glen Cove', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
+        { zipCode: '11545', city: 'Glen Head', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
+        { zipCode: '11771', city: 'Oyster Bay', county: 'Nassau County', state: 'New York', stateCode: 'NY', country: 'US', countryCode: 'US' },
       ]
     };
 
