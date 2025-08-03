@@ -219,10 +219,12 @@ const WorkspaceClients = () => {
         firstName: clientForm.firstName.trim(),
         lastName: clientForm.lastName.trim(),
         companyPhone: clientForm.companyPhone.trim(),
-        companyAddress: clientForm.companyAddress.trim(),
-        companyCity: clientForm.companyCity.trim(),
-        companyState: clientForm.companyState.trim(),
-        companyZip: clientForm.companyZip.trim()
+        companyAddress: clientAddressData.addressLine1 || clientForm.companyAddress.trim(),
+        companyCity: clientAddressData.city || clientForm.companyCity.trim(),
+        companyState: clientAddressData.stateAbbr || clientForm.companyState.trim(),
+        companyZip: clientAddressData.zipCode || clientForm.companyZip.trim(),
+        county: clientAddressData.county,
+        fullAddressData: clientAddressData
       };
 
       console.log('Creating workspace client with data:', JSON.stringify(newClient, null, 2));
