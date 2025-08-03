@@ -246,21 +246,12 @@ const WorkspaceServers = () => {
         body: JSON.stringify(newServer)
       });
 
-      let data;
+      const data = await response.json();
 
       if (!response.ok) {
-        let errorMessage = "Failed to create server";
-        try {
-          const errorData = await response.json();
-          console.error('Server creation error response:', JSON.stringify(errorData, null, 2));
-          errorMessage = errorData.error || errorMessage;
-        } catch (parseError) {
-          console.error('Failed to parse error response:', parseError);
-          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        }
+        const errorMessage = data.error || `HTTP ${response.status}: ${response.statusText}`;
+        console.error('Server creation error response:', JSON.stringify(data, null, 2));
         throw new Error(errorMessage);
-      } else {
-        data = await response.json();
       }
 
       if (!data.success) {
