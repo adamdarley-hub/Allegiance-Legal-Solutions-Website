@@ -226,16 +226,34 @@ const JobDetails = () => {
   }, [jobId, jobs]);
 
   const loadLocalJob = async (id: string) => {
+    console.log('🔄 Loading local job', { id });
     try {
       const response = await fetch(`/api/jobs/${id}`);
+      console.log('📡 Local job response status:', response.status);
+
       if (response.ok) {
         const data = await response.json();
+        console.log('📦 Local job data received:', {
+          success: data.success,
+          hasJob: !!data.job,
+          jobId: data.job?.id,
+          documentsCount: data.job?.documents?.length || 0,
+          jobStructure: Object.keys(data.job || {})
+        });
+
         if (data.success && data.job) {
+          console.log('✅ Setting local job data', {
+            documents: data.job.documents,
+            status: data.job.status,
+            client: data.job.client
+          });
           setJob(data.job);
           setJobDetails(data.job); // For local jobs, the job data is the details
           setEditData(data.job); // Initialize edit data
           setLoading(false);
           return;
+        } else {
+          console.log('❌ Local job data invalid', data);
         }
       }
 
