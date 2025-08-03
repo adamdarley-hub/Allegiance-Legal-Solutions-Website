@@ -1085,16 +1085,7 @@ const VisualFormBuilder = () => {
             >
               {renderContentWithMergeFields(field.content || '')}
             </div>
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+{renderFieldControls(field)}
           </div>
         );
 
@@ -1136,16 +1127,7 @@ const VisualFormBuilder = () => {
             >
               {field.mergeField || '{{merge.field}}'}
             </div>
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+{renderFieldControls(field)}
           </div>
         );
 
@@ -1168,16 +1150,7 @@ const VisualFormBuilder = () => {
               className="w-full border rounded px-3 py-2"
               readOnly
             />
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+{renderFieldControls(field)}
           </div>
         );
 
@@ -1197,16 +1170,7 @@ const VisualFormBuilder = () => {
               className="w-full border rounded px-3 py-2 h-24"
               readOnly
             />
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+{renderFieldControls(field)}
           </div>
         );
 
@@ -1227,16 +1191,7 @@ const VisualFormBuilder = () => {
               <Edit className="h-6 w-6 mr-2" />
               Signature Area
             </div>
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+{renderFieldControls(field)}
           </div>
         );
 
@@ -1270,16 +1225,7 @@ const VisualFormBuilder = () => {
                 </tbody>
               </table>
             </div>
-            {selectedFieldId === field.id && (
-              <div className="absolute -top-2 -right-2 flex space-x-1">
-                <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
-            )}
+{renderFieldControls(field)}
           </div>
         );
 
