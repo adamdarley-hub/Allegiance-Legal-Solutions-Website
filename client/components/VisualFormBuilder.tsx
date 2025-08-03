@@ -1506,21 +1506,22 @@ const VisualFormBuilder = () => {
           title={isResizing && selectedFieldId === field.id ? "RESIZING NOW!" : "Resize both dimensions (Excel-like)"}
         />
         <div
-          className={`absolute top-1/2 -right-2 w-4 h-8 cursor-e-resize z-30 -translate-y-1/2 transition-colors border-2 border-white shadow-lg ${
+          className={`absolute top-1/2 -right-2 w-6 h-10 cursor-e-resize z-50 -translate-y-1/2 transition-colors border-2 border-white shadow-lg ${
             isResizing && selectedFieldId === field.id
-              ? 'bg-orange-500 hover:bg-orange-600'
+              ? 'bg-red-500 hover:bg-red-600'
               : 'bg-green-500 hover:bg-green-600'
           }`}
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('🎯 WIDTH RESIZE HANDLE clicked for field:', field.id);
+            console.log('🚨 RESIZE HANDLE CLICKED!!! Field:', field.id, 'Button:', e.button, 'ClientX/Y:', e.clientX, e.clientY);
+            alert(`RESIZE HANDLE CLICKED for field ${field.id}!`);
             handleMouseDown(e, field.id, 'resize');
           }}
-          title={isResizing && selectedFieldId === field.id ? "RESIZING WIDTH NOW!" : "Drag to resize width ↔"}
+          title={isResizing && selectedFieldId === field.id ? "RESIZING WIDTH NOW!" : "CLICK AND DRAG TO RESIZE WIDTH ↔"}
         >
           <div className="w-full h-full flex items-center justify-center">
-            <div className="w-0.5 h-4 bg-white opacity-75"></div>
+            <div className="w-1 h-6 bg-white opacity-90"></div>
           </div>
         </div>
         <div
