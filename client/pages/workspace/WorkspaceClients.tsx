@@ -198,19 +198,23 @@ const WorkspaceClients = () => {
         contactName: `${clientForm.firstName.trim()} ${clientForm.lastName.trim()}`,
         email: clientForm.email.trim().toLowerCase(),
         phone: clientForm.phone.trim() || clientForm.companyPhone.trim(),
-        address: [
-          clientForm.companyAddress.trim(),
-          clientForm.companyCity.trim(),
-          clientForm.companyState.trim(),
-          clientForm.companyZip.trim()
-        ].filter(Boolean).join(', '),
+        address: clientAddressData.addressLine1
+          ? `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`.trim()
+          : [
+              clientForm.companyAddress.trim(),
+              clientForm.companyCity.trim(),
+              clientForm.companyState.trim(),
+              clientForm.companyZip.trim()
+            ].filter(Boolean).join(', '),
         status: 'active',
-        billingAddress: [
-          clientForm.companyAddress.trim(),
-          clientForm.companyCity.trim(),
-          clientForm.companyState.trim(),
-          clientForm.companyZip.trim()
-        ].filter(Boolean).join(', '),
+        billingAddress: clientAddressData.addressLine1
+          ? `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`.trim()
+          : [
+              clientForm.companyAddress.trim(),
+              clientForm.companyCity.trim(),
+              clientForm.companyState.trim(),
+              clientForm.companyZip.trim()
+            ].filter(Boolean).join(', '),
         paymentMethods: [],
         firstName: clientForm.firstName.trim(),
         lastName: clientForm.lastName.trim(),
