@@ -527,13 +527,13 @@ const VisualFormBuilder = () => {
         if (isInline) {
           return (
             <span
-              className={`cursor-pointer ${selectedClasses}`}
+              className={`cursor-pointer ${selectedClasses} bg-blue-100 text-blue-800 px-1 py-0.5 rounded`}
               onClick={handleFieldClick}
               style={fieldStyle}
             >
-              {field.mergeField || field.content || '{{merge.field}}'}
+              {field.mergeField ? field.mergeField.replace(/[{}]/g, '') : 'merge.field'}
               {selectedFieldId === field.id && (
-                <span className="absolute z-10 -top-2 -right-2 flex space-x-1">
+                <span className="absolute z-10 -top-6 -right-2 flex space-x-1 bg-white rounded shadow-lg p-1">
                   <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
                     <Copy className="h-3 w-3" />
                   </Button>
@@ -549,6 +549,7 @@ const VisualFormBuilder = () => {
           <div
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
+            style={{ float: float !== 'none' ? float : undefined }}
           >
             <label className="block text-sm font-medium text-gray-700 mb-1">
               {field.label}
