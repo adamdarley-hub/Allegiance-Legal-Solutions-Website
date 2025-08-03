@@ -221,8 +221,8 @@ export function createServer() {
   app.get("/api/local/invoices", getLocalInvoices);
   app.get("/api/local/documents/:documentId", serveLocalDocument);
 
-  // Document management routes
-  app.post("/api/documents/upload", documentsUpload.single('document'), uploadDocument);
+  // Document management routes - Simple upload that actually works
+  app.post("/api/documents/upload", simpleUpload.single('document'), handleSimpleUpload);
   app.get("/api/documents", listDocuments);
   app.get("/api/documents/:documentId", getDocument);
   app.get("/api/documents/:documentId/download", serveDocument);
