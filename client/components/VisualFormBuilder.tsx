@@ -312,7 +312,7 @@ const VisualFormBuilder = () => {
 
   useEffect(() => {
     if (isDragging || isResizing) {
-      console.log('�� Adding mouse event listeners for drag/resize', { isDragging, isResizing, draggedFieldId });
+      console.log('🎯 Adding mouse event listeners for drag/resize', { isDragging, isResizing, draggedFieldId });
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
 
@@ -1117,7 +1117,7 @@ const VisualFormBuilder = () => {
     const isInline = display === 'inline';
     const isInlineBlock = display === 'inline-block';
     const float = field.styling?.float || 'none';
-    const isCenter = field.styling?.textAlign === 'center' && field.styling?.transform === 'translateX(-50%)';
+    const isCenter = field.styling?.textAlign === 'center' && field.styling?.display === 'inline-block' && field.styling?.margin === '2px auto';
 
     const baseClasses = isInline ? "relative" : "border rounded p-3 bg-white relative transition-all duration-200 hover:shadow-md";
     const selectedClasses = selectedFieldId === field.id ? "ring-2 ring-blue-500 shadow-lg" : "";
