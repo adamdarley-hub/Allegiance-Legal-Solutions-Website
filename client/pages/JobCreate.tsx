@@ -1200,7 +1200,7 @@ const JobCreate = () => {
               />
             </div>
             <div>
-              <Label htmlFor="courtAddress">Address *</Label>
+              <Label htmlFor="courtAddress">Address</Label>
               <Input
                 id="courtAddress"
                 value={courtModalData.address}
@@ -1210,7 +1210,7 @@ const JobCreate = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="courtCity">City *</Label>
+                <Label htmlFor="courtCity">City</Label>
                 <Input
                   id="courtCity"
                   value={courtModalData.city}
@@ -1219,7 +1219,7 @@ const JobCreate = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="courtState">State *</Label>
+                <Label htmlFor="courtState">State</Label>
                 <Input
                   id="courtState"
                   value={courtModalData.state}
