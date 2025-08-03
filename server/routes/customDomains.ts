@@ -1,42 +1,5 @@
 import { RequestHandler } from "express";
-import { promises as fs } from "fs";
-import path from "path";
-
-// Data storage paths
-const DATA_DIR = path.join(process.cwd(), 'data');
-const WORKSPACES_FILE = path.join(DATA_DIR, 'workspaces.json');
-
-// Ensure data directory exists
-const ensureDataDir = async () => {
-  try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-  } catch (error) {
-    console.error('Failed to create data directory:', error);
-  }
-};
-
-// Helper function to read workspaces from file
-const readWorkspaces = async () => {
-  try {
-    await ensureDataDir();
-    const data = await fs.readFile(WORKSPACES_FILE, 'utf-8');
-    return JSON.parse(data);
-  } catch (error) {
-    // File doesn't exist yet, return empty array
-    return [];
-  }
-};
-
-// Helper function to write workspaces to file
-const writeWorkspaces = async (workspaces: any[]) => {
-  try {
-    await ensureDataDir();
-    await fs.writeFile(WORKSPACES_FILE, JSON.stringify(workspaces, null, 2));
-  } catch (error) {
-    console.error('Failed to write workspaces file:', error);
-    throw error;
-  }
-};
+import { supabase } from "../lib/supabase";
 
 // Check if domain is available (not taken by another workspace)
 export const checkDomainAvailability: RequestHandler = async (req, res) => {
