@@ -94,7 +94,8 @@ export const placeDetails: RequestHandler = async (req, res) => {
       });
     }
 
-    if (!GOOGLE_PLACES_API_KEY) {
+    const googlePlacesApiKey = getGooglePlacesApiKey();
+    if (!googlePlacesApiKey) {
       return res.status(503).json({
         success: false,
         error: 'Google Places API not configured on server'
@@ -104,7 +105,7 @@ export const placeDetails: RequestHandler = async (req, res) => {
     const params = new URLSearchParams({
       place_id: placeId,
       fields: fields as string,
-      key: GOOGLE_PLACES_API_KEY
+      key: googlePlacesApiKey
     });
 
     const response = await fetch(
