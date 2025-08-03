@@ -124,32 +124,46 @@ const AdminWorkspaces = () => {
   // Filter workspaces
   const filteredWorkspaces = useMemo(() => {
     return workspaces.filter(workspace => {
-      const matchesSearch = !searchTerm || 
+      const matchesSearch = !searchTerm ||
         workspace.firmName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         workspace.ownerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         workspace.ownerEmail.toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const matchesStatus = statusFilter === 'all' || workspace.status === statusFilter;
-      
+
+      const matchesStatus = statusFilter === 'all' || workspace.subscriptionStatus === statusFilter;
+
       return matchesSearch && matchesStatus;
     });
   }, [workspaces, searchTerm, statusFilter]);
 
-  // Calculate statistics
+  // Calculate subscription and billing statistics
   const stats = useMemo(() => {
-    const activeWorkspaces = workspaces.filter(w => w.status === 'active').length;
-    const totalRevenue = workspaces.reduce((sum, w) => sum + w.totalRevenue, 0);
-    const totalJobs = workspaces.reduce((sum, w) => sum + w.totalJobsAllTime, 0);
-    const avgJobsPerWorkspace = workspaces.length > 0 ? Math.round(totalJobs / workspaces.length) : 0;
-    
+    const activeSubscriptions = workspaces.filter(w => w.subscriptionStatus === 'active').length;
+    const monthlyRevenue = workspaces.reduce((sum, w) => {
+      const plan = subscriptionPlans.find(p => p.id === w.subscriptionPlanId);
+      return sum + (plan ? plan.price : 0);
+    }, 0);
+    const totalStorageGB = workspaces.reduce((sum, w) => sum + ((w.storageUsedBytes || 0) / (1024 * 1024 * 1024)), 0);
+    const avgUsageRate = workspaces.length > 0 ? Math.round(
+      workspaces.reduce((sum, w) => {
+        const plan = subscriptionPlans.find(p => p.id === w.subscriptionPlanId);
+        if (plan && plan.jobsPerMonth !== -1) {
+          return sum + ((w.currentJobsThisMonth / plan.jobsPerMonth) * 100);
+        }
+        return sum;
+      }, 0) / workspaces.filter(w => {
+        const plan = subscriptionPlans.find(p => p.id === w.subscriptionPlanId);
+        return plan && plan.jobsPerMonth !== -1;
+      }).length
+    ) : 0;
+
     return {
       total: workspaces.length,
-      active: activeWorkspaces,
-      totalRevenue,
-      totalJobs,
-      avgJobsPerWorkspace
+      active: activeSubscriptions,
+      monthlyRevenue,
+      totalStorageGB,
+      avgUsageRate: isNaN(avgUsageRate) ? 0 : avgUsageRate
     };
-  }, [workspaces]);
+  }, [workspaces, subscriptionPlans]);
 
   // Create workspace
   const handleCreateWorkspace = async () => {
@@ -252,8 +266,8 @@ const AdminWorkspaces = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Workspace Management</h1>
-          <p className="text-slate-600">Create and manage process service firm workspaces (Platform Admin only)</p>
+          <h1 className="text-2xl font-bold text-slate-900">Subscription Management</h1>
+          <p className="text-slate-600">Monitor subscriptions, usage, and billing for all workspace customers</p>
         </div>
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           <DialogTrigger asChild>
@@ -266,8 +280,8 @@ const AdminWorkspaces = () => {
             <DialogHeader>
               <DialogTitle>Create New Workspace</DialogTitle>
               <DialogDescription>
-                Create a new workspace for a process service firm (Platform Admin only)
-              </DialogDescription>
+              Set up a new customer subscription and workspace
+            </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -369,62 +383,50 @@ const AdminWorkspaces = () => {
         </Dialog>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      {/* Revenue & Subscription Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Total Workspaces</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
-              </div>
-              <Building className="h-8 w-8 text-slate-400" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Active</p>
+                <p className="text-sm text-slate-600">Active Subscriptions</p>
                 <p className="text-2xl font-bold text-green-600">{stats.active}</p>
               </div>
-              <Activity className="h-8 w-8 text-green-400" />
+              <Crown className="h-8 w-8 text-green-400" />
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Total Revenue</p>
-                <p className="text-2xl font-bold text-blue-600">${stats.totalRevenue.toLocaleString()}</p>
+                <p className="text-sm text-slate-600">Monthly Revenue</p>
+                <p className="text-2xl font-bold text-blue-600">${stats.monthlyRevenue.toLocaleString()}</p>
               </div>
               <DollarSign className="h-8 w-8 text-blue-400" />
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Total Jobs</p>
-                <p className="text-2xl font-bold text-purple-600">{stats.totalJobs.toLocaleString()}</p>
+                <p className="text-sm text-slate-600">Total Storage (GB)</p>
+                <p className="text-2xl font-bold text-purple-600">{stats.totalStorageGB.toFixed(1)}</p>
               </div>
-              <Briefcase className="h-8 w-8 text-purple-400" />
+              <Activity className="h-8 w-8 text-purple-400" />
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-600">Avg Jobs/Workspace</p>
-                <p className="text-2xl font-bold text-orange-600">{stats.avgJobsPerWorkspace}</p>
+                <p className="text-sm text-slate-600">Avg Usage Rate</p>
+                <p className="text-2xl font-bold text-orange-600">{stats.avgUsageRate}%</p>
               </div>
               <Users className="h-8 w-8 text-orange-400" />
             </div>
@@ -450,8 +452,9 @@ const AdminWorkspaces = () => {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="all">All Subscriptions</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="trial">Trial</SelectItem>
                 <SelectItem value="suspended">Suspended</SelectItem>
                 <SelectItem value="cancelled">Cancelled</SelectItem>
               </SelectContent>
@@ -467,9 +470,9 @@ const AdminWorkspaces = () => {
       {/* Workspaces Table */}
       <Card>
         <CardHeader>
-          <CardTitle>All Workspaces</CardTitle>
+          <CardTitle>Customer Subscriptions</CardTitle>
           <CardDescription>
-            Manage all process service firm workspaces and their subscriptions
+            Monitor subscription status, usage, and billing for all customers
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -483,55 +486,75 @@ const AdminWorkspaces = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Firm</TableHead>
-                    <TableHead>Owner</TableHead>
-                    <TableHead>Plan</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Subscription Plan</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Jobs This Month</TableHead>
-                    <TableHead>Total Revenue</TableHead>
-                    <TableHead>Created</TableHead>
+                    <TableHead>Usage This Month</TableHead>
+                    <TableHead>Storage (GB)</TableHead>
+                    <TableHead>Monthly Revenue</TableHead>
+                    <TableHead>Next Billing</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredWorkspaces.map((workspace) => (
+                  {filteredWorkspaces.map((workspace) => {
+                    const plan = subscriptionPlans.find(p => p.id === workspace.subscriptionPlanId);
+                    const usagePercentage = plan && plan.jobsPerMonth !== -1
+                      ? Math.round((workspace.currentJobsThisMonth / plan.jobsPerMonth) * 100)
+                      : 0;
+                    const storageGB = (workspace.storageUsedBytes || 0) / (1024 * 1024 * 1024);
+                    const monthlyRevenue = plan ? plan.price : 0;
+                    const nextBilling = new Date(workspace.subscriptionEndDate || Date.now() + 30*24*60*60*1000);
+
+                    return (
                     <TableRow key={workspace.id}>
                       <TableCell>
                         <div>
                           <p className="font-medium">{workspace.firmName}</p>
-                          <p className="text-sm text-slate-500">/{workspace.slug}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium">{workspace.ownerName}</p>
                           <p className="text-sm text-slate-500">{workspace.ownerEmail}</p>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div>
                           <p className="font-medium">{getSubscriptionPlanName(workspace.subscriptionPlanId)}</p>
-                          <Badge className={getSubscriptionStatusColor(workspace.subscriptionStatus)}>
-                            {workspace.subscriptionStatus}
-                          </Badge>
+                          <p className="text-sm text-slate-500">${plan ? plan.price : 0}/month</p>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className={getStatusColor(workspace.status)}>
-                          {workspace.status}
+                        <Badge className={getSubscriptionStatusColor(workspace.subscriptionStatus)}>
+                          {workspace.subscriptionStatus}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <span className="font-medium">{workspace.currentJobsThisMonth}</span>
+                        <div>
+                          <span className="font-medium">{workspace.currentJobsThisMonth}</span>
+                          {plan && plan.jobsPerMonth !== -1 && (
+                            <span className="text-sm text-slate-500"> / {plan.jobsPerMonth}</span>
+                          )}
+                          <div className="w-full bg-slate-200 rounded-full h-1.5 mt-1">
+                            <div
+                              className={`h-1.5 rounded-full ${usagePercentage > 90 ? 'bg-red-500' : usagePercentage > 70 ? 'bg-yellow-500' : 'bg-green-500'}`}
+                              style={{ width: `${Math.min(usagePercentage, 100)}%` }}
+                            ></div>
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell>
-                        <span className="font-medium">${workspace.totalRevenue.toLocaleString()}</span>
+                        <span className={`font-medium ${storageGB > 1 ? 'text-blue-600' : 'text-slate-600'}`}>
+                          {storageGB.toFixed(2)}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="font-medium text-green-600">${monthlyRevenue.toLocaleString()}</span>
                       </TableCell>
                       <TableCell>
                         <div>
-                          <p>{new Date(workspace.createdAt).toLocaleDateString()}</p>
-                          <p className="text-sm text-slate-500">
-                            Last active: {new Date(workspace.lastActiveAt).toLocaleDateString()}
+                          <p className="text-sm">{nextBilling.toLocaleDateString()}</p>
+                          <p className={`text-xs ${
+                            workspace.subscriptionStatus === 'active' ? 'text-green-600' :
+                            workspace.subscriptionStatus === 'trial' ? 'text-blue-600' : 'text-red-600'
+                          }`}>
+                            {workspace.subscriptionStatus === 'trial' ? 'Trial expires' : 'Next charge'}
                           </p>
                         </div>
                       </TableCell>
@@ -545,44 +568,48 @@ const AdminWorkspaces = () => {
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem>
                               <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit Workspace
+                              View Usage Details
                             </DropdownMenuItem>
                             <DropdownMenuItem>
                               <Crown className="mr-2 h-4 w-4" />
                               Manage Subscription
                             </DropdownMenuItem>
-                            <DropdownMenuItem 
+                            <DropdownMenuItem>
+                              <DollarSign className="mr-2 h-4 w-4" />
+                              Billing History
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Activity className="mr-2 h-4 w-4" />
+                              Storage Analytics
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
                               onClick={() => handleDeleteWorkspace(workspace.id, workspace.firmName)}
                               className="text-red-600"
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
-                              Delete Workspace
+                              Cancel Subscription
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )})}
                 </TableBody>
               </Table>
               
               {filteredWorkspaces.length === 0 && (
                 <div className="text-center py-8">
-                  <Building className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-slate-900 mb-2">No workspaces found</h3>
+                  <Crown className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-slate-900 mb-2">No subscriptions found</h3>
                   <p className="text-slate-500 mb-4">
-                    {searchTerm || statusFilter !== 'all' 
-                      ? 'No workspaces match your current filters.' 
-                      : 'Get started by creating your first workspace.'}
+                    {searchTerm || statusFilter !== 'all'
+                      ? 'No subscriptions match your current filters.'
+                      : 'Get started by creating your first customer workspace.'}
                   </p>
                   {!searchTerm && statusFilter === 'all' && (
                     <Button onClick={() => setShowCreateDialog(true)}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Create First Workspace
+                      Create First Customer
                     </Button>
                   )}
                 </div>
