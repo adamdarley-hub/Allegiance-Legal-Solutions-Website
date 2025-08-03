@@ -190,19 +190,36 @@ const JobDetails = () => {
 
   // Helper function for preview URLs that adds preview parameter
   const getPreviewUrl = (originalUrl: string) => {
-    if (!originalUrl) return null;
+    console.log(`🔗 getPreviewUrl called with: ${originalUrl}`);
+
+    if (!originalUrl) {
+      console.log(`❌ No URL provided for preview`);
+      return null;
+    }
+
+    // For local uploads, return the URL as-is
+    if (originalUrl.startsWith('/uploads/')) {
+      console.log(`✅ Local upload preview URL: ${originalUrl}`);
+      return originalUrl;
+    }
 
     // Check if this is a ServeManager API URL (needs authentication)
     if (originalUrl.includes("servemanager.com/api")) {
+      console.log(`🔒 ServeManager API URL detected, using proxy`);
       // Use the authenticated document proxy
       const proxyUrl = getProxyDownloadUrl(originalUrl);
-      if (!proxyUrl) return null;
+      if (!proxyUrl) {
+        console.log(`❌ Proxy URL generation failed`);
+        return null;
+      }
 
       // Add preview=true parameter to get inline disposition instead of attachment
       const url = new URL(proxyUrl, window.location.origin);
       url.searchParams.set("preview", "true");
 
-      return url.toString();
+      const finalUrl = url.toString();
+      console.log(`✅ ServeManager preview URL: ${finalUrl}`);
+      return finalUrl;
     }
 
     // For S3 URLs or other external URLs, use generic proxy
