@@ -2106,7 +2106,7 @@ const VisualFormBuilder = () => {
                           )}
                           
                           <div>
-                            <Label>Width</Label>
+                            <Label>Column Width (12-column grid)</Label>
                             <Select
                               value={selectedField.width}
                               onValueChange={(value) => updateField(selectedField.id, { width: value as any })}
@@ -2115,16 +2115,43 @@ const VisualFormBuilder = () => {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="full">Full Width</SelectItem>
-                                <SelectItem value="half">Half Width</SelectItem>
-                                <SelectItem value="third">Third Width</SelectItem>
-                                <SelectItem value="quarter">Quarter Width</SelectItem>
+                                <SelectItem value="full">12 Columns (Full Width - 100%)</SelectItem>
+                                <SelectItem value="eleven">11 Columns (91.7%)</SelectItem>
+                                <SelectItem value="ten">10 Columns (83.3%)</SelectItem>
+                                <SelectItem value="nine">9 Columns (75%)</SelectItem>
+                                <SelectItem value="eight">8 Columns (66.7%)</SelectItem>
+                                <SelectItem value="seven">7 Columns (58.3%)</SelectItem>
+                                <SelectItem value="half">6 Columns (Half Width - 50%)</SelectItem>
+                                <SelectItem value="five">5 Columns (41.7%)</SelectItem>
+                                <SelectItem value="third">4 Columns (Third Width - 33.3%)</SelectItem>
+                                <SelectItem value="quarter">3 Columns (Quarter Width - 25%)</SelectItem>
+                                <SelectItem value="two">2 Columns (16.7%)</SelectItem>
+                                <SelectItem value="one">1 Column (8.3%)</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
 
                           <div>
-                            <Label>Float Position</Label>
+                            <Label>Layout Style</Label>
+                            <Select
+                              value={selectedField.styling?.display || 'block'}
+                              onValueChange={(value) => updateField(selectedField.id, {
+                                styling: { ...selectedField.styling, display: value as 'block' | 'inline' | 'inline-block' }
+                              })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="block">Block (New Line)</SelectItem>
+                                <SelectItem value="inline-block">Inline Block (Side by Side)</SelectItem>
+                                <SelectItem value="inline">Inline (Flows with Text)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div>
+                            <Label>Alignment</Label>
                             <Select
                               value={selectedField.styling?.float || 'none'}
                               onValueChange={(value) => updateField(selectedField.id, {
@@ -2135,7 +2162,7 @@ const VisualFormBuilder = () => {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="none">No Float</SelectItem>
+                                <SelectItem value="none">Normal Flow</SelectItem>
                                 <SelectItem value="left">Float Left</SelectItem>
                                 <SelectItem value="right">Float Right</SelectItem>
                               </SelectContent>
