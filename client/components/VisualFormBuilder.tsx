@@ -2011,6 +2011,50 @@ const VisualFormBuilder = () => {
       )}
     </div>
   );
+
+  return (
+    <>
+      {/* Fullscreen toggle button */}
+      {!isFullscreen && (
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-medium">Visual Form Builder</h3>
+          <Button
+            variant="outline"
+            onClick={() => setIsFullscreen(true)}
+            className="flex items-center space-x-2"
+          >
+            <Monitor className="h-4 w-4" />
+            <span>Open Fullscreen Editor</span>
+          </Button>
+        </div>
+      )}
+
+      {/* Form Builder Content */}
+      {isFullscreen ? (
+        <div className="fixed inset-0 z-50 bg-white">
+          {/* Fullscreen header */}
+          <div className="border-b bg-gray-50 px-6 py-3 flex items-center justify-between">
+            <h2 className="text-xl font-bold">Visual Form Builder - Fullscreen Mode</h2>
+            <Button
+              variant="outline"
+              onClick={() => setIsFullscreen(false)}
+              className="flex items-center space-x-2"
+            >
+              <span>Exit Fullscreen</span>
+              <span className="text-lg">×</span>
+            </Button>
+          </div>
+          <div className="flex-1 overflow-hidden">
+            <FormBuilderContent />
+          </div>
+        </div>
+      ) : (
+        <div className="h-96 border rounded-lg overflow-hidden">
+          <FormBuilderContent />
+        </div>
+      )}
+    </>
+  );
 };
 
 export default VisualFormBuilder;
