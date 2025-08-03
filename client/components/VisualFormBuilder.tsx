@@ -1431,19 +1431,22 @@ const VisualFormBuilder = () => {
             </div>
 
             {/* Document Canvas */}
-            <div className="flex-1 overflow-auto p-8" style={{ zoom: `${zoom}%` }}>
+            <div className="flex-1 overflow-auto p-8 bg-gray-50" style={{ zoom: `${zoom}%` }}>
               <div
-                className={`mx-auto bg-white shadow-lg ${
+                className={`mx-auto bg-white shadow-xl border ${
                   previewMode === 'desktop' ? 'max-w-4xl' :
                   previewMode === 'tablet' ? 'max-w-2xl' :
                   'max-w-md'
                 }`}
                 style={{
                   minHeight: '11in',
+                  width: previewMode === 'desktop' ? '8.5in' : 'auto',
                   fontFamily: editingTemplate.styling?.fontFamily || 'Times New Roman, serif',
-                  fontSize: editingTemplate.styling?.fontSize || '12px',
+                  fontSize: editingTemplate.styling?.fontSize || '11px',
                   color: editingTemplate.styling?.color || '#000000',
-                  backgroundColor: editingTemplate.styling?.backgroundColor || '#ffffff'
+                  backgroundColor: editingTemplate.styling?.backgroundColor || '#ffffff',
+                  lineHeight: '1.4',
+                  padding: '1in'
                 }}
                 onClick={() => setSelectedFieldId(null)}
               >
