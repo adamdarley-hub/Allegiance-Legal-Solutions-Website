@@ -81,11 +81,7 @@ const WorkspacePricing = () => {
           zipCodes: [],
           zipRanges: ['73301-88595'],
           baseFee: 95.00,
-          rushFee: 50.00,
-          skiptraceFee: 25.00,
-          mailingFee: 15.00,
-          witnessFee: 100.00,
-          efileFee: 10.00
+          rushFee: 50.00
         },
         // Regional zones within California
         {
