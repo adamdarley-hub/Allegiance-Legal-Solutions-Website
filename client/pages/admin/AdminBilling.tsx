@@ -119,6 +119,11 @@ const AdminBilling = () => {
   };
 
   const handleExportBilling = () => {
+    if (!billingData) {
+      toast.error("No billing data available to export");
+      return;
+    }
+
     const csvData = [
       ["Service", "Cost", "Usage", "Details"],
       ["Google Places API", `$${billingData.currentMonth.googlePlaces.cost}`, `${billingData.currentMonth.googlePlaces.requests} requests`, `$${billingData.currentMonth.googlePlaces.avgPerRequest}/request`],
@@ -138,6 +143,16 @@ const AdminBilling = () => {
     a.click();
     window.URL.revokeObjectURL(url);
   };
+
+  // Show loading state
+  if (isLoading || !billingData) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="h-8 w-8 animate-spin text-slate-400" />
+        <span className="ml-2 text-slate-600">Loading billing data...</span>
+      </div>
+    );
+  }
 
   const saveAlertSettings = async () => {
     try {
