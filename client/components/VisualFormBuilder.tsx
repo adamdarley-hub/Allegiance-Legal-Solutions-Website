@@ -1450,34 +1450,46 @@ const VisualFormBuilder = () => {
 
         {/* Resize handles - Excel-like behavior */}
         <div
-          className="absolute -bottom-2 -right-2 w-4 h-4 bg-green-500 cursor-se-resize z-30 hover:bg-green-600 transition-colors border-2 border-white"
+          className={`absolute -bottom-2 -right-2 w-4 h-4 cursor-se-resize z-30 transition-colors border-2 border-white ${
+            isResizing && selectedFieldId === field.id
+              ? 'bg-orange-500 hover:bg-orange-600'
+              : 'bg-green-500 hover:bg-green-600'
+          }`}
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('Resize handle clicked for field:', field.id);
+            console.log('🎯 RESIZE HANDLE (corner) clicked for field:', field.id);
             handleMouseDown(e, field.id, 'resize');
           }}
-          title="Resize both dimensions (Excel-like)"
+          title={isResizing && selectedFieldId === field.id ? "RESIZING NOW!" : "Resize both dimensions (Excel-like)"}
         />
         <div
-          className="absolute top-1/2 -right-2 w-3 h-6 bg-green-500 cursor-e-resize z-30 -translate-y-1/2 hover:bg-green-600 transition-colors border-2 border-white"
+          className={`absolute top-1/2 -right-2 w-3 h-6 cursor-e-resize z-30 -translate-y-1/2 transition-colors border-2 border-white ${
+            isResizing && selectedFieldId === field.id
+              ? 'bg-orange-500 hover:bg-orange-600'
+              : 'bg-green-500 hover:bg-green-600'
+          }`}
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('Width resize handle clicked for field:', field.id);
+            console.log('🎯 RESIZE HANDLE (width) clicked for field:', field.id);
             handleMouseDown(e, field.id, 'resize');
           }}
-          title="Resize width (Excel-like)"
+          title={isResizing && selectedFieldId === field.id ? "RESIZING WIDTH NOW!" : "Resize width (Excel-like)"}
         />
         <div
-          className="absolute -bottom-2 left-1/2 w-6 h-3 bg-green-500 cursor-s-resize z-30 -translate-x-1/2 hover:bg-green-600 transition-colors border-2 border-white"
+          className={`absolute -bottom-2 left-1/2 w-6 h-3 cursor-s-resize z-30 -translate-x-1/2 transition-colors border-2 border-white ${
+            isResizing && selectedFieldId === field.id
+              ? 'bg-orange-500 hover:bg-orange-600'
+              : 'bg-green-500 hover:bg-green-600'
+          }`}
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('Height resize handle clicked for field:', field.id);
+            console.log('🎯 RESIZE HANDLE (height) clicked for field:', field.id);
             handleMouseDown(e, field.id, 'resize');
           }}
-          title="Resize height (Excel-like)"
+          title={isResizing && selectedFieldId === field.id ? "RESIZING HEIGHT NOW!" : "Resize height (Excel-like)"}
         />
       </>
     );
