@@ -38,11 +38,17 @@ const writeServers = async (servers: any[]) => {
   }
 };
 
-// Get all servers
+// Get all servers (filtered by workspace if applicable)
 export const getLocalServers: RequestHandler = async (req, res) => {
   try {
-    const servers = await readServers();
-    
+    const { workspaceId } = req.query;
+    let servers = await readServers();
+
+    // Filter by workspace if specified
+    if (workspaceId && workspaceId !== 'null') {
+      servers = servers.filter((server: any) => server.workspaceId === workspaceId);
+    }
+
     res.json({
       success: true,
       servers,
