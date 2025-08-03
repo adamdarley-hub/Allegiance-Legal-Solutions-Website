@@ -285,7 +285,6 @@ const WorkspacePricing = () => {
                   <TableHead>ZIP Codes</TableHead>
                   <TableHead>Base Fee</TableHead>
                   <TableHead>Rush Fee</TableHead>
-                  <TableHead>Additional Services</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
