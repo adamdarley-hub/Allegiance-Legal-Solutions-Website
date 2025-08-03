@@ -173,7 +173,11 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
         // Look up county using ZIP code
         await lookupCountyFromZip(newAddress);
       } else {
-        console.error('Place details error:', data.error || 'Unknown error', data);
+        console.error('Place details error:', {
+          error: data.error,
+          message: data.message,
+          fullResponse: data
+        });
       }
     } catch (error) {
       console.error('Place details request failed:', error);
