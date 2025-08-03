@@ -589,15 +589,37 @@ const JobDetails = () => {
                   <label className="text-sm font-medium text-slate-700">
                     Name
                   </label>
-                  <p className="text-sm text-slate-900">{job.recipient.name}</p>
+                  {isEditing ? (
+                    <Input
+                      value={editData.recipient?.name || ''}
+                      onChange={(e) => setEditData({
+                        ...editData,
+                        recipient: {...editData.recipient, name: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  ) : (
+                    <p className="text-sm text-slate-900">{job.recipient.name}</p>
+                  )}
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">
                     Address
                   </label>
-                  <p className="text-sm text-slate-900">
-                    {job.recipient.address}
-                  </p>
+                  {isEditing ? (
+                    <Input
+                      value={editData.recipient?.address || ''}
+                      onChange={(e) => setEditData({
+                        ...editData,
+                        recipient: {...editData.recipient, address: e.target.value}
+                      })}
+                      className="mt-1"
+                    />
+                  ) : (
+                    <p className="text-sm text-slate-900">
+                      {job.recipient.address}
+                    </p>
+                  )}
                 </div>
                 {jobDetails?.recipient && (
                   <>
