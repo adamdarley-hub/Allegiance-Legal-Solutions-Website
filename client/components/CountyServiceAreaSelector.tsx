@@ -68,21 +68,48 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setEditingArea(null);
   };
 
-  // Discover ZIP codes using real geographic data
-  const handleDiscoverCountyZips = async () => {
-    if (!manualCountyName.trim() || !manualStateCode.trim()) {
-      alert('Please enter a county name and select a state');
+  // Fast ZIP-to-county discovery
+  const handleDiscoverFromZip = async () => {
+    if (!zipCodeInput.trim() || zipCodeInput.length !== 5) {
+      alert('Please enter a valid 5-digit ZIP code');
       return;
     }
 
     setIsDiscovering(true);
     try {
-      console.log(`Discovering ZIP codes for ${manualCountyName}, ${manualStateCode}...`);
+      console.log(`Looking up county for ZIP code ${zipCodeInput}...`);
 
-      const zipCodes = await radarCountyService.discoverZipCodesInCounty(manualCountyName.trim(), manualStateCode);
+      // Use Nominatim to quickly find the county for this ZIP code
+      const response = await fetch(`/api/nominatim/zip-to-county?zipCode=${zipCodeInput}`);
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to lookup ZIP code');
+      }
+
+      const { county, state, stateCode } = data;
+      setManualCountyName(county);
+      setManualStateCode(stateCode);
+
+      console.log(`Found county: ${county}, ${state}. Now finding other ZIP codes...`);
+
+      // Now find other ZIP codes in this county using a much faster method
+      const zipCodes = await radarCountyService.discoverZipCodesFromSampleZip(zipCodeInput, county, stateCode);
 
       if (zipCodes.length === 0) {
-        alert(`No ZIP codes found for ${manualCountyName}, ${manualStateCode}. Please verify the county name and try again.`);
+        alert(`Found county but no other ZIP codes. You can still add this single ZIP code.`);
+        // Create a single ZIP entry
+        const singleZip = [{
+          zipCode: zipCodeInput,
+          city: data.city || 'Unknown',
+          county: county,
+          state: state,
+          stateCode: stateCode,
+          country: 'US',
+          countryCode: 'US'
+        }];
+        setDiscoveredZipCodes(singleZip);
+        setSelectedZipCodes(new Set([zipCodeInput]));
         return;
       }
 
@@ -91,10 +118,10 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
       const allZips = zipCodes.map(data => data.zipCode);
       setSelectedZipCodes(new Set(allZips));
 
-      console.log(`Successfully loaded ${zipCodes.length} ZIP codes for ${manualCountyName}, ${manualStateCode}`);
+      console.log(`Successfully found ${zipCodes.length} ZIP codes in ${county}, ${state}`);
 
     } catch (error) {
-      console.error('Error discovering ZIP codes for county:', error);
+      console.error('Error discovering ZIP codes:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       alert(`Failed to discover ZIP codes: ${errorMessage}`);
     } finally {
