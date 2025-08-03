@@ -1126,9 +1126,10 @@ const VisualFormBuilder = () => {
               style={fieldStyle}
               onBlur={handleContentBlur}
               suppressContentEditableWarning={true}
-            >
-              {field.content || 'Heading Text'}
-            </h3>
+              dangerouslySetInnerHTML={{
+                __html: field.content || 'Heading Text'
+              }}
+            />
             {renderFieldControls(field)}
           </div>
         );
