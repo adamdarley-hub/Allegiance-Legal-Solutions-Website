@@ -133,6 +133,13 @@ const VisualFormBuilder = () => {
   const [showFieldLibrary, setShowFieldLibrary] = useState(true);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [zoom, setZoom] = useState(100);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Drag and resize states
+  const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
+  const [resizeStartSize, setResizeStartSize] = useState({ width: 0, height: 0 });
 
   const editorRef = useRef<HTMLDivElement>(null);
 
