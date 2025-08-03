@@ -603,16 +603,16 @@ const AdminWorkspaces = () => {
               {filteredWorkspaces.length === 0 && (
                 <div className="text-center py-8">
                   <Crown className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-slate-900 mb-2">No subscriptions found</h3>
+                  <h3 className="text-lg font-medium text-slate-900 mb-2">No subscribers found</h3>
                   <p className="text-slate-500 mb-4">
                     {searchTerm || statusFilter !== 'all'
-                      ? 'No subscriptions match your current filters.'
-                      : 'Get started by creating your first customer workspace.'}
+                      ? 'No subscribers match your current filters.'
+                      : 'Get started by onboarding your first subscriber.'}
                   </p>
                   {!searchTerm && statusFilter === 'all' && (
                     <Button onClick={() => setShowCreateDialog(true)}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Create First Customer
+                      Add First Subscriber
                     </Button>
                   )}
                 </div>
