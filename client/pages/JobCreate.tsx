@@ -622,7 +622,7 @@ const JobCreate = () => {
                           setShowCourtDropdown(false);
                         }}
                       >
-                        <div className="font-medium">{court.name}</div>
+                        <div className="font-medium">{court.courtName || court.name}</div>
                         <div className="text-sm text-slate-600">{court.address}</div>
                       </button>
                     ))
