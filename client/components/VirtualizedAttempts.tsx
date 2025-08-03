@@ -97,12 +97,17 @@ interface VirtualizedAttemptsProps {
 }
 
 const VirtualizedAttempts = memo(({ attempts, expandedAttempts, onToggleExpanded }: VirtualizedAttemptsProps) => {
+  // Safety check for attempts
+  const safeAttempts = useMemo(() => Array.isArray(attempts) ? attempts : [], [attempts]);
+
   // Dynamic item height based on expanded state
   const getItemSize = useCallback((index: number) => {
-    const attempt = attempts[index];
+    if (index >= safeAttempts.length) return 120;
+    const attempt = safeAttempts[index];
+    if (!attempt) return 120;
     const isExpanded = expandedAttempts.has(attempt.id);
     return isExpanded ? 300 : 120; // Collapsed: 120px, Expanded: 300px
-  }, [attempts, expandedAttempts]);
+  }, [safeAttempts, expandedAttempts]);
 
   const Row = useCallback(({ index, style }: { index: number; style: React.CSSProperties }) => {
     const attempt = attempts[index];
