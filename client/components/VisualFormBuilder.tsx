@@ -1586,10 +1586,20 @@ const VisualFormBuilder = () => {
                 <div>
                   {/* All fields are editable - no hardcoded content */}
                   {editingTemplate.fields.length > 0 ? (
-                    <div className="min-h-96">
+                    <div className="min-h-96 relative" style={{ minHeight: '11in' }}>
                       {editingTemplate.fields
                         .sort((a, b) => a.order - b.order)
                         .map((field, index, array) => {
+                          // For absolutely positioned fields, render them separately
+                          if (field.position?.absolute) {
+                            return (
+                              <React.Fragment key={field.id}>
+                                {getFieldPreview(field)}
+                              </React.Fragment>
+                            );
+                          }
+
+                          // For normal flow fields
                           const nextField = array[index + 1];
                           const float = field.styling?.float || 'none';
                           const nextFloat = nextField?.styling?.float || 'none';
