@@ -190,6 +190,12 @@ const WorkspaceServers = () => {
           rushPrice: defaultRushPrice
         };
 
+        console.log('Auto-adding manual ZIP to coverage with rates:', {
+          zipCode: zipCode,
+          routinePrice: defaultRoutinePrice,
+          rushPrice: defaultRushPrice
+        });
+
         setZipServiceAreas(prev => [newServiceArea, ...prev]);
       }
     }
