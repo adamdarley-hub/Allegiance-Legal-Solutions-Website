@@ -1183,6 +1183,7 @@ const VisualFormBuilder = () => {
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onDoubleClick={handleFieldDoubleClick}
+            onContextMenu={(e) => handleContextMenu(e, field.id)}
             style={{
               ...fieldStyle,
               float: float !== 'none' ? float : undefined,
