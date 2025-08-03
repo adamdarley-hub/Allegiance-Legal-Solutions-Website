@@ -78,19 +78,28 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
 
     setIsDiscovering(true);
     try {
-      console.log(`Looking up county for ZIP code ${zipCodeInput}...`);
+      console.log(`🔍 Looking up county for ZIP code ${zipCodeInput} in local database...`);
 
-      // Use HUD official data to quickly find the county for this ZIP code
-      const response = await fetch(`/api/hud/zip-to-county?zipCode=${zipCodeInput}`);
-      const data = await response.json();
+      // Use local database for instant ZIP to county lookup
+      const localResult = localCountyService.getCountyForZipCode(zipCodeInput);
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to lookup ZIP code');
+      if (localResult) {
+        console.log(`✅ Found in local database: ${localResult.county}, ${localResult.stateCode}`);
+        setManualCountyName(localResult.county);
+        setManualStateCode(localResult.stateCode);
+      } else {
+        // Fallback to API if not in local database
+        console.log(`⚠️ ZIP ${zipCodeInput} not in local database, trying API...`);
+        const response = await fetch(`/api/hud/zip-to-county?zipCode=${zipCodeInput}`);
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'ZIP code not found in any database');
+        }
+
+        setManualCountyName(data.county);
+        setManualStateCode(data.stateCode);
       }
-
-      const { county, state, stateCode } = data;
-      setManualCountyName(county);
-      setManualStateCode(stateCode);
 
       console.log(`Found county: ${county}, ${state}. Now finding other ZIP codes...`);
 
