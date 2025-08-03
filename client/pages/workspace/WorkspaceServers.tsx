@@ -888,15 +888,20 @@ const WorkspaceServers = () => {
                   <h3 className="text-lg font-medium">Default Service Rates</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="edit-defaultRoutinePrice">Routine Service ($)</Label>
+                      <Label htmlFor="edit-defaultRoutinePrice">Routine Service ($) *</Label>
                       <Input
                         id="edit-defaultRoutinePrice"
                         type="number"
                         step="0.01"
                         value={defaultRoutinePrice}
-                        onChange={(e) => setDefaultRoutinePrice(Number(e.target.value))}
-                        placeholder="75.00"
+                        onChange={(e) => setDefaultRoutinePrice(e.target.value)}
+                        placeholder="Enter routine service rate"
+                        className={formErrors.defaultRoutinePrice ? "border-red-500" : ""}
+                        required
                       />
+                      {formErrors.defaultRoutinePrice && (
+                        <p className="text-sm text-red-500">{formErrors.defaultRoutinePrice}</p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         Standard service fee for routine processes
                       </p>
