@@ -622,6 +622,202 @@ export const radarTrips: RequestHandler = async (req, res) => {
   }
 };
 
+// County ZIP discovery endpoint - find all ZIP codes in a county using Radar
+export const radarCountyZipDiscovery: RequestHandler = async (req, res) => {
+  try {
+    const { county, state } = req.query;
+
+    if (!county || !state || typeof county !== 'string' || typeof state !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'County and state parameters are required'
+      });
+    }
+
+    const apiKey = getApiKey(true);
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'Radar API not configured on server'
+      });
+    }
+
+    const discoveredZips = [];
+    const processedZips = new Set();
+
+    try {
+      // Strategy 1: Search by county name to get initial coordinates
+      const countySearchParams = new URLSearchParams({
+        query: `${county}, ${state}`,
+      });
+
+      const countyResponse = await fetch(
+        `${RADAR_API_BASE}/geocode/forward?${countySearchParams}`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': apiKey,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      const countyData = await countyResponse.json();
+      let centerCoordinates = null;
+
+      if (countyResponse.ok && countyData.addresses && countyData.addresses.length > 0) {
+        centerCoordinates = countyData.addresses[0].coordinate;
+      }
+
+      // Strategy 2: Try common ZIP code patterns for the state
+      const stateZipRanges = {
+        'TX': [73000, 73999, 75000, 79999], // Texas ZIP ranges
+        'CA': [90000, 96199], // California ZIP ranges
+        'NY': [10000, 14999], // New York ZIP ranges
+        'FL': [32000, 34999], // Florida ZIP ranges
+        'PA': [15000, 19699], // Pennsylvania ZIP ranges
+      };
+
+      const zipRange = stateZipRanges[state.toUpperCase()];
+      if (zipRange) {
+        const [start, end] = zipRange;
+
+        // Sample ZIP codes within the state range (every 10th to avoid too many API calls)
+        const sampleSize = Math.min(200, Math.floor((end - start) / 10));
+        const step = Math.floor((end - start) / sampleSize);
+
+        for (let i = 0; i < sampleSize; i++) {
+          const zipCode = (start + (i * step)).toString().padStart(5, '0');
+
+          if (processedZips.has(zipCode)) continue;
+          processedZips.add(zipCode);
+
+          try {
+            const params = new URLSearchParams({
+              query: zipCode,
+            });
+
+            const response = await fetch(
+              `${RADAR_API_BASE}/geocode/forward?${params}`,
+              {
+                method: 'GET',
+                headers: {
+                  'Authorization': apiKey,
+                  'Content-Type': 'application/json',
+                },
+              }
+            );
+
+            const data = await response.json();
+
+            if (response.ok && data.addresses && data.addresses.length > 0) {
+              const address = data.addresses[0];
+
+              // Check if this ZIP code is in the target county
+              if (address.county && address.county.toLowerCase().includes(county.toLowerCase()) &&
+                  address.stateCode === state.toUpperCase()) {
+                discoveredZips.push({
+                  zipCode: zipCode,
+                  city: address.city,
+                  county: address.county,
+                  state: address.state,
+                  stateCode: address.stateCode,
+                  coordinates: address.coordinate,
+                  formattedAddress: address.formattedAddress
+                });
+              }
+            }
+
+            // Add delay to avoid rate limiting
+            await new Promise(resolve => setTimeout(resolve, 50));
+
+          } catch (error) {
+            console.error(`Error geocoding ZIP ${zipCode}:`, error);
+          }
+        }
+      }
+
+      // Strategy 3: If we found some ZIPs, use nearby search to find more
+      if (discoveredZips.length > 0 && centerCoordinates) {
+        // Use the center coordinates to search for nearby addresses
+        const nearbyParams = new URLSearchParams({
+          coordinates: `${centerCoordinates.latitude},${centerCoordinates.longitude}`,
+        });
+
+        try {
+          const nearbyResponse = await fetch(
+            `${RADAR_API_BASE}/geocode/reverse?${nearbyParams}`,
+            {
+              method: 'GET',
+              headers: {
+                'Authorization': apiKey,
+                'Content-Type': 'application/json',
+              },
+            }
+          );
+
+          const nearbyData = await nearbyResponse.json();
+
+          if (nearbyResponse.ok && nearbyData.addresses) {
+            nearbyData.addresses.forEach(address => {
+              if (address.county && address.county.toLowerCase().includes(county.toLowerCase()) &&
+                  address.stateCode === state.toUpperCase() &&
+                  address.postalCode &&
+                  !discoveredZips.some(z => z.zipCode === address.postalCode)) {
+                discoveredZips.push({
+                  zipCode: address.postalCode,
+                  city: address.city,
+                  county: address.county,
+                  state: address.state,
+                  stateCode: address.stateCode,
+                  coordinates: address.coordinate,
+                  formattedAddress: address.formattedAddress
+                });
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error with nearby search:', error);
+        }
+      }
+
+    } catch (error) {
+      console.error('Error in ZIP discovery:', error);
+    }
+
+    // Remove duplicates and sort
+    const uniqueZips = Array.from(
+      new Map(discoveredZips.map(zip => [zip.zipCode, zip])).values()
+    ).sort((a, b) => a.zipCode.localeCompare(b.zipCode));
+
+    // Track API usage for billing
+    trackApiUsage('radar', 'county_zip_discovery', {
+      county: county,
+      state: state,
+      requestsCount: processedZips.size,
+      discoveredCount: uniqueZips.length
+    });
+
+    res.json({
+      success: true,
+      zipCodes: uniqueZips,
+      meta: {
+        county: county,
+        state: state,
+        discovered: uniqueZips.length,
+        apiCalls: processedZips.size
+      }
+    });
+
+  } catch (error) {
+    console.error('Radar county ZIP discovery error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to discover ZIP codes for county'
+    });
+  }
+};
+
 // County lookup endpoint - get county info for ZIP codes using Radar
 export const radarCountyLookup: RequestHandler = async (req, res) => {
   try {
