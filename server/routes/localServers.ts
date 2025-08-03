@@ -62,7 +62,15 @@ export const getLocalServers: RequestHandler = async (req, res) => {
 export const createLocalServer: RequestHandler = async (req, res) => {
   try {
     const serverData = req.body;
-    console.log('Creating server with data:', serverData);
+    console.log('Creating server with data:', JSON.stringify(serverData, null, 2));
+    console.log('Server data type check:', {
+      hasName: !!serverData.name,
+      nameType: typeof serverData.name,
+      nameValue: serverData.name,
+      hasEmail: !!serverData.email,
+      emailType: typeof serverData.email,
+      emailValue: serverData.email
+    });
     
     // Validate required fields
     const missingFields = [];
