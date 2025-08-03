@@ -341,12 +341,54 @@ const JobCreate = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      // Map form data to match server expectations
+      const primaryRecipient = formData.recipients[0];
+
       const jobData = {
-        ...formData,
+        id: `job_${Date.now()}`,
+        clientJobNumber: formData.clientJobNumber || `JOB-${Date.now()}`,
+        serviceType: formData.jobType,
+        priority: formData.priority,
+        status: 'pending',
+
+        // Map client data
+        client: formData.client ? {
+          name: formData.client.name,
+          contactName: formData.client.contactName,
+          email: formData.client.email,
+          phone: formData.client.phone
+        } : null,
+
+        // Map primary recipient data (server expects single recipient)
+        recipient: primaryRecipient ? {
+          name: primaryRecipient.name,
+          address: `${primaryRecipient.address}, ${primaryRecipient.city}, ${primaryRecipient.state} ${primaryRecipient.zipCode}`.trim(),
+          relationship: primaryRecipient.relationship
+        } : null,
+
+        // Map court data
+        court: formData.court ? {
+          name: formData.court.name,
+          address: formData.court.address
+        } : null,
+
+        caseNumber: formData.caseNumber,
+        caseName: formData.caseName,
+        judge: formData.judge,
+        deadline: formData.deadline,
+
+        // Instructions
+        instructions: formData.serviceInstructions,
+        specialInstructions: formData.specialInstructions,
+
+        // Additional recipients (if any)
+        additionalRecipients: formData.recipients.slice(1),
+
         createdBy: user?.id,
-        createdAt: new Date().toISOString(),
-        status: 'pending'
+        createdAt: new Date().toISOString()
       };
+
+      console.log('Sending job data:', JSON.stringify(jobData, null, 2));
 
       const response = await fetch('/api/jobs/create', {
         method: 'POST',
@@ -355,14 +397,18 @@ const JobCreate = () => {
       });
 
       if (response.ok) {
+        const result = await response.json();
+        console.log('Job creation response:', result);
         toast.success('Service job created successfully!');
         navigate('/workspace/jobs');
       } else {
-        throw new Error('Failed to create job');
+        const errorData = await response.text();
+        console.error('Job creation failed with status:', response.status, errorData);
+        throw new Error(`Failed to create job: ${response.status} ${errorData}`);
       }
     } catch (error) {
       console.error('Job creation failed:', error);
-      toast.error('Failed to create job');
+      toast.error(`Job creation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsSubmitting(false);
     }
