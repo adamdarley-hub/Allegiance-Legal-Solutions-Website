@@ -1,0 +1,470 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Plus, MapPin, DollarSign, Trash2, Edit } from "lucide-react";
+import { ZipServiceArea, ZipCodeInfo, TEXAS_ZIP_CODES, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../shared/types/server";
+
+interface ZipServiceAreaSelectorProps {
+  zipServiceAreas: ZipServiceArea[];
+  onZipServiceAreasChange: (areas: ZipServiceArea[]) => void;
+  defaultRoutinePrice: number;
+  defaultRushPrice: number;
+  onDefaultRatesChange: (routine: number, rush: number) => void;
+}
+
+export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
+  zipServiceAreas,
+  onZipServiceAreasChange,
+  defaultRoutinePrice,
+  defaultRushPrice,
+  onDefaultRatesChange,
+}) => {
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [selectedZipInfo, setSelectedZipInfo] = useState<ZipCodeInfo | null>(null);
+  const [customZipCode, setCustomZipCode] = useState("");
+  const [customCity, setCustomCity] = useState("");
+  const [customCounty, setCustomCounty] = useState("");
+  const [customState, setCustomState] = useState("TX");
+  const [routinePrice, setRoutinePrice] = useState(defaultRoutinePrice.toString());
+  const [rushPrice, setRushPrice] = useState(defaultRushPrice.toString());
+  const [editingArea, setEditingArea] = useState<ZipServiceArea | null>(null);
+  const [useCustomZip, setUseCustomZip] = useState(false);
+
+  const resetForm = () => {
+    setSelectedZipInfo(null);
+    setCustomZipCode("");
+    setCustomCity("");
+    setCustomCounty("");
+    setCustomState("TX");
+    setRoutinePrice(defaultRoutinePrice.toString());
+    setRushPrice(defaultRushPrice.toString());
+    setEditingArea(null);
+    setUseCustomZip(false);
+  };
+
+  const handleZipSelect = (zipCode: string) => {
+    const zipInfo = TEXAS_ZIP_CODES.find(z => z.zipCode === zipCode);
+    if (zipInfo) {
+      setSelectedZipInfo(zipInfo);
+      setUseCustomZip(false);
+      setCustomZipCode("");
+      setCustomCity("");
+      setCustomCounty("");
+    }
+  };
+
+  const handleCustomZip = () => {
+    if (customZipCode.trim() && customCity.trim()) {
+      setSelectedZipInfo({
+        zipCode: customZipCode.trim(),
+        city: customCity.trim(),
+        county: customCounty.trim() || "Unknown County",
+        state: customState
+      });
+    }
+  };
+
+  const handleAddZipArea = () => {
+    if (!selectedZipInfo) return;
+
+    const newZipArea: ZipServiceArea = {
+      zipCode: selectedZipInfo.zipCode,
+      city: selectedZipInfo.city,
+      county: selectedZipInfo.county,
+      state: selectedZipInfo.state,
+      routinePrice: parseFloat(routinePrice) || defaultRoutinePrice,
+      rushPrice: parseFloat(rushPrice) || defaultRushPrice,
+      isActive: true
+    };
+
+    if (editingArea) {
+      // Update existing area
+      const updatedAreas = zipServiceAreas.map(area => 
+        area.zipCode === editingArea.zipCode ? newZipArea : area
+      );
+      onZipServiceAreasChange(updatedAreas);
+    } else {
+      // Add new area
+      const existingIndex = zipServiceAreas.findIndex(area => area.zipCode === newZipArea.zipCode);
+
+      if (existingIndex >= 0) {
+        // Replace existing
+        const updatedAreas = [...zipServiceAreas];
+        updatedAreas[existingIndex] = newZipArea;
+        onZipServiceAreasChange(updatedAreas);
+      } else {
+        // Add new
+        onZipServiceAreasChange([...zipServiceAreas, newZipArea]);
+      }
+    }
+
+    setShowAddDialog(false);
+    resetForm();
+  };
+
+  const handleEditZipArea = (area: ZipServiceArea) => {
+    setEditingArea(area);
+    
+    // Check if this is a predefined ZIP code
+    const zipInfo = TEXAS_ZIP_CODES.find(z => z.zipCode === area.zipCode);
+    
+    if (zipInfo) {
+      setSelectedZipInfo(zipInfo);
+      setUseCustomZip(false);
+    } else {
+      setSelectedZipInfo({
+        zipCode: area.zipCode,
+        city: area.city || "",
+        county: area.county || "",
+        state: area.state
+      });
+      setCustomZipCode(area.zipCode);
+      setCustomCity(area.city || "");
+      setCustomCounty(area.county || "");
+      setUseCustomZip(true);
+    }
+    
+    setCustomState(area.state);
+    setRoutinePrice(area.routinePrice.toString());
+    setRushPrice(area.rushPrice.toString());
+    setShowAddDialog(true);
+  };
+
+  const handleRemoveZipArea = (area: ZipServiceArea) => {
+    const updatedAreas = zipServiceAreas.filter(za => za.zipCode !== area.zipCode);
+    onZipServiceAreasChange(updatedAreas);
+  };
+
+  useEffect(() => {
+    handleCustomZip();
+  }, [customZipCode, customCity, customCounty, customState]);
+
+  const totalZips = zipServiceAreas.length;
+  const avgRoutinePrice = zipServiceAreas.length > 0 
+    ? zipServiceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / zipServiceAreas.length 
+    : 0;
+
+  return (
+    <div className="space-y-6">
+      {/* Default Rates Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <DollarSign className="h-5 w-5 mr-2" />
+            Default Service Rates
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="defaultRoutine">Default Routine Rate ($)</Label>
+              <Input
+                id="defaultRoutine"
+                type="number"
+                step="0.01"
+                value={defaultRoutinePrice}
+                onChange={(e) => onDefaultRatesChange(parseFloat(e.target.value) || 0, defaultRushPrice)}
+                placeholder="85.00"
+              />
+              <p className="text-xs text-muted-foreground">
+                Standard service rate for new ZIP codes
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="defaultRush">Default Rush Rate ($)</Label>
+              <Input
+                id="defaultRush"
+                type="number"
+                step="0.01"
+                value={defaultRushPrice}
+                onChange={(e) => onDefaultRatesChange(defaultRoutinePrice, parseFloat(e.target.value) || 0)}
+                placeholder="120.00"
+              />
+              <p className="text-xs text-muted-foreground">
+                Rush service rate for new ZIP codes
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Service Areas Management */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-lg font-medium">ZIP Code Coverage</h3>
+          <p className="text-sm text-muted-foreground">
+            Define specific ZIP codes and pricing for process service coverage
+          </p>
+        </div>
+        <Dialog open={showAddDialog} onOpenChange={(open) => {
+          setShowAddDialog(open);
+          if (!open) resetForm();
+        }}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add ZIP Code
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>
+                {editingArea ? "Edit ZIP Code Service Area" : "Add ZIP Code Service Area"}
+              </DialogTitle>
+              <DialogDescription>
+                Select a ZIP code and set pricing for process service coverage.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              {/* ZIP Code Selection */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-4">
+                  <Button
+                    variant={!useCustomZip ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setUseCustomZip(false)}
+                  >
+                    Select from List
+                  </Button>
+                  <Button
+                    variant={useCustomZip ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setUseCustomZip(true)}
+                  >
+                    Custom ZIP
+                  </Button>
+                </div>
+
+                {!useCustomZip ? (
+                  <div className="space-y-2">
+                    <Label>Select ZIP Code</Label>
+                    <Select onValueChange={handleZipSelect}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a ZIP code..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TEXAS_ZIP_CODES.map((zipInfo) => (
+                          <SelectItem key={zipInfo.zipCode} value={zipInfo.zipCode}>
+                            {zipInfo.zipCode} - {zipInfo.city}, {zipInfo.county}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="customZip">ZIP Code</Label>
+                      <Input
+                        id="customZip"
+                        value={customZipCode}
+                        onChange={(e) => setCustomZipCode(e.target.value)}
+                        placeholder="78642"
+                        maxLength={5}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="customCity">City</Label>
+                      <Input
+                        id="customCity"
+                        value={customCity}
+                        onChange={(e) => setCustomCity(e.target.value)}
+                        placeholder="Liberty Hill"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="customCounty">County</Label>
+                      <Input
+                        id="customCounty"
+                        value={customCounty}
+                        onChange={(e) => setCustomCounty(e.target.value)}
+                        placeholder="Williamson County"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="customState">State</Label>
+                      <Input
+                        id="customState"
+                        value={customState}
+                        onChange={(e) => setCustomState(e.target.value)}
+                        placeholder="TX"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Selected ZIP Info */}
+              {selectedZipInfo && (
+                <Card className="bg-gray-50">
+                  <CardContent className="pt-4">
+                    <div className="text-sm">
+                      <p><strong>ZIP:</strong> {selectedZipInfo.zipCode}</p>
+                      <p><strong>City:</strong> {selectedZipInfo.city}</p>
+                      <p><strong>County:</strong> {selectedZipInfo.county}</p>
+                      <p><strong>State:</strong> {selectedZipInfo.state}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Pricing */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="zipRoutinePrice">Routine Service Price ($)</Label>
+                  <Input
+                    id="zipRoutinePrice"
+                    type="number"
+                    step="0.01"
+                    value={routinePrice}
+                    onChange={(e) => setRoutinePrice(e.target.value)}
+                    placeholder={defaultRoutinePrice.toString()}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="zipRushPrice">Rush Service Price ($)</Label>
+                  <Input
+                    id="zipRushPrice"
+                    type="number"
+                    step="0.01"
+                    value={rushPrice}
+                    onChange={(e) => setRushPrice(e.target.value)}
+                    placeholder={defaultRushPrice.toString()}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowAddDialog(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleAddZipArea}
+                disabled={!selectedZipInfo}
+              >
+                {editingArea ? "Update" : "Add"} ZIP Code
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Summary Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold">{totalZips}</div>
+            <p className="text-xs text-muted-foreground">ZIP Codes Covered</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold">
+              ${avgRoutinePrice > 0 ? avgRoutinePrice.toFixed(0) : "0"}
+            </div>
+            <p className="text-xs text-muted-foreground">Avg. Routine Price</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="text-2xl font-bold">
+              ${defaultRoutinePrice.toFixed(0)}
+            </div>
+            <p className="text-xs text-muted-foreground">Default Rate</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ZIP Codes List */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <MapPin className="h-5 w-5 mr-2" />
+            Coverage ZIP Codes
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {zipServiceAreas.length === 0 ? (
+            <div className="text-center py-8">
+              <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                No ZIP codes defined
+              </h3>
+              <p className="text-gray-500 mb-4">
+                Add ZIP codes where this process server can provide services.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {zipServiceAreas.map((area) => (
+                <div
+                  key={area.zipCode}
+                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2">
+                      <h4 className="font-medium">{area.zipCode}</h4>
+                      <Badge variant="outline">{area.city}</Badge>
+                      <Badge variant="secondary">{area.county}</Badge>
+                    </div>
+                    <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600">
+                      <div className="flex items-center">
+                        <DollarSign className="h-3 w-3 mr-1" />
+                        Routine: ${area.routinePrice.toFixed(2)}
+                      </div>
+                      <div className="flex items-center">
+                        <DollarSign className="h-3 w-3 mr-1" />
+                        Rush: ${area.rushPrice.toFixed(2)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditZipArea(area)}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleRemoveZipArea(area)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default ZipServiceAreaSelector;
