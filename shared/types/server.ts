@@ -93,8 +93,8 @@ export const TEXAS_ZIP_CODES: ZipCodeInfo[] = [
   { zipCode: "78203", city: "San Antonio", county: "Bexar County", state: "TX" }
 ];
 
-export const DEFAULT_ROUTINE_PRICE = 85.00;
-export const DEFAULT_RUSH_PRICE = 120.00;
+export const DEFAULT_ROUTINE_PRICE = 0;
+export const DEFAULT_RUSH_PRICE = 0;
 
 // Legacy ServiceArea interface for backward compatibility
 export interface ServiceArea {
