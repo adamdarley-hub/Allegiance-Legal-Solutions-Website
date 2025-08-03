@@ -1,0 +1,505 @@
+import React, { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Checkbox } from "./ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "./ui/collapsible";
+import { Plus, MapPin, DollarSign, Trash2, Edit, ChevronDown, ChevronRight } from "lucide-react";
+import { CountyServiceArea, CountyZipCode } from "../../shared/types/server";
+import countyService, { CountyData } from "../services/countyService";
+
+interface CountyServiceAreaSelectorProps {
+  countyServiceAreas: CountyServiceArea[];
+  onCountyServiceAreasChange: (areas: CountyServiceArea[]) => void;
+  defaultRoutinePrice: number | string;
+  defaultRushPrice: number | string;
+}
+
+export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps> = ({
+  countyServiceAreas,
+  onCountyServiceAreasChange,
+  defaultRoutinePrice,
+  defaultRushPrice,
+}) => {
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [selectedCounty, setSelectedCounty] = useState<CountyData | null>(null);
+  const [routinePrice, setRoutinePrice] = useState(defaultRoutinePrice.toString() || "");
+  const [rushPrice, setRushPrice] = useState(defaultRushPrice.toString() || "");
+  const [selectedZipCodes, setSelectedZipCodes] = useState<Set<string>>(new Set());
+  const [editingArea, setEditingArea] = useState<CountyServiceArea | null>(null);
+  const [expandedCounties, setExpandedCounties] = useState<Set<string>>(new Set());
+
+  // Available counties (Texas by default, can be expanded)
+  const availableCounties = countyService.getCountiesByState("TX");
+
+  // Update form prices when default rates change
+  useEffect(() => {
+    if (!editingArea) {
+      setRoutinePrice(defaultRoutinePrice.toString() || "");
+      setRushPrice(defaultRushPrice.toString() || "");
+    }
+  }, [defaultRoutinePrice, defaultRushPrice, editingArea]);
+
+  const resetForm = () => {
+    setSelectedCounty(null);
+    setRoutinePrice(defaultRoutinePrice.toString() || "");
+    setRushPrice(defaultRushPrice.toString() || "");
+    setSelectedZipCodes(new Set());
+    setEditingArea(null);
+  };
+
+  const handleCountySelect = (countyName: string) => {
+    const county = availableCounties.find(c => c.county === countyName);
+    if (county) {
+      setSelectedCounty(county);
+      // Initially select all ZIP codes
+      const allZipCodes = new Set(county.zipCodes.map(zip => zip.zipCode));
+      setSelectedZipCodes(allZipCodes);
+    }
+  };
+
+  const handleZipCodeToggle = (zipCode: string, checked: boolean) => {
+    const newSelectedZipCodes = new Set(selectedZipCodes);
+    if (checked) {
+      newSelectedZipCodes.add(zipCode);
+    } else {
+      newSelectedZipCodes.delete(zipCode);
+    }
+    setSelectedZipCodes(newSelectedZipCodes);
+  };
+
+  const handleSelectAllZips = () => {
+    if (selectedCounty) {
+      const allZipCodes = new Set(selectedCounty.zipCodes.map(zip => zip.zipCode));
+      setSelectedZipCodes(allZipCodes);
+    }
+  };
+
+  const handleSelectNoneZips = () => {
+    setSelectedZipCodes(new Set());
+  };
+
+  const handleAddCountyArea = () => {
+    if (!selectedCounty || selectedZipCodes.size === 0) {
+      return;
+    }
+
+    const routinePriceNum = Number(routinePrice);
+    const rushPriceNum = Number(rushPrice);
+
+    if (routinePriceNum <= 0 || rushPriceNum <= 0) {
+      return;
+    }
+
+    // Check if county already exists
+    const existingAreaIndex = countyServiceAreas.findIndex(
+      area => area.county === selectedCounty.county && area.state === selectedCounty.stateAbbr
+    );
+
+    const zipCodes: CountyZipCode[] = selectedCounty.zipCodes
+      .filter(zip => selectedZipCodes.has(zip.zipCode))
+      .map(zip => ({
+        zipCode: zip.zipCode,
+        city: zip.city,
+        isActive: true,
+      }));
+
+    const newCountyArea: CountyServiceArea = {
+      county: selectedCounty.county,
+      state: selectedCounty.stateAbbr,
+      routinePrice: routinePriceNum,
+      rushPrice: rushPriceNum,
+      zipCodes: zipCodes,
+      isActive: true,
+    };
+
+    const updatedAreas = [...countyServiceAreas];
+    if (existingAreaIndex >= 0) {
+      // Update existing county
+      updatedAreas[existingAreaIndex] = newCountyArea;
+    } else {
+      // Add new county
+      updatedAreas.push(newCountyArea);
+    }
+
+    onCountyServiceAreasChange(updatedAreas);
+    setShowAddDialog(false);
+    resetForm();
+  };
+
+  const handleEditCountyArea = (area: CountyServiceArea) => {
+    setEditingArea(area);
+    const county = availableCounties.find(c => c.county === area.county);
+    if (county) {
+      setSelectedCounty(county);
+      setSelectedZipCodes(new Set(area.zipCodes.filter(zip => zip.isActive).map(zip => zip.zipCode)));
+      setRoutinePrice(area.routinePrice.toString());
+      setRushPrice(area.rushPrice.toString());
+      setShowAddDialog(true);
+    }
+  };
+
+  const handleUpdateCountyArea = () => {
+    if (!editingArea || !selectedCounty || selectedZipCodes.size === 0) {
+      return;
+    }
+
+    const routinePriceNum = Number(routinePrice);
+    const rushPriceNum = Number(rushPrice);
+
+    if (routinePriceNum <= 0 || rushPriceNum <= 0) {
+      return;
+    }
+
+    const zipCodes: CountyZipCode[] = selectedCounty.zipCodes
+      .filter(zip => selectedZipCodes.has(zip.zipCode))
+      .map(zip => ({
+        zipCode: zip.zipCode,
+        city: zip.city,
+        isActive: true,
+      }));
+
+    const updatedArea: CountyServiceArea = {
+      ...editingArea,
+      routinePrice: routinePriceNum,
+      rushPrice: rushPriceNum,
+      zipCodes: zipCodes,
+    };
+
+    const updatedAreas = countyServiceAreas.map(area =>
+      area.county === editingArea.county && area.state === editingArea.state
+        ? updatedArea
+        : area
+    );
+
+    onCountyServiceAreasChange(updatedAreas);
+    setShowAddDialog(false);
+    resetForm();
+  };
+
+  const handleDeleteCountyArea = (countyName: string, state: string) => {
+    const updatedAreas = countyServiceAreas.filter(
+      area => !(area.county === countyName && area.state === state)
+    );
+    onCountyServiceAreasChange(updatedAreas);
+  };
+
+  const toggleCountyExpansion = (countyKey: string) => {
+    const newExpanded = new Set(expandedCounties);
+    if (newExpanded.has(countyKey)) {
+      newExpanded.delete(countyKey);
+    } else {
+      newExpanded.add(countyKey);
+    }
+    setExpandedCounties(newExpanded);
+  };
+
+  const getActiveZipCount = (area: CountyServiceArea) => {
+    return area.zipCodes.filter(zip => zip.isActive).length;
+  };
+
+  const getTotalZipCount = (countyName: string, state: string) => {
+    const county = availableCounties.find(c => c.county === countyName && c.stateAbbr === state);
+    return county ? county.zipCodes.length : 0;
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5" />
+              County Coverage Areas
+            </CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              Define service coverage by county with ZIP code level control
+            </p>
+          </div>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="h-4 w-4 mr-2" />
+                Add County
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingArea ? "Edit County Coverage" : "Add County Coverage"}
+                </DialogTitle>
+                <DialogDescription>
+                  Select a county and choose which ZIP codes to cover with your pricing.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-6">
+                {/* County Selection */}
+                <div className="space-y-2">
+                  <Label htmlFor="county-select">County</Label>
+                  <Select
+                    value={selectedCounty?.county || ""}
+                    onValueChange={handleCountySelect}
+                    disabled={!!editingArea}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a county" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableCounties.map((county) => (
+                        <SelectItem key={`${county.county}-${county.stateAbbr}`} value={county.county}>
+                          {county.county}, {county.stateAbbr}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Pricing */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="county-routine-price">Routine Service ($)</Label>
+                    <Input
+                      id="county-routine-price"
+                      type="number"
+                      step="0.01"
+                      value={routinePrice}
+                      onChange={(e) => setRoutinePrice(e.target.value)}
+                      placeholder="Enter routine price"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="county-rush-price">Rush Service ($)</Label>
+                    <Input
+                      id="county-rush-price"
+                      type="number"
+                      step="0.01"
+                      value={rushPrice}
+                      onChange={(e) => setRushPrice(e.target.value)}
+                      placeholder="Enter rush price"
+                    />
+                  </div>
+                </div>
+
+                {/* ZIP Code Selection */}
+                {selectedCounty && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <Label>ZIP Codes Coverage</Label>
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleSelectAllZips}
+                        >
+                          Select All
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleSelectNoneZips}
+                        >
+                          Select None
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="border rounded-md p-4 max-h-64 overflow-y-auto">
+                      <div className="grid grid-cols-2 gap-2">
+                        {selectedCounty.zipCodes.map((zip) => (
+                          <div key={zip.zipCode} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={zip.zipCode}
+                              checked={selectedZipCodes.has(zip.zipCode)}
+                              onCheckedChange={(checked) =>
+                                handleZipCodeToggle(zip.zipCode, checked as boolean)
+                              }
+                            />
+                            <Label htmlFor={zip.zipCode} className="text-sm">
+                              {zip.zipCode} - {zip.city}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <p className="text-sm text-muted-foreground">
+                      {selectedZipCodes.size} of {selectedCounty.zipCodes.length} ZIP codes selected
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowAddDialog(false);
+                    resetForm();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={editingArea ? handleUpdateCountyArea : handleAddCountyArea}
+                  disabled={!selectedCounty || selectedZipCodes.size === 0 || !routinePrice || !rushPrice}
+                >
+                  {editingArea ? "Update County" : "Add County"}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        {countyServiceAreas.length === 0 ? (
+          <div className="text-center py-8">
+            <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 mb-2">No counties added yet</h3>
+            <p className="text-gray-500 mb-4">
+              Add counties to define your service coverage areas with ZIP code level control.
+            </p>
+            <Button onClick={() => setShowAddDialog(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add First County
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {countyServiceAreas.map((area) => {
+              const countyKey = `${area.county}-${area.state}`;
+              const isExpanded = expandedCounties.has(countyKey);
+              const activeZipCount = getActiveZipCount(area);
+              const totalZipCount = getTotalZipCount(area.county, area.state);
+
+              return (
+                <Card key={countyKey} className="border">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <Collapsible>
+                          <CollapsibleTrigger
+                            onClick={() => toggleCountyExpansion(countyKey)}
+                            className="flex items-center space-x-2"
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="h-4 w-4" />
+                            ) : (
+                              <ChevronRight className="h-4 w-4" />
+                            )}
+                            <h3 className="font-medium">{area.county}, {area.state}</h3>
+                          </CollapsibleTrigger>
+                        </Collapsible>
+                        
+                        <div className="flex items-center space-x-4 text-sm text-gray-600">
+                          <div className="flex items-center">
+                            <MapPin className="h-3 w-3 mr-1" />
+                            {activeZipCount}/{totalZipCount} ZIP codes
+                          </div>
+                          <div className="flex items-center">
+                            <DollarSign className="h-3 w-3 mr-1" />
+                            ${area.routinePrice} routine / ${area.rushPrice} rush
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <Badge variant={area.isActive ? "default" : "secondary"}>
+                          {area.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditCountyArea(area)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteCountyArea(area.county, area.state)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="mt-4 pt-4 border-t">
+                        <h4 className="text-sm font-medium mb-2">Covered ZIP Codes:</h4>
+                        <div className="grid grid-cols-3 gap-2">
+                          {area.zipCodes
+                            .filter(zip => zip.isActive)
+                            .map((zip) => (
+                              <div
+                                key={zip.zipCode}
+                                className="text-xs bg-gray-100 rounded px-2 py-1"
+                              >
+                                {zip.zipCode} - {zip.city}
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Summary Stats */}
+        {countyServiceAreas.length > 0 && (
+          <div className="mt-6 pt-4 border-t">
+            <div className="grid grid-cols-3 gap-4 text-center">
+              <div>
+                <div className="text-2xl font-bold text-blue-600">
+                  {countyServiceAreas.length}
+                </div>
+                <div className="text-sm text-gray-600">Counties Covered</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-green-600">
+                  {countyServiceAreas.reduce((sum, area) => sum + getActiveZipCount(area), 0)}
+                </div>
+                <div className="text-sm text-gray-600">ZIP Codes Covered</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-purple-600">
+                  ${(countyServiceAreas.reduce((sum, area) => sum + area.routinePrice, 0) / countyServiceAreas.length || 0).toFixed(0)}
+                </div>
+                <div className="text-sm text-gray-600">Avg. Routine Price</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+export default CountyServiceAreaSelector;
