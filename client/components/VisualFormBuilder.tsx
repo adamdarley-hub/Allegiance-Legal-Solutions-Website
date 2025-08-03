@@ -1143,12 +1143,12 @@ const VisualFormBuilder = () => {
       backgroundColor: field.styling?.backgroundColor || 'transparent',
       textAlign: field.styling?.textAlign || 'left',
       padding: field.styling?.padding || (isInline ? '2px 4px' : '8px'),
-      margin: field.styling?.margin || (isInline ? '0 2px' : '4px 0'),
       border: isInline ? 'none' : (field.styling?.border || '1px solid #d1d5db'),
       display: display,
       float: float !== 'none' ? float : undefined,
       verticalAlign: isInline ? 'baseline' : undefined,
-      margin: field.styling?.margin || '4px 0'
+      margin: field.styling?.margin || (isInline ? '0 2px' : float !== 'none' ? '2px 4px' : '4px 0'),
+      clear: 'none' // Prevent unwanted clearing of floated elements
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
