@@ -305,13 +305,13 @@ const AdminBilling = () => {
                   <div className="flex items-center space-x-3">
                     <Globe className="h-6 w-6 text-blue-600" />
                     <div>
-                      <p className="font-medium text-blue-900">Google Places API</p>
-                      <p className="text-sm text-blue-600">{billingData.currentMonth.googlePlaces.requests} requests</p>
+                      <p className="font-medium text-blue-900">Radar.io Location Services</p>
+                      <p className="text-sm text-blue-600">{billingData.currentMonth.radar.requests} requests</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-blue-700">${billingData.currentMonth.googlePlaces.cost}</p>
-                    <p className="text-xs text-blue-600">${billingData.currentMonth.googlePlaces.avgPerRequest}/request</p>
+                    <p className="font-semibold text-blue-700">${billingData.currentMonth.radar.cost}</p>
+                    <p className="text-xs text-blue-600">${billingData.currentMonth.radar.avgPerRequest}/request</p>
                   </div>
                 </div>
 
