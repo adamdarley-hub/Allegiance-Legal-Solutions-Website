@@ -198,20 +198,30 @@ const JobDetails = () => {
   };
 
   useEffect(() => {
+    console.log('🔍 JobDetails useEffect triggered', {
+      jobId,
+      jobsLength: jobs.length,
+      hasJobs: jobs.length > 0
+    });
+
     if (jobId) {
       if (jobs.length > 0) {
         const foundJob = jobs.find((j) => j.id === jobId);
+        console.log('🔍 Searching in API jobs', { foundJob: !!foundJob, jobId });
         if (foundJob) {
+          console.log('✅ Found job in API jobs', foundJob);
           setJob(foundJob);
           fetchJobDetails(jobId);
         } else {
-          // Job not found in API jobs, try loading from local jobs
+          console.log('❌ Job not found in API jobs, trying local jobs');
           loadLocalJob(jobId);
         }
       } else {
-        // If no API jobs loaded yet, try local jobs
+        console.log('⚠️ No API jobs loaded yet, trying local jobs directly');
         loadLocalJob(jobId);
       }
+    } else {
+      console.log('❌ No jobId provided');
     }
   }, [jobId, jobs]);
 
