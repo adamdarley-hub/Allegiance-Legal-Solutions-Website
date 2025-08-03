@@ -1230,38 +1230,28 @@ const VisualFormBuilder = () => {
 
     return (
       <>
-        {/* Action buttons */}
-        <div className="absolute -top-2 -right-2 flex space-x-1 z-20 bg-white rounded shadow-lg p-1">
-          <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
-            <Copy className="h-3 w-3" />
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => removeField(field.id)}>
-            <Trash2 className="h-3 w-3" />
-          </Button>
-        </div>
-
-        {/* Drag handle */}
+        {/* Drag handle - always visible when selected */}
         <div
-          className="absolute -top-3 -left-3 w-6 h-6 bg-blue-500 rounded-full cursor-move z-20 flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg border-2 border-white"
+          className="absolute -top-3 -left-3 w-6 h-6 bg-blue-500 rounded-full cursor-move z-30 flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'drag')}
           title="Drag to move anywhere"
         >
           <GripVertical className="h-3 w-3 text-white" />
         </div>
 
-        {/* Resize handles */}
+        {/* Resize handles - always visible when selected */}
         <div
-          className="absolute -bottom-2 -right-2 w-4 h-4 bg-green-500 cursor-se-resize z-20 hover:bg-green-600 transition-colors border-2 border-white"
+          className="absolute -bottom-2 -right-2 w-4 h-4 bg-green-500 cursor-se-resize z-30 hover:bg-green-600 transition-colors border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
           title="Drag to resize both width and height"
         />
         <div
-          className="absolute top-1/2 -right-2 w-3 h-6 bg-green-500 cursor-e-resize z-20 -translate-y-1/2 hover:bg-green-600 transition-colors border-2 border-white"
+          className="absolute top-1/2 -right-2 w-3 h-6 bg-green-500 cursor-e-resize z-30 -translate-y-1/2 hover:bg-green-600 transition-colors border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
           title="Drag to resize width"
         />
         <div
-          className="absolute -bottom-2 left-1/2 w-6 h-3 bg-green-500 cursor-s-resize z-20 -translate-x-1/2 hover:bg-green-600 transition-colors border-2 border-white"
+          className="absolute -bottom-2 left-1/2 w-6 h-3 bg-green-500 cursor-s-resize z-30 -translate-x-1/2 hover:bg-green-600 transition-colors border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
           title="Drag to resize height"
         />
