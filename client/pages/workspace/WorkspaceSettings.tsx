@@ -356,20 +356,60 @@ const WorkspaceSettings = () => {
                 <Label>Company Logo</Label>
                 <div className="flex items-center space-x-4 mt-2">
                   {branding.logoUrl ? (
-                    <img src={branding.logoUrl} alt="Logo" className="h-16 w-16 object-contain border rounded" />
+                    <div className="relative">
+                      <img src={branding.logoUrl} alt="Logo" className="h-16 w-16 object-contain border rounded" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="absolute -top-2 -right-2 h-6 w-6 p-0"
+                        onClick={() => setBranding(prev => ({ ...prev, logoUrl: '' }))}
+                      >
+                        ×
+                      </Button>
+                    </div>
                   ) : (
                     <div className="h-16 w-16 border-2 border-dashed border-slate-300 rounded flex items-center justify-center">
                       <Upload className="h-6 w-6 text-slate-400" />
                     </div>
                   )}
-                  <div className="flex-1">
-                    <Input
-                      value={branding.logoUrl}
-                      onChange={(e) => setBranding(prev => ({ ...prev, logoUrl: e.target.value }))}
-                      placeholder="https://your-logo-url.com/logo.png"
-                    />
-                    <p className="text-xs text-slate-500 mt-1">
-                      Enter a URL to your logo image (PNG, JPG, SVG)
+                  <div className="flex-1 space-y-2">
+                    <div>
+                      <input
+                        type="file"
+                        id="logo-upload"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            // Create a data URL for preview
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              setBranding(prev => ({ ...prev, logoUrl: event.target?.result as string }));
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                      <Button
+                        variant="outline"
+                        onClick={() => document.getElementById('logo-upload')?.click()}
+                        className="w-full"
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        Upload Logo
+                      </Button>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        value={branding.logoUrl.startsWith('data:') ? '' : branding.logoUrl}
+                        onChange={(e) => setBranding(prev => ({ ...prev, logoUrl: e.target.value }))}
+                        placeholder="Or enter logo URL: https://your-logo.com/logo.png"
+                        className="text-sm"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Upload an image file or enter a URL to your logo (PNG, JPG, SVG)
                     </p>
                   </div>
                 </div>
