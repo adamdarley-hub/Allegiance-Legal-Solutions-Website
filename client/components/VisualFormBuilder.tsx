@@ -212,467 +212,112 @@ const VisualFormBuilder = () => {
   const loadTemplates = async () => {
     setIsLoading(true);
     try {
-      // Mock templates with enhanced styling matching the legal document format
+      // Basic templates that users can fully customize
       const mockTemplates: FormTemplate[] = [
         {
-          id: 'affidavit-service-visual',
-          name: 'Texas Affidavit of Service',
-          description: 'Professional Texas affidavit template matching legal standards',
+          id: 'blank-affidavit',
+          name: 'Blank Affidavit Template',
+          description: 'Start with a blank template - add any fields you need',
           type: 'affidavit',
-          category: 'Service',
+          category: 'Basic',
           isActive: true,
           isDefault: true,
-          headerHtml: `
-            <div style="text-align: center; background-color: #dbeafe; padding: 8px; margin-bottom: 20px; font-weight: bold;">
-              CAUSE NO.
-            </div>
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-              <tr>
-                <td style="width: 45%; padding: 8px; background-color: #dbeafe;"></td>
-                <td style="width: 10%; text-align: center; vertical-align: middle;">§<br>§</td>
-                <td style="width: 45%; text-align: right; padding: 8px; font-weight: bold;">IN THE COURT OF</td>
-              </tr>
-              <tr>
-                <td style="text-align: center; padding: 4px;">Plaintiff,</td>
-                <td style="text-align: center;">§</td>
-                <td></td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold; padding: 4px;">VS.</td>
-                <td style="text-align: center; vertical-align: middle;">§<br>§</td>
-                <td style="text-align: right; padding: 8px; font-weight: bold; background-color: #dbeafe;">COUNTY,</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px; background-color: #dbeafe;"></td>
-                <td style="text-align: center;">§</td>
-                <td></td>
-              </tr>
-              <tr>
-                <td style="text-align: center; padding: 4px;">Defendant.</td>
-                <td style="text-align: center;">§</td>
-                <td style="padding: 8px; background-color: #dbeafe;"></td>
-              </tr>
-            </table>
-            <div style="text-align: center; background-color: #dbeafe; padding: 8px; margin: 20px 0; font-weight: bold; text-decoration: underline;">
-              AFFIDAVIT OF SERVICE
-            </div>
-          `,
           fields: [
             {
               id: '1',
-              type: 'paragraph',
-              label: 'Service Statement Opening',
-              content: '"The following came to hand on',
+              type: 'heading',
+              label: 'Document Title',
+              content: 'AFFIDAVIT OF SERVICE',
               required: false,
               width: 'full',
               order: 1,
               styling: {
+                fontSize: '16px',
+                fontWeight: 'bold',
+                textAlign: 'center',
+                margin: '20px 0'
+              }
+            },
+            {
+              id: '2',
+              type: 'paragraph',
+              label: 'Sample Text',
+              content: 'Add your document content here. Click to edit this text or add merge fields.',
+              required: false,
+              width: 'full',
+              order: 2,
+              styling: {
                 fontSize: '12px',
-                margin: '15px 0',
-                display: 'inline'
+                margin: '15px 0'
+              }
+            }
+          ],
+          styling: {
+            fontFamily: 'Times New Roman, serif',
+            fontSize: '12px',
+            color: '#000000',
+            backgroundColor: '#ffffff',
+            pageSize: 'letter',
+            margins: '1in'
+          },
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 'basic-invoice',
+          name: 'Basic Invoice Template',
+          description: 'Simple invoice template - fully customizable',
+          type: 'invoice',
+          category: 'Basic',
+          isActive: true,
+          isDefault: false,
+          fields: [
+            {
+              id: '1',
+              type: 'heading',
+              label: 'Document Title',
+              content: 'INVOICE',
+              required: false,
+              width: 'full',
+              order: 1,
+              styling: {
+                fontSize: '24px',
+                fontWeight: 'bold',
+                textAlign: 'center',
+                margin: '20px 0'
               }
             },
             {
               id: '2',
               type: 'merge',
-              label: 'Date Received',
-              mergeField: '{{dateReceived}}',
+              label: 'Invoice Number',
+              mergeField: '{{system.invoiceNumber}}',
               required: true,
-              width: 'full',
+              width: 'half',
               order: 2,
               styling: {
                 fontSize: '12px',
-                fontWeight: 'normal',
                 backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
+                padding: '4px 8px'
               }
             },
             {
               id: '3',
-              type: 'paragraph',
-              label: 'Service Statement Continuation',
-              content: ',',
-              required: false,
-              width: 'full',
+              type: 'merge',
+              label: 'Invoice Date',
+              mergeField: '{{today}}',
+              required: true,
+              width: 'half',
               order: 3,
               styling: {
                 fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '4',
-              type: 'paragraph',
-              label: 'Document Type',
-              content: 'CITATION / PLAINTIFF\'S ORIGINAL PETITION,',
-              required: false,
-              width: 'full',
-              order: 4,
-              styling: {
-                fontSize: '12px',
-                fontWeight: 'bold',
-                textAlign: 'center',
                 backgroundColor: '#dbeafe',
-                padding: '8px',
-                margin: '15px 0'
-              }
-            },
-            {
-              id: '5',
-              type: 'paragraph',
-              label: 'Execution Statement',
-              content: 'and was executed at',
-              required: false,
-              width: 'full',
-              order: 5,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '6',
-              type: 'merge',
-              label: 'Service Location',
-              mergeField: '{{serviceLocation}}',
-              required: true,
-              width: 'full',
-              order: 6,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '7',
-              type: 'paragraph',
-              label: 'County Statement',
-              content: 'within the county of',
-              required: false,
-              width: 'full',
-              order: 7,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '8',
-              type: 'merge',
-              label: 'County',
-              mergeField: '{{county}}',
-              required: true,
-              width: 'full',
-              order: 8,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '9',
-              type: 'paragraph',
-              label: 'At Statement',
-              content: 'at',
-              required: false,
-              width: 'full',
-              order: 9,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '10',
-              type: 'merge',
-              label: 'Service Time',
-              mergeField: '{{serviceTime}}',
-              required: true,
-              width: 'full',
-              order: 10,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '11',
-              type: 'paragraph',
-              label: 'On Statement',
-              content: 'on',
-              required: false,
-              width: 'full',
-              order: 11,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '12',
-              type: 'merge',
-              label: 'Service Date',
-              mergeField: '{{serviceDate}}',
-              required: true,
-              width: 'full',
-              order: 12,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '13',
-              type: 'paragraph',
-              label: 'Delivery Statement',
-              content: ', by delivering a true copy to the within named',
-              required: false,
-              width: 'full',
-              order: 13,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '14',
-              type: 'merge',
-              label: 'Recipient Name',
-              mergeField: '{{recipient.name}}',
-              required: true,
-              width: 'full',
-              order: 14,
-              styling: {
-                fontSize: '12px',
-                fontWeight: 'bold',
-                textAlign: 'center',
-                backgroundColor: '#dbeafe',
-                padding: '8px',
-                margin: '15px 0'
-              }
-            },
-            {
-              id: '15',
-              type: 'paragraph',
-              label: 'Personal Service Statement',
-              content: 'in person, having first endorsed the date of delivery on same.',
-              required: false,
-              width: 'full',
-              order: 15,
-              styling: {
-                fontSize: '12px',
-                margin: '15px 0'
-              }
-            },
-            {
-              id: '16',
-              type: 'paragraph',
-              label: 'Competency Statement',
-              content: 'I am a person over eighteen (18) years of age and I am competent to make this affidavit. I am a resident of the State of Texas. I am familiar with the Texas Rules of Civil Procedure as they apply to service of Process. I am not a party to this suit nor related or affiliated with any herein, and have no interest in the outcome of the suit. I have never been convicted of a felony or of a misdemeanor involving moral turpitude. I have personal knowledge of the facts stated herein and they are true and correct."',
-              required: false,
-              width: 'full',
-              order: 16,
-              styling: {
-                fontSize: '12px',
-                margin: '15px 0'
-              }
-            },
-            {
-              id: '17',
-              type: 'paragraph',
-              label: 'Perjury Declaration',
-              content: 'My name is',
-              required: false,
-              width: 'full',
-              order: 17,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '18',
-              type: 'merge',
-              label: 'Server Name',
-              mergeField: '{{server.name}}',
-              required: true,
-              width: 'full',
-              order: 18,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '19',
-              type: 'paragraph',
-              label: 'Age Statement',
-              content: ', I am at least 18 years old, and my address is',
-              required: false,
-              width: 'full',
-              order: 19,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '20',
-              type: 'merge',
-              label: 'Server Address',
-              mergeField: '{{server.address}}',
-              required: true,
-              width: 'full',
-              order: 20,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '21',
-              type: 'paragraph',
-              label: 'Country Statement',
-              content: ', and United States of America. I declare under penalty of perjury that the foregoing is true and correct.',
-              required: false,
-              width: 'full',
-              order: 21,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '22',
-              type: 'paragraph',
-              label: 'Execution Statement',
-              content: 'Executed in',
-              required: false,
-              width: 'full',
-              order: 22,
-              styling: {
-                fontSize: '12px',
-                display: 'inline',
-                margin: '15px 0 0 0'
-              }
-            },
-            {
-              id: '23',
-              type: 'merge',
-              label: 'Execution County',
-              mergeField: '{{executionCounty}}',
-              required: true,
-              width: 'full',
-              order: 23,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '24',
-              type: 'paragraph',
-              label: 'State Statement',
-              content: 'County, State of',
-              required: false,
-              width: 'full',
-              order: 24,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '25',
-              type: 'merge',
-              label: 'State',
-              mergeField: '{{state}}',
-              required: true,
-              width: 'full',
-              order: 25,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '26',
-              type: 'paragraph',
-              label: 'Date Statement',
-              content: ', on',
-              required: false,
-              width: 'full',
-              order: 26,
-              styling: {
-                fontSize: '12px',
-                display: 'inline'
-              }
-            },
-            {
-              id: '27',
-              type: 'merge',
-              label: 'Execution Date',
-              mergeField: '{{executionDate}}',
-              required: true,
-              width: 'full',
-              order: 27,
-              styling: {
-                fontSize: '12px',
-                backgroundColor: '#dbeafe',
-                padding: '2px 4px',
-                display: 'inline',
-                margin: '0 4px'
-              }
-            },
-            {
-              id: '28',
-              type: 'signature',
-              label: 'Process Server Signature',
-              required: true,
-              width: 'half',
-              order: 28,
-              styling: {
-                margin: '30px 0',
-                backgroundColor: '#dbeafe',
-                padding: '8px'
+                padding: '4px 8px'
               }
             }
           ],
-          footerHtml: `
-            <div style="text-align: center; background-color: #dbeafe; padding: 8px; margin-top: 20px;">
-              <strong>{{server.name}}<br>
-              Certification Number: {{server.certificationNumber}}<br>
-              Certification Expiration: {{server.certificationExpiration}}</strong>
-            </div>
-          `,
           styling: {
-            fontFamily: 'Times New Roman, serif',
+            fontFamily: 'Arial, sans-serif',
             fontSize: '12px',
             color: '#000000',
             backgroundColor: '#ffffff',
