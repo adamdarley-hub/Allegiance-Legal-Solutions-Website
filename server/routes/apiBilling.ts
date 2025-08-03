@@ -336,5 +336,4 @@ export const getApiCostBreakdown: RequestHandler = async (req, res) => {
   }
 };
 
-// Export tracking function for use in other routes
-export { trackApiUsage };
+// trackApiUsage is already exported above as a named export
