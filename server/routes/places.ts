@@ -30,7 +30,8 @@ export const placesAutocomplete: RequestHandler = async (req, res) => {
       });
     }
 
-    if (!GOOGLE_PLACES_API_KEY) {
+    const googlePlacesApiKey = getGooglePlacesApiKey();
+    if (!googlePlacesApiKey) {
       return res.status(503).json({
         success: false,
         error: 'Google Places API not configured on server'
@@ -41,7 +42,7 @@ export const placesAutocomplete: RequestHandler = async (req, res) => {
       input: input,
       types: types as string,
       components: componentRestrictions as string,
-      key: GOOGLE_PLACES_API_KEY
+      key: googlePlacesApiKey
     });
 
     const response = await fetch(
