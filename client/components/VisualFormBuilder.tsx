@@ -1038,6 +1038,10 @@ const VisualFormBuilder = () => {
       setSelectedFieldId(field.id);
     };
 
+    const handleFieldRightClick = (e: React.MouseEvent) => {
+      handleContextMenu(e, field.id);
+    };
+
     const handleFieldDoubleClick = (e: React.MouseEvent) => {
       e.stopPropagation();
       if (field.type === 'heading' || field.type === 'paragraph') {
