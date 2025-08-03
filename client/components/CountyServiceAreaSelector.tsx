@@ -24,6 +24,7 @@ import {
 import { Plus, MapPin, DollarSign, Trash2, Edit, RefreshCw } from "lucide-react";
 import { CountyServiceArea, CountyZipCode } from "../../shared/types/server";
 import radarCountyService, { RadarCountyData } from "../services/radarCountyService";
+import localCountyService from "../services/localCountyService";
 
 interface CountyServiceAreaSelectorProps {
   countyServiceAreas: CountyServiceArea[];
