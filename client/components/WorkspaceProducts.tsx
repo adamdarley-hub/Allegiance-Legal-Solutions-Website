@@ -348,7 +348,7 @@ const WorkspaceProducts = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {products.length === 0 ? (
+          {filteredProducts.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
               <Package className="h-12 w-12 mx-auto mb-4 text-slate-300" />
               <p>No products configured</p>
