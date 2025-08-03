@@ -377,10 +377,10 @@ const AdminClients = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Client Management
+            Attorney/Legal Client Management
           </h1>
           <p className="text-slate-600">
-            Manage your client relationships and accounts
+            Manage your attorney and legal firm clients who request process services
           </p>
         </div>
         <div className="flex items-center space-x-2">
