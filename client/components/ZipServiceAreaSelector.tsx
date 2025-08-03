@@ -137,8 +137,8 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
       city: selectedZipInfo.city,
       county: selectedZipInfo.county,
       state: selectedZipInfo.state,
-      routinePrice: parseFloat(routinePrice) || defaultRoutinePrice,
-      rushPrice: parseFloat(rushPrice) || defaultRushPrice,
+      routinePrice: parseFloat(routinePrice) || Number(defaultRoutinePrice) || 0,
+      rushPrice: parseFloat(rushPrice) || Number(defaultRushPrice) || 0,
       isActive: true
     };
 
