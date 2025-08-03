@@ -43,7 +43,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
   const [isLoadingCounty, setIsLoadingCounty] = useState(false);
   const [placesApiAvailable, setPlacesApiAvailable] = useState(false);
   const [placesApiError, setPlacesApiError] = useState<string | null>(null);
-  const [manualEntry, setManualEntry] = useState(false);
+
   const [validationStatus, setValidationStatus] = useState<'valid' | 'invalid' | null>(null);
   
   const [addressData, setAddressData] = useState<AddressData>({
