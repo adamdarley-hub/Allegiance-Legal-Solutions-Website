@@ -2291,6 +2291,110 @@ const JobDetails = memo(() => {
         document={previewDocument}
         getProxyDownloadUrl={getProxyDownloadUrl}
       />
+
+      {/* Create Invoice Dialog */}
+      <Dialog open={showCreateInvoiceDialog} onOpenChange={setShowCreateInvoiceDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create Invoice</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-slate-50 p-4 rounded-lg">
+              <h4 className="font-medium mb-2">Invoice Details</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span>Client:</span>
+                  <span className="font-medium">{job?.client?.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Service:</span>
+                  <span>{job?.serviceType}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Recipient:</span>
+                  <span>{job?.recipient?.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Amount:</span>
+                  <span className="font-medium">${job?.amount?.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+            <p className="text-sm text-slate-600">
+              This will create a new invoice for this job with the standard terms and pricing.
+            </p>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setShowCreateInvoiceDialog(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={createInvoice}
+                disabled={creatingInvoice}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                {creatingInvoice ? 'Creating...' : 'Create Invoice'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Affidavit Dialog */}
+      <Dialog open={showCreateAffidavitDialog} onOpenChange={setShowCreateAffidavitDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create Affidavit of Service</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-slate-50 p-4 rounded-lg">
+              <h4 className="font-medium mb-2">Service Details</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span>Recipient:</span>
+                  <span className="font-medium">{job?.recipient?.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Address:</span>
+                  <span className="text-right">{job?.recipient?.address}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Server:</span>
+                  <span>{job?.server?.name || 'Assigned Server'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Service Date:</span>
+                  <span>
+                    {job?.attempts && job.attempts.length > 0 ?
+                      (() => {
+                        const servedAttempt = job.attempts.find((a: any) => a.status === 'served');
+                        return servedAttempt ?
+                          new Date(servedAttempt.served_at).toLocaleDateString() :
+                          'Not yet served';
+                      })() :
+                      'Not yet served'
+                    }
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p className="text-sm text-slate-600">
+              This will generate an affidavit of service document based on the service attempt details.
+            </p>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setShowCreateAffidavitDialog(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={createAffidavit}
+                disabled={creatingAffidavit}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                {creatingAffidavit ? 'Creating...' : 'Create Affidavit'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       </div>
     </ErrorBoundary>
   );
