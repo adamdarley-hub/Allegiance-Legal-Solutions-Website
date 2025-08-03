@@ -460,47 +460,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
         </div>
       </div>
 
-      {/* Selected Address Display */}
-      {addressData.formattedAddress && !manualEntry && placesApiAvailable && (
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="pt-4">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <div className="flex items-center space-x-2 mb-2">
-                  <MapPin className="h-4 w-4 text-blue-600" />
-                  <span className="font-medium">Selected Address</span>
-                </div>
-                <div className="text-sm space-y-1">
-                  <p><strong>Street:</strong> {addressData.addressLine1}</p>
-                  {addressData.addressLine2 && <p><strong>Line 2:</strong> {addressData.addressLine2}</p>}
-                  <p><strong>City:</strong> {addressData.city}</p>
-                  <p><strong>State:</strong> {addressData.stateAbbr}</p>
-                  <p><strong>ZIP:</strong> {addressData.zipCode}</p>
-                  <p><strong>County:</strong> {addressData.county || 'Loading...'}</p>
-                </div>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm('');
-                  setAddressData({
-                    addressLine1: '', addressLine2: '', city: '', state: '', stateAbbr: '', 
-                    zipCode: '', county: '', formattedAddress: '', placeId: ''
-                  });
-                  setValidationStatus(null);
-                  onAddressChange({
-                    addressLine1: '', addressLine2: '', city: '', state: '', stateAbbr: '', 
-                    zipCode: '', county: '', formattedAddress: '', placeId: ''
-                  });
-                }}
-              >
-                Clear
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+
     </div>
   );
 };
