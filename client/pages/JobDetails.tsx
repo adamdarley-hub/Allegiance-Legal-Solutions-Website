@@ -1037,8 +1037,8 @@ const JobDetails = () => {
                   {(jobDetails?.documentsToBeServed?.length > 0 || jobDetails?.documents?.length > 0) ? (
                     <div className="space-y-6">
                       {(() => {
-                        const currentDocument =
-                          jobDetails.documentsToBeServed[currentDocumentIndex];
+                        const documents = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
+                        const currentDocument = documents[currentDocumentIndex];
                         return (
                           <div key={currentDocument.id}>
                             {/* Document Header */}
