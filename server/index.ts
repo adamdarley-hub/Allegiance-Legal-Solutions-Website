@@ -45,7 +45,7 @@ import {
   serveLocalDocument,
 } from "./routes/migration";
 import {
-  upload,
+  upload as documentsUpload,
   uploadDocument,
   getDocument,
   serveDocument,
