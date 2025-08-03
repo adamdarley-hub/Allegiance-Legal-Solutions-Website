@@ -443,7 +443,7 @@ const WorkspaceServers = () => {
                 </div>
 
                 <div className="col-span-2">
-                  <AddressAutocomplete
+                  <ServerAddressAutocomplete
                     onAddressChange={handleServerAddressChange}
                     initialAddress={serverAddressData}
                     label="Server Address"
