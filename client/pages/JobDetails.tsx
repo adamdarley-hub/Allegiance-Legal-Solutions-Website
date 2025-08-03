@@ -1259,96 +1259,102 @@ const JobDetails = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  {(jobDetails?.documentsToBeServed?.length > 0 || jobDetails?.documents?.length > 0) ? (
-                    <div className="space-y-6">
-                      {(() => {
-                        const documents = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
-                        const currentDocument = documents[currentDocumentIndex];
-                        return (
-                          <div key={currentDocument.id || currentDocumentIndex}>
-                            {/* Document Header */}
-                            <div className="flex items-center justify-between mb-4">
-                              <div>
-                                <h3 className="text-lg font-semibold">
-                                  {currentDocument.title || currentDocument.name || `Document ${currentDocumentIndex + 1}`}
-                                </h3>
-                                <p className="text-sm text-slate-500">
-                                  {currentDocument.upload?.page_count > 0 &&
-                                    `${currentDocument.upload.page_count} pages • `}
-                                  {currentDocument.size && `${(currentDocument.size / 1024 / 1024).toFixed(1)} MB • `}
-                                  Received:{" "}
-                                  {currentDocument.received_at
-                                    ? new Date(currentDocument.received_at).toLocaleDateString()
-                                    : jobDetails?.createdAt
-                                    ? new Date(jobDetails.createdAt).toLocaleDateString()
-                                    : "N/A"}
-                                </p>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                {(currentDocument.upload?.links?.download_url ||
-                                  currentDocument.external_url) && (
-                                  <Button variant="outline" size="sm" asChild>
-                                    <a
-                                      href={getProxyDownloadUrl(
-                                        currentDocument.upload?.links
-                                          ?.download_url ||
-                                          currentDocument.external_url,
-                                      )}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                    >
-                                      <Download className="h-4 w-4 mr-2" />
-                                      Download
-                                    </a>
-                                  </Button>
-                                )}
-                              </div>
-                            </div>
+                  {(() => {
+                    // Filter out empty or invalid documents
+                    const allDocuments = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
+                    const validDocuments = allDocuments.filter(doc =>
+                      doc && (doc.title || doc.name || doc.upload?.links?.download_url || doc.external_url)
+                    );
 
-                            {/* PDF Viewer */}
-                            {currentDocument.upload?.links?.download_url ||
-                            currentDocument.external_url ? (
-                              <div className="border rounded-lg overflow-hidden bg-slate-50">
-                                <iframe
-                                  src={getPreviewUrl(
-                                    currentDocument.upload?.links
-                                      ?.download_url ||
-                                      currentDocument.external_url,
+                    return validDocuments.length > 0 ? (
+                      <div className="space-y-6">
+                        {(() => {
+                          const currentDocument = validDocuments[Math.min(currentDocumentIndex, validDocuments.length - 1)];
+                          return (
+                            <div key={currentDocument.id || currentDocumentIndex}>
+                              {/* Document Header */}
+                              <div className="flex items-center justify-between mb-4">
+                                <div>
+                                  <h3 className="text-lg font-semibold">
+                                    {currentDocument.title || currentDocument.name || `Document ${currentDocumentIndex + 1}`}
+                                  </h3>
+                                  <p className="text-sm text-slate-500">
+                                    {currentDocument.upload?.page_count > 0 &&
+                                      `${currentDocument.upload.page_count} pages • `}
+                                    {currentDocument.size && `${(currentDocument.size / 1024 / 1024).toFixed(1)} MB • `}
+                                    Received:{" "}
+                                    {currentDocument.received_at
+                                      ? new Date(currentDocument.received_at).toLocaleDateString()
+                                      : jobDetails?.createdAt
+                                      ? new Date(jobDetails.createdAt).toLocaleDateString()
+                                      : "N/A"}
+                                  </p>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  {(currentDocument.upload?.links?.download_url ||
+                                    currentDocument.external_url) && (
+                                    <Button variant="outline" size="sm" asChild>
+                                      <a
+                                        href={getProxyDownloadUrl(
+                                          currentDocument.upload?.links
+                                            ?.download_url ||
+                                            currentDocument.external_url,
+                                        )}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <Download className="h-4 w-4 mr-2" />
+                                        Download
+                                      </a>
+                                    </Button>
                                   )}
-                                  className="w-full h-[600px] border-0"
-                                  title={`Document: ${currentDocument.title}`}
-                                  onError={(e) => {
-                                    console.error(
-                                      "PDF iframe failed to load:",
-                                      e,
-                                    );
-                                  }}
-                                />
+                                </div>
                               </div>
-                            ) : (
-                              <div className="border rounded-lg p-8 text-center bg-slate-50">
-                                <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                                <p className="text-slate-600 mb-2">
-                                  {currentDocument.name ? `Document: ${currentDocument.name}` : 'Document uploaded'}
-                                </p>
-                                <p className="text-sm text-slate-500">
-                                  {currentDocument.type || 'File uploaded for service'}
-                                  file
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                      <p className="text-sm text-slate-600">
-                        No documents to be served
-                      </p>
-                    </div>
-                  )}
+
+                              {/* PDF Viewer */}
+                              {currentDocument.upload?.links?.download_url ||
+                              currentDocument.external_url ? (
+                                <div className="border rounded-lg overflow-hidden bg-slate-50">
+                                  <iframe
+                                    src={getPreviewUrl(
+                                      currentDocument.upload?.links
+                                        ?.download_url ||
+                                        currentDocument.external_url,
+                                    )}
+                                    className="w-full h-[600px] border-0"
+                                    title={`Document: ${currentDocument.title}`}
+                                    onError={(e) => {
+                                      console.error(
+                                        "PDF iframe failed to load:",
+                                        e,
+                                      );
+                                    }}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="border rounded-lg p-8 text-center bg-slate-50">
+                                  <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+                                  <p className="text-slate-600 mb-2">
+                                    {currentDocument.name ? `Document: ${currentDocument.name}` : 'Document uploaded'}
+                                  </p>
+                                  <p className="text-sm text-slate-500">
+                                    {currentDocument.type || 'File uploaded for service'}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <FileText className="h-8 w-8 text-slate-400 mx-auto mb-2" />
+                        <p className="text-sm text-slate-600">
+                          No documents to be served
+                        </p>
+                      </div>
+                    );
+                  })()}
                 </CardContent>
               </Card>
 
