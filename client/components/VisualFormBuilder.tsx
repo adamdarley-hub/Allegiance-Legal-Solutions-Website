@@ -2135,7 +2135,7 @@ const VisualFormBuilder = () => {
                             <Label>Alignment</Label>
                             <Select
               value={
-                selectedField.styling?.textAlign === 'center' && selectedField.styling?.transform === 'translateX(-50%)'
+                selectedField.styling?.textAlign === 'center' && selectedField.styling?.display === 'inline-block' && selectedField.styling?.margin === '2px auto'
                   ? 'center'
                   : selectedField.styling?.float || 'none'
               }
