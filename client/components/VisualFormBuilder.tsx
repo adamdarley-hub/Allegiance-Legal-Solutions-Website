@@ -2411,29 +2411,44 @@ const VisualFormBuilder = () => {
                             <Label className="text-xs">Text Align</Label>
                             <div className="flex space-x-1 mt-1">
                               <Button
-                                variant={selectedField.styling?.textAlign === 'left' ? 'default' : 'outline'}
+                                variant={localFieldValues.textAlign === 'left' ? 'default' : 'outline'}
                                 size="sm"
-                                onClick={() => updateField(selectedField.id, {
-                                  styling: { ...selectedField.styling, textAlign: 'left' }
-                                })}
+                                onClick={() => {
+                                  setLocalFieldValues(prev => ({ ...prev, textAlign: 'left' }));
+                                  if (selectedFieldId) {
+                                    updateField(selectedFieldId, {
+                                      styling: { ...selectedField?.styling, textAlign: 'left' }
+                                    });
+                                  }
+                                }}
                               >
                                 <AlignLeft className="h-3 w-3" />
                               </Button>
                               <Button
-                                variant={selectedField.styling?.textAlign === 'center' ? 'default' : 'outline'}
+                                variant={localFieldValues.textAlign === 'center' ? 'default' : 'outline'}
                                 size="sm"
-                                onClick={() => updateField(selectedField.id, {
-                                  styling: { ...selectedField.styling, textAlign: 'center' }
-                                })}
+                                onClick={() => {
+                                  setLocalFieldValues(prev => ({ ...prev, textAlign: 'center' }));
+                                  if (selectedFieldId) {
+                                    updateField(selectedFieldId, {
+                                      styling: { ...selectedField?.styling, textAlign: 'center' }
+                                    });
+                                  }
+                                }}
                               >
                                 <AlignCenter className="h-3 w-3" />
                               </Button>
                               <Button
-                                variant={selectedField.styling?.textAlign === 'right' ? 'default' : 'outline'}
+                                variant={localFieldValues.textAlign === 'right' ? 'default' : 'outline'}
                                 size="sm"
-                                onClick={() => updateField(selectedField.id, {
-                                  styling: { ...selectedField.styling, textAlign: 'right' }
-                                })}
+                                onClick={() => {
+                                  setLocalFieldValues(prev => ({ ...prev, textAlign: 'right' }));
+                                  if (selectedFieldId) {
+                                    updateField(selectedFieldId, {
+                                      styling: { ...selectedField?.styling, textAlign: 'right' }
+                                    });
+                                  }
+                                }}
                               >
                                 <AlignRight className="h-3 w-3" />
                               </Button>
