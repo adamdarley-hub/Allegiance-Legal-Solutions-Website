@@ -32,6 +32,8 @@ import {
 import { toast } from 'sonner';
 import WorkspacePricing from '../../components/WorkspacePricing';
 import WorkspaceProducts from '../../components/WorkspaceProducts';
+import WorkspaceCategories from '../../components/WorkspaceCategories';
+import WorkspaceJobTypes from '../../components/WorkspaceJobTypes';
 
 const WorkspaceSettings = () => {
   const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
