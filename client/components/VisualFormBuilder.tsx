@@ -1983,7 +1983,7 @@ const VisualFormBuilder = () => {
                                       if (bFloat === 'right') return -1;
                                       return 0;
                                     })
-                                    .map(f => getFieldPreview(f))
+                                    .map(f => <React.Fragment key={f.id}>{getFieldPreview(f)}</React.Fragment>)
                                   }
                                 </div>
                               );
