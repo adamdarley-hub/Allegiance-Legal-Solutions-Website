@@ -400,59 +400,12 @@ const WorkspaceClients = () => {
                   )}
                 </div>
 
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="companyAddress">Office Address</Label>
-                  <Input
-                    id="companyAddress"
-                    value={clientForm.companyAddress}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, companyAddress: e.target.value })
-                    }
-                    className={formErrors.companyAddress ? "border-red-500" : ""}
-                  />
-                  {formErrors.companyAddress && (
-                    <p className="text-sm text-red-500">{formErrors.companyAddress}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="companyCity">City</Label>
-                  <Input
-                    id="companyCity"
-                    value={clientForm.companyCity}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, companyCity: e.target.value })
-                    }
-                    className={formErrors.companyCity ? "border-red-500" : ""}
-                  />
-                  {formErrors.companyCity && (
-                    <p className="text-sm text-red-500">{formErrors.companyCity}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="companyState">State</Label>
-                  <Input
-                    id="companyState"
-                    value={clientForm.companyState}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, companyState: e.target.value })
-                    }
-                    className={formErrors.companyState ? "border-red-500" : ""}
-                  />
-                  {formErrors.companyState && (
-                    <p className="text-sm text-red-500">{formErrors.companyState}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="companyZip">ZIP Code</Label>
-                  <Input
-                    id="companyZip"
-                    value={clientForm.companyZip}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, companyZip: e.target.value })
-                    }
+                <div className="col-span-2">
+                  <AddressAutocomplete
+                    onAddressChange={handleClientAddressChange}
+                    initialAddress={clientAddressData}
+                    label="Office Address"
+                    placeholder="Enter client office address..."
                   />
                 </div>
 
