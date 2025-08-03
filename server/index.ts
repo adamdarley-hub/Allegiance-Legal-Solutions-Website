@@ -267,6 +267,11 @@ export function createServer() {
   app.get("/api/places/autocomplete", placesAutocomplete);
   app.get("/api/places/details", placeDetails);
   app.get("/api/places/status", placesStatus);
+
+  // API Billing and Usage Tracking routes
+  app.get("/api/billing/data", getBillingData);
+  app.post("/api/billing/alerts", updateBillingAlerts);
+  app.get("/api/billing/breakdown", getApiCostBreakdown);
   app.put("/api/servers/:serverId", updateLocalServer);
   app.delete("/api/servers/:serverId", deleteLocalServer);
 
