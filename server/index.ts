@@ -103,7 +103,9 @@ import {
   updateWorkspace,
   deleteWorkspace,
   updateWorkspaceUsage,
-} from "./routes/workspaces";
+  checkSlugAvailability,
+  autoCreateWorkspace,
+} from "./routes/supabaseWorkspaces";
 import {
   getSubscriptionPlans,
   getAllSubscriptionPlans,
