@@ -191,40 +191,30 @@ const VisualFormBuilder = () => {
         });
       }
     } else if (action === 'resize') {
+      console.log('🚨 RESIZE ACTION STARTING for field:', fieldId);
+      alert(`Starting resize for field ${fieldId}`);
+
       setIsResizing(true);
       const field = editingTemplate?.fields.find(f => f.id === fieldId);
       if (field) {
-        // Try to get the actual rendered element size
-        const element = document.querySelector(`[data-field-id="${fieldId}"]`) as HTMLElement;
+        // Start with simple fallback size
         let currentWidth = 200;
         let currentHeight = 50;
 
+        // Try to get actual element size
+        const element = document.querySelector(`[data-field-id="${fieldId}"]`) as HTMLElement;
         if (element) {
           const rect = element.getBoundingClientRect();
           currentWidth = rect.width;
           currentHeight = rect.height;
           console.log('📐 Got actual element size:', { width: currentWidth, height: currentHeight });
-
-          // Make sure the field has explicit dimensions set
-          if (!field.styling?.width) {
-            console.log('🔧 Setting initial explicit width for resize');
-            updateField(fieldId, {
-              styling: {
-                ...field.styling,
-                width: `${currentWidth}px`,
-                height: `${currentHeight}px`
-              }
-            });
-          }
         } else {
-          // Fallback to parsed values
-          currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
-          currentHeight = field.styling?.height ? parseInt(field.styling.height.replace('px', '')) : 50;
-          console.log('📐 Using fallback size:', { width: currentWidth, height: currentHeight });
+          console.log('📐 Element not found, using fallback size');
         }
 
         setResizeStartSize({ width: currentWidth, height: currentHeight });
-        console.log('🔧 Starting RESIZE for field:', fieldId, 'Initial size:', currentWidth, 'x', currentHeight);
+        console.log('🔧 RESIZE INITIALIZED - Field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
+        console.log('🔧 State set - isDragging:', isDragging, 'isResizing: true, draggedFieldId:', draggedFieldId);
       }
     }
   };
