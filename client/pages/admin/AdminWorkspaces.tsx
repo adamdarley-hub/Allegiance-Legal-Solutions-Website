@@ -266,7 +266,7 @@ const AdminWorkspaces = () => {
             <DialogHeader>
               <DialogTitle>Create New Workspace</DialogTitle>
               <DialogDescription>
-                Create a new workspace for a process service firm
+                Create a new workspace for a process service firm (Platform Admin only)
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
