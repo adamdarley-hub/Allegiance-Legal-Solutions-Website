@@ -44,10 +44,6 @@ interface PricingZone {
 interface ServicePricing {
   baseService: number;
   rushService: number;
-  skiptracing: number;
-  mailing: number;
-  witnessFee: number;
-  efileReturn: number;
 }
 
 const WorkspacePricing = () => {
