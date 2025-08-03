@@ -86,6 +86,19 @@ const WorkspaceSettings = () => {
     defaultServiceType: 'standard-service'
   });
 
+  const [customDomain, setCustomDomain] = useState({
+    domain: '',
+    isVerified: false,
+    verificationStatus: 'pending', // pending, verified, failed
+    dnsRecords: null
+  });
+
+  const [domainCheck, setDomainCheck] = useState({
+    isChecking: false,
+    isAvailable: null,
+    lastChecked: null
+  });
+
   useEffect(() => {
     loadWorkspaceSettings();
   }, []);
