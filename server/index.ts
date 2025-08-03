@@ -283,6 +283,7 @@ export function createServer() {
   app.post("/api/radar/track", radarTrack);
   app.get("/api/radar/trips", radarTrips);
   app.get("/api/radar/county-lookup", radarCountyLookup);
+  app.get("/api/radar/county-zip-discovery", radarCountyZipDiscovery);
   app.get("/api/radar/status", radarStatus);
 
   // API Billing and Usage Tracking routes
