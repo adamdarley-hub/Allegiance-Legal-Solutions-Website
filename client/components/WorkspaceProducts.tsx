@@ -63,10 +63,46 @@ const WorkspaceProducts = () => {
 
 
 
-  // Load products configuration
+  // Load all data
   useEffect(() => {
     loadProducts();
+    loadCategories();
+    loadJobTypes();
   }, []);
+
+  const loadCategories = async () => {
+    try {
+      // TODO: Implement API call - for now use mock data
+      const mockCategories = [
+        { id: 'service', name: 'Service Add-on', emoji: '⚖️', color: '#3b82f6' },
+        { id: 'filing', name: 'Filing/Court', emoji: '📄', color: '#059669' },
+        { id: 'delivery', name: 'Delivery Method', emoji: '📮', color: '#dc2626' },
+        { id: 'research', name: 'Research/Investigation', emoji: '🔍', color: '#7c3aed' },
+        { id: 'other', name: 'Other', emoji: '📦', color: '#6b7280' }
+      ];
+      setCategories(mockCategories);
+    } catch (error) {
+      console.error('Failed to load categories:', error);
+    }
+  };
+
+  const loadJobTypes = async () => {
+    try {
+      // TODO: Implement API call - for now use mock data
+      const mockJobTypes = [
+        { id: 'all-standard', name: 'All Standard', icon: '📋' },
+        { id: 'standard-service', name: 'Standard Service', icon: '📄' },
+        { id: 'rush-service', name: 'Rush Service', icon: '⚡' },
+        { id: 'subpoena', name: 'Subpoena Service', icon: '⚖️' },
+        { id: 'citation', name: 'Citation Service', icon: '📋' },
+        { id: 'notice', name: 'Notice Service', icon: '📢' },
+        { id: 'special', name: 'Special Service', icon: '🎯' }
+      ];
+      setJobTypes(mockJobTypes);
+    } catch (error) {
+      console.error('Failed to load job types:', error);
+    }
+  };
 
   const loadProducts = async () => {
     setIsLoading(true);
