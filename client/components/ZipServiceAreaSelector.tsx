@@ -65,8 +65,8 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
     setCustomCity("");
     setCustomCounty("");
     setCustomState("TX");
-    setRoutinePrice(defaultRoutinePrice.toString());
-    setRushPrice(defaultRushPrice.toString());
+    setRoutinePrice(defaultRoutinePrice.toString() || "");
+    setRushPrice(defaultRushPrice.toString() || "");
     setEditingArea(null);
     setUseCustomZip(false);
   };
