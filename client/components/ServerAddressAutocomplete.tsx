@@ -82,7 +82,6 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
         console.error('Failed to check Radar API status:', error);
         setPlacesApiAvailable(false);
         setPlacesApiError('Failed to connect to address service');
-        setManualEntry(true);
       }
     };
 
