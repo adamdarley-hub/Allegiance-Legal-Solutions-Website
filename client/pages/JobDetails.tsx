@@ -124,6 +124,39 @@ const JobDetails = () => {
     return originalUrl; // Fallback to original URL if we can't parse it
   };
 
+  // Helper function to determine file type from URL or name
+  const getFileType = (url: string, name?: string) => {
+    const fileName = name || url;
+    const extension = fileName.split('.').pop()?.toLowerCase();
+
+    switch (extension) {
+      case 'pdf':
+        return 'pdf';
+      case 'doc':
+      case 'docx':
+        return 'word';
+      case 'xls':
+      case 'xlsx':
+        return 'excel';
+      case 'ppt':
+      case 'pptx':
+        return 'powerpoint';
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+      case 'bmp':
+      case 'webp':
+        return 'image';
+      case 'txt':
+        return 'text';
+      case 'rtf':
+        return 'rtf';
+      default:
+        return 'unknown';
+    }
+  };
+
   // Helper function for preview URLs that adds preview parameter
   const getPreviewUrl = (originalUrl: string) => {
     if (!originalUrl) return null;
