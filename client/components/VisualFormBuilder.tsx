@@ -235,7 +235,7 @@ const VisualFormBuilder = () => {
       const newX = currentX + deltaX;
       const newY = Math.max(0, currentY + deltaY); // Prevent negative Y
 
-      console.log('���� DRAGGING IN PROGRESS:', {
+      console.log('����� DRAGGING IN PROGRESS:', {
         deltaX, deltaY, newX, newY,
         fieldId: draggedFieldId,
         currentPos: { x: currentX, y: currentY },
@@ -439,7 +439,18 @@ const VisualFormBuilder = () => {
         content: selectedField.content || ''
       });
     }
-  }, [selectedFieldId, editingTemplate]);
+  }, [selectedFieldId]);
+
+  // Debounced field update function
+  const updateFieldDebounced = (fieldId: string, updates: Partial<FormField>) => {
+    if (debouncedUpdateField.current) {
+      clearTimeout(debouncedUpdateField.current);
+    }
+
+    debouncedUpdateField.current = setTimeout(() => {
+      updateField(fieldId, updates);
+    }, 500); // 500ms delay
+  };
 
   // Save to history when template changes
   const saveToHistory = (template: FormTemplate) => {
