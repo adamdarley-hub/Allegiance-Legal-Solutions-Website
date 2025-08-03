@@ -199,8 +199,8 @@ export const getBillingData: RequestHandler = async (req, res) => {
       const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
       return usageDate >= sevenDaysAgo;
     });
-    
-    const googlePlacesUsage = last7Days.filter(usage => usage.service === 'google_places');
+
+    const radarUsage = last7Days.filter(usage => usage.service === 'radar');
     const stripeUsage = last7Days.filter(usage => usage.service === 'stripe');
     
     const response = {
