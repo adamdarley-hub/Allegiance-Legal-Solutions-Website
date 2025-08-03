@@ -33,7 +33,7 @@ import {
   createSetupIntent,
   handleWebhook,
 } from "./routes/payments";
-import { uploadDocument } from "./routes/upload";
+import { uploadDocument as uploadDocumentOld } from "./routes/upload";
 import {
   startMigration,
   getMigrationStatus,
