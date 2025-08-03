@@ -496,7 +496,7 @@ const WorkspaceServers = () => {
                 </div>
                 </TabsContent>
 
-                <TabsContent value="service-areas">
+                <TabsContent value="coverage">
                   <ZipServiceAreaSelector
                     zipServiceAreas={zipServiceAreas}
                     onZipServiceAreasChange={setZipServiceAreas}
@@ -507,49 +507,6 @@ const WorkspaceServers = () => {
                       setDefaultRushPrice(rush);
                     }}
                   />
-                </TabsContent>
-
-                <TabsContent value="additional" className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="serviceAreas">Service Areas (Legacy Text)</Label>
-                      <Input
-                        id="serviceAreas"
-                        value={serverForm.serviceAreas}
-                        onChange={(e) =>
-                          setServerForm({ ...serverForm, serviceAreas: e.target.value })
-                        }
-                        placeholder="Optional: Text description of service areas"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Use the Service Areas tab for detailed county-based coverage
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="specializations">Specializations</Label>
-                      <Input
-                        id="specializations"
-                        value={serverForm.specializations}
-                        onChange={(e) =>
-                          setServerForm({ ...serverForm, specializations: e.target.value })
-                        }
-                        placeholder="e.g., Rush services, difficult serves, commercial"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="certifications">Certifications</Label>
-                      <Input
-                        id="certifications"
-                        value={serverForm.certifications}
-                        onChange={(e) =>
-                          setServerForm({ ...serverForm, certifications: e.target.value })
-                        }
-                        placeholder="e.g., NAPPS certified, state licensed"
-                      />
-                    </div>
-                  </div>
                 </TabsContent>
               </Tabs>
 
