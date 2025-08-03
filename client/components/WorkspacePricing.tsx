@@ -404,9 +404,9 @@ const WorkspacePricing = () => {
                     type="number"
                     step="0.01"
                     value={editingZone.baseFee}
-                    onChange={(e) => setEditingZone(prev => prev ? { 
-                      ...prev, 
-                      baseFee: parseFloat(e.target.value) || 0 
+                    onChange={(e) => setEditingZone(prev => prev ? {
+                      ...prev,
+                      baseFee: parseFloat(e.target.value) || 0
                     } : null)}
                   />
                 </div>
@@ -417,35 +417,9 @@ const WorkspacePricing = () => {
                     type="number"
                     step="0.01"
                     value={editingZone.rushFee}
-                    onChange={(e) => setEditingZone(prev => prev ? { 
-                      ...prev, 
-                      rushFee: parseFloat(e.target.value) || 0 
-                    } : null)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="zoneSkiptraceFee">Skiptracing Fee</Label>
-                  <Input
-                    id="zoneSkiptraceFee"
-                    type="number"
-                    step="0.01"
-                    value={editingZone.skiptraceFee}
-                    onChange={(e) => setEditingZone(prev => prev ? { 
-                      ...prev, 
-                      skiptraceFee: parseFloat(e.target.value) || 0 
-                    } : null)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="zoneMailingFee">Mailing Fee</Label>
-                  <Input
-                    id="zoneMailingFee"
-                    type="number"
-                    step="0.01"
-                    value={editingZone.mailingFee}
-                    onChange={(e) => setEditingZone(prev => prev ? { 
-                      ...prev, 
-                      mailingFee: parseFloat(e.target.value) || 0 
+                    onChange={(e) => setEditingZone(prev => prev ? {
+                      ...prev,
+                      rushFee: parseFloat(e.target.value) || 0
                     } : null)}
                   />
                 </div>
