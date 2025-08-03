@@ -107,6 +107,25 @@ const WorkspaceServers = () => {
       state: newAddressData.stateAbbr,
       zipCode: newAddressData.zipCode
     }));
+
+    // Auto-add server's ZIP code to coverage area if it's valid and not already added
+    if (newAddressData.zipCode && newAddressData.city && newAddressData.county) {
+      const serverZip = newAddressData.zipCode;
+      const existingArea = zipServiceAreas.find(area => area.zipCode === serverZip);
+
+      if (!existingArea) {
+        const newServiceArea = {
+          zipCode: serverZip,
+          city: newAddressData.city,
+          county: newAddressData.county,
+          state: newAddressData.stateAbbr || 'TX',
+          routinePrice: defaultRoutinePrice,
+          rushPrice: defaultRushPrice
+        };
+
+        setZipServiceAreas(prev => [newServiceArea, ...prev]);
+      }
+    }
   };
 
   // Load workspace servers
