@@ -225,11 +225,14 @@ export const verifyCustomDomain: RequestHandler = async (req, res) => {
 export const getCustomDomainStatus: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
-    
-    const workspaces = await readWorkspaces();
-    const workspace = workspaces.find((ws: any) => ws.id === workspaceId);
-    
-    if (!workspace) {
+
+    const { data: workspace, error } = await supabase
+      .from('workspaces')
+      .select('custom_domain, custom_domain_verified, custom_domain_status, custom_domain_dns_records, custom_domain_setup_date, custom_domain_verified_date')
+      .eq('id', workspaceId)
+      .single();
+
+    if (error || !workspace) {
       return res.status(404).json({
         success: false,
         error: 'Workspace not found'
@@ -237,12 +240,12 @@ export const getCustomDomainStatus: RequestHandler = async (req, res) => {
     }
 
     const domainInfo = {
-      domain: workspace.customDomain || null,
-      verified: workspace.customDomainVerified || false,
-      status: workspace.customDomainStatus || 'none',
-      dnsRecords: workspace.customDomainDnsRecords || null,
-      setupDate: workspace.customDomainSetupDate || null,
-      verifiedDate: workspace.customDomainVerifiedDate || null
+      domain: workspace.custom_domain || null,
+      verified: workspace.custom_domain_verified || false,
+      status: workspace.custom_domain_status || 'none',
+      dnsRecords: workspace.custom_domain_dns_records || null,
+      setupDate: workspace.custom_domain_setup_date || null,
+      verifiedDate: workspace.custom_domain_verified_date || null
     };
 
     res.json({
@@ -263,28 +266,25 @@ export const getCustomDomainStatus: RequestHandler = async (req, res) => {
 export const removeCustomDomain: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
-    
-    const workspaces = await readWorkspaces();
-    const workspaceIndex = workspaces.findIndex((ws: any) => ws.id === workspaceId);
-    
-    if (workspaceIndex === -1) {
-      return res.status(404).json({
-        success: false,
-        error: 'Workspace not found'
-      });
-    }
 
     // Remove custom domain fields
-    const updatedWorkspace = { ...workspaces[workspaceIndex] };
-    delete updatedWorkspace.customDomain;
-    delete updatedWorkspace.customDomainVerified;
-    delete updatedWorkspace.customDomainStatus;
-    delete updatedWorkspace.customDomainDnsRecords;
-    delete updatedWorkspace.customDomainSetupDate;
-    delete updatedWorkspace.customDomainVerifiedDate;
+    const { data: updatedWorkspace, error } = await supabase
+      .from('workspaces')
+      .update({
+        custom_domain: null,
+        custom_domain_verified: false,
+        custom_domain_status: 'none',
+        custom_domain_dns_records: null,
+        custom_domain_setup_date: null,
+        custom_domain_verified_date: null
+      })
+      .eq('id', workspaceId)
+      .select()
+      .single();
 
-    workspaces[workspaceIndex] = updatedWorkspace;
-    await writeWorkspaces(workspaces);
+    if (error) {
+      throw error;
+    }
 
     res.json({
       success: true,
