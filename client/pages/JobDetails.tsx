@@ -117,7 +117,7 @@ const JobDetails = memo(() => {
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
   // Helper function to convert ServeManager document URLs to our proxy
-  const getProxyDownloadUrl = (originalUrl: string) => {
+  const getProxyDownloadUrl = useCallback((originalUrl: string) => {
     console.log(`🔗 getProxyDownloadUrl called with: ${originalUrl}`);
 
     if (!originalUrl) {
@@ -151,10 +151,10 @@ const JobDetails = memo(() => {
 
     console.log(`No match found for URL: ${originalUrl}, returning original`);
     return originalUrl; // Fallback to original URL if we can't parse it
-  };
+  }, []);
 
   // Helper function to determine file type from URL or name
-  const getFileType = (url: string, name?: string) => {
+  const getFileType = useCallback((url: string, name?: string) => {
     const fileName = name || url;
     const extension = fileName.split('.').pop()?.toLowerCase();
 
@@ -186,10 +186,10 @@ const JobDetails = memo(() => {
       default:
         return 'unknown';
     }
-  };
+  }, []);
 
   // Helper function for preview URLs that adds preview parameter
-  const getPreviewUrl = (originalUrl: string) => {
+  const getPreviewUrl = useCallback((originalUrl: string) => {
     console.log(`🔗 getPreviewUrl called with: ${originalUrl}`);
 
     if (!originalUrl) {
@@ -239,7 +239,7 @@ const JobDetails = memo(() => {
     url.searchParams.set("preview", "true");
 
     return url.toString();
-  };
+  }, [getProxyDownloadUrl]);
 
   useEffect(() => {
     console.log('🔍 JobDetails useEffect triggered', {
