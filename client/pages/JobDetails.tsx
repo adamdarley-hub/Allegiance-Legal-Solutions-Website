@@ -1222,10 +1222,124 @@ const JobDetails = () => {
             ) : (
               <Card>
                 <CardHeader>
-                  <CardTitle>Service Attempts</CardTitle>
-                  <CardDescription>
-                    History of service attempts for this job
-                  </CardDescription>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Service Attempts</CardTitle>
+                      <CardDescription>
+                        History of service attempts for this job
+                      </CardDescription>
+                    </div>
+                    <Dialog open={showNewAttemptDialog} onOpenChange={setShowNewAttemptDialog}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-green-600 hover:bg-green-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          New Attempt
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Record Service Attempt</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <Label htmlFor="attemptDate">Date</Label>
+                              <Input
+                                id="attemptDate"
+                                type="date"
+                                value={newAttemptForm.attemptDate}
+                                onChange={(e) => setNewAttemptForm({...newAttemptForm, attemptDate: e.target.value})}
+                              />
+                            </div>
+                            <div>
+                              <Label htmlFor="attemptTime">Time</Label>
+                              <Input
+                                id="attemptTime"
+                                type="time"
+                                value={newAttemptForm.attemptTime}
+                                onChange={(e) => setNewAttemptForm({...newAttemptForm, attemptTime: e.target.value})}
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <Label htmlFor="status">Status</Label>
+                            <Select
+                              value={newAttemptForm.status}
+                              onValueChange={(value) => setNewAttemptForm({...newAttemptForm, status: value})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="served">Successfully Served</SelectItem>
+                                <SelectItem value="attempted">Attempted - Not Served</SelectItem>
+                                <SelectItem value="no_access">No Access</SelectItem>
+                                <SelectItem value="not_home">Not Home</SelectItem>
+                                <SelectItem value="refused">Refused Service</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          {newAttemptForm.status === 'served' && (
+                            <>
+                              <div>
+                                <Label htmlFor="recipientName">Recipient Name</Label>
+                                <Input
+                                  id="recipientName"
+                                  value={newAttemptForm.recipientName}
+                                  onChange={(e) => setNewAttemptForm({...newAttemptForm, recipientName: e.target.value})}
+                                  placeholder="Person served"
+                                />
+                              </div>
+                              <div>
+                                <Label htmlFor="relationship">Relationship</Label>
+                                <Select
+                                  value={newAttemptForm.relationshipToRecipient}
+                                  onValueChange={(value) => setNewAttemptForm({...newAttemptForm, relationshipToRecipient: value})}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select relationship" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="self">Self</SelectItem>
+                                    <SelectItem value="spouse">Spouse</SelectItem>
+                                    <SelectItem value="family_member">Family Member</SelectItem>
+                                    <SelectItem value="authorized_agent">Authorized Agent</SelectItem>
+                                    <SelectItem value="other">Other</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </>
+                          )}
+                          <div>
+                            <Label htmlFor="notes">Notes</Label>
+                            <Textarea
+                              id="notes"
+                              value={newAttemptForm.notes}
+                              onChange={(e) => setNewAttemptForm({...newAttemptForm, notes: e.target.value})}
+                              placeholder="Details about the attempt..."
+                              rows={3}
+                            />
+                          </div>
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              variant="outline"
+                              onClick={() => setShowNewAttemptDialog(false)}
+                              disabled={submittingAttempt}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              onClick={handleSubmitAttempt}
+                              disabled={submittingAttempt}
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              {submittingAttempt ? 'Recording...' : 'Record Attempt'}
+                            </Button>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="text-center py-8">
