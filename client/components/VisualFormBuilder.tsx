@@ -202,22 +202,396 @@ const VisualFormBuilder = () => {
   const loadTemplates = async () => {
     setIsLoading(true);
     try {
-      // Basic templates that users can fully customize
+      // Realistic templates matching actual legal documents
       const mockTemplates: FormTemplate[] = [
         {
-          id: 'blank-affidavit',
-          name: 'Blank Affidavit Template',
-          description: 'Start with a blank template - add any fields you need',
+          id: 'texas-affidavit-realistic',
+          name: 'Texas Affidavit of Service (Realistic)',
+          description: 'Professional Texas affidavit matching actual court documents',
           type: 'affidavit',
-          category: 'Basic',
+          category: 'Texas',
           isActive: true,
           isDefault: true,
           fields: [
             {
               id: '1',
+              type: 'paragraph',
+              label: 'Case Number',
+              content: 'CAUSE NO. {{job.caseNumber}}',
+              required: false,
+              width: 'full',
+              order: 1,
+              styling: {
+                fontSize: '12px',
+                fontWeight: 'bold',
+                textAlign: 'center',
+                margin: '20px 0',
+                backgroundColor: '#f8f9fa'
+              }
+            },
+            {
+              id: '2',
+              type: 'paragraph',
+              label: 'Court Header Left',
+              content: '{{client.name}}',
+              required: false,
+              width: 'half',
+              order: 2,
+              styling: {
+                fontSize: '11px',
+                fontWeight: 'normal',
+                textAlign: 'left',
+                margin: '10px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '3',
+              type: 'paragraph',
+              label: 'Section Symbol',
+              content: '§',
+              required: false,
+              width: 'quarter',
+              order: 3,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '10px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '4',
+              type: 'paragraph',
+              label: 'Court Header Right',
+              content: '{{court.name}}',
+              required: false,
+              width: 'quarter',
+              order: 4,
+              styling: {
+                fontSize: '11px',
+                fontWeight: 'normal',
+                textAlign: 'right',
+                margin: '10px 0',
+                float: 'right'
+              }
+            },
+            {
+              id: '5',
+              type: 'paragraph',
+              label: 'Plaintiff Label',
+              content: 'Plaintiff,',
+              required: false,
+              width: 'half',
+              order: 5,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '6',
+              type: 'paragraph',
+              label: 'Section Symbol 2',
+              content: '§',
+              required: false,
+              width: 'quarter',
+              order: 6,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '7',
+              type: 'paragraph',
+              label: 'VS Label',
+              content: 'VS.',
+              required: false,
+              width: 'half',
+              order: 7,
+              styling: {
+                fontSize: '11px',
+                fontWeight: 'bold',
+                textAlign: 'left',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '8',
+              type: 'paragraph',
+              label: 'Section Symbol 3',
+              content: '§<br>§',
+              required: false,
+              width: 'quarter',
+              order: 8,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '9',
+              type: 'paragraph',
+              label: 'Judicial District',
+              content: '{{court.district}}',
+              required: false,
+              width: 'quarter',
+              order: 9,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'right',
+                margin: '5px 0',
+                float: 'right'
+              }
+            },
+            {
+              id: '10',
+              type: 'paragraph',
+              label: 'Defendant Name',
+              content: '{{recipient.name}}',
+              required: false,
+              width: 'half',
+              order: 10,
+              styling: {
+                fontSize: '11px',
+                fontWeight: 'normal',
+                textAlign: 'left',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '11',
+              type: 'paragraph',
+              label: 'Section Symbol 4',
+              content: '§',
+              required: false,
+              width: 'quarter',
+              order: 11,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '12',
+              type: 'paragraph',
+              label: 'Court Location',
+              content: 'AT {{court.city}}',
+              required: false,
+              width: 'quarter',
+              order: 12,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'right',
+                margin: '5px 0',
+                float: 'right'
+              }
+            },
+            {
+              id: '13',
+              type: 'paragraph',
+              label: 'Defendant Label',
+              content: 'Defendant.',
+              required: false,
+              width: 'half',
+              order: 13,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '14',
+              type: 'paragraph',
+              label: 'Section Symbol 5',
+              content: '§',
+              required: false,
+              width: 'quarter',
+              order: 14,
+              styling: {
+                fontSize: '11px',
+                textAlign: 'center',
+                margin: '5px 0',
+                float: 'left'
+              }
+            },
+            {
+              id: '15',
+              type: 'heading',
+              label: 'Affidavit Title',
+              content: 'AFFIDAVIT OF SERVICE',
+              required: false,
+              width: 'full',
+              order: 15,
+              styling: {
+                fontSize: '12px',
+                fontWeight: 'bold',
+                textAlign: 'center',
+                margin: '20px 0',
+                textDecoration: 'underline'
+              }
+            },
+            {
+              id: '16',
+              type: 'paragraph',
+              label: 'Service Statement',
+              content: '"The following came to hand on {{service.dateReceived}}, {{job.documentType}}, and was executed at {{service.serviceLocation}} within the county of {{service.county}} at {{service.timeOfService}} on {{service.dateOfService}}, by delivering a true copy to the within named',
+              required: false,
+              width: 'full',
+              order: 16,
+              styling: {
+                fontSize: '11px',
+                lineHeight: '1.4',
+                margin: '15px 0',
+                textAlign: 'justify'
+              }
+            },
+            {
+              id: '17',
+              type: 'paragraph',
+              label: 'Recipient Name Highlighted',
+              content: '{{recipient.name}}',
+              required: false,
+              width: 'full',
+              order: 17,
+              styling: {
+                fontSize: '11px',
+                fontWeight: 'bold',
+                textAlign: 'center',
+                margin: '10px 0',
+                backgroundColor: '#e3f2fd',
+                padding: '8px',
+                border: '1px solid #bbdefb'
+              }
+            },
+            {
+              id: '18',
+              type: 'paragraph',
+              label: 'Service Method',
+              content: 'in person, having first endorsed the date of delivery on same.',
+              required: false,
+              width: 'full',
+              order: 18,
+              styling: {
+                fontSize: '11px',
+                margin: '15px 0',
+                textAlign: 'justify'
+              }
+            },
+            {
+              id: '19',
+              type: 'paragraph',
+              label: 'Competency Statement',
+              content: 'I am a person over eighteen (18) years of age and I am competent to make this affidavit. I am a resident of the State of Texas. I am familiar with the Texas Rules of Civil Procedure as they apply to service of Process. I am not a party to this suit nor related or affiliated with any herein, and have no interest in the outcome of the suit. I have never been convicted of a felony or of a misdemeanor involving moral turpitude. I have personal knowledge of the facts stated herein and they are true and correct."',
+              required: false,
+              width: 'full',
+              order: 19,
+              styling: {
+                fontSize: '11px',
+                margin: '15px 0',
+                textAlign: 'justify',
+                lineHeight: '1.4'
+              }
+            },
+            {
+              id: '20',
+              type: 'paragraph',
+              label: 'Perjury Declaration',
+              content: 'My name is {{server.name}}, my date of birth is {{server.dateOfBirth}}, and my address is {{server.address}}, and United States of America. I declare under penalty of perjury that the foregoing is true and correct.',
+              required: false,
+              width: 'full',
+              order: 20,
+              styling: {
+                fontSize: '11px',
+                margin: '15px 0',
+                textAlign: 'justify',
+                lineHeight: '1.4'
+              }
+            },
+            {
+              id: '21',
+              type: 'paragraph',
+              label: 'Execution Statement',
+              content: 'Executed in {{service.county}} County, State of {{service.state}}, on {{service.executionDate}}.',
+              required: false,
+              width: 'full',
+              order: 21,
+              styling: {
+                fontSize: '11px',
+                margin: '20px 0',
+                textAlign: 'justify'
+              }
+            },
+            {
+              id: '22',
+              type: 'signature',
+              label: 'Process Server Signature',
+              required: true,
+              width: 'half',
+              order: 22,
+              styling: {
+                margin: '40px 0 20px 0',
+                minHeight: '60px',
+                borderBottom: '1px solid #000',
+                textAlign: 'center'
+              }
+            },
+            {
+              id: '23',
+              type: 'paragraph',
+              label: 'Server Information',
+              content: '{{server.name}}<br>Certification Number: {{server.certificationNumber}}<br>Certification Expiration: {{server.certificationExpiration}}',
+              required: false,
+              width: 'full',
+              order: 23,
+              styling: {
+                fontSize: '10px',
+                textAlign: 'center',
+                margin: '10px 0',
+                backgroundColor: '#f5f5f5',
+                padding: '10px',
+                border: '1px solid #ddd'
+              }
+            }
+          ],
+          styling: {
+            fontFamily: 'Times New Roman, serif',
+            fontSize: '11px',
+            color: '#000000',
+            backgroundColor: '#ffffff',
+            pageSize: 'letter',
+            margins: '1in'
+          },
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: 'blank-affidavit',
+          name: 'Blank Template',
+          description: 'Start with a blank template - add any fields you need',
+          type: 'affidavit',
+          category: 'Basic',
+          isActive: true,
+          isDefault: false,
+          fields: [
+            {
+              id: '1',
               type: 'heading',
               label: 'Document Title',
-              content: 'AFFIDAVIT OF SERVICE',
+              content: 'DOCUMENT TITLE',
               required: false,
               width: 'full',
               order: 1,
@@ -226,19 +600,6 @@ const VisualFormBuilder = () => {
                 fontWeight: 'bold',
                 textAlign: 'center',
                 margin: '20px 0'
-              }
-            },
-            {
-              id: '2',
-              type: 'paragraph',
-              label: 'Sample Text',
-              content: 'Add your document content here. Click to edit this text or add merge fields.',
-              required: false,
-              width: 'full',
-              order: 2,
-              styling: {
-                fontSize: '12px',
-                margin: '15px 0'
               }
             }
           ],
