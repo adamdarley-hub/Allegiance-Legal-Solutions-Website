@@ -75,7 +75,6 @@ const WorkspaceServers = () => {
     city: "",
     state: "",
     zipCode: "",
-    hourlyRate: "",
     serviceAreas: "",
     specializations: "",
     certifications: "",
