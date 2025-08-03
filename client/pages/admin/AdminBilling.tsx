@@ -47,7 +47,7 @@ import { toast } from "sonner";
 
 interface BillingData {
   currentMonth: {
-    googlePlaces: { cost: number; requests: number; avgPerRequest: number };
+    radar: { cost: number; requests: number; avgPerRequest: number };
     stripe: { cost: number; transactions: number; volume: number };
     supabase: { cost: number; plan: string; storage: string };
     total: number;
@@ -59,9 +59,11 @@ interface BillingData {
     apis: number;
   }>;
   usage: {
-    googlePlaces: {
+    radar: {
       autocomplete: number;
-      details: number;
+      geocode: number;
+      tracking: number;
+      geofencing: number;
       avgDaily: number;
     };
     stripe: {
