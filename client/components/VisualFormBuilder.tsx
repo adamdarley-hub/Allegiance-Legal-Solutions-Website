@@ -252,7 +252,7 @@ const VisualFormBuilder = () => {
     }
   }, [isDragging, isResizing, draggedFieldId, selectedFieldId, dragStartPos, resizeStartSize, editingTemplate]);
 
-  // Keyboard shortcuts for undo/redo
+  // Keyboard shortcuts for undo/redo and copy/paste/delete
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey) {
@@ -262,13 +262,96 @@ const VisualFormBuilder = () => {
         } else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
           e.preventDefault();
           redo();
+        } else if (e.key === 'c' && selectedFieldId) {
+          e.preventDefault();
+          copyField();
+        } else if (e.key === 'v' && clipboard) {
+          e.preventDefault();
+          pasteField();
+        } else if (e.key === 'x' && selectedFieldId) {
+          e.preventDefault();
+          cutField();
         }
+      } else if (e.key === 'Delete' && selectedFieldId) {
+        e.preventDefault();
+        deleteField();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [historyIndex, history]);
+  }, [historyIndex, history, selectedFieldId, clipboard]);
+
+  // Copy/paste/delete functions
+  const copyField = () => {
+    if (!selectedFieldId || !editingTemplate) return;
+    const field = editingTemplate.fields.find(f => f.id === selectedFieldId);
+    if (field) {
+      setClipboard(JSON.parse(JSON.stringify(field)));
+      toast.success('Field copied to clipboard');
+    }
+  };
+
+  const cutField = () => {
+    copyField();
+    deleteField();
+  };
+
+  const pasteField = () => {
+    if (!clipboard || !editingTemplate) return;
+    const newField = {
+      ...clipboard,
+      id: Date.now().toString(),
+      order: editingTemplate.fields.length + 1,
+      position: clipboard.position ? {
+        ...clipboard.position,
+        x: clipboard.position.x + 20, // Offset slightly
+        y: clipboard.position.y + 20
+      } : undefined
+    };
+
+    const updatedTemplate = {
+      ...editingTemplate,
+      fields: [...editingTemplate.fields, newField]
+    };
+
+    setEditingTemplate(updatedTemplate);
+    setSelectedFieldId(newField.id);
+    saveToHistory(updatedTemplate);
+    toast.success('Field pasted');
+  };
+
+  const deleteField = () => {
+    if (!selectedFieldId || !editingTemplate) return;
+    const updatedTemplate = {
+      ...editingTemplate,
+      fields: editingTemplate.fields.filter(f => f.id !== selectedFieldId)
+    };
+
+    setEditingTemplate(updatedTemplate);
+    setSelectedFieldId(null);
+    saveToHistory(updatedTemplate);
+    toast.success('Field deleted');
+  };
+
+  // Right-click context menu
+  const handleContextMenu = (e: React.MouseEvent, fieldId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelectedFieldId(fieldId);
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      fieldId
+    });
+  };
+
+  // Close context menu when clicking elsewhere
+  useEffect(() => {
+    const handleClickOutside = () => setContextMenu(null);
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
 
   // Save to history when template changes
   const saveToHistory = (template: FormTemplate) => {
