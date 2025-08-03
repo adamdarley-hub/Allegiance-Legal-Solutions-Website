@@ -106,6 +106,7 @@ export const createLocalClient: RequestHandler = async (req, res) => {
     // Create new client with generated ID and timestamps
     const newClient = {
       id: clientData.id || `client_${Date.now()}`,
+      workspaceId: clientData.workspaceId || null,
       name: clientData.name,
       contactName: clientData.contactName,
       email: clientData.email.toLowerCase(),
