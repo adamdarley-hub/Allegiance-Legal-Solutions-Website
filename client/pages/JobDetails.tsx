@@ -504,10 +504,7 @@ const JobDetails = () => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Job
               </Button>
-              <Button variant="outline" size="sm">
-                <FileText className="h-4 w-4 mr-2" />
-                Print Job
-              </Button>
+              <ServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
             </>
           )}
         </div>
@@ -785,19 +782,6 @@ const JobDetails = () => {
         {/* Attempts Tab */}
         <TabsContent value="overview">
           <div className="space-y-6">
-            {/* Server Assignment Section */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Server Assignment</CardTitle>
-                <CardDescription>
-                  Assign a process server to handle this job
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
-              </CardContent>
-            </Card>
-
             {/* Service Attempts */}
             {jobDetails?.attempts && jobDetails.attempts.length > 0 ? (
               <Card>
