@@ -438,12 +438,11 @@ const WorkspaceServers = () => {
         state: serverAddressData.stateAbbr || serverForm.state.trim(),
         zipCode: serverAddressData.zipCode || serverForm.zipCode.trim(),
         county: serverAddressData.county,
-        hourlyRate: serverForm.hourlyRate ? Number(serverForm.hourlyRate) : 0,
 
         // ZIP-based service areas (convert for server storage)
         zipServiceAreas: zipServiceAreas,
-        defaultRoutinePrice: defaultRoutinePrice,
-        defaultRushPrice: defaultRushPrice,
+        defaultRoutinePrice: Number(defaultRoutinePrice),
+        defaultRushPrice: Number(defaultRushPrice),
 
         // Legacy field for server compatibility
         serviceAreas: serverForm.serviceAreas.trim() || zipServiceAreas.map(area =>
