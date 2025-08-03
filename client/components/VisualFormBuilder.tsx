@@ -2097,9 +2097,28 @@ const VisualFormBuilder = () => {
                             <Label>Alignment</Label>
                             <Select
                               value={selectedField.styling?.float || 'none'}
-                              onValueChange={(value) => updateField(selectedField.id, {
-                                styling: { ...selectedField.styling, float: value as 'left' | 'right' | 'none' }
-                              })}
+                              onValueChange={(value) => {
+                                if (value === 'center') {
+                                  updateField(selectedField.id, {
+                                    styling: {
+                                      ...selectedField.styling,
+                                      float: 'none',
+                                      textAlign: 'center',
+                                      margin: '0 auto',
+                                      display: 'block'
+                                    }
+                                  });
+                                } else {
+                                  updateField(selectedField.id, {
+                                    styling: {
+                                      ...selectedField.styling,
+                                      float: value as 'left' | 'right' | 'none',
+                                      margin: value === 'none' ? selectedField.styling?.margin : '0',
+                                      textAlign: value === 'none' ? selectedField.styling?.textAlign : 'left'
+                                    }
+                                  });
+                                }
+                              }}
                             >
                               <SelectTrigger>
                                 <SelectValue />
@@ -2107,6 +2126,7 @@ const VisualFormBuilder = () => {
                               <SelectContent>
                                 <SelectItem value="none">Normal Flow</SelectItem>
                                 <SelectItem value="left">Float Left</SelectItem>
+                                <SelectItem value="center">Center (Block)</SelectItem>
                                 <SelectItem value="right">Float Right</SelectItem>
                               </SelectContent>
                             </Select>
