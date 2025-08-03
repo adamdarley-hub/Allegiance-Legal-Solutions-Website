@@ -39,8 +39,13 @@ const billingAlerts: BillingAlert[] = [
 
 // Cost rates for different APIs
 const API_COSTS = {
-  'google_places_autocomplete': 0.01,
-  'google_places_details': 0.01,
+  'radar_autocomplete': 0.0005, // $0.50 per 1,000 requests
+  'radar_geocode': 0.0005, // $0.50 per 1,000 requests
+  'radar_reverse_geocode': 0.0005, // $0.50 per 1,000 requests
+  'radar_route': 0.0005, // $0.50 per 1,000 requests
+  'radar_geofence_create': 0.001, // $1.00 per 1,000 requests
+  'radar_track': 0.0005, // $0.50 per 1,000 requests
+  'radar_trips': 0.0005, // $0.50 per 1,000 requests
   'stripe_transaction': 0.029, // 2.9% + $0.30
   'stripe_fixed_fee': 0.30,
   'supabase_monthly': 25.00,
