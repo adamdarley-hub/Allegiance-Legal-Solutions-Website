@@ -327,7 +327,9 @@ class RadarCountyService {
         this.cache.set(zip.zipCode, zip);
       });
 
-      console.log(`Fast discovery complete: found ${discoveredZips.length} ZIP codes in ~${points * 0.6}s`);
+      const totalSamples = points + (gridSize * gridSize);
+      const estimatedTime = (points * 0.6) + (gridSize * gridSize * 0.5);
+      console.log(`Fast discovery complete: found ${discoveredZips.length} ZIP codes using ${totalSamples} sample points in ~${estimatedTime}s`);
 
       return discoveredZips.sort((a, b) => a.zipCode.localeCompare(b.zipCode));
 
