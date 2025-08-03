@@ -349,7 +349,8 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
     if (serveManagerBaseUrl !== undefined) updates.serveManagerBaseUrl = serveManagerBaseUrl;
     if (stripeSecretKey !== undefined) updates.stripeSecretKey = stripeSecretKey;
     if (stripePublishableKey !== undefined) updates.stripePublishableKey = stripePublishableKey;
-    if (googlePlacesKey !== undefined) updates.googlePlacesKey = googlePlacesKey;
+    if (radarSecretKey !== undefined) updates.radarSecretKey = radarSecretKey;
+    if (radarPublishableKey !== undefined) updates.radarPublishableKey = radarPublishableKey;
 
     updateApiConfig(updates);
 
