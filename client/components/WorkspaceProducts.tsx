@@ -33,7 +33,8 @@ import {
   Edit,
   Trash2,
   Save,
-  RefreshCw
+  RefreshCw,
+  Search
 } from 'lucide-react';
 import { toast } from 'sonner';
 
