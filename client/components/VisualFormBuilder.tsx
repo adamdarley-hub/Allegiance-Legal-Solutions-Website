@@ -220,7 +220,7 @@ const VisualFormBuilder = () => {
         }
 
         setResizeStartSize({ width: currentWidth, height: currentHeight });
-        console.log('🔧 RESIZE INITIALIZED - Field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
+        console.log('��� RESIZE INITIALIZED - Field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
         console.log('🔧 State set - isDragging:', isDragging, 'isResizing: true, draggedFieldId:', draggedFieldId);
       }
     }
@@ -2122,7 +2122,11 @@ const VisualFormBuilder = () => {
                           <div>
                             <Label>Alignment</Label>
                             <Select
-                              value={selectedField.styling?.float || 'none'}
+              value={
+                selectedField.styling?.textAlign === 'center' && selectedField.styling?.transform === 'translateX(-50%)'
+                  ? 'center'
+                  : selectedField.styling?.float || 'none'
+              }
                               onValueChange={(value) => {
                 if (value === 'center') {
                   updateField(selectedField.id, {
