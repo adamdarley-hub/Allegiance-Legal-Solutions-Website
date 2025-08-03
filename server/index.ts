@@ -84,7 +84,8 @@ import {
   radarTrack,
   radarTrips,
   radarStatus,
-  radarCountyLookup
+  radarCountyLookup,
+  radarCountyZipDiscovery
 } from "./routes/radar";
 import {
   getBillingData,
