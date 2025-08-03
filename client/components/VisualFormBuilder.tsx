@@ -155,6 +155,12 @@ const VisualFormBuilder = () => {
   // Clipboard for copy/paste
   const [clipboard, setClipboard] = useState<FormField | null>(null);
 
+  // Local state for field properties to prevent losing focus
+  const [localFieldValues, setLocalFieldValues] = useState<{
+    label: string;
+    content: string;
+  }>({ label: '', content: '' });
+
   const editorRef = useRef<HTMLDivElement>(null);
 
   // Drag and resize handlers
