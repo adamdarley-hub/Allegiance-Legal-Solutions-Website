@@ -285,25 +285,62 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
               </DialogHeader>
 
               <div className="space-y-6">
-                {/* County Selection */}
+                {/* County Information */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="col-span-2 space-y-2">
+                    <Label htmlFor="county-name">County Name</Label>
+                    <Input
+                      id="county-name"
+                      value={manualCountyName}
+                      onChange={(e) => setManualCountyName(e.target.value)}
+                      placeholder="e.g., Travis County"
+                      disabled={!!editingArea}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="state-code">State</Label>
+                    <Select
+                      value={manualStateCode}
+                      onValueChange={setManualStateCode}
+                      disabled={!!editingArea}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="TX">TX</SelectItem>
+                        <SelectItem value="CA">CA</SelectItem>
+                        <SelectItem value="NY">NY</SelectItem>
+                        <SelectItem value="FL">FL</SelectItem>
+                        <SelectItem value="PA">PA</SelectItem>
+                        {/* Add more states as needed */}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* ZIP Code Input and Lookup */}
                 <div className="space-y-2">
-                  <Label htmlFor="county-select">County</Label>
-                  <Select
-                    value={selectedCounty?.county || ""}
-                    onValueChange={handleCountySelect}
-                    disabled={!!editingArea}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a county" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableCounties.map((county) => (
-                        <SelectItem key={`${county.county}-${county.stateAbbr}`} value={county.county}>
-                          {county.county}, {county.stateAbbr}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="zip-codes">ZIP Codes</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="zip-codes"
+                      value={zipCodeInput}
+                      onChange={(e) => setZipCodeInput(e.target.value)}
+                      placeholder="Enter ZIP codes separated by commas (e.g., 78701, 78702, 78703)"
+                      disabled={isLoadingZips}
+                    />
+                    <Button
+                      type="button"
+                      onClick={handleZipCodeLookup}
+                      disabled={isLoadingZips || !zipCodeInput.trim()}
+                    >
+                      {isLoadingZips ? 'Looking up...' : 'Lookup'}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Enter ZIP codes and click "Lookup" to verify county information and get city names.
+                  </p>
                 </div>
 
                 {/* Pricing */}
