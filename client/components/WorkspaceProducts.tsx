@@ -469,19 +469,48 @@ const WorkspaceProducts = () => {
                   <Label htmlFor="productCategory">Category</Label>
                   <Select
                     value={editingProduct.category}
-                    onValueChange={(value) => setEditingProduct(prev => prev ? { ...prev, category: value as any } : null)}
+                    onValueChange={(value) => setEditingProduct(prev => prev ? { ...prev, category: value } : null)}
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {categories.map(cat => (
-                        <SelectItem key={cat.value} value={cat.value}>
-                          {cat.label}
+                        <SelectItem key={cat.id} value={cat.id}>
+                          <div className="flex items-center">
+                            <span className="mr-2">{cat.emoji}</span>
+                            {cat.name}
+                          </div>
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+
+                  {/* Quick Add Category */}
+                  <div className="flex items-center space-x-2 mt-2">
+                    <Input
+                      placeholder="Quick add category..."
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      className="text-sm"
+                      onKeyPress={(e) => e.key === 'Enter' && quickAddCategory()}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={quickAddCategory}
+                      disabled={!newCategoryName.trim()}
+                    >
+                      <Plus className="h-3 w-3 mr-1" />
+                      Add
+                    </Button>
+                  </div>
+                  {newCategoryName.trim() && (
+                    <p className="text-xs text-blue-600 mt-1">
+                      ✨ Create new category: "{newCategoryName}"
+                    </p>
+                  )}
                 </div>
               </div>
 
