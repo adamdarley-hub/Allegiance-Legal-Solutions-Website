@@ -188,11 +188,32 @@ const JobCreate = () => {
     }
   ];
 
-  // Load data
+  // Calculate deadline based on business days, excluding Sundays if configured
+  const calculateDeadline = (daysFromNow: number, excludeSundays: boolean = true) => {
+    const today = new Date();
+    let deadline = new Date(today);
+    let daysAdded = 0;
+
+    while (daysAdded < daysFromNow) {
+      deadline.setDate(deadline.getDate() + 1);
+      // If excludeSundays is true, skip Sundays (day 0)
+      if (!(excludeSundays && deadline.getDay() === 0)) {
+        daysAdded++;
+      }
+    }
+
+    return deadline.toISOString().split('T')[0];
+  };
+
+  // Load data and set default deadline
   useEffect(() => {
     loadClients();
     loadCourts();
     loadServers();
+
+    // Set default deadline (5 business days, excluding Sundays)
+    const defaultDeadline = calculateDeadline(5, true);
+    setFormData(prev => ({ ...prev, deadline: defaultDeadline }));
   }, []);
 
   const loadClients = async () => {
