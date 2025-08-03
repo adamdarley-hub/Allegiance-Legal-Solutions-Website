@@ -1147,7 +1147,8 @@ const VisualFormBuilder = () => {
       border: isInline ? 'none' : (field.styling?.border || '1px solid #d1d5db'),
       display: display,
       float: float !== 'none' ? float : undefined,
-      verticalAlign: isInline ? 'baseline' : undefined
+      verticalAlign: isInline ? 'baseline' : undefined,
+      margin: field.styling?.margin || '4px 0'
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
