@@ -367,15 +367,16 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
 // Get API configuration (without sensitive keys)
 export const getApiConfig: RequestHandler = async (req, res) => {
   try {
+    const config = getApiConfig();
     res.json({
       success: true,
       config: {
-        serveManagerBaseUrl: apiConfig.serveManagerBaseUrl,
-        hasServeManagerKey: !!apiConfig.serveManagerApiKey,
-        hasStripeSecretKey: !!apiConfig.stripeSecretKey,
-        hasStripePublishableKey: !!apiConfig.stripePublishableKey,
-        hasGooglePlacesKey: !!apiConfig.googlePlacesKey,
-        stripePublishableKey: apiConfig.stripePublishableKey, // Safe to return
+        serveManagerBaseUrl: getServeManagerBaseUrl(),
+        hasServeManagerKey: hasServeManagerKey(),
+        hasStripeSecretKey: hasStripeSecretKey(),
+        hasStripePublishableKey: hasStripePublishableKey(),
+        hasGooglePlacesKey: hasGooglePlacesKey(),
+        stripePublishableKey: config.stripePublishableKey, // Safe to return
       },
     });
   } catch (error) {
