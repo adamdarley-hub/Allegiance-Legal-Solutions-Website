@@ -378,8 +378,10 @@ export const getApiConfig: RequestHandler = async (req, res) => {
         hasServeManagerKey: hasServeManagerKey(),
         hasStripeSecretKey: hasStripeSecretKey(),
         hasStripePublishableKey: hasStripePublishableKey(),
-        hasGooglePlacesKey: hasGooglePlacesKey(),
+        hasRadarSecretKey: hasRadarSecretKey(),
+        hasRadarPublishableKey: hasRadarPublishableKey(),
         stripePublishableKey: config.stripePublishableKey, // Safe to return
+        radarPublishableKey: config.radarPublishableKey, // Safe to return
       },
     });
   } catch (error) {
