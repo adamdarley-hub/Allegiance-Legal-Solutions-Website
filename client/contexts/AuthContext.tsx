@@ -116,14 +116,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const userData = result.user;
 
       // Map the user role to the expected format
-      const role = userData.role === 'platform_admin' ? 'admin' : 'client';
+      let role: 'admin' | 'client' = 'client';
+      let company = 'Unknown';
+
+      if (userData.role === 'platform_admin') {
+        role = 'admin';
+        company = 'Platform Admin';
+      } else if (['workspace_owner', 'workspace_admin'].includes(userData.role)) {
+        role = 'client'; // For routing purposes, but they'll get workspace interface
+        company = 'Workspace Manager';
+      } else {
+        role = 'client';
+        company = 'Client';
+      }
 
       const mappedUser = {
         id: userData.id,
         email: userData.email,
         name: userData.name,
-        company: userData.workspaceId ? 'Workspace Member' : 'Platform Admin',
-        role: role as 'admin' | 'client',
+        company: company,
+        role: role,
         permissions: userData.permissions || []
       };
 
