@@ -395,9 +395,9 @@ const Login = () => {
                   </div>
                 </div>
 
-                {/* Company Information */}
+                {/* Process Service Firm Information */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Company Information</h4>
+                  <h4 className="text-sm font-medium text-slate-700 border-b pb-2">Process Service Firm Information</h4>
 
                   <div className="space-y-2">
                     <Label htmlFor="reg-company-name">Company Name *</Label>
