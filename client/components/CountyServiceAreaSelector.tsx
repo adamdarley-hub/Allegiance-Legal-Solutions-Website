@@ -177,14 +177,25 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
 
   const handleEditCountyArea = (area: CountyServiceArea) => {
     setEditingArea(area);
-    const county = availableCounties.find(c => c.county === area.county);
-    if (county) {
-      setSelectedCounty(county);
-      setSelectedZipCodes(new Set(area.zipCodes.filter(zip => zip.isActive).map(zip => zip.zipCode)));
-      setRoutinePrice(area.routinePrice.toString());
-      setRushPrice(area.rushPrice.toString());
-      setShowAddDialog(true);
-    }
+    setManualCountyName(area.county);
+    setManualStateCode(area.state);
+
+    // Convert existing ZIP codes to the discovered format
+    const existingZips: RadarCountyData[] = area.zipCodes.map(zip => ({
+      zipCode: zip.zipCode,
+      city: zip.city,
+      county: area.county,
+      state: area.state,
+      stateCode: area.state,
+      country: 'United States',
+      countryCode: 'US'
+    }));
+
+    setDiscoveredZipCodes(existingZips);
+    setSelectedZipCodes(new Set(area.zipCodes.filter(zip => zip.isActive).map(zip => zip.zipCode)));
+    setRoutinePrice(area.routinePrice.toString());
+    setRushPrice(area.rushPrice.toString());
+    setShowAddDialog(true);
   };
 
   const handleUpdateCountyArea = () => {
