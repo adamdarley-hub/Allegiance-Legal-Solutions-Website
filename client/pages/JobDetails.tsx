@@ -50,6 +50,7 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
+  Plus,
 } from "lucide-react";
 import { useApi } from "../contexts/ApiContext";
 import { toast } from "sonner";
