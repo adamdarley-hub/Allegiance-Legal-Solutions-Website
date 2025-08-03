@@ -77,6 +77,30 @@ const WorkspaceClients = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  // Address data from autocomplete
+  const [clientAddressData, setClientAddressData] = useState<AddressData>({
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    stateAbbr: "",
+    zipCode: "",
+    county: "",
+  });
+
+  // Handle address change from autocomplete
+  const handleClientAddressChange = (newAddressData: AddressData) => {
+    setClientAddressData(newAddressData);
+    // Update legacy client form fields for compatibility
+    setClientForm(prev => ({
+      ...prev,
+      companyAddress: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
+      companyCity: newAddressData.city,
+      companyState: newAddressData.stateAbbr,
+      companyZip: newAddressData.zipCode
+    }));
+  };
+
   // Load workspace clients
   const loadClients = async () => {
     setLoading(true);
