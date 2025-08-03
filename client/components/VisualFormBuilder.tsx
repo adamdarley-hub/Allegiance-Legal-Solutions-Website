@@ -296,7 +296,6 @@ const VisualFormBuilder = () => {
     }
     if (isResizing) {
       console.log('✅ Finished RESIZING!!!');
-      alert('Resize finished!');
       if (editingTemplate) {
         saveToHistory(editingTemplate);
       }
@@ -1541,7 +1540,7 @@ const VisualFormBuilder = () => {
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('🎯 RESIZE HANDLE (height) clicked for field:', field.id);
+            console.log('��� RESIZE HANDLE (height) clicked for field:', field.id);
             handleMouseDown(e, field.id, 'resize');
           }}
           title={isResizing && selectedFieldId === field.id ? "RESIZING HEIGHT NOW!" : "Resize height (Excel-like)"}
