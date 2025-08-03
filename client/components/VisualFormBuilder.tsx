@@ -977,10 +977,12 @@ const VisualFormBuilder = () => {
 
     setEditingTemplate(updatedTemplate);
 
-    // Save to history for undo/redo (debounced to avoid too many history entries)
-    setTimeout(() => {
-      saveToHistory(updatedTemplate);
-    }, 300);
+    // Only save to history if not currently dragging/resizing to avoid disrupting the operation
+    if (!isDragging && !isResizing) {
+      setTimeout(() => {
+        saveToHistory(updatedTemplate);
+      }, 300);
+    }
   };
 
   const removeField = (fieldId: string) => {
