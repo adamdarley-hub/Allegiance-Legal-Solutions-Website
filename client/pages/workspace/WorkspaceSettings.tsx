@@ -30,6 +30,7 @@ import {
   Clock
 } from 'lucide-react';
 import { toast } from 'sonner';
+import WorkspacePricing from '../../components/WorkspacePricing';
 
 const WorkspaceSettings = () => {
   const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
