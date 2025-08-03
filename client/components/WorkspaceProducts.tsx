@@ -374,8 +374,8 @@ const WorkspaceProducts = () => {
                         <span className="mr-2">{getCategoryIcon(product.category)}</span>
                         <div>
                           <div className="font-medium">{product.name}</div>
-                          <div className="text-xs text-slate-500 capitalize">
-                            {product.category.replace('-', ' ')}
+                          <div className="text-xs text-slate-500">
+                            {getCategoryName(product.category)}
                           </div>
                         </div>
                       </div>
