@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 export const checkDomainAvailability: RequestHandler = async (req, res) => {
   try {
     const { domain } = req.body;
-    
+
     if (!domain) {
       return res.status(400).json({
         success: false,
@@ -22,12 +22,16 @@ export const checkDomainAvailability: RequestHandler = async (req, res) => {
       });
     }
 
-    const workspaces = await readWorkspaces();
-    
     // Check if domain is already taken by another workspace
-    const existingWorkspace = workspaces.find((ws: any) => 
-      ws.customDomain && ws.customDomain.toLowerCase() === domain.toLowerCase()
-    );
+    const { data: existingWorkspace, error } = await supabase
+      .from('workspaces')
+      .select('id')
+      .eq('custom_domain', domain.toLowerCase())
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
 
     res.json({
       success: true,
