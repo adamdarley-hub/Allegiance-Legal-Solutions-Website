@@ -269,8 +269,8 @@ const AdminWorkspaces = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Subscription Management</h1>
-          <p className="text-slate-600">Monitor subscriptions, usage, and billing for all workspace customers</p>
+          <h1 className="text-2xl font-bold text-slate-900">Subscriber Management</h1>
+          <p className="text-slate-600">Monitor and manage all platform subscribers, their usage, and billing</p>
         </div>
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           <DialogTrigger asChild>
