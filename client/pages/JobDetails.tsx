@@ -435,20 +435,32 @@ const JobDetails = () => {
   };
 
   const fetchJobDetails = async (id: string) => {
+    console.log('🔄 Fetching ServeManager job details', { id });
     try {
       const response = await fetch(`/api/servemanager/jobs/${id}`);
+      console.log('📡 ServeManager response status:', response.status);
+
       if (response.ok) {
         const data = await response.json();
+        console.log('📦 ServeManager job details:', {
+          success: data.success,
+          hasJob: !!data.job,
+          documentsCount: data.job?.documents?.length || 0
+        });
+
         if (data.success) {
           setJobDetails(data.job);
-          console.log("Job details loaded:", data.job);
+          console.log("✅ ServeManager job details loaded:", data.job);
+        } else {
+          console.log('❌ ServeManager job details failed:', data);
         }
       } else {
         const errorData = await response.json();
+        console.log('❌ ServeManager fetch error:', errorData);
         toast.error(errorData.error || "Failed to load job details");
       }
     } catch (error) {
-      console.error("Failed to fetch job details:", error);
+      console.error("❌ Failed to fetch ServeManager job details:", error);
       toast.error("Failed to load job details");
     } finally {
       setLoading(false);
