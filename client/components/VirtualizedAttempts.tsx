@@ -144,7 +144,7 @@ const VirtualizedAttempts = memo(({ attempts, expandedAttempts, onToggleExpanded
     <div className="w-full h-[600px]"> {/* Fixed height for virtualization */}
       <List
         height={600}
-        itemCount={attempts.length}
+        itemCount={safeAttempts.length}
         itemSize={getItemSize}
         overscanCount={5}
         width="100%"
