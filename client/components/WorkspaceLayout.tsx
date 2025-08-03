@@ -73,7 +73,46 @@ const WorkspaceLayout = () => {
     sidebarTextColor: "#ffffff",
     primaryColor: workspaceInfo?.primaryColor || "#3b82f6",
     accentColor: workspaceInfo?.secondaryColor || "#60a5fa",
+    fontFamily: workspaceInfo?.fontFamily || "Inter",
   };
+
+  // Apply custom fonts and CSS if available
+  useEffect(() => {
+    if (workspaceInfo?.fontFamily) {
+      document.documentElement.style.setProperty('--font-family', workspaceInfo.fontFamily);
+      document.body.style.fontFamily = workspaceInfo.fontFamily;
+    }
+
+    if (workspaceInfo?.customCss) {
+      const styleElement = document.createElement('style');
+      styleElement.id = 'workspace-custom-css';
+      styleElement.textContent = workspaceInfo.customCss;
+
+      // Remove existing custom CSS
+      const existingStyle = document.getElementById('workspace-custom-css');
+      if (existingStyle) {
+        existingStyle.remove();
+      }
+
+      document.head.appendChild(styleElement);
+    }
+
+    // Apply CSS variables for theming
+    if (workspaceInfo?.primaryColor) {
+      document.documentElement.style.setProperty('--primary-color', workspaceInfo.primaryColor);
+    }
+    if (workspaceInfo?.secondaryColor) {
+      document.documentElement.style.setProperty('--secondary-color', workspaceInfo.secondaryColor);
+    }
+
+    return () => {
+      // Cleanup on unmount
+      const styleElement = document.getElementById('workspace-custom-css');
+      if (styleElement) {
+        styleElement.remove();
+      }
+    };
+  }, [workspaceInfo]);
 
   return (
     <div className="min-h-screen bg-slate-50">
