@@ -232,6 +232,56 @@ const WorkspaceProducts = () => {
     return category?.name || categoryId;
   };
 
+  const quickAddCategory = async () => {
+    if (!newCategoryName.trim()) return;
+
+    try {
+      const newCategory = {
+        id: newCategoryName.toLowerCase().replace(/\s+/g, '-'),
+        name: newCategoryName,
+        emoji: '📦',
+        color: '#6b7280'
+      };
+      setCategories(prev => [...prev, newCategory]);
+
+      // Update editing product with new category
+      if (editingProduct) {
+        setEditingProduct(prev => prev ? { ...prev, category: newCategory.id } : null);
+      }
+
+      setNewCategoryName('');
+      toast.success(`Category "${newCategoryName}" created`);
+    } catch (error) {
+      toast.error('Failed to create category');
+    }
+  };
+
+  const quickAddJobType = async () => {
+    if (!newJobTypeName.trim()) return;
+
+    try {
+      const newJobType = {
+        id: newJobTypeName.toLowerCase().replace(/\s+/g, '-'),
+        name: newJobTypeName,
+        icon: '📄'
+      };
+      setJobTypes(prev => [...prev, newJobType]);
+
+      // Update editing product with new job type
+      if (editingProduct) {
+        setEditingProduct(prev => prev ? {
+          ...prev,
+          jobTypes: [...prev.jobTypes, newJobTypeName]
+        } : null);
+      }
+
+      setNewJobTypeName('');
+      toast.success(`Job type "${newJobTypeName}" created`);
+    } catch (error) {
+      toast.error('Failed to create job type');
+    }
+  };
+
   const handleEditProduct = (product?: Product) => {
     if (product) {
       setEditingProduct(product);
