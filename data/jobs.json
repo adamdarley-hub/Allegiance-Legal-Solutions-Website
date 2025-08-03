@@ -60,7 +60,14 @@
         }
       }
     ],
-    "attempts": [],
+    "attempts": [
+      {
+        "id": "attempt_1754202665668",
+        "served_at": "2025-08-03T01:30:00.000Z",
+        "status": "no_access",
+        "notes": "test"
+      }
+    ],
     "invoices": [],
     "courtCase": {
       "caseNumber": "asdf",
@@ -85,7 +92,7 @@
       }
     ],
     "createdAt": "2025-08-03T03:18:52.230Z",
-    "updatedAt": "2025-08-03T06:16:48.585Z",
+    "updatedAt": "2025-08-03T06:31:04.744Z",
     "dueDate": "2025-08-10T03:18:52.230Z",
     "instructions": "",
     "amount": 95,
