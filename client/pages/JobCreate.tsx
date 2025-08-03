@@ -442,6 +442,48 @@ const JobCreate = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      // First, upload any documents
+      const uploadedDocuments = [];
+
+      if (formData.documents.length > 0) {
+        for (const file of formData.documents) {
+          const formDataUpload = new FormData();
+          formDataUpload.append('document', file);
+          formDataUpload.append('jobId', `job_${Date.now()}`);
+          formDataUpload.append('documentType', 'service-document');
+
+          try {
+            const uploadResponse = await fetch('/api/documents/upload', {
+              method: 'POST',
+              body: formDataUpload
+            });
+
+            if (uploadResponse.ok) {
+              const uploadData = await uploadResponse.json();
+              if (uploadData.success) {
+                uploadedDocuments.push({
+                  id: uploadData.document.id,
+                  name: uploadData.document.name,
+                  title: uploadData.document.name,
+                  external_url: uploadData.document.url,
+                  size: uploadData.document.size,
+                  type: uploadData.document.type,
+                  received_at: uploadData.document.uploadedAt,
+                  upload: {
+                    links: {
+                      download_url: uploadData.document.url
+                    }
+                  }
+                });
+              }
+            }
+          } catch (uploadError) {
+            console.error('Failed to upload document:', file.name, uploadError);
+            // Continue with other documents even if one fails
+          }
+        }
+      }
+
       // Map form data to match server expectations
       const primaryRecipient = formData.recipients[0];
 
