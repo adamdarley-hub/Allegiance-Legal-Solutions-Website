@@ -222,15 +222,14 @@ const WorkspaceProducts = () => {
     }
   };
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'service': return '⚖️';
-      case 'filing': return '📄';
-      case 'delivery': return '📮';
-      case 'research': return '🔍';
-      case 'other': return '📦';
-      default: return '📦';
-    }
+  const getCategoryIcon = (categoryId: string) => {
+    const category = categories.find(c => c.id === categoryId);
+    return category?.emoji || '📦';
+  };
+
+  const getCategoryName = (categoryId: string) => {
+    const category = categories.find(c => c.id === categoryId);
+    return category?.name || categoryId;
   };
 
   const handleEditProduct = (product?: Product) => {
