@@ -121,8 +121,8 @@ const WorkspaceServers = () => {
           city: newAddressData.city,
           county: newAddressData.county,
           state: newAddressData.stateAbbr || 'TX',
-          routinePrice: defaultRoutinePrice,
-          rushPrice: defaultRushPrice
+          routinePrice: Number(defaultRoutinePrice) || 0,
+          rushPrice: Number(defaultRushPrice) || 0
         };
 
         console.log('Auto-adding server ZIP to coverage with rates:', {
