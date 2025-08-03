@@ -60,6 +60,9 @@ const WorkspaceServers = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingServer, setEditingServer] = useState<any>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Server form state
   const [serverForm, setServerForm] = useState({
