@@ -260,7 +260,7 @@ const WorkspaceSettings = () => {
 
       {/* Settings Tabs */}
       <Tabs defaultValue="basic" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-11">
+        <TabsList className="grid w-full grid-cols-12">
           <TabsTrigger value="basic">Basic Info</TabsTrigger>
           <TabsTrigger value="branding">Branding</TabsTrigger>
           <TabsTrigger value="features">Features</TabsTrigger>
@@ -269,7 +269,8 @@ const WorkspaceSettings = () => {
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="jobtypes">Job Types</TabsTrigger>
-          <TabsTrigger value="forms">Forms</TabsTrigger>
+          <TabsTrigger value="forms">Visual Forms</TabsTrigger>
+          <TabsTrigger value="forms-legacy">Forms</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
         </TabsList>
