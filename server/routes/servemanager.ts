@@ -194,7 +194,7 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
     // First, test if the API is reachable at all (this might help with 404s)
     try {
       const baseResponse = await fetch(
-        baseUrl || apiConfig.serveManagerBaseUrl,
+        baseUrl || getServeManagerBaseUrl(),
         {
           method: "GET",
           signal: new AbortController().signal,
@@ -220,7 +220,7 @@ export const testServeManagerConnection: RequestHandler = async (req, res) => {
 
     for (const endpoint of testEndpoints) {
       try {
-        const testUrl = `${baseUrl || apiConfig.serveManagerBaseUrl}${endpoint}`;
+        const testUrl = `${baseUrl || getServeManagerBaseUrl()}${endpoint}`;
         console.log(`Testing ServeManager endpoint: ${testUrl}`);
 
         // Set a timeout for the fetch request
@@ -393,7 +393,7 @@ export const getJobs: RequestHandler = async (req, res) => {
   try {
     console.log("getJobs called, checking API key...");
     console.log("API key exists:", !!getServeManagerApiKey());
-    console.log("Base URL:", apiConfig.serveManagerBaseUrl);
+    console.log("Base URL:", getServeManagerBaseUrl());
 
     // If no API key is configured, return error
     if (!getServeManagerApiKey()) {
@@ -666,7 +666,7 @@ export const getJobs: RequestHandler = async (req, res) => {
       message: error instanceof Error ? error.message : "Unknown error",
       stack: error instanceof Error ? error.stack : "No stack trace",
       apiKeyExists: !!getServeManagerApiKey(),
-      baseUrl: apiConfig.serveManagerBaseUrl,
+      baseUrl: getServeManagerBaseUrl(),
     });
     res.status(500).json({
       success: false,
@@ -756,7 +756,7 @@ export const getClients: RequestHandler = async (req, res) => {
   try {
     console.log("getClients called - fetching from companies endpoint...");
     console.log("API key exists:", !!getServeManagerApiKey());
-    console.log("Base URL:", apiConfig.serveManagerBaseUrl);
+    console.log("Base URL:", getServeManagerBaseUrl());
 
     // If no API key is configured, return error
     if (!getServeManagerApiKey()) {
@@ -870,7 +870,7 @@ export const getClients: RequestHandler = async (req, res) => {
       stack: error instanceof Error ? error.stack : "No stack trace",
       type: typeof error,
       apiKeyExists: !!getServeManagerApiKey(),
-      baseUrl: apiConfig.serveManagerBaseUrl,
+      baseUrl: getServeManagerBaseUrl(),
     });
 
     // Return 500 instead of 400 for actual errors
@@ -1135,7 +1135,7 @@ export const createJob: RequestHandler = async (req, res) => {
 
     console.log(`Creating job for recipient: ${recipientName}`);
     console.log(`API Key exists: ${!!getServeManagerApiKey()}`);
-    console.log(`Base URL: ${apiConfig.serveManagerBaseUrl}`);
+    console.log(`Base URL: ${getServeManagerBaseUrl()}`);
     console.log(
       "Full job payload being sent to ServeManager:",
       JSON.stringify(jobData, null, 2),
@@ -1147,7 +1147,7 @@ export const createJob: RequestHandler = async (req, res) => {
       "API Key (first 8 chars):",
       getServeManagerApiKey().substring(0, 8) + "...",
     );
-    console.log("Base URL:", apiConfig.serveManagerBaseUrl);
+    console.log("Base URL:", getServeManagerBaseUrl());
 
     try {
       // First test: Try to get account info to confirm API key works
@@ -1607,9 +1607,9 @@ export const downloadDocument: RequestHandler = async (req, res) => {
     // Build the appropriate download URL
     let downloadUrl: string;
     if (isInvoice) {
-      downloadUrl = `${apiConfig.serveManagerBaseUrl}/v2/invoices/${id}/download`;
+      downloadUrl = `${getServeManagerBaseUrl()}/v2/invoices/${id}/download`;
     } else {
-      downloadUrl = `${apiConfig.serveManagerBaseUrl}/documents/${id}/download`;
+      downloadUrl = `${getServeManagerBaseUrl()}/documents/${id}/download`;
     }
 
     console.log(`Downloading from: ${downloadUrl}`);
@@ -1893,7 +1893,7 @@ export const createCompany: RequestHandler = async (req, res) => {
     try {
       // Start with simple flat format that should work
       console.log("Attempting simple flat format with ServeManager...");
-      console.log("Request URL:", `${apiConfig.serveManagerBaseUrl}/companies`);
+      console.log("Request URL:", `${getServeManagerBaseUrl()}/companies`);
 
       // Handle both flat format and JSON API format from client
       let sourceData;
@@ -2291,7 +2291,7 @@ export const uploadDocuments: RequestHandler = async (req, res) => {
       `${getServeManagerApiKey()}:`,
     ).toString("base64");
 
-    const response = await fetch(`${apiConfig.serveManagerBaseUrl}/uploads`, {
+    const response = await fetch(`${getServeManagerBaseUrl()}/uploads`, {
       method: "POST",
       headers: {
         Authorization: `Basic ${credentials}`,
