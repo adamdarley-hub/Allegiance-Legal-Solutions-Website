@@ -151,6 +151,13 @@ const WorkspaceSettings = () => {
             enableTwoFactorAuth: workspace.enableTwoFactorAuth || false,
             allowClientPortal: workspace.allowClientPortal !== false
           });
+
+          setCustomDomain({
+            domain: workspace.customDomain || '',
+            isVerified: workspace.customDomainVerified || false,
+            verificationStatus: workspace.customDomainStatus || 'pending',
+            dnsRecords: workspace.customDomainDnsRecords || null
+          });
         }
       }
     } catch (error) {
