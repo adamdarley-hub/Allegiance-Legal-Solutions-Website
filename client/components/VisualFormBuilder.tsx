@@ -145,6 +145,16 @@ const VisualFormBuilder = () => {
   const [history, setHistory] = useState<FormTemplate[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
 
+  // Context menu state
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    fieldId: string;
+  } | null>(null);
+
+  // Clipboard for copy/paste
+  const [clipboard, setClipboard] = useState<FormField | null>(null);
+
   const editorRef = useRef<HTMLDivElement>(null);
 
   // Drag and resize handlers
