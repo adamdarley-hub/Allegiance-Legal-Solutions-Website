@@ -1216,11 +1216,14 @@ const VisualFormBuilder = () => {
         const renderContentWithMergeFields = (content: string) => {
           if (!content) return 'Add your document content here. Click to edit this text or add merge fields.';
 
-          // Handle HTML content that may contain <br> tags and other formatting
-          const htmlContent = content.replace(/\n/g, '<br>');
+          // Clean content and convert line breaks to <br> tags
+          const cleanContent = content
+            .replace(/<[^>]*>/g, '') // Remove existing HTML tags
+            .replace(/&lt;/g, '<').replace(/&gt;/g, '>') // Decode HTML entities
+            .replace(/\n/g, '<br>'); // Convert line breaks
 
           // Split content by merge field pattern and render with realistic highlighting
-          const parts = htmlContent.split(/({{[^}]+}})/g);
+          const parts = cleanContent.split(/({{[^}]+}})/g);
           return parts.map((part, index) => {
             if (part.match(/{{[^}]+}}/)) {
               // Remove brackets and make it look like filled data
@@ -1241,7 +1244,7 @@ const VisualFormBuilder = () => {
                 </span>
               );
             }
-            // Handle HTML content including line breaks
+            // Handle content with line breaks
             return <span key={index} dangerouslySetInnerHTML={{ __html: part }} />;
           });
         };
