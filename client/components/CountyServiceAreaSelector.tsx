@@ -102,15 +102,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     }
   };
 
-  const handleCountySelect = (countyName: string) => {
-    const county = availableCounties.find(c => c.county === countyName);
-    if (county) {
-      setSelectedCounty(county);
-      // Initially select all ZIP codes
-      const allZipCodes = new Set(county.zipCodes.map(zip => zip.zipCode));
-      setSelectedZipCodes(allZipCodes);
-    }
-  };
+  // Remove the old county selection logic since we're using manual entry
 
   const handleZipCodeToggle = (zipCode: string, checked: boolean) => {
     const newSelectedZipCodes = new Set(selectedZipCodes);
