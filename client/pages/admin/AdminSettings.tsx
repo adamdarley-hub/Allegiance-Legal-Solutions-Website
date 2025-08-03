@@ -46,9 +46,11 @@ const AdminSettings = () => {
   // API Keys State
   const [stripeSecretKey, setStripeSecretKey] = useState("");
   const [stripePublishableKey, setStripePublishableKey] = useState("");
-  const [googlePlacesKey, setGooglePlacesKey] = useState("");
+  const [radarSecretKey, setRadarSecretKey] = useState("");
+  const [radarPublishableKey, setRadarPublishableKey] = useState("");
   const [showStripeSecret, setShowStripeSecret] = useState(false);
-  const [showGooglePlacesSecret, setShowGooglePlacesSecret] = useState(false);
+  const [showRadarSecret, setShowRadarSecret] = useState(false);
+  const [showRadarPublishable, setShowRadarPublishable] = useState(false);
 
   // Load existing settings on mount
   useEffect(() => {
@@ -120,7 +122,7 @@ const AdminSettings = () => {
         }
 
         if (data.config.hasGooglePlacesKey) {
-          setGooglePlacesKey("••••••••••••••••"); // Placeholder to show it's saved
+          setGooglePlacesKey("••••••••���•••••••"); // Placeholder to show it's saved
         }
       }
     } catch (error) {
