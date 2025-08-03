@@ -290,6 +290,10 @@ export function createServer() {
   app.post("/api/system/initialize", initializeSystem);
   app.get("/api/system/status", getSystemStatus);
 
+  // Registration routes
+  app.post("/api/register/workspace", registerWorkspace);
+  app.get("/api/register/check-availability", checkAvailability);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
