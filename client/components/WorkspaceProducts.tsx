@@ -1,0 +1,474 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Textarea } from './ui/textarea';
+import { Badge } from './ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from './ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from './ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import {
+  Package,
+  Plus,
+  Edit,
+  Trash2,
+  Save,
+  RefreshCw
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  cost: number;
+  jobTypes: string[];
+  category: 'service' | 'filing' | 'delivery' | 'research' | 'other';
+  isActive: boolean;
+}
+
+const WorkspaceProducts = () => {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [showProductDialog, setShowProductDialog] = useState(false);
+
+  // Available job types
+  const jobTypes = [
+    'All Standard',
+    'Standard Service',
+    'Rush Service', 
+    'Subpoena Service',
+    'Citation Service',
+    'Notice Service',
+    'Special Service'
+  ];
+
+  const categories = [
+    { value: 'service', label: 'Service Add-on' },
+    { value: 'filing', label: 'Filing/Court' },
+    { value: 'delivery', label: 'Delivery Method' },
+    { value: 'research', label: 'Research/Investigation' },
+    { value: 'other', label: 'Other' }
+  ];
+
+  // Load products configuration
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const loadProducts = async () => {
+    setIsLoading(true);
+    try {
+      // TODO: Implement API call to load products
+      // For now, use mock data
+      const mockProducts: Product[] = [
+        {
+          id: 'skip-tracing',
+          name: 'Skip Tracing',
+          description: 'Advanced address research and location services',
+          cost: 25.00,
+          jobTypes: ['All Standard'],
+          category: 'research',
+          isActive: true
+        },
+        {
+          id: 'mailing',
+          name: 'Certified Mailing',
+          description: 'Certified mail service with tracking',
+          cost: 15.00,
+          jobTypes: ['Standard Service', 'Notice Service'],
+          category: 'delivery',
+          isActive: true
+        },
+        {
+          id: 'witness-fee',
+          name: 'Witness Fee',
+          description: 'Court appearance and witness testimony',
+          cost: 100.00,
+          jobTypes: ['Subpoena Service'],
+          category: 'service',
+          isActive: true
+        },
+        {
+          id: 'efile-return',
+          name: 'eFile Return Service',
+          description: 'Electronic filing and return of documents',
+          cost: 10.00,
+          jobTypes: ['Standard Service', 'Citation Service'],
+          category: 'filing',
+          isActive: true
+        },
+        {
+          id: 'printing-1-25',
+          name: 'Printing 1-25 Pages',
+          description: 'Document printing service for small documents',
+          cost: 5.00,
+          jobTypes: ['All Standard'],
+          category: 'other',
+          isActive: true
+        },
+        {
+          id: 'printing-25-plus',
+          name: 'Printing 25+ Pages',
+          description: 'Document printing service for large documents',
+          cost: 0.25,
+          jobTypes: ['All Standard'],
+          category: 'other',
+          isActive: true
+        },
+        {
+          id: 'same-day-rush',
+          name: 'Same Day Rush',
+          description: 'Emergency same-day service completion',
+          cost: 150.00,
+          jobTypes: ['Rush Service'],
+          category: 'service',
+          isActive: true
+        }
+      ];
+      setProducts(mockProducts);
+    } catch (error) {
+      console.error('Failed to load products:', error);
+      toast.error('Failed to load products');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const saveProduct = async (product: Product) => {
+    try {
+      // TODO: Implement API call to save product
+      const updatedProducts = products.map(p => p.id === product.id ? product : p);
+      if (!products.find(p => p.id === product.id)) {
+        updatedProducts.push({ ...product, id: Date.now().toString() });
+      }
+      setProducts(updatedProducts);
+      setEditingProduct(null);
+      setShowProductDialog(false);
+      toast.success('Product saved successfully');
+    } catch (error) {
+      console.error('Failed to save product:', error);
+      toast.error('Failed to save product');
+    }
+  };
+
+  const deleteProduct = async (productId: string) => {
+    try {
+      setProducts(prev => prev.filter(p => p.id !== productId));
+      toast.success('Product deleted successfully');
+    } catch (error) {
+      console.error('Failed to delete product:', error);
+      toast.error('Failed to delete product');
+    }
+  };
+
+  const toggleProductStatus = async (productId: string) => {
+    try {
+      setProducts(prev => prev.map(p => 
+        p.id === productId ? { ...p, isActive: !p.isActive } : p
+      ));
+      toast.success('Product status updated');
+    } catch (error) {
+      console.error('Failed to update product status:', error);
+      toast.error('Failed to update product status');
+    }
+  };
+
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case 'service': return '⚖️';
+      case 'filing': return '📄';
+      case 'delivery': return '📮';
+      case 'research': return '🔍';
+      case 'other': return '📦';
+      default: return '📦';
+    }
+  };
+
+  const handleEditProduct = (product?: Product) => {
+    if (product) {
+      setEditingProduct(product);
+    } else {
+      setEditingProduct({
+        id: '',
+        name: '',
+        description: '',
+        cost: 0,
+        jobTypes: [],
+        category: 'other',
+        isActive: true
+      });
+    }
+    setShowProductDialog(true);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900 flex items-center">
+            <Package className="h-5 w-5 mr-2" />
+            Service Products
+          </h2>
+          <p className="text-slate-600">Manage additional services and add-ons for your jobs</p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" onClick={loadProducts} disabled={isLoading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Button onClick={() => handleEditProduct()}>
+            <Plus className="h-4 w-4 mr-2" />
+            New Product
+          </Button>
+        </div>
+      </div>
+
+      {/* Products Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Available Products & Services</CardTitle>
+          <CardDescription>
+            Configure additional services that can be added to jobs beyond base and rush pricing
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {products.length === 0 ? (
+            <div className="text-center py-8 text-slate-500">
+              <Package className="h-12 w-12 mx-auto mb-4 text-slate-300" />
+              <p>No products configured</p>
+              <p className="text-sm">Create products to offer additional services</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Product</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Cost</TableHead>
+                  <TableHead>Job Types</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {products.map((product) => (
+                  <TableRow key={product.id}>
+                    <TableCell>
+                      <div className="flex items-center">
+                        <span className="mr-2">{getCategoryIcon(product.category)}</span>
+                        <div>
+                          <div className="font-medium">{product.name}</div>
+                          <div className="text-xs text-slate-500 capitalize">
+                            {product.category.replace('-', ' ')}
+                          </div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="max-w-xs">
+                        <p className="text-sm text-slate-600 line-clamp-2">
+                          {product.description}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-medium">${product.cost.toFixed(2)}</span>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {product.jobTypes.slice(0, 2).map((type) => (
+                          <Badge key={type} variant="outline" className="text-xs">
+                            {type}
+                          </Badge>
+                        ))}
+                        {product.jobTypes.length > 2 && (
+                          <Badge variant="outline" className="text-xs">
+                            +{product.jobTypes.length - 2}
+                          </Badge>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => toggleProductStatus(product.id)}
+                        className={`px-2 py-1 text-xs ${
+                          product.isActive 
+                            ? 'text-green-700 bg-green-100 hover:bg-green-200' 
+                            : 'text-red-700 bg-red-100 hover:bg-red-200'
+                        }`}
+                      >
+                        {product.isActive ? 'Active' : 'Inactive'}
+                      </Button>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditProduct(product)}
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => deleteProduct(product.id)}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Product Edit Dialog */}
+      <Dialog open={showProductDialog} onOpenChange={setShowProductDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingProduct?.id ? 'Edit Product' : 'Create New Product'}
+            </DialogTitle>
+          </DialogHeader>
+          {editingProduct && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="productName">Product Name</Label>
+                  <Input
+                    id="productName"
+                    value={editingProduct.name}
+                    onChange={(e) => setEditingProduct(prev => prev ? { ...prev, name: e.target.value } : null)}
+                    placeholder="e.g., Skip Tracing"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="productCategory">Category</Label>
+                  <Select
+                    value={editingProduct.category}
+                    onValueChange={(value) => setEditingProduct(prev => prev ? { ...prev, category: value as any } : null)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map(cat => (
+                        <SelectItem key={cat.value} value={cat.value}>
+                          {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="productDescription">Description</Label>
+                <Textarea
+                  id="productDescription"
+                  value={editingProduct.description}
+                  onChange={(e) => setEditingProduct(prev => prev ? { ...prev, description: e.target.value } : null)}
+                  placeholder="Describe what this product/service includes"
+                  rows={3}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="productCost">Cost ($)</Label>
+                <Input
+                  id="productCost"
+                  type="number"
+                  step="0.01"
+                  value={editingProduct.cost}
+                  onChange={(e) => setEditingProduct(prev => prev ? { 
+                    ...prev, 
+                    cost: parseFloat(e.target.value) || 0 
+                  } : null)}
+                />
+              </div>
+
+              <div>
+                <Label>Applicable Job Types</Label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  {jobTypes.map(type => (
+                    <label key={type} className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={editingProduct.jobTypes.includes(type)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setEditingProduct(prev => {
+                            if (!prev) return null;
+                            const newJobTypes = checked
+                              ? [...prev.jobTypes, type]
+                              : prev.jobTypes.filter(t => t !== type);
+                            return { ...prev, jobTypes: newJobTypes };
+                          });
+                        }}
+                        className="rounded"
+                      />
+                      <span className="text-sm">{type}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="productActive"
+                  checked={editingProduct.isActive}
+                  onChange={(e) => setEditingProduct(prev => prev ? { ...prev, isActive: e.target.checked } : null)}
+                  className="rounded"
+                />
+                <Label htmlFor="productActive">Active (available for selection)</Label>
+              </div>
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={() => setShowProductDialog(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={() => editingProduct && saveProduct(editingProduct)}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Save Product
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default WorkspaceProducts;
