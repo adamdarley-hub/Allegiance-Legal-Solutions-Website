@@ -44,7 +44,16 @@
     },
     "documents": [
       {},
-      {}
+      {},
+      {
+        "id": "doc_1754201083129",
+        "name": "File Stamped Original Petition.pdf",
+        "title": "File Stamped Original Petition.pdf",
+        "external_url": "/uploads/undefined",
+        "size": 29652464,
+        "type": "general",
+        "received_at": "2025-08-03T06:04:43.129Z"
+      }
     ],
     "attempts": [],
     "invoices": [],
@@ -71,7 +80,7 @@
       }
     ],
     "createdAt": "2025-08-03T03:18:52.230Z",
-    "updatedAt": "2025-08-03T06:01:14.364Z",
+    "updatedAt": "2025-08-03T06:04:43.730Z",
     "dueDate": "2025-08-10T03:18:52.230Z",
     "instructions": "",
     "amount": 95,
