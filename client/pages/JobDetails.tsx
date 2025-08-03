@@ -43,6 +43,8 @@ import {
   ChevronRight,
   CreditCard,
   Check,
+  Edit,
+  Upload,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
