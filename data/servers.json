@@ -19,5 +19,26 @@
     "earnings": 0,
     "createdAt": "2025-08-02T22:58:39.908Z",
     "lastActiveAt": "2025-08-02T22:58:39.908Z"
+  },
+  {
+    "id": "server_1754188255334",
+    "name": "Adam Darley",
+    "email": "adam@actioncivilprocess2.com",
+    "phone": "5126590421",
+    "status": "active",
+    "location": "Dallas",
+    "coverageAreas": [
+      "Dallas"
+    ],
+    "skills": [
+      "Standard Service"
+    ],
+    "rating": 5,
+    "completionRate": 100,
+    "activeJobs": 0,
+    "totalJobs": 0,
+    "earnings": 0,
+    "createdAt": "2025-08-03T02:30:55.334Z",
+    "lastActiveAt": "2025-08-03T02:30:55.334Z"
   }
 ]
