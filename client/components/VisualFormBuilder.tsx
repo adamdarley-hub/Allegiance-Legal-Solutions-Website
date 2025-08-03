@@ -1994,8 +1994,13 @@ const VisualFormBuilder = () => {
                           <div>
                             <Label>Label</Label>
                             <Input
-                              value={selectedField.label}
-                              onChange={(e) => updateField(selectedField.id, { label: e.target.value })}
+                              value={localFieldValues.label}
+                              onChange={(e) => {
+                                setLocalFieldValues(prev => ({ ...prev, label: e.target.value }));
+                              }}
+                              onBlur={() => {
+                                updateField(selectedField.id, { label: localFieldValues.label });
+                              }}
                             />
                           </div>
                           
