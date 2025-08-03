@@ -846,12 +846,19 @@ const VisualFormBuilder = () => {
   const updateField = (fieldId: string, updates: Partial<FormField>) => {
     if (!editingTemplate) return;
 
-    setEditingTemplate({
+    const updatedTemplate = {
       ...editingTemplate,
       fields: editingTemplate.fields.map(field =>
         field.id === fieldId ? { ...field, ...updates } : field
       )
-    });
+    };
+
+    setEditingTemplate(updatedTemplate);
+
+    // Save to history for undo/redo (debounced to avoid too many history entries)
+    setTimeout(() => {
+      saveToHistory(updatedTemplate);
+    }, 300);
   };
 
   const removeField = (fieldId: string) => {
