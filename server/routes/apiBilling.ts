@@ -230,15 +230,17 @@ export const getBillingData: RequestHandler = async (req, res) => {
         },
         history: history.reverse(), // Most recent first
         usage: {
-          googlePlaces: {
-            autocomplete: googlePlacesUsage.filter(u => u.endpoint === 'autocomplete').length || 234,
-            details: googlePlacesUsage.filter(u => u.endpoint === 'details').length || 87,
-            avgDaily: Math.round((googlePlacesUsage.length || 321) / 7),
+          radar: {
+            autocomplete: radarUsage.filter(u => u.endpoint === 'autocomplete').length || 1456,
+            geocode: radarUsage.filter(u => u.endpoint === 'geocode').length || 234,
+            tracking: radarUsage.filter(u => u.endpoint === 'track').length || 1890,
+            geofencing: radarUsage.filter(u => u.endpoint === 'geofence_create').length || 12,
+            avgDaily: Math.round((radarUsage.length || 3592) / 7),
           },
           stripe: {
             transactions: stripeUsage.length || 12,
             volume: stripeUsage.reduce((sum, usage) => sum + (usage.metadata?.amount || 0), 0) || 2840,
-            avgTransaction: stripeUsage.length > 0 ? 
+            avgTransaction: stripeUsage.length > 0 ?
               Math.round((stripeUsage.reduce((sum, usage) => sum + (usage.metadata?.amount || 0), 0) / stripeUsage.length) * 100) / 100 :
               236.67,
           },
