@@ -322,6 +322,13 @@ export function createServer() {
   // Workspace initialization
   app.post("/api/workspaces/:workspaceId/initialize", initializeWorkspace);
 
+  // Custom domain routes
+  app.post("/api/workspaces/check-domain", checkDomainAvailability);
+  app.post("/api/workspaces/:workspaceId/setup-domain", setupCustomDomain);
+  app.post("/api/workspaces/:workspaceId/verify-domain", verifyCustomDomain);
+  app.get("/api/workspaces/:workspaceId/domain-status", getCustomDomainStatus);
+  app.delete("/api/workspaces/:workspaceId/custom-domain", removeCustomDomain);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
