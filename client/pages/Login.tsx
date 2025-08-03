@@ -511,7 +511,7 @@ const Login = () => {
                   disabled={isRegistering}
                   size="lg"
                 >
-                  {isRegistering ? 'Creating Account...' : 'Create Account & Company'}
+                  {isRegistering ? 'Setting Up Workspace...' : 'Start 14-Day Free Trial'}
                 </Button>
 
                 <p className="text-xs text-slate-500 text-center">
