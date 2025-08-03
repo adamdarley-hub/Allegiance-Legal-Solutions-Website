@@ -1244,7 +1244,9 @@ const VisualFormBuilder = () => {
                 fontWeight: fieldStyle.fontWeight,
                 color: fieldStyle.color,
                 textAlign: fieldStyle.textAlign,
-                lineHeight: '1.5'
+                lineHeight: '1.5',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word'
               }}
               onBlur={handleContentBlur}
               suppressContentEditableWarning={true}
