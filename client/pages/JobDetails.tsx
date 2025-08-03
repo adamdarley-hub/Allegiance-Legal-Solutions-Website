@@ -1127,6 +1127,24 @@ const JobDetails = () => {
                   Legal documents and attachments for this job
                 </p>
               </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="file"
+                  multiple
+                  onChange={(e) => handleFileUpload(e.target.files)}
+                  className="hidden"
+                  id="additional-document-upload"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => document.getElementById('additional-document-upload')?.click()}
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Add Documents
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-6">
