@@ -51,11 +51,13 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
   const [useCustomZip, setUseCustomZip] = useState(false);
   const [zipValidationStatus, setZipValidationStatus] = useState<'valid' | 'invalid' | 'loading' | null>(null);
 
-  // Update form prices when default rates change
+  // Update form prices when default rates change (but not when editing an existing area)
   useEffect(() => {
-    setRoutinePrice(defaultRoutinePrice.toString());
-    setRushPrice(defaultRushPrice.toString());
-  }, [defaultRoutinePrice, defaultRushPrice]);
+    if (!editingArea) {
+      setRoutinePrice(defaultRoutinePrice.toString());
+      setRushPrice(defaultRushPrice.toString());
+    }
+  }, [defaultRoutinePrice, defaultRushPrice, editingArea]);
 
   const resetForm = () => {
     setSelectedZipInfo(null);
