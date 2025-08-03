@@ -138,6 +138,29 @@ class RadarCountyService {
     this.cache.clear();
   }
 
+  // Discover all ZIP codes in a county
+  async discoverZipCodesInCounty(county: string, state: string): Promise<RadarCountyData[]> {
+    try {
+      const response = await fetch(`/api/radar/county-zip-discovery?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
+      const data = await response.json();
+
+      if (data.success) {
+        // Cache the results
+        data.zipCodes.forEach((zipData: RadarCountyData) => {
+          this.cache.set(zipData.zipCode, zipData);
+        });
+
+        return data.zipCodes;
+      } else {
+        console.error('County ZIP discovery failed:', data.error);
+        return [];
+      }
+    } catch (error) {
+      console.error('Failed to discover ZIP codes for county:', error);
+      return [];
+    }
+  }
+
   // Get cache size
   getCacheSize(): number {
     return this.cache.size;
