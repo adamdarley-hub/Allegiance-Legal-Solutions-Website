@@ -717,7 +717,8 @@ const VisualFormBuilder = () => {
   };
 
   const getFieldPreview = (field: FormField) => {
-    const baseClasses = "border rounded p-3 bg-white relative transition-all duration-200 hover:shadow-md";
+    const isInline = field.styling?.display === 'inline';
+    const baseClasses = isInline ? "relative" : "border rounded p-3 bg-white relative transition-all duration-200 hover:shadow-md";
     const selectedClasses = selectedFieldId === field.id ? "ring-2 ring-blue-500 shadow-lg" : "";
     const widthClasses = {
       full: "w-full",
@@ -732,9 +733,10 @@ const VisualFormBuilder = () => {
       color: field.styling?.color || '#000000',
       backgroundColor: field.styling?.backgroundColor || 'transparent',
       textAlign: field.styling?.textAlign || 'left',
-      padding: field.styling?.padding || '8px',
-      margin: field.styling?.margin || '4px 0',
-      border: field.styling?.border || '1px solid #d1d5db'
+      padding: field.styling?.padding || (isInline ? '2px 4px' : '8px'),
+      margin: field.styling?.margin || (isInline ? '0' : '4px 0'),
+      border: isInline ? 'none' : (field.styling?.border || '1px solid #d1d5db'),
+      display: field.styling?.display || 'block'
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
