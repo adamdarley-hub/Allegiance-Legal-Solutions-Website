@@ -1881,9 +1881,47 @@ const VisualFormBuilder = () => {
                           if (field.position?.absolute) {
                             // Flush any pending float group
                             if (currentFloatGroup.length > 0) {
+                              // Determine justification based on field alignments
+                              const hasLeft = currentFloatGroup.some(f => f.styling?.float === 'left');
+                              const hasRight = currentFloatGroup.some(f => f.styling?.float === 'right');
+                              const hasCenter = currentFloatGroup.some(f => f.styling?.textAlign === 'center' && f.styling?.display === 'inline-block');
+
+                              let justifyContent = 'flex-start';
+                              if (hasLeft && hasRight && hasCenter) {
+                                justifyContent = 'space-between';
+                              } else if (hasLeft && hasRight) {
+                                justifyContent = 'space-between';
+                              } else if (hasCenter) {
+                                justifyContent = 'center';
+                              }
+
                               result.push(
-                                <div key={`float-group-${index}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                  {currentFloatGroup.map(f => getFieldPreview(f))}
+                                <div key={`float-group-${index}`} style={{
+                                  display: 'flex',
+                                  flexWrap: 'nowrap',
+                                  alignItems: 'flex-start',
+                                  justifyContent: justifyContent,
+                                  marginBottom: '4px',
+                                  width: '100%',
+                                  minHeight: '1em'
+                                }}>
+                                  {currentFloatGroup
+                                    .sort((a, b) => {
+                                      const aFloat = a.styling?.float || 'none';
+                                      const bFloat = b.styling?.float || 'none';
+                                      const aCenter = a.styling?.textAlign === 'center' && a.styling?.display === 'inline-block';
+                                      const bCenter = b.styling?.textAlign === 'center' && b.styling?.display === 'inline-block';
+
+                                      if (aFloat === 'left') return -1;
+                                      if (bFloat === 'left') return 1;
+                                      if (aCenter) return bFloat === 'right' ? -1 : 0;
+                                      if (bCenter) return aFloat === 'right' ? 1 : 0;
+                                      if (aFloat === 'right') return 1;
+                                      if (bFloat === 'right') return -1;
+                                      return 0;
+                                    })
+                                    .map(f => getFieldPreview(f))
+                                  }
                                 </div>
                               );
                               currentFloatGroup = [];
