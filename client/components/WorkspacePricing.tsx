@@ -46,11 +46,7 @@ const WorkspacePricing = () => {
   const [pricingZones, setPricingZones] = useState<PricingZone[]>([]);
   const [defaultPricing, setDefaultPricing] = useState<ServicePricing>({
     baseService: 95.00,
-    rushService: 50.00,
-    skiptracing: 25.00,
-    mailing: 15.00,
-    witnessFee: 100.00,
-    efileReturn: 10.00
+    rushService: 50.00
   });
   const [isLoading, setIsLoading] = useState(false);
   const [editingZone, setEditingZone] = useState<PricingZone | null>(null);
