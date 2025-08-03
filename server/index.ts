@@ -257,6 +257,11 @@ export function createServer() {
   app.get("/api/servers", getLocalServers);
   app.post("/api/servers/create", createLocalServer);
   app.get("/api/servers/:serverId", getLocalServer);
+
+  // Google Places API proxy routes
+  app.get("/api/places/autocomplete", placesAutocomplete);
+  app.get("/api/places/details", placeDetails);
+  app.get("/api/places/status", placesStatus);
   app.put("/api/servers/:serverId", updateLocalServer);
   app.delete("/api/servers/:serverId", deleteLocalServer);
 
