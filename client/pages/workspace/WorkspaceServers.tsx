@@ -881,22 +881,7 @@ const WorkspaceServers = () => {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="edit-hourlyRate">Hourly Rate ($)</Label>
-                  <Input
-                    id="edit-hourlyRate"
-                    type="number"
-                    step="0.01"
-                    value={serverForm.hourlyRate}
-                    onChange={(e) =>
-                      setServerForm({ ...serverForm, hourlyRate: e.target.value })
-                    }
-                    className={formErrors.hourlyRate ? "border-red-500" : ""}
-                  />
-                  {formErrors.hourlyRate && (
-                    <p className="text-sm text-red-500">{formErrors.hourlyRate}</p>
-                  )}
-                </div>
+
 
                 {/* Default Service Rates */}
                 <div className="col-span-2 space-y-4 pt-4 border-t">
