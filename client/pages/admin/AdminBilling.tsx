@@ -141,10 +141,24 @@ const AdminBilling = () => {
 
   const saveAlertSettings = async () => {
     try {
-      // In real implementation, save to backend
-      setBillingData(prev => ({ ...prev, alerts: alertSettings }));
-      toast.success("Alert settings saved successfully");
+      const response = await fetch("/api/billing/alerts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(alertSettings),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setBillingData(prev => prev ? { ...prev, alerts: alertSettings } : null);
+        toast.success("Alert settings saved successfully");
+      } else {
+        toast.error("Failed to save alert settings");
+      }
     } catch (error) {
+      console.error("Error saving alert settings:", error);
       toast.error("Failed to save alert settings");
     }
   };
