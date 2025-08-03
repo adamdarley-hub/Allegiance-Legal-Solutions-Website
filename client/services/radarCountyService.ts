@@ -258,6 +258,70 @@ class RadarCountyService {
         }
       }
 
+      // Add grid-based sampling for better coverage
+      const gridSize = 6; // 6x6 grid
+      const gridRadius = radius * 0.8; // Slightly smaller than radial sampling
+
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          const latOffset = ((i / (gridSize - 1)) - 0.5) * 2 * gridRadius;
+          const lonOffset = ((j / (gridSize - 1)) - 0.5) * 2 * gridRadius;
+          const lat = centerLat + latOffset;
+          const lon = centerLon + lonOffset;
+
+          try {
+            const reverseUrl = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&zoom=18`;
+
+            const reverseResponse = await fetch(reverseUrl, {
+              headers: {
+                'User-Agent': 'ServeManager-Process-Server-App/1.0'
+              }
+            });
+
+            if (reverseResponse.ok) {
+              const reverseData = await reverseResponse.json();
+
+              if (reverseData && reverseData.address) {
+                const address = reverseData.address;
+                const zipCode = address.postcode;
+                const city = address.city || address.town || address.village || address.hamlet;
+                const addressCounty = address.county;
+                const addressState = address.state;
+
+                if (zipCode &&
+                    addressCounty &&
+                    addressState &&
+                    addressCounty.toLowerCase().includes(county.toLowerCase()) &&
+                    addressState.toLowerCase().includes(state.toLowerCase()) &&
+                    !processedZips.has(zipCode)) {
+
+                  processedZips.add(zipCode);
+                  discoveredZips.push({
+                    zipCode: zipCode,
+                    city: city || 'Unknown',
+                    county: addressCounty,
+                    state: addressState,
+                    stateCode: state.toUpperCase(),
+                    country: 'US',
+                    countryCode: 'US',
+                    coordinates: {
+                      latitude: lat,
+                      longitude: lon
+                    }
+                  });
+                }
+              }
+            }
+
+            // Shorter delay for grid sampling
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+          } catch (error) {
+            console.error(`Error sampling grid point at ${lat}, ${lon}:`, error);
+          }
+        }
+      }
+
       // Cache all results
       discoveredZips.forEach(zip => {
         this.cache.set(zip.zipCode, zip);
