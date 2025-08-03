@@ -680,87 +680,95 @@ const JobCreate = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
+            {/* Court Search */}
+            <div className="relative">
+              <Label htmlFor="court">Court *</Label>
               <div className="relative">
-                <Label htmlFor="client">Client *</Label>
-                <div className="relative">
-                  <Input
-                    id="client"
-                    value={clientSearch}
-                    onChange={(e) => {
-                      setClientSearch(e.target.value);
-                      setShowClientDropdown(true);
-                    }}
-                    onFocus={() => setShowClientDropdown(true)}
-                    placeholder="Search clients or type to create new..."
-                    className="pr-10"
-                  />
-                  <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                </div>
+                <Input
+                  id="court"
+                  value={courtSearch}
+                  onChange={(e) => {
+                    setCourtSearch(e.target.value);
+                    setShowCourtDropdown(true);
+                  }}
+                  onFocus={() => setShowCourtDropdown(true)}
+                  placeholder="Search courts or type to create new..."
+                  className="pr-10"
+                />
+                <Building2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              </div>
 
-                {showClientDropdown && (
-                  <div className="absolute z-10 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
-                    {filteredClients.length > 0 ? (
-                      filteredClients.map(client => (
-                        <button
-                          key={client.id}
-                          className="w-full text-left px-3 py-2 hover:bg-slate-50 border-b last:border-b-0"
-                          onClick={() => {
-                            setFormData(prev => ({ ...prev, client }));
-                            setClientSearch(client.name);
-                            setShowClientDropdown(false);
-                          }}
-                        >
-                          <div className="font-medium">{client.name}</div>
-                          <div className="text-sm text-slate-600">{client.contactName}</div>
-                        </button>
-                      ))
-                    ) : clientSearch.length > 2 ? (
+              {showCourtDropdown && (
+                <div className="absolute z-10 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
+                  {filteredCourts.length > 0 ? (
+                    filteredCourts.map(court => (
                       <button
-                        className="w-full text-left px-3 py-2 hover:bg-blue-50 text-blue-600"
-                        onClick={() => openClientModal(clientSearch)}
+                        key={court.id}
+                        className="w-full text-left px-3 py-2 hover:bg-slate-50 border-b last:border-b-0"
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, court }));
+                          setCourtSearch(court.courtName || court.name);
+                          setShowCourtDropdown(false);
+                        }}
                       >
-                        <Plus className="h-4 w-4 inline mr-2" />
-                        Create new client: "{clientSearch}"
+                        <div className="font-medium">{court.courtName || court.name}</div>
+                        <div className="text-sm text-slate-600">{court.address}</div>
                       </button>
-                    ) : (
-                      <div className="px-3 py-2 text-slate-500">Type to search clients...</div>
-                    )}
-                  </div>
-                )}
+                    ))
+                  ) : courtSearch.length > 2 ? (
+                    <button
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 text-blue-600"
+                      onClick={() => openCourtModal(courtSearch)}
+                    >
+                      <Plus className="h-4 w-4 inline mr-2" />
+                      Create new court: "{courtSearch}"
+                    </button>
+                  ) : (
+                    <div className="px-3 py-2 text-slate-500">Type to search courts...</div>
+                  )}
+                </div>
+              )}
 
-                {formData.client && (
-                  <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
-                    <div className="flex items-center text-green-800">
-                      <CheckCircle className="h-4 w-4 mr-1" />
-                      {formData.client.name}
-                    </div>
+              {formData.court && (
+                <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-sm">
+                  <div className="flex items-center text-green-800">
+                    <CheckCircle className="h-4 w-4 mr-1" />
+                    {formData.court.courtName || formData.court.name}
                   </div>
-                )}
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <Label htmlFor="caseNumber">Case Number *</Label>
+                <Input
+                  id="caseNumber"
+                  value={formData.caseNumber}
+                  onChange={(e) => setFormData(prev => ({ ...prev, caseNumber: e.target.value }))}
+                  placeholder="Case or cause number"
+                />
               </div>
 
               <div>
-                <Label htmlFor="clientJobNumber">Client Job Number</Label>
+                <Label htmlFor="judge">Judge</Label>
                 <Input
-                  id="clientJobNumber"
-                  value={formData.clientJobNumber}
-                  onChange={(e) => setFormData(prev => ({ ...prev, clientJobNumber: e.target.value }))}
-                  placeholder="Client's internal job reference"
+                  id="judge"
+                  value={formData.judge}
+                  onChange={(e) => setFormData(prev => ({ ...prev, judge: e.target.value }))}
+                  placeholder="Presiding judge name"
                 />
               </div>
             </div>
 
-            {/* Note about workflow */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start">
-                <FileText className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
-                <div>
-                  <h3 className="font-medium text-blue-900">Streamlined Workflow</h3>
-                  <p className="text-sm text-blue-700 mt-1">
-                    Select your client first, then upload documents. Our AI will analyze the documents to extract case details and pre-fill information in the next step.
-                  </p>
-                </div>
-              </div>
+            <div>
+              <Label htmlFor="caseName">Case Name</Label>
+              <Input
+                id="caseName"
+                value={formData.caseName}
+                onChange={(e) => setFormData(prev => ({ ...prev, caseName: e.target.value }))}
+                placeholder="Case style or caption"
+              />
             </div>
           </div>
         );
