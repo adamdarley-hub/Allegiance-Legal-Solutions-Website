@@ -434,6 +434,17 @@ const VisualFormBuilder = () => {
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
+  // Sync local field values when selected field changes
+  useEffect(() => {
+    const selectedField = editingTemplate?.fields.find(f => f.id === selectedFieldId);
+    if (selectedField) {
+      setLocalFieldValues({
+        label: selectedField.label || '',
+        content: selectedField.content || ''
+      });
+    }
+  }, [selectedFieldId, editingTemplate]);
+
   // Save to history when template changes
   const saveToHistory = (template: FormTemplate) => {
     if (!template) return;
