@@ -63,6 +63,7 @@ const App = () => (
                 <Route index element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="dashboard" element={<AdminDashboard />} />
                 <Route path="workspaces" element={<AdminWorkspaces />} />
+                <Route path="users" element={<AdminUsers />} />
                 <Route path="subscription-plans" element={<AdminSubscriptionPlans />} />
                 <Route path="hive" element={<AdminHive />} />
                 <Route path="jobs" element={<AdminJobs />} />
