@@ -309,6 +309,64 @@ const JobDetails = () => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  const handleSubmitAttempt = async () => {
+    setSubmittingAttempt(true);
+    try {
+      const attemptDateTime = `${newAttemptForm.attemptDate}T${newAttemptForm.attemptTime}:00.000Z`;
+
+      const newAttempt = {
+        id: `attempt_${Date.now()}`,
+        served_at: attemptDateTime,
+        status: newAttemptForm.status,
+        notes: newAttemptForm.notes,
+        ...(newAttemptForm.status === 'served' && {
+          recipient_name: newAttemptForm.recipientName,
+          relationship_to_recipient: newAttemptForm.relationshipToRecipient
+        })
+      };
+
+      const updatedJob = {
+        ...job,
+        attempts: [...(job.attempts || []), newAttempt],
+        status: newAttemptForm.status === 'served' ? 'served' : job.status,
+        updatedAt: new Date().toISOString()
+      };
+
+      const response = await fetch(`/api/jobs/${job.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedJob)
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setJob(data.job);
+          setJobDetails(data.job);
+          setShowNewAttemptDialog(false);
+          setNewAttemptForm({
+            attemptDate: new Date().toISOString().split('T')[0],
+            attemptTime: new Date().toTimeString().slice(0, 5),
+            status: 'attempted',
+            notes: '',
+            recipientName: '',
+            relationshipToRecipient: ''
+          });
+          toast.success('Service attempt recorded successfully');
+        } else {
+          throw new Error(data.error || 'Failed to record attempt');
+        }
+      } else {
+        throw new Error('Failed to record attempt');
+      }
+    } catch (error) {
+      console.error('Failed to record attempt:', error);
+      toast.error(`Failed to record attempt: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setSubmittingAttempt(false);
+    }
+  };
+
   const fetchJobDetails = async (id: string) => {
     try {
       const response = await fetch(`/api/servemanager/jobs/${id}`);
