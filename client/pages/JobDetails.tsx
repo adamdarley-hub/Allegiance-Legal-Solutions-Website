@@ -1017,14 +1017,14 @@ const JobDetails = () => {
                           onClick={() =>
                             setCurrentDocumentIndex(
                               Math.min(
-                                jobDetails.documentsToBeServed.length - 1,
+                                (jobDetails?.documentsToBeServed?.length || jobDetails?.documents?.length || 1) - 1,
                                 currentDocumentIndex + 1,
                               ),
                             )
                           }
                           disabled={
                             currentDocumentIndex ===
-                            jobDetails.documentsToBeServed.length - 1
+                            ((jobDetails?.documentsToBeServed?.length || jobDetails?.documents?.length || 1) - 1)
                           }
                         >
                           <ChevronRight className="h-4 w-4" />
