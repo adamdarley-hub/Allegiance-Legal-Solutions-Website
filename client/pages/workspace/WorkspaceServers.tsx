@@ -81,8 +81,12 @@ const WorkspaceServers = () => {
     certifications: "",
   });
 
-  // ZIP-based service area state
+  // ZIP-based service area state (legacy)
   const [zipServiceAreas, setZipServiceAreas] = useState<ZipServiceArea[]>([]);
+
+  // County-based service area state (new)
+  const [countyServiceAreas, setCountyServiceAreas] = useState<CountyServiceArea[]>([]);
+
   const [defaultRoutinePrice, setDefaultRoutinePrice] = useState<number | string>("");
   const [defaultRushPrice, setDefaultRushPrice] = useState<number | string>("");
 
