@@ -884,6 +884,13 @@ const VisualFormBuilder = () => {
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onDoubleClick={handleFieldDoubleClick}
+            style={{
+              ...fieldStyle,
+              position: field.position?.absolute ? 'absolute' : 'relative',
+              left: field.position?.absolute ? `${field.position.x}px` : undefined,
+              top: field.position?.absolute ? `${field.position.y}px` : undefined,
+              zIndex: field.position?.absolute ? 10 : 'auto'
+            }}
           >
             <h3
               style={fieldStyle}
