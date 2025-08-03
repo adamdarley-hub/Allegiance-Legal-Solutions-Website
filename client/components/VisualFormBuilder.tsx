@@ -1225,6 +1225,7 @@ const VisualFormBuilder = () => {
           <div
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
+            onContextMenu={(e) => handleContextMenu(e, field.id)}
             style={{ float: float !== 'none' ? float : undefined }}
           >
             <label className="block text-sm font-medium text-gray-700 mb-1">
