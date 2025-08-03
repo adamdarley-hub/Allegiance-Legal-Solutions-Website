@@ -1,0 +1,540 @@
+import { useState, useEffect, useRef } from "react";
+import { Input } from "./ui/input";
+import { Button } from "./ui/button";
+import { Label } from "./ui/label";
+import { Card, CardContent } from "./ui/card";
+import { Separator } from "./ui/separator";
+import { Badge } from "./ui/badge";
+import { Alert, AlertDescription } from "./ui/alert";
+import {
+  MapPin,
+  Search,
+  AlertCircle,
+  CheckCircle,
+  Navigation,
+  Clock,
+  MapIcon,
+} from "lucide-react";
+import { cn } from "../lib/utils";
+import { radarService, type RadarPlace, type ParsedAddress } from "../services/radarService";
+import { zipCodeService } from "../services/zipCodeService";
+
+interface AddressData {
+  streetNumber?: string;
+  streetName?: string;
+  city?: string;
+  state?: string;
+  county?: string;
+  zipCode?: string;
+  country?: string;
+  formattedAddress: string;
+  placeId?: string;
+  coordinates?: {
+    lat: number;
+    lng: number;
+  };
+}
+
+interface RadarAddressAutocompleteProps {
+  onAddressSelect: (addressData: AddressData) => void;
+  placeholder?: string;
+  defaultValue?: string;
+  className?: string;
+  label?: string;
+  required?: boolean;
+  allowManualEntry?: boolean;
+  showCoordinates?: boolean;
+  enableGeolocation?: boolean;
+}
+
+const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
+  onAddressSelect,
+  placeholder = "Enter address...",
+  defaultValue = "",
+  className,
+  label,
+  required = false,
+  allowManualEntry = true,
+  showCoordinates = false,
+  enableGeolocation = false,
+}) => {
+  const [inputValue, setInputValue] = useState(defaultValue);
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [isManualMode, setIsManualMode] = useState(false);
+  const [apiAvailable, setApiAvailable] = useState(true);
+  const [selectedAddress, setSelectedAddress] = useState<AddressData | null>(null);
+  const [validationStatus, setValidationStatus] = useState<'none' | 'validating' | 'valid' | 'invalid'>('none');
+  
+  const inputRef = useRef<HTMLInputElement>(null);
+  const suggestionsRef = useRef<HTMLDivElement>(null);
+  const debounceRef = useRef<NodeJS.Timeout>();
+
+  // Check API availability on mount
+  useEffect(() => {
+    checkApiStatus();
+  }, []);
+
+  const checkApiStatus = async () => {
+    try {
+      const status = await radarService.getStatus();
+      setApiAvailable(status.available);
+      if (!status.available && allowManualEntry) {
+        setIsManualMode(true);
+      }
+    } catch (error) {
+      console.warn('Failed to check Radar API status:', error);
+      setApiAvailable(false);
+      if (allowManualEntry) {
+        setIsManualMode(true);
+      }
+    }
+  };
+
+  // Debounced search function
+  const debouncedSearch = async (query: string) => {
+    if (!query.trim() || query.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const results = await radarService.autocomplete(query, {
+        country: 'US',
+        layers: ['address'],
+        limit: 5,
+      });
+
+      setSuggestions(results);
+      setShowSuggestions(results.length > 0);
+      setSelectedIndex(-1);
+    } catch (error) {
+      console.error('Autocomplete failed:', error);
+      setSuggestions([]);
+      setShowSuggestions(false);
+      
+      // Fallback to manual mode if API fails
+      if (allowManualEntry && !isManualMode) {
+        setIsManualMode(true);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Handle input change
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setInputValue(value);
+    setValidationStatus('none');
+    setSelectedAddress(null);
+
+    // Clear previous debounce
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+
+    // Only search if not in manual mode and API is available
+    if (!isManualMode && apiAvailable) {
+      debounceRef.current = setTimeout(() => {
+        debouncedSearch(value);
+      }, 300);
+    }
+  };
+
+  // Handle suggestion selection
+  const handleSuggestionSelect = async (suggestion: any) => {
+    setInputValue(suggestion.description);
+    setShowSuggestions(false);
+    setIsLoading(true);
+    setValidationStatus('validating');
+
+    try {
+      // Get detailed place information
+      const place = await radarService.getPlaceDetails(suggestion.place_id);
+      
+      if (place) {
+        const parsed = radarService.parseAddressComponents(place);
+        
+        // Enhance with county lookup if missing
+        let county = parsed.county;
+        if (!county && parsed.zipCode) {
+          try {
+            const zipInfo = await zipCodeService.getZipCodeInfo(parsed.zipCode);
+            if (zipInfo) {
+              county = zipInfo.county;
+            }
+          } catch (error) {
+            console.warn('County lookup failed:', error);
+          }
+        }
+
+        const addressData: AddressData = {
+          streetNumber: parsed.streetNumber,
+          streetName: parsed.streetName,
+          city: parsed.city,
+          state: parsed.state,
+          county: county,
+          zipCode: parsed.zipCode,
+          country: parsed.country,
+          formattedAddress: parsed.formattedAddress,
+          placeId: place.place_id,
+          coordinates: {
+            lat: place.geometry.location.lat,
+            lng: place.geometry.location.lng,
+          },
+        };
+
+        setSelectedAddress(addressData);
+        setValidationStatus('valid');
+        onAddressSelect(addressData);
+      } else {
+        setValidationStatus('invalid');
+      }
+    } catch (error) {
+      console.error('Failed to get place details:', error);
+      setValidationStatus('invalid');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Handle manual address entry
+  const handleManualSubmit = async () => {
+    if (!inputValue.trim()) return;
+
+    setIsLoading(true);
+    setValidationStatus('validating');
+
+    try {
+      // Try to validate/geocode the manual address
+      const validation = await radarService.validateAddress(inputValue);
+      
+      if (validation.isValid) {
+        // Get detailed information
+        const results = await radarService.geocode(inputValue);
+        
+        if (results.length > 0) {
+          const place = results[0].place;
+          const parsed = radarService.parseAddressComponents(place);
+          
+          // Enhance with county lookup if missing
+          let county = parsed.county;
+          if (!county && parsed.zipCode) {
+            try {
+              const zipInfo = await zipCodeService.getZipCodeInfo(parsed.zipCode);
+              if (zipInfo) {
+                county = zipInfo.county;
+              }
+            } catch (error) {
+              console.warn('County lookup failed:', error);
+            }
+          }
+
+          const addressData: AddressData = {
+            streetNumber: parsed.streetNumber,
+            streetName: parsed.streetName,
+            city: parsed.city,
+            state: parsed.state,
+            county: county,
+            zipCode: parsed.zipCode,
+            country: parsed.country,
+            formattedAddress: parsed.formattedAddress,
+            placeId: place.place_id,
+            coordinates: {
+              lat: place.geometry.location.lat,
+              lng: place.geometry.location.lng,
+            },
+          };
+
+          setSelectedAddress(addressData);
+          setValidationStatus('valid');
+          onAddressSelect(addressData);
+          return;
+        }
+      }
+
+      // If validation fails, still allow manual entry but mark as unvalidated
+      const manualAddressData: AddressData = {
+        formattedAddress: inputValue.trim(),
+      };
+
+      setSelectedAddress(manualAddressData);
+      setValidationStatus('invalid');
+      onAddressSelect(manualAddressData);
+      
+    } catch (error) {
+      console.error('Manual address validation failed:', error);
+      
+      // Fallback to basic manual entry
+      const manualAddressData: AddressData = {
+        formattedAddress: inputValue.trim(),
+      };
+
+      setSelectedAddress(manualAddressData);
+      setValidationStatus('invalid');
+      onAddressSelect(manualAddressData);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Get current location
+  const handleGetCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      alert('Geolocation is not supported by this browser.');
+      return;
+    }
+
+    setIsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const place = await radarService.reverseGeocode(latitude, longitude);
+          
+          if (place) {
+            setInputValue(place.formatted_address);
+            const parsed = radarService.parseAddressComponents(place);
+            
+            const addressData: AddressData = {
+              streetNumber: parsed.streetNumber,
+              streetName: parsed.streetName,
+              city: parsed.city,
+              state: parsed.state,
+              county: parsed.county,
+              zipCode: parsed.zipCode,
+              country: parsed.country,
+              formattedAddress: parsed.formattedAddress,
+              placeId: place.place_id,
+              coordinates: { lat: latitude, lng: longitude },
+            };
+
+            setSelectedAddress(addressData);
+            setValidationStatus('valid');
+            onAddressSelect(addressData);
+          }
+        } catch (error) {
+          console.error('Reverse geocoding failed:', error);
+          alert('Failed to get address for current location.');
+        } finally {
+          setIsLoading(false);
+        }
+      },
+      (error) => {
+        setIsLoading(false);
+        console.error('Geolocation error:', error);
+        alert('Failed to get current location. Please enter address manually.');
+      }
+    );
+  };
+
+  // Keyboard navigation
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!showSuggestions || suggestions.length === 0) {
+      if (e.key === 'Enter' && isManualMode) {
+        e.preventDefault();
+        handleManualSubmit();
+      }
+      return;
+    }
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setSelectedIndex(prev => 
+          prev < suggestions.length - 1 ? prev + 1 : prev
+        );
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setSelectedIndex(prev => prev > 0 ? prev - 1 : -1);
+        break;
+      case 'Enter':
+        e.preventDefault();
+        if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
+          handleSuggestionSelect(suggestions[selectedIndex]);
+        } else if (isManualMode) {
+          handleManualSubmit();
+        }
+        break;
+      case 'Escape':
+        setShowSuggestions(false);
+        setSelectedIndex(-1);
+        break;
+    }
+  };
+
+  // Click outside to close suggestions
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        suggestionsRef.current &&
+        !suggestionsRef.current.contains(event.target as Node) &&
+        !inputRef.current?.contains(event.target as Node)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const getValidationIcon = () => {
+    switch (validationStatus) {
+      case 'validating':
+        return <Clock className="h-4 w-4 text-blue-500 animate-spin" />;
+      case 'valid':
+        return <CheckCircle className="h-4 w-4 text-green-500" />;
+      case 'invalid':
+        return <AlertCircle className="h-4 w-4 text-yellow-500" />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className={cn("space-y-2", className)}>
+      {label && (
+        <Label htmlFor="address-input" className="text-sm font-medium">
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </Label>
+      )}
+
+      <div className="relative">
+        <div className="flex space-x-2">
+          <div className="relative flex-1">
+            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              ref={inputRef}
+              id="address-input"
+              type="text"
+              placeholder={placeholder}
+              value={inputValue}
+              onChange={handleInputChange}
+              onKeyDown={handleKeyDown}
+              className={cn(
+                "pl-10 pr-10",
+                validationStatus === 'valid' && "border-green-500",
+                validationStatus === 'invalid' && "border-yellow-500"
+              )}
+              disabled={isLoading}
+            />
+            
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              {isLoading ? (
+                <Search className="h-4 w-4 text-gray-400 animate-spin" />
+              ) : (
+                getValidationIcon()
+              )}
+            </div>
+          </div>
+
+          {enableGeolocation && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handleGetCurrentLocation}
+              disabled={isLoading}
+              title="Use current location"
+            >
+              <Navigation className="h-4 w-4" />
+            </Button>
+          )}
+
+          {allowManualEntry && !apiAvailable && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleManualSubmit}
+              disabled={isLoading || !inputValue.trim()}
+            >
+              Validate
+            </Button>
+          )}
+        </div>
+
+        {/* Suggestions dropdown */}
+        {showSuggestions && suggestions.length > 0 && (
+          <Card 
+            ref={suggestionsRef}
+            className="absolute z-50 w-full mt-1 shadow-lg border-gray-200"
+          >
+            <CardContent className="p-0">
+              {suggestions.map((suggestion, index) => (
+                <div
+                  key={suggestion.place_id}
+                  className={cn(
+                    "px-4 py-3 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-b-0",
+                    selectedIndex === index && "bg-blue-50"
+                  )}
+                  onClick={() => handleSuggestionSelect(suggestion)}
+                >
+                  <div className="flex items-start space-x-3">
+                    <MapPin className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {suggestion.structured_formatting.main_text}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {suggestion.structured_formatting.secondary_text}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {/* Status indicators */}
+      {!apiAvailable && (
+        <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Radar API is not available. You can still enter addresses manually.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {selectedAddress && showCoordinates && selectedAddress.coordinates && (
+        <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded">
+          <strong>Coordinates:</strong> {selectedAddress.coordinates.lat.toFixed(6)}, {selectedAddress.coordinates.lng.toFixed(6)}
+        </div>
+      )}
+
+      {/* Address preview */}
+      {selectedAddress && (
+        <div className="space-y-2">
+          <div className="flex items-center space-x-2">
+            <Badge variant={validationStatus === 'valid' ? 'default' : 'secondary'}>
+              {validationStatus === 'valid' ? 'Verified Address' : 'Manual Entry'}
+            </Badge>
+            {selectedAddress.county && (
+              <Badge variant="outline">
+                {selectedAddress.county} County
+              </Badge>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isManualMode && allowManualEntry && (
+        <p className="text-xs text-gray-500">
+          <MapIcon className="inline h-3 w-3 mr-1" />
+          Manual address entry mode. Press Enter or click Validate to confirm.
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default RadarAddressAutocomplete;
