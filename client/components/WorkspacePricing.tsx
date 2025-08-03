@@ -186,7 +186,7 @@ const WorkspacePricing = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="baseService">Base Service Fee</Label>
               <Input
@@ -194,11 +194,12 @@ const WorkspacePricing = () => {
                 type="number"
                 step="0.01"
                 value={defaultPricing.baseService}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  baseService: parseFloat(e.target.value) || 0 
+                onChange={(e) => setDefaultPricing(prev => ({
+                  ...prev,
+                  baseService: parseFloat(e.target.value) || 0
                 }))}
               />
+              <p className="text-xs text-slate-500 mt-1">Standard service fee for all job types</p>
             </div>
             <div>
               <Label htmlFor="rushService">Rush Service Fee</Label>
@@ -207,63 +208,25 @@ const WorkspacePricing = () => {
                 type="number"
                 step="0.01"
                 value={defaultPricing.rushService}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  rushService: parseFloat(e.target.value) || 0 
+                onChange={(e) => setDefaultPricing(prev => ({
+                  ...prev,
+                  rushService: parseFloat(e.target.value) || 0
                 }))}
               />
+              <p className="text-xs text-slate-500 mt-1">Additional fee for rush/urgent service</p>
             </div>
-            <div>
-              <Label htmlFor="skiptracing">Skiptracing Fee</Label>
-              <Input
-                id="skiptracing"
-                type="number"
-                step="0.01"
-                value={defaultPricing.skiptracing}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  skiptracing: parseFloat(e.target.value) || 0 
-                }))}
-              />
-            </div>
-            <div>
-              <Label htmlFor="mailing">Mailing Fee</Label>
-              <Input
-                id="mailing"
-                type="number"
-                step="0.01"
-                value={defaultPricing.mailing}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  mailing: parseFloat(e.target.value) || 0 
-                }))}
-              />
-            </div>
-            <div>
-              <Label htmlFor="witnessFee">Witness Fee</Label>
-              <Input
-                id="witnessFee"
-                type="number"
-                step="0.01"
-                value={defaultPricing.witnessFee}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  witnessFee: parseFloat(e.target.value) || 0 
-                }))}
-              />
-            </div>
-            <div>
-              <Label htmlFor="efileReturn">eFile Return Fee</Label>
-              <Input
-                id="efileReturn"
-                type="number"
-                step="0.01"
-                value={defaultPricing.efileReturn}
-                onChange={(e) => setDefaultPricing(prev => ({ 
-                  ...prev, 
-                  efileReturn: parseFloat(e.target.value) || 0 
-                }))}
-              />
+          </div>
+
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex items-start">
+              <DollarSign className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
+              <div>
+                <h3 className="font-medium text-blue-900">Additional Services</h3>
+                <p className="text-sm text-blue-700 mt-1">
+                  Other services like skip tracing, mailing, witness fees, and filing services are now managed in the Products section.
+                  This allows for more flexible pricing and better organization of your service offerings.
+                </p>
+              </div>
             </div>
           </div>
           <div className="flex justify-end mt-4">
