@@ -1938,6 +1938,13 @@ const VisualFormBuilder = () => {
                     <div className="space-y-4">
                       <div>
                         <h3 className="text-lg font-medium mb-4">Field Properties</h3>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                          <p className="text-xs text-blue-800">
+                            <strong>Column Layout:</strong> Use the column width selector below to resize fields.
+                            12 columns = full width, 6 columns = half width, etc.
+                            No dragging required - just select the width you want!
+                          </p>
+                        </div>
                         
                         <div className="space-y-3">
                           <div>
