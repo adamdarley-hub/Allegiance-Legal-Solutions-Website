@@ -1641,6 +1641,13 @@ const VisualFormBuilder = () => {
                           <Edit className="h-4 w-4 mr-2" />
                           Add Signature
                         </Button>
+                        <Button
+                          onClick={() => setIsFullscreen(true)}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          <Monitor className="h-4 w-4 mr-2" />
+                          Open Fullscreen Editor
+                        </Button>
                       </div>
                     </div>
                   )}
