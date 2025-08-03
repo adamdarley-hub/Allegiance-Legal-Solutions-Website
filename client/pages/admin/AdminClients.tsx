@@ -78,23 +78,23 @@ const AdminClients = () => {
   const validateClientForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    // Required fields
+    // Required fields - only require the essentials
     if (!clientForm.firstName.trim())
       newErrors.firstName = "First name is required";
     if (!clientForm.lastName.trim())
       newErrors.lastName = "Last name is required";
-    if (!clientForm.email.trim()) newErrors.email = "Email is required";
-    if (!clientForm.phone.trim()) newErrors.phone = "Phone is required";
+    if (!clientForm.email.trim())
+      newErrors.email = "Email is required";
     if (!clientForm.companyName.trim())
       newErrors.companyName = "Company name is required";
+
+    // Optional fields with helpful messages
     if (!clientForm.companyAddress.trim())
-      newErrors.companyAddress = "Company address is required";
-    if (!clientForm.companyCity.trim())
-      newErrors.companyCity = "City is required";
-    if (!clientForm.companyState.trim())
-      newErrors.companyState = "State is required";
-    if (!clientForm.companyZip.trim())
-      newErrors.companyZip = "ZIP code is required";
+      newErrors.companyAddress = "Company address is recommended";
+    if (!clientForm.companyCity.trim() && clientForm.companyAddress.trim())
+      newErrors.companyCity = "City is required when address is provided";
+    if (!clientForm.companyState.trim() && clientForm.companyAddress.trim())
+      newErrors.companyState = "State is required when address is provided";
 
     // Email format validation
     if (
