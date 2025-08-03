@@ -745,6 +745,16 @@ const WorkspaceSettings = () => {
           <WorkspaceProducts />
         </TabsContent>
 
+        {/* Categories */}
+        <TabsContent value="categories" className="space-y-6">
+          <WorkspaceCategories />
+        </TabsContent>
+
+        {/* Job Types */}
+        <TabsContent value="jobtypes" className="space-y-6">
+          <WorkspaceJobTypes />
+        </TabsContent>
+
         {/* Notifications */}
         <TabsContent value="notifications" className="space-y-6">
           <Card>
