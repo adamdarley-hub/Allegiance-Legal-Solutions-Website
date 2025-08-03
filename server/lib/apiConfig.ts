@@ -1,0 +1,65 @@
+// Shared API configuration storage
+// In production, this should be replaced with encrypted database storage
+
+interface ApiConfig {
+  serveManagerApiKey: string;
+  serveManagerBaseUrl: string;
+  stripeSecretKey: string;
+  stripePublishableKey: string;
+  googlePlacesKey: string;
+}
+
+// In-memory storage for API keys (in production, use encrypted database)
+const apiConfig: ApiConfig = {
+  serveManagerApiKey: "",
+  serveManagerBaseUrl: "https://www.servemanager.com/api",
+  stripeSecretKey: "",
+  stripePublishableKey: "",
+  googlePlacesKey: "",
+};
+
+// Getter functions
+export const getApiConfig = (): ApiConfig => apiConfig;
+
+export const getServeManagerApiKey = (): string => apiConfig.serveManagerApiKey;
+export const getServeManagerBaseUrl = (): string => apiConfig.serveManagerBaseUrl;
+export const getStripeSecretKey = (): string => apiConfig.stripeSecretKey;
+export const getStripePublishableKey = (): string => apiConfig.stripePublishableKey;
+export const getGooglePlacesApiKey = (): string => {
+  // Fallback to environment variable if not set in config
+  return apiConfig.googlePlacesKey || process.env.GOOGLE_PLACES_API_KEY || '';
+};
+
+// Setter functions
+export const updateApiConfig = (updates: Partial<ApiConfig>): void => {
+  Object.assign(apiConfig, updates);
+};
+
+export const setServeManagerApiKey = (key: string): void => {
+  apiConfig.serveManagerApiKey = key;
+};
+
+export const setServeManagerBaseUrl = (url: string): void => {
+  apiConfig.serveManagerBaseUrl = url;
+};
+
+export const setStripeSecretKey = (key: string): void => {
+  apiConfig.stripeSecretKey = key;
+};
+
+export const setStripePublishableKey = (key: string): void => {
+  apiConfig.stripePublishableKey = key;
+};
+
+export const setGooglePlacesApiKey = (key: string): void => {
+  apiConfig.googlePlacesKey = key;
+};
+
+// Helper functions for API availability checks
+export const hasServeManagerKey = (): boolean => !!apiConfig.serveManagerApiKey;
+export const hasStripeSecretKey = (): boolean => !!apiConfig.stripeSecretKey;
+export const hasStripePublishableKey = (): boolean => !!apiConfig.stripePublishableKey;
+export const hasGooglePlacesKey = (): boolean => !!(apiConfig.googlePlacesKey || process.env.GOOGLE_PLACES_API_KEY);
+
+// Export the config interface for type safety
+export type { ApiConfig };
