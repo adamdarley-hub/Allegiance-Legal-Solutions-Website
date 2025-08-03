@@ -62,7 +62,7 @@ import { useApi } from "../contexts/ApiContext";
 import { toast } from "sonner";
 import { stripeService } from "../services/stripeService";
 
-const JobDetails = () => {
+const JobDetails = memo(() => {
   const { jobId } = useParams<{ jobId: string }>();
   const { jobs } = useApi();
 
@@ -2422,6 +2422,7 @@ const JobDetails = () => {
       />
     </div>
   );
-};
+});
 
+JobDetails.displayName = 'JobDetails';
 export default JobDetails;
