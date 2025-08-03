@@ -1,5 +1,6 @@
 import { RequestHandler } from "express";
 import { getGooglePlacesApiKey } from "../lib/apiConfig";
+import { trackApiUsage } from "./apiBilling";
 
 // Google Places API proxy endpoints
 // This allows the server to handle API calls with a centralized API key
