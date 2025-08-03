@@ -78,38 +78,7 @@ interface BillingData {
 }
 
 const AdminBilling = () => {
-  const [billingData, setBillingData] = useState<BillingData>({
-    currentMonth: {
-      googlePlaces: { cost: 12.45, requests: 1245, avgPerRequest: 0.01 },
-      stripe: { cost: 34.67, transactions: 12, volume: 2840 },
-      supabase: { cost: 25.0, plan: "Pro", storage: "2GB" },
-      total: 72.12,
-    },
-    history: [
-      { month: "December 2024", total: 72.12, change: -5, apis: 3 },
-      { month: "November 2024", total: 75.89, change: 12, apis: 3 },
-      { month: "October 2024", total: 67.45, change: 0, apis: 2 },
-      { month: "September 2024", total: 61.23, change: -8, apis: 2 },
-      { month: "August 2024", total: 66.78, change: 15, apis: 2 },
-    ],
-    usage: {
-      googlePlaces: {
-        autocomplete: 234,
-        details: 87,
-        avgDaily: 46,
-      },
-      stripe: {
-        transactions: 12,
-        volume: 2840,
-        avgTransaction: 236.67,
-      },
-    },
-    alerts: {
-      monthlyThreshold: 100,
-      dailyReports: false,
-      enabled: true,
-    },
-  });
+  const [billingData, setBillingData] = useState<BillingData | null>(null);
   
   const [dateRange, setDateRange] = useState("30days");
   const [isLoading, setIsLoading] = useState(false);
