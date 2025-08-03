@@ -116,6 +116,36 @@ const JobDetails = memo(() => {
   const [uploading, setUploading] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
+  // Memoized computed values for performance
+  const sortedAttempts = useMemo(() => {
+    if (!jobDetails?.attempts || jobDetails.attempts.length === 0) return [];
+    return jobDetails.attempts.sort((a: any, b: any) => {
+      const dateA = a.served_at ? new Date(a.served_at).getTime() : 0;
+      const dateB = b.served_at ? new Date(b.served_at).getTime() : 0;
+      return dateA - dateB;
+    });
+  }, [jobDetails?.attempts]);
+
+  const validDocuments = useMemo(() => {
+    const allDocuments = jobDetails?.documentsToBeServed || jobDetails?.documents || [];
+    return allDocuments.filter(doc =>
+      doc && (doc.title || doc.name || doc.upload?.links?.download_url || doc.external_url)
+    );
+  }, [jobDetails?.documentsToBeServed, jobDetails?.documents]);
+
+  const filteredAttachments = useMemo(() => {
+    if (!jobDetails?.miscAttachments) return [];
+    return jobDetails.miscAttachments.filter((attachment: any) => {
+      const isMobileAttemptPhoto = attachment.title?.includes("Mobile Attempt Photo") ||
+        attachment.mobile_app_attempt ||
+        attachment.title?.toLowerCase().includes("attempt photo");
+      const isAffidavit = attachment.title?.toLowerCase().includes("declaration of service") ||
+        attachment.title?.toLowerCase().includes("affidavit") ||
+        attachment.document_type?.toLowerCase().includes("affidavit");
+      return !isMobileAttemptPhoto && !isAffidavit;
+    });
+  }, [jobDetails?.miscAttachments]);
+
   // Helper function to convert ServeManager document URLs to our proxy
   const getProxyDownloadUrl = useCallback((originalUrl: string) => {
     console.log(`🔗 getProxyDownloadUrl called with: ${originalUrl}`);
