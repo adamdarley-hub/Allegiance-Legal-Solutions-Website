@@ -376,7 +376,12 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                 {discoveredZipCodes.length > 0 && (
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <Label>ZIP Codes Coverage</Label>
+                      <div>
+                        <Label>ZIP Codes in {manualCountyName}, {manualStateCode}</Label>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {discoveredZipCodes.length} ZIP codes discovered. Select which ones to cover.
+                        </p>
+                      </div>
                       <div className="flex gap-2">
                         <Button
                           type="button"
@@ -397,32 +402,35 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       </div>
                     </div>
 
-                    <div className="border rounded-md p-4 max-h-64 overflow-y-auto">
+                    <div className="border rounded-md p-4 max-h-64 overflow-y-auto bg-gray-50">
                       <div className="grid grid-cols-2 gap-2">
                         {discoveredZipCodes.map((zip) => (
-                          <div key={zip.zipCode} className="flex items-center space-x-2">
+                          <div key={zip.zipCode} className="flex items-center space-x-2 p-1 hover:bg-white rounded">
                             <Checkbox
                               id={zip.zipCode}
                               checked={selectedZipCodes.has(zip.zipCode)}
                               onCheckedChange={(checked) =>
                                 handleZipCodeToggle(zip.zipCode, checked as boolean)
                               }
-                              disabled={!!zip.error}
                             />
-                            <Label htmlFor={zip.zipCode} className="text-sm">
-                              {zip.zipCode} - {zip.city || 'Unknown'}
-                              {zip.error && (
-                                <span className="text-red-500 text-xs ml-1">({zip.error})</span>
-                              )}
+                            <Label htmlFor={zip.zipCode} className="text-sm cursor-pointer flex-1">
+                              <span className="font-mono">{zip.zipCode}</span> - {zip.city || 'Unknown City'}
                             </Label>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <p className="text-sm text-muted-foreground">
-                      {selectedZipCodes.size} of {discoveredZipCodes.filter(z => !z.error).length} valid ZIP codes selected
-                    </p>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-muted-foreground">
+                        {selectedZipCodes.size} of {discoveredZipCodes.length} ZIP codes selected
+                      </span>
+                      {selectedZipCodes.size > 0 && (
+                        <span className="text-green-600 font-medium">
+                          Ready to add county coverage
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
