@@ -1975,13 +1975,9 @@ const VisualFormBuilder = () => {
                                 onChange={(e) => {
                                   const newValue = e.target.value;
                                   setLocalFieldValues(prev => ({ ...prev, content: newValue }));
-                                  // Update immediately in local state, debounced update to template
-                                  if (selectedFieldId) {
-                                    updateFieldDebounced(selectedFieldId, { content: newValue });
-                                  }
                                 }}
                                 onBlur={() => {
-                                  // Force immediate update on blur
+                                  // Only update template on blur to prevent focus loss
                                   if (selectedFieldId) {
                                     updateField(selectedFieldId, { content: localFieldValues.content });
                                   }
