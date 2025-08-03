@@ -101,16 +101,40 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
   // Check for stored API configuration and migration status on load
   useEffect(() => {
     const initializeConnection = async () => {
-      try {
-        // Check migration status once
-        const migrationResponse = await fetch('/api/migration/completed');
-        if (!migrationResponse.ok) {
-          throw new Error(`Migration check failed: ${migrationResponse.status}`);
+      // Helper function to check migration with retries
+      const checkMigrationWithRetries = async (maxRetries = 3, delay = 1000): Promise<boolean> => {
+        for (let i = 0; i < maxRetries; i++) {
+          try {
+            const migrationResponse = await fetch('/api/migration/completed', {
+              signal: AbortSignal.timeout(5000) // 5 second timeout
+            });
+
+            if (!migrationResponse.ok) {
+              throw new Error(`Migration check failed: ${migrationResponse.status}`);
+            }
+
+            const migrationData = await migrationResponse.json();
+            return migrationData.success && migrationData.completed;
+          } catch (error) {
+            console.warn(`Migration check attempt ${i + 1}/${maxRetries} failed:`, error);
+
+            if (i === maxRetries - 1) {
+              // Last attempt failed
+              throw error;
+            }
+
+            // Wait before retry
+            await new Promise(resolve => setTimeout(resolve, delay));
+          }
         }
+        return false;
+      };
 
-        const migrationData = await migrationResponse.json();
+      try {
+        // Check migration status with retries
+        const migrationCompleted = await checkMigrationWithRetries();
 
-        if (migrationData.success && migrationData.completed) {
+        if (migrationCompleted) {
           setMigrationCompleted(true);
           setIsLocalMode(true);
           setIsConnected(true);
@@ -139,7 +163,7 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
         }
       } catch (error) {
         console.error("Error during initial connection setup:", error);
-        // Set local mode as fallback
+        // Set local mode as fallback - this ensures the app doesn't break
         setIsLocalMode(true);
         setIsConnected(true);
         setConnectionError(null);
@@ -147,7 +171,12 @@ export const ApiProvider: React.FC<ApiProviderProps> = ({ children }) => {
       }
     };
 
-    initializeConnection();
+    // Add a small delay before initializing to ensure the server is ready
+    const timer = setTimeout(() => {
+      initializeConnection();
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   // Auto-refresh data when user or connection changes
