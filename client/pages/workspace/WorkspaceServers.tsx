@@ -907,15 +907,20 @@ const WorkspaceServers = () => {
                       </p>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="edit-defaultRushPrice">Rush Service ($)</Label>
+                      <Label htmlFor="edit-defaultRushPrice">Rush Service ($) *</Label>
                       <Input
                         id="edit-defaultRushPrice"
                         type="number"
                         step="0.01"
                         value={defaultRushPrice}
-                        onChange={(e) => setDefaultRushPrice(Number(e.target.value))}
-                        placeholder="125.00"
+                        onChange={(e) => setDefaultRushPrice(e.target.value)}
+                        placeholder="Enter rush service rate"
+                        className={formErrors.defaultRushPrice ? "border-red-500" : ""}
+                        required
                       />
+                      {formErrors.defaultRushPrice && (
+                        <p className="text-sm text-red-500">{formErrors.defaultRushPrice}</p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         Premium service fee for rush/expedited processes
                       </p>
