@@ -253,7 +253,7 @@ const AdminWorkspaces = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Workspace Management</h1>
-          <p className="text-slate-600">Manage process service firm workspaces and subscriptions</p>
+          <p className="text-slate-600">Create and manage process service firm workspaces (Platform Admin only)</p>
         </div>
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           <DialogTrigger asChild>
