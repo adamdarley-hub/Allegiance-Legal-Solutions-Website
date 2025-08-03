@@ -185,12 +185,11 @@ const VisualFormBuilder = () => {
 
   const fieldTypes = [
     { value: 'heading', label: 'Heading', icon: Type, category: 'Layout' },
-    { value: 'paragraph', label: 'Paragraph', icon: FileText, category: 'Layout' },
+    { value: 'paragraph', label: 'Text/Paragraph', icon: FileText, category: 'Layout' },
     { value: 'text', label: 'Text Input', icon: Type, category: 'Input' },
     { value: 'number', label: 'Number Input', icon: Hash, category: 'Input' },
     { value: 'date', label: 'Date Input', icon: Calendar, category: 'Input' },
     { value: 'textarea', label: 'Text Area', icon: FileText, category: 'Input' },
-    { value: 'merge', label: 'Merge Field', icon: User, category: 'Dynamic' },
     { value: 'calculated', label: 'Calculated Field', icon: DollarSign, category: 'Dynamic' },
     { value: 'table', label: 'Table/Line Items', icon: FileSpreadsheet, category: 'Layout' },
     { value: 'signature', label: 'Signature Field', icon: Edit, category: 'Input' }
