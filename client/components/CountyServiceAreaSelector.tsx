@@ -44,7 +44,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   const [rushPrice, setRushPrice] = useState(defaultRushPrice.toString() || "");
   const [selectedZipCodes, setSelectedZipCodes] = useState<Set<string>>(new Set());
   const [editingArea, setEditingArea] = useState<CountyServiceArea | null>(null);
-  const [expandedCounties, setExpandedCounties] = useState<Set<string>>(new Set());
+
 
   // Available counties (Texas by default, can be expanded)
   const availableCounties = countyService.getCountiesByState("TX");
