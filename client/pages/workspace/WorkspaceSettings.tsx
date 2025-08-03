@@ -729,6 +729,11 @@ const WorkspaceSettings = () => {
           </Card>
         </TabsContent>
 
+        {/* Pricing */}
+        <TabsContent value="pricing" className="space-y-6">
+          <WorkspacePricing />
+        </TabsContent>
+
         {/* Notifications */}
         <TabsContent value="notifications" className="space-y-6">
           <Card>
