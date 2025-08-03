@@ -50,8 +50,9 @@ import {
 } from "../../components/ui/dropdown-menu";
 import { toast } from "sonner";
 import ZipServiceAreaSelector from "../../components/ZipServiceAreaSelector";
+import CountyServiceAreaSelector from "../../components/CountyServiceAreaSelector";
 import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
-import { ZipServiceArea, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../../shared/types/server";
+import { ZipServiceArea, CountyServiceArea, DEFAULT_ROUTINE_PRICE, DEFAULT_RUSH_PRICE } from "../../../shared/types/server";
 
 const WorkspaceServers = () => {
   const location = useLocation();
