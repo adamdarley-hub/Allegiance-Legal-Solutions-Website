@@ -119,9 +119,23 @@ const WorkspaceCourts = () => {
   const validateCourtForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    // Required fields - only court name is required
-    if (!courtForm.courtName.trim())
+    // Required fields
+    if (!courtForm.courtName.trim()) {
       newErrors.courtName = "Court name is required";
+    }
+
+    // Check if we have address data
+    const hasAddressData = addressData.addressLine1 || courtForm.address;
+    const hasCityStateZip = (addressData.city && addressData.stateAbbr) ||
+                           (courtForm.city && courtForm.state);
+
+    if (!hasAddressData) {
+      newErrors.address = "Address is required";
+    }
+
+    if (!hasCityStateZip) {
+      newErrors.cityStateZip = "City and state are required";
+    }
 
     setFormErrors(newErrors);
     return Object.keys(newErrors).length === 0;
