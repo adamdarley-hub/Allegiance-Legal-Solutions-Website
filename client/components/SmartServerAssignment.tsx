@@ -8,7 +8,7 @@ import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { UserCog, CheckCircle, MapPin, DollarSign, AlertTriangle, Star, Clock } from 'lucide-react';
 import { toast } from 'sonner';
-import { ServiceArea } from '../../shared/types/server';
+import { ZipServiceArea } from '../../shared/types/server';
 
 interface SmartServerAssignmentProps {
   job: any;
