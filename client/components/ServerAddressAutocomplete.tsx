@@ -107,7 +107,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
     searchTimeout.current = setTimeout(async () => {
       setIsLoadingPlaces(true);
       try {
-        const response = await fetch(`/api/places/autocomplete?input=${encodeURIComponent(value)}&types=address&componentRestrictions=country:us`);
+        const response = await fetch(`/api/radar/search/autocomplete?query=${encodeURIComponent(value)}&country=US&layers=address`);
         const data = await response.json();
 
         if (data.success && data.predictions) {
