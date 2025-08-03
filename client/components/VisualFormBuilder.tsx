@@ -2121,27 +2121,33 @@ const VisualFormBuilder = () => {
                             <Select
                               value={selectedField.styling?.float || 'none'}
                               onValueChange={(value) => {
-                                if (value === 'center') {
-                                  updateField(selectedField.id, {
-                                    styling: {
-                                      ...selectedField.styling,
-                                      float: 'none',
-                                      textAlign: 'center',
-                                      margin: '0 auto',
-                                      display: 'block'
-                                    }
-                                  });
-                                } else {
-                                  updateField(selectedField.id, {
-                                    styling: {
-                                      ...selectedField.styling,
-                                      float: value as 'left' | 'right' | 'none',
-                                      margin: value === 'none' ? selectedField.styling?.margin : '0',
-                                      textAlign: value === 'none' ? selectedField.styling?.textAlign : 'left'
-                                    }
-                                  });
-                                }
-                              }}
+                if (value === 'center') {
+                  updateField(selectedField.id, {
+                    styling: {
+                      ...selectedField.styling,
+                      float: 'left',
+                      textAlign: 'center',
+                      margin: '2px 4px',
+                      display: 'inline-block',
+                      position: 'relative',
+                      left: '50%',
+                      transform: 'translateX(-50%)'
+                    }
+                  });
+                } else {
+                  updateField(selectedField.id, {
+                    styling: {
+                      ...selectedField.styling,
+                      float: value as 'left' | 'right' | 'none',
+                      margin: value === 'none' ? selectedField.styling?.margin : '2px 4px',
+                      textAlign: value === 'none' ? selectedField.styling?.textAlign : 'left',
+                      position: 'static',
+                      left: 'auto',
+                      transform: 'none'
+                    }
+                  });
+                }
+              }}
                             >
                               <SelectTrigger>
                                 <SelectValue />
