@@ -137,7 +137,7 @@ const ServerAddressAutocomplete: React.FC<ServerAddressAutocompleteProps> = ({
     setIsLoadingPlaces(true);
 
     try {
-      const response = await fetch(`/api/places/details?placeId=${encodeURIComponent(placeId)}&fields=address_components,formatted_address,place_id`);
+      const response = await fetch(`/api/radar/geocode/forward?query=${encodeURIComponent(placeId)}`);
       const data = await response.json();
 
       if (data.success && data.result) {
