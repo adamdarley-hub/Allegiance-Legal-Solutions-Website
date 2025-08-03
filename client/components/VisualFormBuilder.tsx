@@ -162,13 +162,28 @@ const VisualFormBuilder = () => {
     e.preventDefault();
     e.stopPropagation();
 
+    console.log('MouseDown triggered:', { fieldId, action, clientX: e.clientX, clientY: e.clientY });
+
     setSelectedFieldId(fieldId);
     setDragStartPos({ x: e.clientX, y: e.clientY });
 
     if (action === 'drag') {
       setIsDragging(true);
       setDraggedFieldId(fieldId);
-      console.log('Starting drag for field:', fieldId);
+      console.log('🚀 Starting DRAG for field:', fieldId, 'at position:', e.clientX, e.clientY);
+
+      // Ensure field has absolute positioning when we start dragging
+      const field = editingTemplate?.fields.find(f => f.id === fieldId);
+      if (field && !field.position?.absolute) {
+        console.log('Converting field to absolute positioning');
+        updateField(fieldId, {
+          position: {
+            x: 0,
+            y: 0,
+            absolute: true
+          }
+        });
+      }
     } else if (action === 'resize') {
       setIsResizing(true);
       const field = editingTemplate?.fields.find(f => f.id === fieldId);
@@ -176,7 +191,7 @@ const VisualFormBuilder = () => {
         const currentWidth = field.styling?.width ? parseInt(field.styling.width.replace('px', '')) : 200;
         const currentHeight = field.styling?.height ? parseInt(field.styling.height.replace('px', '')) : 50;
         setResizeStartSize({ width: currentWidth, height: currentHeight });
-        console.log('Starting resize for field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
+        console.log('🔧 Starting RESIZE for field:', fieldId, 'Size:', currentWidth, 'x', currentHeight);
       }
     }
   };
