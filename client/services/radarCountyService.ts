@@ -14,6 +14,8 @@ export interface RadarCountyData {
   error?: string;
 }
 
+import localCountyService from './localCountyService';
+
 export interface CountyInfo {
   county: string;
   state: string;
