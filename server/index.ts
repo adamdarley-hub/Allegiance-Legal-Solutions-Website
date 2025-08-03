@@ -272,10 +272,15 @@ export function createServer() {
   app.post("/api/servers/create", createLocalServer);
   app.get("/api/servers/:serverId", getLocalServer);
 
-  // Google Places API proxy routes
-  app.get("/api/places/autocomplete", placesAutocomplete);
-  app.get("/api/places/details", placeDetails);
-  app.get("/api/places/status", placesStatus);
+  // Radar.io API proxy routes
+  app.get("/api/radar/search/autocomplete", radarAutocomplete);
+  app.get("/api/radar/geocode/forward", radarGeocode);
+  app.get("/api/radar/geocode/reverse", radarReverseGeocode);
+  app.get("/api/radar/route/matrix", radarRoute);
+  app.post("/api/radar/geofences", radarCreateGeofence);
+  app.post("/api/radar/track", radarTrack);
+  app.get("/api/radar/trips", radarTrips);
+  app.get("/api/radar/status", radarStatus);
 
   // API Billing and Usage Tracking routes
   app.get("/api/billing/data", getBillingData);
