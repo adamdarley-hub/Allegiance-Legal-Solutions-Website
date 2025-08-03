@@ -50,9 +50,16 @@ interface Product {
 
 const WorkspaceProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [jobTypes, setJobTypes] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showProductDialog, setShowProductDialog] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Quick add states
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [newJobTypeName, setNewJobTypeName] = useState('');
 
   // Available job types
   const jobTypes = [
