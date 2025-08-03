@@ -148,13 +148,14 @@ export const placeDetails: RequestHandler = async (req, res) => {
 // API status endpoint - check if Google Places API is available
 export const placesStatus: RequestHandler = async (req, res) => {
   try {
-    const hasApiKey = !!GOOGLE_PLACES_API_KEY && GOOGLE_PLACES_API_KEY !== 'your_google_places_api_key_here';
-    
+    const googlePlacesApiKey = getGooglePlacesApiKey();
+    const hasApiKey = !!googlePlacesApiKey && googlePlacesApiKey !== 'your_google_places_api_key_here';
+
     res.json({
       success: true,
       available: hasApiKey,
-      message: hasApiKey 
-        ? 'Google Places API is available' 
+      message: hasApiKey
+        ? 'Google Places API is available'
         : 'Google Places API key not configured'
     });
   } catch (error) {
