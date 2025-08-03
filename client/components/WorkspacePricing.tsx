@@ -92,11 +92,7 @@ const WorkspacePricing = () => {
           stateCode: 'CA',
           zipCodes: ['90210', '90028', '90069', '90024', '90212'],
           baseFee: 125.00,
-          rushFee: 70.00,
-          skiptraceFee: 35.00,
-          mailingFee: 20.00,
-          witnessFee: 130.00,
-          efileFee: 15.00
+          rushFee: 70.00
         },
         {
           id: 'ca-sf-bay',
