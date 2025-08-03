@@ -54,6 +54,13 @@ export const placesAutocomplete: RequestHandler = async (req, res) => {
       });
     }
 
+    // Track API usage for billing
+    trackApiUsage('google_places', 'autocomplete', {
+      input: input,
+      requestsCount: 1,
+      responseSize: data.predictions?.length || 0
+    });
+
     // Return the predictions in a consistent format
     res.json({
       success: true,
