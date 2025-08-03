@@ -392,14 +392,18 @@ const VisualFormBuilder = () => {
   };
 
   const getFieldPreview = (field: FormField) => {
-    const isInline = field.styling?.display === 'inline';
+    const display = field.styling?.display || 'block';
+    const isInline = display === 'inline';
+    const isInlineBlock = display === 'inline-block';
+    const float = field.styling?.float || 'none';
+
     const baseClasses = isInline ? "relative" : "border rounded p-3 bg-white relative transition-all duration-200 hover:shadow-md";
     const selectedClasses = selectedFieldId === field.id ? "ring-2 ring-blue-500 shadow-lg" : "";
     const widthClasses = {
-      full: "w-full",
-      half: "w-1/2",
-      third: "w-1/3",
-      quarter: "w-1/4"
+      full: isInlineBlock ? "w-full" : "w-full",
+      half: isInlineBlock ? "w-1/2" : "w-1/2",
+      third: isInlineBlock ? "w-1/3" : "w-1/3",
+      quarter: isInlineBlock ? "w-1/4" : "w-1/4"
     };
 
     const fieldStyle = {
@@ -409,9 +413,11 @@ const VisualFormBuilder = () => {
       backgroundColor: field.styling?.backgroundColor || 'transparent',
       textAlign: field.styling?.textAlign || 'left',
       padding: field.styling?.padding || (isInline ? '2px 4px' : '8px'),
-      margin: field.styling?.margin || (isInline ? '0' : '4px 0'),
+      margin: field.styling?.margin || (isInline ? '0 2px' : '4px 0'),
       border: isInline ? 'none' : (field.styling?.border || '1px solid #d1d5db'),
-      display: field.styling?.display || 'block'
+      display: display,
+      float: float !== 'none' ? float : undefined,
+      verticalAlign: isInline ? 'baseline' : undefined
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
