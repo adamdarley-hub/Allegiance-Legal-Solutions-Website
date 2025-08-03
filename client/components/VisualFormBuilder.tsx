@@ -1256,26 +1256,26 @@ const VisualFormBuilder = () => {
 
         {/* Drag handle */}
         <div
-          className="absolute -top-2 -left-2 w-4 h-4 bg-blue-500 rounded-full cursor-move z-10 flex items-center justify-center hover:bg-blue-600 transition-colors"
+          className="absolute -top-3 -left-3 w-6 h-6 bg-blue-500 rounded-full cursor-move z-20 flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'drag')}
-          title="Drag to move"
+          title="Drag to move anywhere"
         >
-          <GripVertical className="h-2 w-2 text-white" />
+          <GripVertical className="h-3 w-3 text-white" />
         </div>
 
         {/* Resize handles */}
         <div
-          className="absolute -bottom-2 -right-2 w-3 h-3 bg-blue-500 cursor-se-resize z-10 hover:bg-blue-600 transition-colors"
+          className="absolute -bottom-2 -right-2 w-4 h-4 bg-green-500 cursor-se-resize z-20 hover:bg-green-600 transition-colors border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
-          title="Drag to resize"
+          title="Drag to resize both width and height"
         />
         <div
-          className="absolute top-1/2 -right-2 w-2 h-4 bg-blue-500 cursor-e-resize z-10 -translate-y-1/2 hover:bg-blue-600 transition-colors"
+          className="absolute top-1/2 -right-2 w-3 h-6 bg-green-500 cursor-e-resize z-20 -translate-y-1/2 hover:bg-green-600 transition-colors border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
           title="Drag to resize width"
         />
         <div
-          className="absolute -bottom-2 left-1/2 w-4 h-2 bg-blue-500 cursor-s-resize z-10 -translate-x-1/2 hover:bg-blue-600 transition-colors"
+          className="absolute -bottom-2 left-1/2 w-6 h-3 bg-green-500 cursor-s-resize z-20 -translate-x-1/2 hover:bg-green-600 transition-colors border-2 border-white"
           onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
           title="Drag to resize height"
         />
