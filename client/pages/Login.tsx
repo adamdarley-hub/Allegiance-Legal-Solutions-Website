@@ -141,160 +141,61 @@ const Login = () => {
     setIsRegistering(true);
 
     try {
-      // Step 1: Check if API key is configured
-      console.log('Checking ServeManager API configuration...');
+      console.log('Starting workspace registration...');
 
-      const configResponse = await fetch('/api/servemanager/config');
-      console.log('Config response status:', configResponse.status, configResponse.statusText);
+      // Check availability first
+      const availabilityResponse = await fetch(
+        `/api/register/check-availability?email=${encodeURIComponent(regEmail)}&firmName=${encodeURIComponent(regCompanyName)}`
+      );
 
-      if (!configResponse.ok) {
-        console.error('Failed to fetch API configuration:', configResponse.status, configResponse.statusText);
-        toast.error('Failed to check API configuration. Please contact administrator.');
-        return;
-      }
-
-      const configData = await configResponse.json();
-      console.log('API configuration response:', JSON.stringify(configData, null, 2));
-
-      if (!configData.success) {
-        console.error('API configuration request failed:', JSON.stringify(configData, null, 2));
-        toast.error('ServeManager API configuration error. Please contact administrator.');
-        return;
-      }
-
-      if (!configData.config?.hasServeManagerKey) {
-        console.error('ServeManager API key not configured:', JSON.stringify(configData, null, 2));
-        toast.error('ServeManager API key not configured. Please contact administrator to set up the API key.');
-        return;
-      }
-
-      console.log('API configuration OK, proceeding with registration...');
-
-      // Step 2: Check if company already exists
-      console.log('Checking if company already exists...');
-      const existingCompanyResponse = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(regEmail)}`);
-      const existingCompanyData = await existingCompanyResponse.json();
-
-      if (existingCompanyData.success && existingCompanyData.companies && existingCompanyData.companies.length > 0) {
-        toast.error('A company with this email already exists. Please use a different email or contact support.');
-        return;
-      }
-
-      // Step 3: Create company in ServeManager
-      console.log('Creating company in ServeManager...');
-
-      // Parse the address into components
-      const parseAddress = (fullAddress: string) => {
-        const parts = fullAddress.split(/[,\s]+/).filter(part => part.length > 0);
-        let address1 = '';
-        let city = '';
-        let state = '';
-        let postal_code = '';
-
-        // Extract ZIP code first
-        const zipMatch = fullAddress.match(/\b(\d{5}(?:-\d{4})?)\b/);
-        if (zipMatch) {
-          postal_code = zipMatch[1];
+      if (availabilityResponse.ok) {
+        const availabilityData = await availabilityResponse.json();
+        if (!availabilityData.availability.emailAvailable) {
+          toast.error('An account with this email already exists. Please use a different email or sign in instead.');
+          return;
         }
-
-        // Remove ZIP from address for easier parsing
-        const addressWithoutZip = fullAddress.replace(/\b\d{5}(?:-\d{4})?\b/, '').trim();
-        const cleanParts = addressWithoutZip.split(/[,]+/).map(p => p.trim()).filter(p => p.length > 0);
-
-        if (cleanParts.length >= 3) {
-          // Format: "123 Main St, Austin, TX"
-          address1 = cleanParts[0];
-          city = cleanParts[1];
-          state = cleanParts[2];
-        } else if (cleanParts.length === 2) {
-          // Format: "123 Main St Austin TX" (split by spaces)
-          const spaceParts = cleanParts[1].split(/\s+/);
-          address1 = cleanParts[0];
-          if (spaceParts.length >= 2) {
-            state = spaceParts[spaceParts.length - 1]; // Last part is state
-            city = spaceParts.slice(0, -1).join(' '); // Everything else is city
-          } else {
-            city = cleanParts[1];
-          }
-        } else {
-          // Try to parse from space-separated parts
-          const spaceParts = fullAddress.replace(/\b\d{5}(?:-\d{4})?\b/, '').trim().split(/\s+/);
-          if (spaceParts.length >= 4) {
-            // Assume first 2-3 parts are address, last 2 are city/state
-            address1 = spaceParts.slice(0, -2).join(' ');
-            city = spaceParts[spaceParts.length - 2];
-            state = spaceParts[spaceParts.length - 1];
-          } else {
-            address1 = fullAddress;
-          }
+        if (!availabilityData.availability.firmNameAvailable) {
+          toast.error(`A firm named "${regCompanyName}" already exists. Please choose a different name.`);
+          return;
         }
+      }
 
-        // Clean up state (convert to uppercase if it's an abbreviation)
-        if (state && state.length === 2) {
-          state = state.toUpperCase();
-        }
-
-        return { address1, city, state, postal_code };
+      // Register the workspace
+      const registrationData = {
+        firmName: regCompanyName.trim(),
+        ownerName: `${regFirstName.trim()} ${regLastName.trim()}`,
+        ownerEmail: regEmail.trim().toLowerCase(),
+        ownerPhone: regPhone.trim(),
+        businessAddress: regCompanyAddress.trim(),
+        businessPhone: regCompanyPhone.trim(),
+        businessWebsite: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : '',
+        password: regPassword
       };
 
-      const addressComponents = parseAddress(regCompanyAddress.trim());
-      console.log('Parsed address components:', addressComponents);
-
-      // Start with minimal format to see if basic company creation works
-      const companyData = {
-        type: "company",
-        name: regCompanyName.trim(),
-        email: regEmail.trim().toLowerCase(),
-        phone: regCompanyPhone.trim() || regPhone.trim(),
-        website: regCompanyWebsite.trim() ? getFullWebsiteUrl(regCompanyWebsite) : ''
-      };
-
-      console.log('Sending company data to ServeManager:', JSON.stringify(companyData, null, 2));
-
-      const companyResponse = await fetch('/api/servemanager/companies', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(companyData)
+      console.log('Submitting workspace registration:', {
+        firmName: registrationData.firmName,
+        ownerEmail: registrationData.ownerEmail
       });
 
-      console.log('Company creation response status:', companyResponse.status, companyResponse.statusText);
+      const registrationResponse = await fetch('/api/register/workspace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(registrationData)
+      });
 
-      if (!companyResponse.ok) {
-        const errorDetails = `HTTP ${companyResponse.status} ${companyResponse.statusText}`;
-
-        console.error('Company creation failed:', JSON.stringify({
-          status: companyResponse.status,
-          statusText: companyResponse.statusText,
-          errorDetails,
-          companyData
-        }, null, 2));
-
-        throw new Error(`Failed to create company in ServeManager: ${errorDetails}`);
+      if (!registrationResponse.ok) {
+        const errorData = await registrationResponse.json();
+        throw new Error(errorData.error || 'Failed to create workspace');
       }
 
-      const companyResult = await companyResponse.json();
-      console.log('Company created successfully:', JSON.stringify(companyResult, null, 2));
+      const result = await registrationResponse.json();
+      console.log('Workspace registration successful:', result);
 
-      // Check if the address and contacts were actually created
-      if (companyResult.data) {
-        const company = companyResult.data;
-        console.log('Company addresses:', company.addresses?.length || 0);
-        console.log('Company contacts:', company.contacts?.length || 0);
-        console.log('Company email addresses:', company.email_addresses?.length || 0);
-        console.log('Company phone numbers:', company.phone_numbers?.length || 0);
-
-        if (!company.addresses || company.addresses.length === 0) {
-          console.warn('WARNING: No addresses were created for the company');
-        }
-        if (!company.contacts || company.contacts.length === 0) {
-          console.warn('WARNING: No contacts were created for the company');
-        }
-        if (!company.email_addresses || company.email_addresses.length === 0) {
-          console.warn('WARNING: No email addresses were created for the company');
-        }
-      }
-
-      toast.success('Account and company created successfully! You can now sign in.');
+      // Show success message with trial information
+      toast.success(
+        `Welcome to ServeManager! Your workspace "${result.workspace.firmName}" has been created with a 14-day free trial.`,
+        { duration: 6000 }
+      );
 
       // Clear form and switch to login
       setRegFirstName('');
@@ -311,11 +212,16 @@ const Login = () => {
       setErrors({});
 
       // Pre-fill login form
-      setLoginEmail(regEmail);
+      setLoginEmail(registrationData.ownerEmail);
+
+      // Additional success info
+      setTimeout(() => {
+        toast.info('Your S3 storage bucket has been provisioned. You can now start uploading documents!', { duration: 5000 });
+      }, 2000);
 
     } catch (error) {
       console.error('Registration failed:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to create account. Please try again.');
+      toast.error(error instanceof Error ? error.message : 'Failed to create workspace. Please try again.');
     } finally {
       setIsRegistering(false);
     }
