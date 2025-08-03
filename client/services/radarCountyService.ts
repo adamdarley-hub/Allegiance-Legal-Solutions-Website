@@ -140,28 +140,17 @@ class RadarCountyService {
     this.cache.clear();
   }
 
-  // Discover all ZIP codes in a county using HUD official data (fast and comprehensive)
+  // Discover all ZIP codes in a county using local database (instant and comprehensive)
   async discoverZipCodesInCounty(county: string, state: string): Promise<RadarCountyData[]> {
     try {
-      console.log(`Starting ZIP code discovery for ${county}, ${state} using HUD official data...`);
+      console.log(`🚀 Fast local lookup: Finding ZIP codes for ${county}, ${state}...`);
 
-      const response = await fetch(`/api/hud/county-zip-lookup?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
-      const data = await response.json();
+      // Use local database first (instant lookup)
+      const stateCode = state.length === 2 ? state : this.getStateCode(state);
+      const zipCodes = localCountyService.getZipCodesForCounty(county, stateCode);
 
-      if (data.success) {
-        console.log(`Successfully discovered ${data.zipCodes.length} ZIP codes from official HUD database`);
-
-        // Convert HUD format to our RadarCountyData format
-        const zipCodes: RadarCountyData[] = data.zipCodes.map((hudZip: any) => ({
-          zipCode: hudZip.zipCode,
-          city: hudZip.city,
-          county: data.county,
-          state: data.state,
-          stateCode: data.state.length === 2 ? data.state : this.getStateCode(data.state),
-          country: 'United States',
-          countryCode: 'US',
-          coordinates: undefined // HUD data doesn't include coordinates
-        }));
+      if (zipCodes.length > 0) {
+        console.log(`✅ Found ${zipCodes.length} ZIP codes in local database instantly!`);
 
         // Cache the results
         zipCodes.forEach((zipData: RadarCountyData) => {
@@ -169,10 +158,12 @@ class RadarCountyService {
         });
 
         return zipCodes;
-      } else {
-        console.error('HUD County ZIP discovery failed:', data.error);
-        throw new Error(data.error || 'Failed to discover ZIP codes');
       }
+
+      // If not found in local database, try API fallbacks
+      console.log(`⚠️ ${county}, ${state} not found in local database. Trying API fallback...`);
+      return await this.discoverZipCodesInCountyFallback(county, state);
+
     } catch (error) {
       console.error('Failed to discover ZIP codes for county:', error);
       throw error;
