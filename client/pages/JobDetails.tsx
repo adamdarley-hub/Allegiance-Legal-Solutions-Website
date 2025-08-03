@@ -311,16 +311,16 @@ const JobDetails = memo(() => {
     }
   };
 
-  const startEditing = () => {
+  const startEditing = useCallback(() => {
     setIsEditing(true);
     setEditData({ ...job });
-  };
+  }, [job]);
 
-  const cancelEditing = () => {
+  const cancelEditing = useCallback(() => {
     setIsEditing(false);
     setEditData({ ...job });
     setUploadedFiles([]);
-  };
+  }, [job]);
 
   const saveChanges = async () => {
     try {
@@ -511,7 +511,7 @@ const JobDetails = memo(() => {
     }
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = useCallback((status: string) => {
     switch (status) {
       case "served":
       case "completed":
@@ -526,14 +526,14 @@ const JobDetails = memo(() => {
       default:
         return "bg-gray-100 text-gray-800";
     }
-  };
+  }, []);
 
-  const formatStatus = (status: string) => {
+  const formatStatus = useCallback((status: string) => {
     return status
       .split("_")
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
-  };
+  }, []);
 
   const handlePayment = async (invoice: any) => {
     setPaymentLoading(true);
