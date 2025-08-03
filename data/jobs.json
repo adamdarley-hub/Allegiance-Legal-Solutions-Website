@@ -49,10 +49,15 @@
         "id": "doc_1754201083129",
         "name": "File Stamped Original Petition.pdf",
         "title": "File Stamped Original Petition.pdf",
-        "external_url": "/uploads/undefined",
+        "external_url": "/uploads/1754110540_File Stamped Original Petition.pdf",
         "size": 29652464,
         "type": "general",
-        "received_at": "2025-08-03T06:04:43.129Z"
+        "received_at": "2025-08-03T06:04:43.129Z",
+        "upload": {
+          "links": {
+            "download_url": "/uploads/1754110540_File Stamped Original Petition.pdf"
+          }
+        }
       }
     ],
     "attempts": [],
