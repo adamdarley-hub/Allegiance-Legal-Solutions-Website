@@ -215,8 +215,8 @@ const AdminSettings = () => {
     // Only save new values, keep existing if placeholder is shown
     const actualStripeSecretKey =
       stripeSecretKey === "••••••••••••••••" ? undefined : stripeSecretKey;
-    const actualGooglePlacesKey =
-      googlePlacesKey === "••••••••••••••••" ? undefined : googlePlacesKey;
+    const actualRadarSecretKey =
+      radarSecretKey === "••••••••••••••••" ? undefined : radarSecretKey;
 
     try {
       const loadingToastId = toast.loading("Saving API keys...");
@@ -231,9 +231,10 @@ const AdminSettings = () => {
             stripeSecretKey: actualStripeSecretKey,
           }),
           stripePublishableKey,
-          ...(actualGooglePlacesKey !== undefined && {
-            googlePlacesKey: actualGooglePlacesKey,
+          ...(actualRadarSecretKey !== undefined && {
+            radarSecretKey: actualRadarSecretKey,
           }),
+          radarPublishableKey,
         }),
       });
 
