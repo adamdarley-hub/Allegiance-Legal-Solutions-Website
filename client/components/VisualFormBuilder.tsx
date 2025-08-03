@@ -1870,7 +1870,7 @@ const VisualFormBuilder = () => {
                 <div>
                   {/* All fields are editable - no hardcoded content */}
                   {editingTemplate.fields.length > 0 ? (
-                    <div className="min-h-96 relative overflow-hidden" style={{ minHeight: '11in' }}>
+                    <div className="min-h-96 relative" style={{ minHeight: '11in' }}>
                       {(() => {
                         const sortedFields = editingTemplate.fields.sort((a, b) => a.order - b.order);
                         const result: JSX.Element[] = [];
