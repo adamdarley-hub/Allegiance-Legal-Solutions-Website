@@ -207,9 +207,46 @@ const JobCreate = () => {
     mailingAddress: ''
   });
 
-  // Auto-populate contact info from ServeManager
+  // Load available clients for admin users
+  useEffect(() => {
+    if (isAdmin) {
+      loadAvailableClients();
+    }
+  }, [isAdmin]);
+
+  const loadAvailableClients = async () => {
+    setLoadingClients(true);
+    try {
+      const response = await fetch('/api/clients');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setAvailableClients(data.clients || []);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load clients:', error);
+    } finally {
+      setLoadingClients(false);
+    }
+  };
+
+  // Auto-populate contact info from ServeManager or selected client
   useEffect(() => {
     const fetchUserCompanyData = async () => {
+      // If admin has selected a client, use that info
+      if (isAdmin && selectedClient) {
+        setContactInfo({
+          firstName: selectedClient.firstName || selectedClient.contactName?.split(' ')[0] || '',
+          lastName: selectedClient.lastName || selectedClient.contactName?.split(' ').slice(1).join(' ') || '',
+          company: selectedClient.name || selectedClient.companyName || '',
+          email: selectedClient.email || '',
+          phone: selectedClient.phone || '',
+          mailingAddress: selectedClient.address || ''
+        });
+        return;
+      }
+
       if (!user?.email) return;
 
       try {
