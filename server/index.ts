@@ -75,7 +75,16 @@ import {
   deleteLocalServer,
   getLocalServer,
 } from "./routes/localServers";
-import { placesAutocomplete, placeDetails, placesStatus } from "./routes/places";
+import {
+  radarAutocomplete,
+  radarGeocode,
+  radarReverseGeocode,
+  radarRoute,
+  radarCreateGeofence,
+  radarTrack,
+  radarTrips,
+  radarStatus
+} from "./routes/radar";
 import {
   getBillingData,
   updateBillingAlerts,
