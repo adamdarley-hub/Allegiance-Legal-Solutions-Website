@@ -72,6 +72,13 @@ const WorkspaceSettings = () => {
     allowClientPortal: true
   });
 
+  const [serviceDefaults, setServiceDefaults] = useState({
+    defaultServiceDeadlineDays: 5,
+    excludeSundays: true,
+    defaultPriority: 'standard',
+    defaultServiceType: 'standard-service'
+  });
+
   useEffect(() => {
     loadWorkspaceSettings();
   }, []);
