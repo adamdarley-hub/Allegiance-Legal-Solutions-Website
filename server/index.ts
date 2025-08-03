@@ -81,6 +81,13 @@ import {
   deleteLocalCourt,
 } from "./routes/localCourts";
 import {
+  getLocalCases,
+  createLocalCase,
+  updateLocalCase,
+  deleteLocalCase,
+  getLocalCase,
+} from "./routes/localCases";
+import {
   createSampleData,
   getSampleDataStatus,
 } from "./routes/sampleData";
