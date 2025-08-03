@@ -40,5 +40,26 @@
     "companyCity": "Liberty Hill",
     "companyState": "TX",
     "companyZip": "78642"
+  },
+  {
+    "id": "client_1754199429208",
+    "workspaceId": "workspace_1754187931890",
+    "name": "Kerr",
+    "contactName": "Kerr",
+    "email": "kerr@example.com",
+    "phone": "",
+    "address": "",
+    "status": "active",
+    "billingAddress": "",
+    "paymentMethods": [],
+    "createdAt": "2025-08-03T05:37:08.318Z",
+    "updatedAt": "2025-08-03T05:37:08.318Z",
+    "firstName": "Kerr",
+    "lastName": "",
+    "companyPhone": "",
+    "companyAddress": "",
+    "companyCity": "",
+    "companyState": "",
+    "companyZip": ""
   }
 ]

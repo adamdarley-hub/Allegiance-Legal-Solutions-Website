@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "court_1754199456124",
+    "courtName": "233",
+    "address": "Address TBD",
+    "cityStateZip": "City, State ZIP",
+    "county": "",
+    "createdAt": "2025-08-03T05:37:36.124Z",
+    "updatedAt": "2025-08-03T05:37:36.124Z"
+  }
+]

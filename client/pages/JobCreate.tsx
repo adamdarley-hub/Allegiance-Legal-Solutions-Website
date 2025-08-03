@@ -103,6 +103,29 @@ const JobCreate = () => {
   const [courtSearch, setCourtSearch] = useState('');
   const [showClientDropdown, setShowClientDropdown] = useState(false);
   const [showCourtDropdown, setShowCourtDropdown] = useState(false);
+
+  // Modal states
+  const [showClientModal, setShowClientModal] = useState(false);
+  const [showCourtModal, setShowCourtModal] = useState(false);
+  const [clientModalData, setClientModalData] = useState({
+    firstName: '',
+    lastName: '',
+    companyName: '',
+    email: '',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: ''
+  });
+  const [courtModalData, setCourtModalData] = useState({
+    courtName: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    county: ''
+  });
   
   const [formData, setFormData] = useState<JobFormData>({
     jobType: 'standard-service',
