@@ -58,25 +58,34 @@ const AdminDashboard = () => {
   const loadDashboardData = async () => {
     try {
       setLoading(true);
-      
+
       // Load workspaces (subscribers)
       const workspacesResponse = await fetch('/api/workspaces');
+      if (!workspacesResponse.ok) {
+        throw new Error(`Failed to fetch workspaces: ${workspacesResponse.status}`);
+      }
       const workspacesResult = await workspacesResponse.json();
-      
+
       // Load subscription plans
       const plansResponse = await fetch('/api/subscription-plans');
-      const plansResult = await plansResponse.json();
-      
-      if (workspacesResult.success) {
-        setWorkspaces(workspacesResult.workspaces);
+      if (!plansResponse.ok) {
+        throw new Error(`Failed to fetch plans: ${plansResponse.status}`);
       }
-      
+      const plansResult = await plansResponse.json();
+
+      if (workspacesResult.success) {
+        setWorkspaces(workspacesResult.workspaces || []);
+      }
+
       if (plansResult.success) {
-        setSubscriptionPlans(plansResult.plans);
+        setSubscriptionPlans(plansResult.plans || []);
       }
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
       toast.error('Failed to load dashboard data');
+      // Set empty arrays to prevent undefined errors
+      setWorkspaces([]);
+      setSubscriptionPlans([]);
     } finally {
       setLoading(false);
     }
