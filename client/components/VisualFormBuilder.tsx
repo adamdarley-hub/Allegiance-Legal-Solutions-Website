@@ -1421,6 +1421,9 @@ const VisualFormBuilder = () => {
                       onClick={() => {
                         setEditingTemplate(template);
                         setShowFieldLibrary(true);
+                        // Initialize history
+                        setHistory([JSON.parse(JSON.stringify(template))]);
+                        setHistoryIndex(0);
                       }}
                     >
                       <Edit className="h-3 w-3 mr-2" />
