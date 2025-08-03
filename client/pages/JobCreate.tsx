@@ -1762,7 +1762,7 @@ const JobCreate = () => {
 
                         {/* Additional Services */}
                         <div className="space-y-4">
-                          <Label className="text-sm font-medium">Additional Services</Label>
+                          <Label className="text-sm font-medium">Service Enhancement Options</Label>
 
                           {/* Skiptracing */}
                           <div className="flex items-start space-x-3 p-3 border rounded-lg bg-white">
@@ -1774,9 +1774,9 @@ const JobCreate = () => {
                               }
                             />
                             <div className="flex-1">
-                              <Label htmlFor={`skiptracing-${activePartyIndex}`} className="font-medium">Skiptracing (+$25)</Label>
+                              <Label htmlFor={`skiptracing-${activePartyIndex}`} className="font-medium">Address Research (+$25)</Label>
                               <p className="text-sm text-slate-600">
-                                Authorizes automatic skiptracing in the event of a bad address.
+                                Professional investigation to locate current address if service fails.
                               </p>
                             </div>
                           </div>
@@ -1792,9 +1792,9 @@ const JobCreate = () => {
                                 }
                               />
                               <div className="flex-1">
-                                <Label htmlFor={`mailing-${activePartyIndex}`} className="font-medium">Mailing</Label>
+                                <Label htmlFor={`mailing-${activePartyIndex}`} className="font-medium">Alternative Service by Mail</Label>
                                 <p className="text-sm text-slate-600">
-                                  Ensure due diligence by adding mailing to your serve job.
+                                  Additional service method to strengthen your legal position.
                                 </p>
                               </div>
                             </div>
