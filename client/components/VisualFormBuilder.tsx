@@ -1152,18 +1152,25 @@ const VisualFormBuilder = () => {
       position: field.styling?.position || 'static',
       left: field.styling?.left || 'auto',
       transform: field.styling?.transform || 'none',
-      // Add width constraints and text wrapping for floated elements
-      maxWidth: float !== 'none' ? (
-        isCenter ? '30%' : // Center elements get 30% max width
-        field.width === 'full' ? '45%' : // Full width floated elements get 45%
-        field.width === 'half' ? '30%' : // Half width gets 30%
-        field.width === 'third' ? '20%' : // Third width gets 20%
-        field.width === 'quarter' ? '15%' : '30%' // Quarter and others
+      // Add width constraints and text wrapping for floated/flexed elements
+      flex: float !== 'none' || isCenter ? (
+        field.width === 'full' ? '1 1 45%' : // Full width gets 45% in flex
+        field.width === 'half' ? '1 1 30%' : // Half width gets 30%
+        field.width === 'third' ? '1 1 20%' : // Third width gets 20%
+        field.width === 'quarter' ? '1 1 15%' : '1 1 auto' // Quarter gets 15%
       ) : undefined,
+      maxWidth: float !== 'none' || isCenter ? (
+        field.width === 'full' ? '45%' :
+        field.width === 'half' ? '30%' :
+        field.width === 'third' ? '20%' :
+        field.width === 'quarter' ? '15%' : '30%'
+      ) : undefined,
+      minWidth: float !== 'none' || isCenter ? '10%' : undefined,
       wordWrap: 'break-word',
       overflowWrap: 'break-word',
-      wordBreak: 'break-word',
-      whiteSpace: 'normal' // Allow text to wrap normally
+      wordBreak: 'normal', // Don't break words unnecessarily
+      whiteSpace: 'normal', // Allow text to wrap normally
+      hyphens: 'auto' // Enable automatic hyphenation
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
