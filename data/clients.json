@@ -19,5 +19,26 @@
     "companyCity": "Liberty Hill",
     "companyState": "TX",
     "companyZip": "78642"
+  },
+  {
+    "id": "client_1754189617784",
+    "workspaceId": "workspace_1754187931890",
+    "name": "Bobbbbb",
+    "contactName": "Johnny Darley",
+    "email": "john.johnny@joh.juan",
+    "phone": "5126590421",
+    "address": "119 Ravello Street, Liberty Hill, TX, 78642",
+    "status": "active",
+    "billingAddress": "119 Ravello Street, Liberty Hill, TX, 78642",
+    "paymentMethods": [],
+    "createdAt": "2025-08-03T02:53:37.044Z",
+    "updatedAt": "2025-08-03T02:53:37.044Z",
+    "firstName": "Johnny",
+    "lastName": "Darley",
+    "companyPhone": "",
+    "companyAddress": "119 Ravello Street",
+    "companyCity": "Liberty Hill",
+    "companyState": "TX",
+    "companyZip": "78642"
   }
 ]
