@@ -195,7 +195,6 @@ const VisualFormBuilder = () => {
       }
     } else if (action === 'resize') {
       console.log('🚨 RESIZE ACTION STARTING for field:', fieldId);
-      alert(`Starting resize for field ${fieldId}`);
 
       setIsResizing(true);
       const field = editingTemplate?.fields.find(f => f.id === fieldId);
@@ -671,7 +670,7 @@ const VisualFormBuilder = () => {
               id: '8',
               type: 'paragraph',
               label: 'Section Symbol 3',
-              content: '§<br>��',
+              content: '§<br>§',
               required: false,
               width: 'quarter',
               order: 8,
