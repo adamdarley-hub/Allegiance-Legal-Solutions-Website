@@ -73,6 +73,20 @@ const WorkspaceCourts = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  // Handle address change from autocomplete
+  const handleAddressChange = (newAddressData: AddressData) => {
+    setAddressData(newAddressData);
+    // Update legacy court form fields for compatibility
+    setCourtForm(prev => ({
+      ...prev,
+      address: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
+      city: newAddressData.city,
+      state: newAddressData.stateAbbr,
+      zipCode: newAddressData.zipCode,
+      county: newAddressData.county
+    }));
+  };
+
   // Load courts
   const loadCourts = async () => {
     setLoading(true);
