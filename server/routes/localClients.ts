@@ -38,11 +38,17 @@ const writeClients = async (clients: any[]) => {
   }
 };
 
-// Get all clients
+// Get all clients (filtered by workspace if applicable)
 export const getLocalClients: RequestHandler = async (req, res) => {
   try {
-    const clients = await readClients();
-    
+    const { workspaceId } = req.query;
+    let clients = await readClients();
+
+    // Filter by workspace if specified
+    if (workspaceId && workspaceId !== 'null') {
+      clients = clients.filter((client: any) => client.workspaceId === workspaceId);
+    }
+
     res.json({
       success: true,
       clients,
