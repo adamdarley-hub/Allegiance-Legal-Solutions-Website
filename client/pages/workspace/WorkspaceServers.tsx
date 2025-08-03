@@ -248,6 +248,7 @@ const WorkspaceServers = () => {
 
     // Populate service areas and rates
     setZipServiceAreas(server.zipServiceAreas || []);
+    setCountyServiceAreas(server.countyServiceAreas || []);
     setDefaultRoutinePrice(server.defaultRoutinePrice || "");
     setDefaultRushPrice(server.defaultRushPrice || "");
 
