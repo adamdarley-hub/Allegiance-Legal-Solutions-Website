@@ -171,6 +171,8 @@ const AdminClients = () => {
         companyZip: clientForm.companyZip.trim()
       };
 
+      console.log('Creating client with data:', JSON.stringify(newClient, null, 2));
+
       const response = await fetch("/api/clients/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
