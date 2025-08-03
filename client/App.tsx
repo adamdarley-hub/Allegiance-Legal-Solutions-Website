@@ -33,6 +33,8 @@ import AdminHive from "./pages/admin/AdminHive";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminPricing from "./pages/admin/AdminPricing";
+import WorkspaceLayout from "./components/WorkspaceLayout";
+import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
 
 const queryClient = new QueryClient();
 
