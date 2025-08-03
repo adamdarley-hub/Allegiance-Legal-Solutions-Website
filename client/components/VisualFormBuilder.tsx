@@ -1351,36 +1351,56 @@ const VisualFormBuilder = () => {
 
   const selectedField = editingTemplate?.fields.find(f => f.id === selectedFieldId);
 
-  // Helper function to render drag/resize controls
+  // Helper function to render drag/resize controls - only visible when selected, no immediate copy/delete buttons
   const renderFieldControls = (field: FormField) => {
     if (selectedFieldId !== field.id) return null;
 
     return (
       <>
-        {/* Drag handle - always visible when selected */}
+        {/* Drag handle - Excel-like behavior */}
         <div
           className="absolute -top-3 -left-3 w-6 h-6 bg-blue-500 rounded-full cursor-move z-30 flex items-center justify-center hover:bg-blue-600 transition-colors shadow-lg border-2 border-white"
-          onMouseDown={(e) => handleMouseDown(e, field.id, 'drag')}
-          title="Drag to move anywhere"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Drag handle clicked for field:', field.id);
+            handleMouseDown(e, field.id, 'drag');
+          }}
+          title="Drag to move (Excel-like)"
         >
           <GripVertical className="h-3 w-3 text-white" />
         </div>
 
-        {/* Resize handles - always visible when selected */}
+        {/* Resize handles - Excel-like behavior */}
         <div
           className="absolute -bottom-2 -right-2 w-4 h-4 bg-green-500 cursor-se-resize z-30 hover:bg-green-600 transition-colors border-2 border-white"
-          onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
-          title="Drag to resize both width and height"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Resize handle clicked for field:', field.id);
+            handleMouseDown(e, field.id, 'resize');
+          }}
+          title="Resize both dimensions (Excel-like)"
         />
         <div
           className="absolute top-1/2 -right-2 w-3 h-6 bg-green-500 cursor-e-resize z-30 -translate-y-1/2 hover:bg-green-600 transition-colors border-2 border-white"
-          onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
-          title="Drag to resize width"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Width resize handle clicked for field:', field.id);
+            handleMouseDown(e, field.id, 'resize');
+          }}
+          title="Resize width (Excel-like)"
         />
         <div
           className="absolute -bottom-2 left-1/2 w-6 h-3 bg-green-500 cursor-s-resize z-30 -translate-x-1/2 hover:bg-green-600 transition-colors border-2 border-white"
-          onMouseDown={(e) => handleMouseDown(e, field.id, 'resize')}
-          title="Drag to resize height"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Height resize handle clicked for field:', field.id);
+            handleMouseDown(e, field.id, 'resize');
+          }}
+          title="Resize height (Excel-like)"
         />
       </>
     );
