@@ -2212,6 +2212,63 @@ const VisualFormBuilder = () => {
           <FormBuilderContent />
         </div>
       )}
+
+      {/* Context Menu */}
+      {contextMenu && (
+        <div
+          className="fixed bg-white border rounded shadow-lg py-2 z-50"
+          style={{ left: contextMenu.x, top: contextMenu.y }}
+        >
+          <button
+            className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
+            onClick={() => {
+              copyField();
+              setContextMenu(null);
+            }}
+          >
+            Copy (Ctrl+C)
+          </button>
+          <button
+            className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
+            onClick={() => {
+              cutField();
+              setContextMenu(null);
+            }}
+          >
+            Cut (Ctrl+X)
+          </button>
+          {clipboard && (
+            <button
+              className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
+              onClick={() => {
+                pasteField();
+                setContextMenu(null);
+              }}
+            >
+              Paste (Ctrl+V)
+            </button>
+          )}
+          <button
+            className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm"
+            onClick={() => {
+              duplicateField(contextMenu.fieldId);
+              setContextMenu(null);
+            }}
+          >
+            Duplicate
+          </button>
+          <hr className="my-1" />
+          <button
+            className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-sm text-red-600"
+            onClick={() => {
+              deleteField();
+              setContextMenu(null);
+            }}
+          >
+            Delete (Del)
+          </button>
+        </div>
+      )}
     </>
   );
 };
