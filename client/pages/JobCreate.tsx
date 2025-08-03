@@ -1605,10 +1605,10 @@ const JobCreate = () => {
                     <div className="bg-slate-50 p-4 rounded-lg">
                       <div className="flex items-center justify-between mb-4">
                         <Label className="text-base font-medium">
-                          Parties to Serve
+                          Defendants/Respondents to Serve
                           {parties.length > 1 && (
                             <span className="ml-2 text-sm font-normal text-slate-500">
-                              (Managing {parties.length} parties)
+                              (Managing {parties.length} defendants)
                             </span>
                           )}
                         </Label>
@@ -1627,7 +1627,7 @@ const JobCreate = () => {
                                     : 'hover:bg-white/50'
                                 }`}
                               >
-                                Party {index + 1}
+                                Defendant {index + 1}
                                 {party.name && (
                                   <span className="ml-1 text-[10px] opacity-75">
                                     {party.name.slice(0, 8)}...
@@ -1641,21 +1641,21 @@ const JobCreate = () => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label htmlFor="partyName">Name of Individual or Business *</Label>
+                          <Label htmlFor="partyName">Defendant/Respondent Name *</Label>
                           <Input
                             id="partyName"
                             value={parties[activePartyIndex]?.name || ''}
                             onChange={(e) => updateParty(activePartyIndex, 'name', e.target.value)}
-                            placeholder="Enter full name or business name"
+                            placeholder="Full name or business entity name"
                             required
                             className=""
                           />
                           {!parties[activePartyIndex]?.name?.trim() && (
-                            <p className="text-sm text-slate-600 mt-1">Party name is required</p>
+                            <p className="text-sm text-slate-600 mt-1">Defendant name is required for service</p>
                           )}
                         </div>
                         <div>
-                          <Label htmlFor="partyAddress">Address to Serve Documents *</Label>
+                          <Label htmlFor="partyAddress">Service Address *</Label>
                           <div className="relative" data-address-autocomplete>
                             <Input
                               id="partyAddress"
