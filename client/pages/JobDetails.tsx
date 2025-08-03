@@ -47,6 +47,7 @@ import {
   Check,
   Edit,
   Upload,
+  Trash2,
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
