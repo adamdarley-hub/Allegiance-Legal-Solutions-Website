@@ -609,7 +609,14 @@ const JobDetails = memo(() => {
       const response = await fetch(`/api/servemanager/jobs/${id}`);
       console.log('📡 ServeManager response status:', response.status);
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (jsonError) {
+        console.error('❌ Failed to parse JSON response:', jsonError);
+        toast.error("Failed to parse server response");
+        return;
+      }
 
       if (response.ok) {
         console.log('📦 ServeManager job details:', {
