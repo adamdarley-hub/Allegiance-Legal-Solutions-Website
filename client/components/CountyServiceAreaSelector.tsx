@@ -39,6 +39,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   defaultRushPrice,
 }) => {
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [zipCodeInput, setZipCodeInput] = useState("");
   const [manualCountyName, setManualCountyName] = useState("");
   const [manualStateCode, setManualStateCode] = useState("TX");
   const [discoveredZipCodes, setDiscoveredZipCodes] = useState<RadarCountyData[]>([]);
