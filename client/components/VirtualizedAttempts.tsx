@@ -110,9 +110,11 @@ const VirtualizedAttempts = memo(({ attempts, expandedAttempts, onToggleExpanded
   }, [safeAttempts, expandedAttempts]);
 
   const Row = useCallback(({ index, style }: { index: number; style: React.CSSProperties }) => {
-    const attempt = attempts[index];
+    const attempt = safeAttempts[index];
+    if (!attempt) return <div style={style} />;
+
     const isExpanded = expandedAttempts.has(attempt.id);
-    
+
     return (
       <AttemptItem
         attempt={attempt}
@@ -122,7 +124,7 @@ const VirtualizedAttempts = memo(({ attempts, expandedAttempts, onToggleExpanded
         onToggleExpanded={onToggleExpanded}
       />
     );
-  }, [attempts, expandedAttempts, onToggleExpanded]);
+  }, [safeAttempts, expandedAttempts, onToggleExpanded]);
 
   if (!attempts || attempts.length === 0) {
     return (
