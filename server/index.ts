@@ -125,6 +125,10 @@ import {
   initializeSystem,
   getSystemStatus,
 } from "./routes/initialization";
+import {
+  registerWorkspace,
+  checkAvailability,
+} from "./routes/registration";
 
 export function createServer() {
   const app = express();
