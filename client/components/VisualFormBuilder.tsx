@@ -258,24 +258,26 @@ const VisualFormBuilder = () => {
       const newWidth = Math.max(100, resizeStartSize.width + deltaX);
       const newHeight = Math.max(30, resizeStartSize.height + deltaY);
 
-      console.log('📏 RESIZING IN PROGRESS:', {
+      console.log('🚨 RESIZE MOUSE MOVE!!! ', {
+        isResizing, selectedFieldId,
         deltaX, deltaY, newWidth, newHeight,
-        fieldId: selectedFieldId,
         startSize: resizeStartSize,
         mousePos: { x: e.clientX, y: e.clientY },
         dragStart: dragStartPos
       });
 
       const currentField = editingTemplate.fields.find(f => f.id === selectedFieldId);
-      console.log('📝 Applying new size to field:', { fieldId: selectedFieldId, newWidth, newHeight });
+      if (currentField) {
+        console.log('📝 UPDATING FIELD SIZE!!! Field:', selectedFieldId, 'New width:', newWidth);
 
-      updateField(selectedFieldId, {
-        styling: {
-          ...currentField?.styling,
-          width: `${newWidth}px`,
-          height: `${newHeight}px`
-        }
-      });
+        updateField(selectedFieldId, {
+          styling: {
+            ...currentField?.styling,
+            width: `${newWidth}px`,
+            height: `${newHeight}px`
+          }
+        });
+      }
 
       setDragStartPos({ x: e.clientX, y: e.clientY });
     }
