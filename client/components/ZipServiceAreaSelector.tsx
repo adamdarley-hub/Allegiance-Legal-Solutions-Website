@@ -472,7 +472,7 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
         <Card>
           <CardContent className="pt-6">
             <div className="text-2xl font-bold">
-              ${defaultRoutinePrice.toFixed(0)}
+              ${Number(defaultRoutinePrice) > 0 ? Number(defaultRoutinePrice).toFixed(0) : "0"}
             </div>
             <p className="text-xs text-muted-foreground">Default Rate</p>
           </CardContent>
