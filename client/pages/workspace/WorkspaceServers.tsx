@@ -458,6 +458,41 @@ const WorkspaceServers = () => {
                   )}
                 </div>
 
+                {/* Default Service Rates */}
+                <div className="col-span-2 space-y-4 pt-4 border-t">
+                  <h3 className="text-lg font-medium">Default Service Rates</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="defaultRoutinePrice">Routine Service ($)</Label>
+                      <Input
+                        id="defaultRoutinePrice"
+                        type="number"
+                        step="0.01"
+                        value={defaultRoutinePrice}
+                        onChange={(e) => setDefaultRoutinePrice(Number(e.target.value))}
+                        placeholder="75.00"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Standard service fee for routine processes
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="defaultRushPrice">Rush Service ($)</Label>
+                      <Input
+                        id="defaultRushPrice"
+                        type="number"
+                        step="0.01"
+                        value={defaultRushPrice}
+                        onChange={(e) => setDefaultRushPrice(Number(e.target.value))}
+                        placeholder="125.00"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Premium service fee for rush/expedited processes
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 </div>
                 </TabsContent>
 
