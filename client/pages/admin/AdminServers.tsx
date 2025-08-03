@@ -87,9 +87,13 @@ const AdminServers = () => {
 
   // Handle server creation
   const handleCreateServer = async () => {
-    console.log('Server form state before validation:', serverForm);
+    console.log('Server form state before validation:', JSON.stringify(serverForm, null, 2));
 
-    if (!validateServerForm()) {
+    const isValid = validateServerForm();
+    console.log('Form validation result:', isValid);
+    console.log('Form errors:', formErrors);
+
+    if (!isValid) {
       toast.error("Please correct the errors in the form");
       return;
     }
