@@ -888,7 +888,7 @@ const VisualFormBuilder = () => {
       case 'heading':
         return (
           <div
-            className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
+            className={`${field.position?.absolute ? '' : widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onDoubleClick={handleFieldDoubleClick}
             style={{
@@ -896,7 +896,11 @@ const VisualFormBuilder = () => {
               position: field.position?.absolute ? 'absolute' : 'relative',
               left: field.position?.absolute ? `${field.position.x}px` : undefined,
               top: field.position?.absolute ? `${field.position.y}px` : undefined,
-              zIndex: field.position?.absolute ? 10 : 'auto'
+              width: field.position?.absolute ? (field.styling?.width || '200px') : fieldStyle.width,
+              height: field.position?.absolute ? (field.styling?.height || 'auto') : fieldStyle.height,
+              zIndex: field.position?.absolute ? 10 : 'auto',
+              minWidth: field.position?.absolute ? '100px' : undefined,
+              minHeight: field.position?.absolute ? '30px' : undefined
             }}
           >
             <h3
