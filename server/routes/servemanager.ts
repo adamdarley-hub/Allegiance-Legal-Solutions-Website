@@ -367,7 +367,7 @@ export const saveApiConfig: RequestHandler = async (req, res) => {
 // Get API configuration (without sensitive keys)
 export const getApiConfig: RequestHandler = async (req, res) => {
   try {
-    const config = getApiConfig();
+    const config = getSharedApiConfig();
     res.json({
       success: true,
       config: {
