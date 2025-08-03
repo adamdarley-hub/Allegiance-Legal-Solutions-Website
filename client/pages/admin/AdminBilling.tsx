@@ -81,8 +81,37 @@ const AdminBilling = () => {
   const [billingData, setBillingData] = useState<BillingData | null>(null);
   
   const [dateRange, setDateRange] = useState("30days");
-  const [isLoading, setIsLoading] = useState(false);
-  const [alertSettings, setAlertSettings] = useState(billingData.alerts);
+  const [isLoading, setIsLoading] = useState(true);
+  const [alertSettings, setAlertSettings] = useState({
+    monthlyThreshold: 100,
+    dailyReports: false,
+    enabled: true,
+  });
+
+  // Load billing data on component mount and when date range changes
+  useEffect(() => {
+    loadBillingData();
+  }, [dateRange]);
+
+  const loadBillingData = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/billing/data?dateRange=${dateRange}`);
+      const result = await response.json();
+
+      if (result.success) {
+        setBillingData(result.data);
+        setAlertSettings(result.data.alerts);
+      } else {
+        toast.error("Failed to load billing data");
+      }
+    } catch (error) {
+      console.error("Error loading billing data:", error);
+      toast.error("Failed to load billing data");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleRefresh = async () => {
     setIsLoading(true);
