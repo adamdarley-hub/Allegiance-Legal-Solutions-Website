@@ -27,6 +27,7 @@ import AdminJobCreate from "./pages/admin/AdminJobCreate";
 import AdminClients from "./pages/admin/AdminClients";
 import AdminServers from "./pages/admin/AdminServers";
 import AdminWorkspaces from "./pages/admin/AdminWorkspaces";
+import AdminUsers from "./pages/admin/AdminUsers";
 import AdminSubscriptionPlans from "./pages/admin/AdminSubscriptionPlans";
 import AdminHive from "./pages/admin/AdminHive";
 import AdminSettings from "./pages/admin/AdminSettings";
