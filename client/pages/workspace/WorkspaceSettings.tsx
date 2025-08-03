@@ -226,6 +226,120 @@ const WorkspaceSettings = () => {
     { value: 'Times New Roman', label: 'Times New Roman (Serif)' }
   ];
 
+  // Domain validation and checking
+  const validateDomain = (domain: string) => {
+    const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.[a-zA-Z]{2,}$/;
+    return domainRegex.test(domain);
+  };
+
+  const checkDomainAvailability = async (domain: string) => {
+    if (!validateDomain(domain)) {
+      toast.error('Please enter a valid domain name (e.g., yourfirm.com)');
+      return;
+    }
+
+    setDomainCheck({ isChecking: true, isAvailable: null, lastChecked: null });
+
+    try {
+      const response = await fetch('/api/workspaces/check-domain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setDomainCheck({
+          isChecking: false,
+          isAvailable: result.available,
+          lastChecked: new Date().toISOString()
+        });
+
+        if (result.available) {
+          toast.success(`${domain} is available!`);
+        } else {
+          toast.error(`${domain} is already taken`);
+        }
+      } else {
+        throw new Error(result.error || 'Failed to check domain');
+      }
+    } catch (error) {
+      console.error('Domain check failed:', error);
+      toast.error('Failed to check domain availability');
+      setDomainCheck({ isChecking: false, isAvailable: null, lastChecked: null });
+    }
+  };
+
+  const setupCustomDomain = async () => {
+    if (!validateDomain(customDomain.domain)) {
+      toast.error('Please enter a valid domain name');
+      return;
+    }
+
+    if (domainCheck.isAvailable === false) {
+      toast.error('This domain is not available');
+      return;
+    }
+
+    try {
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/workspaces/${workspaceId}/setup-domain`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain: customDomain.domain })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setCustomDomain(prev => ({
+          ...prev,
+          verificationStatus: 'pending',
+          dnsRecords: result.dnsRecords
+        }));
+        toast.success('Domain setup initiated! Please configure your DNS records.');
+      } else {
+        throw new Error(result.error || 'Failed to setup domain');
+      }
+    } catch (error) {
+      console.error('Domain setup failed:', error);
+      toast.error('Failed to setup custom domain');
+    }
+  };
+
+  const verifyCustomDomain = async () => {
+    try {
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/workspaces/${workspaceId}/verify-domain`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain: customDomain.domain })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setCustomDomain(prev => ({
+          ...prev,
+          isVerified: result.verified,
+          verificationStatus: result.verified ? 'verified' : 'failed'
+        }));
+
+        if (result.verified) {
+          toast.success('Domain verified successfully!');
+        } else {
+          toast.error('Domain verification failed. Please check your DNS settings.');
+        }
+      } else {
+        throw new Error(result.error || 'Failed to verify domain');
+      }
+    } catch (error) {
+      console.error('Domain verification failed:', error);
+      toast.error('Failed to verify custom domain');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
