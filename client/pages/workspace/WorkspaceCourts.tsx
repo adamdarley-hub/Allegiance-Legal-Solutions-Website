@@ -178,16 +178,9 @@ const WorkspaceCourts = () => {
     court.county?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const pageTitle = "Courts";
-  const pageDescription = "Manage courts and judicial institutions";
-
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">{pageTitle}</h2>
-          <p className="text-muted-foreground">{pageDescription}</p>
-        </div>
+      <div className="flex justify-end items-center">
         <div className="flex gap-2">
           <Button onClick={loadCourts} variant="outline" disabled={loading}>
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
