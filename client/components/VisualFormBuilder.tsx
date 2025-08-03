@@ -1148,7 +1148,10 @@ const VisualFormBuilder = () => {
       float: float !== 'none' ? float : undefined,
       verticalAlign: isInline ? 'baseline' : undefined,
       margin: field.styling?.margin || (isInline ? '0 2px' : float !== 'none' ? '2px 4px' : '4px 0'),
-      clear: 'none' // Prevent unwanted clearing of floated elements
+      clear: 'none', // Prevent unwanted clearing of floated elements
+      position: field.styling?.position || 'static',
+      left: field.styling?.left || 'auto',
+      transform: field.styling?.transform || 'none'
     } as React.CSSProperties;
 
     const handleFieldClick = (e: React.MouseEvent) => {
