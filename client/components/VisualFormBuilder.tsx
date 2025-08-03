@@ -470,22 +470,44 @@ const VisualFormBuilder = () => {
         );
 
       case 'paragraph':
-        if (isInline) {
+        // Function to render content with merge fields highlighted
+        const renderContentWithMergeFields = (content: string) => {
+          if (!content) return 'Add your document content here. Click to edit this text or add merge fields.';
+
+          // Split content by merge field pattern and render with highlighting
+          const parts = content.split(/({{[^}]+}})/g);
+          return parts.map((part, index) => {
+            if (part.match(/{{[^}]+}}/)) {
+              return (
+                <span key={index} className="bg-blue-100 text-blue-800 px-1 py-0.5 rounded mx-0.5">
+                  {part}
+                </span>
+              );
+            }
+            return part;
+          });
+        };
+
+        if (isInline || isInlineBlock) {
           return (
             <span
               className={`${selectedClasses} cursor-pointer`}
               onClick={handleFieldClick}
               onDoubleClick={handleFieldDoubleClick}
-              style={fieldStyle}
+              style={{
+                ...fieldStyle,
+                display: isInlineBlock ? 'inline-block' : 'inline',
+                verticalAlign: 'top'
+              }}
             >
               <span
                 onBlur={handleContentBlur}
                 suppressContentEditableWarning={true}
               >
-                {field.content || 'Paragraph content'}
+                {renderContentWithMergeFields(field.content || '')}
               </span>
               {selectedFieldId === field.id && (
-                <span className="absolute z-10 -top-2 -right-2 flex space-x-1">
+                <span className="absolute z-10 -top-6 -right-2 flex space-x-1 bg-white rounded shadow-lg p-1">
                   <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
                     <Copy className="h-3 w-3" />
                   </Button>
@@ -502,14 +524,25 @@ const VisualFormBuilder = () => {
             className={`${widthClasses[field.width]} ${baseClasses} ${selectedClasses} cursor-pointer`}
             onClick={handleFieldClick}
             onDoubleClick={handleFieldDoubleClick}
+            style={{
+              ...fieldStyle,
+              float: float !== 'none' ? float : undefined,
+              marginBottom: '8px'
+            }}
           >
-            <p
-              style={fieldStyle}
+            <div
+              style={{
+                fontSize: fieldStyle.fontSize,
+                fontWeight: fieldStyle.fontWeight,
+                color: fieldStyle.color,
+                textAlign: fieldStyle.textAlign,
+                lineHeight: '1.5'
+              }}
               onBlur={handleContentBlur}
               suppressContentEditableWarning={true}
             >
-              {field.content || 'Paragraph content'}
-            </p>
+              {renderContentWithMergeFields(field.content || '')}
+            </div>
             {selectedFieldId === field.id && (
               <div className="absolute -top-2 -right-2 flex space-x-1">
                 <Button size="sm" variant="outline" onClick={() => duplicateField(field.id)}>
