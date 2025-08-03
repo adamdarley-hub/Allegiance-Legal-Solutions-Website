@@ -410,6 +410,11 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
                     onChange={(e) => setRoutinePrice(e.target.value)}
                     placeholder={defaultRoutinePrice.toString()}
                   />
+                  {!editingArea && (
+                    <p className="text-xs text-muted-foreground">
+                      Default: ${defaultRoutinePrice} (can be customized per ZIP code)
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="zipRushPrice">Rush Service Price ($)</Label>
@@ -421,6 +426,11 @@ export const ZipServiceAreaSelector: React.FC<ZipServiceAreaSelectorProps> = ({
                     onChange={(e) => setRushPrice(e.target.value)}
                     placeholder={defaultRushPrice.toString()}
                   />
+                  {!editingArea && (
+                    <p className="text-xs text-muted-foreground">
+                      Default: ${defaultRushPrice} (can be customized per ZIP code)
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
