@@ -190,13 +190,15 @@ const WorkspaceServers = () => {
         zipCode: serverForm.zipCode.trim(),
         hourlyRate: serverForm.hourlyRate ? Number(serverForm.hourlyRate) : 0,
 
-        // ZIP-based service areas
+        // ZIP-based service areas (convert for server storage)
         zipServiceAreas: zipServiceAreas,
         defaultRoutinePrice: defaultRoutinePrice,
         defaultRushPrice: defaultRushPrice,
 
-        // Legacy field for backward compatibility
-        serviceAreasText: serverForm.serviceAreas.trim(),
+        // Legacy field for server compatibility
+        serviceAreas: serverForm.serviceAreas.trim() || zipServiceAreas.map(area =>
+          `${area.zipCode} (${area.city}, ${area.county})`
+        ).join(', '),
 
         specializations: serverForm.specializations.trim(),
         certifications: serverForm.certifications.trim(),
@@ -216,6 +218,8 @@ const WorkspaceServers = () => {
         body: JSON.stringify(newServer)
       });
 
+      let data;
+
       if (!response.ok) {
         let errorMessage = "Failed to create server";
         try {
@@ -227,9 +231,9 @@ const WorkspaceServers = () => {
           errorMessage = `HTTP ${response.status}: ${response.statusText}`;
         }
         throw new Error(errorMessage);
+      } else {
+        data = await response.json();
       }
-
-      const data = await response.json();
 
       if (!data.success) {
         throw new Error(data.error || "Failed to create server");
