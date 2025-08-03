@@ -134,17 +134,45 @@ const JobDetails = () => {
   };
 
   useEffect(() => {
-    if (jobId && jobs.length > 0) {
-      const foundJob = jobs.find((j) => j.id === jobId);
-      if (foundJob) {
-        setJob(foundJob);
-        fetchJobDetails(jobId);
+    if (jobId) {
+      if (jobs.length > 0) {
+        const foundJob = jobs.find((j) => j.id === jobId);
+        if (foundJob) {
+          setJob(foundJob);
+          fetchJobDetails(jobId);
+        } else {
+          // Job not found in API jobs, try loading from local jobs
+          loadLocalJob(jobId);
+        }
       } else {
-        toast.error("Job not found");
-        setLoading(false);
+        // If no API jobs loaded yet, try local jobs
+        loadLocalJob(jobId);
       }
     }
   }, [jobId, jobs]);
+
+  const loadLocalJob = async (id: string) => {
+    try {
+      const response = await fetch(`/api/jobs/${id}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.job) {
+          setJob(data.job);
+          setJobDetails(data.job); // For local jobs, the job data is the details
+          setLoading(false);
+          return;
+        }
+      }
+
+      // If local job not found either, show error
+      toast.error("Job not found");
+      setLoading(false);
+    } catch (error) {
+      console.error("Failed to load local job:", error);
+      toast.error("Job not found");
+      setLoading(false);
+    }
+  };
 
   const fetchJobDetails = async (id: string) => {
     try {
