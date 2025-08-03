@@ -66,28 +66,37 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setEditingArea(null);
   };
 
-  // Auto-add county with common ZIP codes - user can uncheck unwanted ones
-  const handleAddCountyWithCommonZips = () => {
+  // Discover ZIP codes using real geographic data
+  const handleDiscoverCountyZips = async () => {
     if (!manualCountyName.trim() || !manualStateCode.trim()) {
       alert('Please enter a county name and select a state');
       return;
     }
 
-    // Generate common ZIP codes based on county and state
-    const commonZipCodes = generateCommonZipCodes(manualCountyName.trim(), manualStateCode);
+    setIsDiscovering(true);
+    try {
+      console.log(`Discovering ZIP codes for ${manualCountyName}, ${manualStateCode}...`);
 
-    if (commonZipCodes.length === 0) {
-      // If no common ZIPs, create a placeholder for manual entry
-      const placeholderZips = [
-        { zipCode: '00000', city: 'Enter ZIP codes manually', county: manualCountyName, state: manualStateCode, stateCode: manualStateCode, country: 'US', countryCode: 'US' }
-      ];
-      setDiscoveredZipCodes(placeholderZips);
-      setSelectedZipCodes(new Set());
-    } else {
-      setDiscoveredZipCodes(commonZipCodes);
-      // Auto-select all ZIP codes - user can uncheck unwanted ones
-      const allZips = commonZipCodes.map(data => data.zipCode);
+      const zipCodes = await radarCountyService.discoverZipCodesInCounty(manualCountyName.trim(), manualStateCode);
+
+      if (zipCodes.length === 0) {
+        alert(`No ZIP codes found for ${manualCountyName}, ${manualStateCode}. Please verify the county name and try again.`);
+        return;
+      }
+
+      setDiscoveredZipCodes(zipCodes);
+      // Auto-select all discovered ZIP codes - user can uncheck unwanted ones
+      const allZips = zipCodes.map(data => data.zipCode);
       setSelectedZipCodes(new Set(allZips));
+
+      console.log(`Successfully loaded ${zipCodes.length} ZIP codes for ${manualCountyName}, ${manualStateCode}`);
+
+    } catch (error) {
+      console.error('Error discovering ZIP codes for county:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      alert(`Failed to discover ZIP codes: ${errorMessage}`);
+    } finally {
+      setIsDiscovering(false);
     }
   };
 
