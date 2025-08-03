@@ -187,7 +187,7 @@ const WorkspaceServers = () => {
         setZipServiceAreas(prev => [newServiceArea, ...prev]);
       }
     }
-  }, [serverForm.zipCode, serverForm.city, serverForm.state, defaultRoutinePrice, defaultRushPrice, zipServiceAreas]);
+  }, [serverForm.zipCode, serverForm.city, serverForm.state, defaultRoutinePrice, defaultRushPrice]);
 
   // Form validation
   // Handle edit server
