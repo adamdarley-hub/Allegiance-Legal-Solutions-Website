@@ -403,9 +403,9 @@ const AdminClients = () => {
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Add New Client</DialogTitle>
+                <DialogTitle>Add New Attorney/Legal Client</DialogTitle>
                 <DialogDescription>
-                  Create a new client account and company profile in your system
+                  Create a new attorney or legal firm client who will request process services
                 </DialogDescription>
               </DialogHeader>
 
