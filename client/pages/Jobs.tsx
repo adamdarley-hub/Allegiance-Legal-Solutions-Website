@@ -185,10 +185,6 @@ const Jobs = () => {
     navigate(`/jobs/${jobId}`);
   };
 
-  const handleRefresh = async () => {
-    await refreshJobs();
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
