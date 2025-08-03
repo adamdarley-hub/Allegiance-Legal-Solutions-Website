@@ -744,6 +744,199 @@ const WorkspaceServers = () => {
               </div>
             </DialogContent>
           </Dialog>
+
+          {/* Edit Server Dialog */}
+          <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Edit Process Server</DialogTitle>
+                <DialogDescription>
+                  Update process server information and service area coverage.
+                </DialogDescription>
+              </DialogHeader>
+
+              <Tabs defaultValue="basic" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                  <TabsTrigger value="coverage">Coverage Area</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="basic" className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-firstName">First Name *</Label>
+                  <Input
+                    id="edit-firstName"
+                    value={serverForm.firstName}
+                    onChange={(e) =>
+                      setServerForm({ ...serverForm, firstName: e.target.value })
+                    }
+                    className={formErrors.firstName ? "border-red-500" : ""}
+                  />
+                  {formErrors.firstName && (
+                    <p className="text-sm text-red-500">{formErrors.firstName}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-lastName">Last Name *</Label>
+                  <Input
+                    id="edit-lastName"
+                    value={serverForm.lastName}
+                    onChange={(e) =>
+                      setServerForm({ ...serverForm, lastName: e.target.value })
+                    }
+                    className={formErrors.lastName ? "border-red-500" : ""}
+                  />
+                  {formErrors.lastName && (
+                    <p className="text-sm text-red-500">{formErrors.lastName}</p>
+                  )}
+                </div>
+
+                <div className="col-span-2 space-y-2">
+                  <Label htmlFor="edit-companyName">Company Name</Label>
+                  <Input
+                    id="edit-companyName"
+                    value={serverForm.companyName}
+                    onChange={(e) =>
+                      setServerForm({ ...serverForm, companyName: e.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-email">Email Address *</Label>
+                  <Input
+                    id="edit-email"
+                    type="email"
+                    value={serverForm.email}
+                    onChange={(e) =>
+                      setServerForm({ ...serverForm, email: e.target.value })
+                    }
+                    className={formErrors.email ? "border-red-500" : ""}
+                  />
+                  {formErrors.email && (
+                    <p className="text-sm text-red-500">{formErrors.email}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-phone">Phone Number *</Label>
+                  <Input
+                    id="edit-phone"
+                    value={serverForm.phone}
+                    onChange={(e) =>
+                      setServerForm({ ...serverForm, phone: e.target.value })
+                    }
+                    className={formErrors.phone ? "border-red-500" : ""}
+                  />
+                  {formErrors.phone && (
+                    <p className="text-sm text-red-500">{formErrors.phone}</p>
+                  )}
+                </div>
+
+                <div className="col-span-2">
+                  <ServerAddressAutocomplete
+                    onAddressChange={handleServerAddressChange}
+                    initialAddress={serverAddressData}
+                    label="Server Address"
+                    placeholder="Enter process server address..."
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-hourlyRate">Hourly Rate ($)</Label>
+                  <Input
+                    id="edit-hourlyRate"
+                    type="number"
+                    step="0.01"
+                    value={serverForm.hourlyRate}
+                    onChange={(e) =>
+                      setServerForm({ ...serverForm, hourlyRate: e.target.value })
+                    }
+                    className={formErrors.hourlyRate ? "border-red-500" : ""}
+                  />
+                  {formErrors.hourlyRate && (
+                    <p className="text-sm text-red-500">{formErrors.hourlyRate}</p>
+                  )}
+                </div>
+
+                {/* Default Service Rates */}
+                <div className="col-span-2 space-y-4 pt-4 border-t">
+                  <h3 className="text-lg font-medium">Default Service Rates</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-defaultRoutinePrice">Routine Service ($)</Label>
+                      <Input
+                        id="edit-defaultRoutinePrice"
+                        type="number"
+                        step="0.01"
+                        value={defaultRoutinePrice}
+                        onChange={(e) => setDefaultRoutinePrice(Number(e.target.value))}
+                        placeholder="75.00"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Standard service fee for routine processes
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-defaultRushPrice">Rush Service ($)</Label>
+                      <Input
+                        id="edit-defaultRushPrice"
+                        type="number"
+                        step="0.01"
+                        value={defaultRushPrice}
+                        onChange={(e) => setDefaultRushPrice(Number(e.target.value))}
+                        placeholder="125.00"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Premium service fee for rush/expedited processes
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                </div>
+                </TabsContent>
+
+                <TabsContent value="coverage">
+                  <ZipServiceAreaSelector
+                    zipServiceAreas={zipServiceAreas}
+                    onZipServiceAreasChange={setZipServiceAreas}
+                    defaultRoutinePrice={defaultRoutinePrice}
+                    defaultRushPrice={defaultRushPrice}
+                    onDefaultRatesChange={(routine, rush) => {
+                      setDefaultRoutinePrice(routine);
+                      setDefaultRushPrice(rush);
+                    }}
+                  />
+                </TabsContent>
+              </Tabs>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowEditDialog(false)}
+                  disabled={isUpdating}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleUpdateServer} disabled={isUpdating}>
+                  {isUpdating ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Updating...
+                    </>
+                  ) : (
+                    <>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Update Server
+                    </>
+                  )}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
