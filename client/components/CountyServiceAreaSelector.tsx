@@ -79,8 +79,8 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     try {
       console.log(`Looking up county for ZIP code ${zipCodeInput}...`);
 
-      // Use Nominatim to quickly find the county for this ZIP code
-      const response = await fetch(`/api/nominatim/zip-to-county?zipCode=${zipCodeInput}`);
+      // Use HUD official data to quickly find the county for this ZIP code
+      const response = await fetch(`/api/hud/zip-to-county?zipCode=${zipCodeInput}`);
       const data = await response.json();
 
       if (!response.ok || !data.success) {
