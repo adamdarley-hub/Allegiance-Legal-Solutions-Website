@@ -531,16 +531,27 @@ export const radarTrips: RequestHandler = async (req, res) => {
 // API status endpoint - check if Radar API is available
 export const radarStatus: RequestHandler = async (req, res) => {
   try {
-    const hasSecretKey = !!getRadarSecretKey();
-    const hasPublishableKey = !!getRadarPublishableKey();
-    
+    const secretKey = getRadarSecretKey();
+    const publishableKey = getRadarPublishableKey();
+    const hasSecretKey = !!secretKey;
+    const hasPublishableKey = !!publishableKey;
+
+    console.log('Radar status check:', {
+      hasSecretKey,
+      hasPublishableKey,
+      secretKeyPrefix: secretKey ? `${secretKey.substring(0, 15)}...` : 'none',
+      publishableKeyPrefix: publishableKey ? `${publishableKey.substring(0, 15)}...` : 'none',
+      envSecretKey: process.env.RADAR_SECRET_KEY ? `${process.env.RADAR_SECRET_KEY.substring(0, 15)}...` : 'none',
+      envPublishableKey: process.env.RADAR_PUBLISHABLE_KEY ? `${process.env.RADAR_PUBLISHABLE_KEY.substring(0, 15)}...` : 'none'
+    });
+
     res.json({
       success: true,
       available: hasSecretKey || hasPublishableKey,
       hasSecretKey,
       hasPublishableKey,
-      message: (hasSecretKey || hasPublishableKey) 
-        ? 'Radar API is available' 
+      message: (hasSecretKey || hasPublishableKey)
+        ? 'Radar API is available'
         : 'Radar API keys not configured'
     });
   } catch (error) {
