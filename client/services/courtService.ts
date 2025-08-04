@@ -241,23 +241,11 @@ class CourtService {
    */
   async validateCourtAddress(address: string): Promise<CourtInfo | null> {
     try {
-      const geocodeResult = await radarService.geocodeAddress(address);
-      
-      if (geocodeResult) {
-        return {
-          courtName: 'Court Address',
-          address: geocodeResult.formattedAddress,
-          city: geocodeResult.city || '',
-          state: geocodeResult.state || '',
-          zipCode: geocodeResult.postalCode || '',
-          county: geocodeResult.county || '',
-          coordinates: geocodeResult.location ? {
-            lat: geocodeResult.location.coordinates[1],
-            lng: geocodeResult.location.coordinates[0]
-          } : undefined,
-          jurisdiction: 'local',
-          courtType: 'district'
-        };
+      const geocodeResults = await radarService.geocode(address);
+
+      if (geocodeResults && geocodeResults.length > 0) {
+        const result = geocodeResults[0].place;
+        return this.convertRadarResultToCourt(result, { caseNumber: '' });
       }
 
       return null;
