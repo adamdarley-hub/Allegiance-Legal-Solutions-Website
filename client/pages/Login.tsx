@@ -456,23 +456,15 @@ const Login = () => {
                       size="sm"
                       onClick={(e) => {
                         e.preventDefault();
-                        // Auto-login as test client and redirect to client dashboard
-                        const mockClientUser = {
-                          id: 'client-test',
-                          email: 'client@test.com',
-                          name: 'Test Client',
-                          role: 'client',
-                          company: 'Test Law Firm',
-                          permissions: ['view_jobs', 'create_job', 'view_invoices']
-                        };
-
-                        localStorage.setItem('user', JSON.stringify(mockClientUser));
-                        localStorage.setItem('authToken', 'test-client-token');
-                        window.location.href = '/dashboard';
+                        // Set client login flag and redirect to login with client checkbox checked
+                        setIsClientLogin(true);
+                        setLoginEmail('client@test.com');
+                        setLoginPassword('password');
+                        toast.info('Client login pre-filled - click "Sign In to Client Portal"');
                       }}
                       className="bg-green-100 hover:bg-green-200 text-green-800 border-green-300"
                     >
-                      Go to Client Portal
+                      Fill Client Login
                     </Button>
                   </div>
                 </div>
