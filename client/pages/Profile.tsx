@@ -131,8 +131,12 @@ const Profile = () => {
       console.error('Failed to fetch company data:', error);
 
       // More specific error handling
-      if (error instanceof TypeError && error.message.includes('body stream already read')) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        setError('Request timed out - please try again');
+      } else if (error instanceof TypeError && error.message.includes('body stream already read')) {
         setError('Network error - please try refreshing the page');
+      } else if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+        setError('Network connection error - please check your internet connection');
       } else {
         setError(error instanceof Error ? error.message : 'Failed to fetch company data');
       }
