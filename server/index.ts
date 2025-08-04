@@ -353,6 +353,7 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.post("/api/workspaces/auto-create", autoCreateWorkspace);
   app.post("/api/workspaces/check-slug", checkSlugAvailability);
   app.get("/api/workspaces/:workspaceId", getWorkspace);
+  app.get("/api/workspaces/by-subdomain/:subdomain", getWorkspaceBySubdomain);
   app.put("/api/workspaces/:workspaceId", updateWorkspace);
   app.delete("/api/workspaces/:workspaceId", deleteWorkspace);
   app.post("/api/workspaces/:workspaceId/usage", updateWorkspaceUsage);
