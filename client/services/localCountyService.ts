@@ -173,6 +173,8 @@ class LocalCountyService {
 
   // Get detailed county information
   getCountyDetails(county: string, stateCode: string) {
+    if (!this.data?.zipToCounty) return null;
+
     const zipCodes = this.getZipCodesForCounty(county, stateCode);
     if (zipCodes.length === 0) {
       return null;
