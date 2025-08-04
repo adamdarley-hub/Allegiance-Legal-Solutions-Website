@@ -76,15 +76,27 @@ const WorkspaceCategories = () => {
 
   const saveCategory = async (category: Category) => {
     try {
-      // TODO: Implement API call to save category
-      const updatedCategories = categories.map(c => c.id === category.id ? category : c);
-      if (!categories.find(c => c.id === category.id)) {
-        updatedCategories.push({ ...category, id: Date.now().toString(), productCount: 0 });
+      const isEdit = !!category.id && categories.find(c => c.id === category.id);
+      const url = isEdit ? `/api/categories/${category.id}` : '/api/categories/create';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(category),
+      });
+
+      if (!response.ok) throw new Error('Failed to save category');
+
+      const data = await response.json();
+      if (data.success) {
+        await loadCategories(); // Reload the list
+        setEditingCategory(null);
+        setShowCategoryDialog(false);
+        toast.success('Category saved successfully');
+      } else {
+        throw new Error(data.error || 'Failed to save category');
       }
-      setCategories(updatedCategories);
-      setEditingCategory(null);
-      setShowCategoryDialog(false);
-      toast.success('Category saved successfully');
     } catch (error) {
       console.error('Failed to save category:', error);
       toast.error('Failed to save category');
