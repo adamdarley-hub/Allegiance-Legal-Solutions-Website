@@ -86,6 +86,15 @@ const WorkspaceSettings = () => {
     defaultServiceType: 'standard-service'
   });
 
+  const [jobNumbering, setJobNumbering] = useState({
+    prefix: 'PS',
+    startingNumber: 1000,
+    currentNumber: 1000,
+    numberLength: 4, // minimum digits (pads with zeros)
+    format: 'prefix-number', // prefix-number, number-prefix, number-only
+    separator: '-'
+  });
+
   const [customDomain, setCustomDomain] = useState({
     domain: '',
     isVerified: false,
