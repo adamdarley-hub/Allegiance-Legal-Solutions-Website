@@ -25,6 +25,7 @@ import {
   BarChart3
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { logAuditEvent, validateSession } from '../../utils/soc2Security';
 
 interface Workspace {
   id: string;
