@@ -12,6 +12,25 @@
     "paymentMethods": [],
     "createdAt": "2025-08-03T02:45:52.742Z",
     "updatedAt": "2025-08-03T02:45:52.742Z",
+    "audit": {
+      "createdBy": {
+        "id": "admin-001",
+        "name": "Adam Darley",
+        "email": "adam@actioncivilprocess.com",
+        "role": "admin"
+      },
+      "createdAt": "2025-08-03T02:45:52.742Z",
+      "updatedBy": {
+        "id": "admin-001",
+        "name": "Adam Darley",
+        "email": "adam@actioncivilprocess.com",
+        "role": "admin"
+      },
+      "updatedAt": "2025-08-03T02:45:52.742Z",
+      "version": 1,
+      "auditTrailId": "audit_1754189153473_abc123",
+      "isDeleted": false
+    },
     "firstName": "Adam",
     "lastName": "Darley",
     "companyPhone": "",
