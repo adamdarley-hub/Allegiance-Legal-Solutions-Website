@@ -34,6 +34,51 @@ const navigation = [
 const Layout = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const [workspace, setWorkspace] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadWorkspace = async () => {
+      try {
+        const workspaceId = localStorage.getItem('workspaceId');
+
+        if (!workspaceId || workspaceId === '') {
+          setLoading(false);
+          return;
+        }
+
+        // Check if workspace data is cached
+        const cachedWorkspace = localStorage.getItem(`workspace_${workspaceId}`);
+        if (cachedWorkspace) {
+          setWorkspace(JSON.parse(cachedWorkspace));
+          setLoading(false);
+          return;
+        }
+
+        // Fetch workspace data
+        const response = await fetch(`/api/workspaces/${workspaceId}`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success) {
+            setWorkspace(result.workspace);
+            localStorage.setItem(`workspace_${workspaceId}`, JSON.stringify(result.workspace));
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load workspace:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadWorkspace();
+  }, [user]);
+
+  // Use workspace branding or fallback to defaults
+  const logoUrl = workspace?.logoUrl || '';
+  const primaryColor = workspace?.primaryColor || '#3b82f6';
+  const sidebarColor = workspace?.sidebarColor || '#ffffff';
+  const firmName = workspace?.firmName || 'Your Firm';
 
   return (
     <div className="min-h-screen bg-slate-50">
