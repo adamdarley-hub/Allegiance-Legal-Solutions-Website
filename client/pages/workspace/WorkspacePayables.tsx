@@ -318,6 +318,8 @@ const WorkspacePayables = () => {
 
   useEffect(() => {
     loadPayables();
+    loadCategories();
+    loadJobTypes();
   }, [location]);
 
   if (loading) {
