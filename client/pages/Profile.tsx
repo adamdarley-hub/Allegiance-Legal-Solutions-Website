@@ -78,14 +78,34 @@ const Profile = () => {
 
     try {
       setIsRequestInProgress(true);
-      const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user?.email || '')}`);
+
+      // Create AbortController for timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+      const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user?.email || '')}`, {
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      clearTimeout(timeoutId);
 
       // Check if response is ok before trying to read body
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        // Try to get error message from response if possible
+        let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          // If can't parse error response, use default message
+        }
+        throw new Error(errorMessage);
       }
 
-      // Clone response or check if body has already been read
+      // Read the response body only once
       const data = await response.json();
 
       if (data.success && data.companies && data.companies.length > 0) {
