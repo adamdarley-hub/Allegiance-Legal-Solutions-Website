@@ -49,6 +49,13 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
   const [selectedZipCodes, setSelectedZipCodes] = useState<Set<string>>(new Set());
   const [editingArea, setEditingArea] = useState<CountyServiceArea | null>(null);
   const [isDiscovering, setIsDiscovering] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formErrors, setFormErrors] = useState<{
+    county?: string;
+    zipCodes?: string;
+    routinePrice?: string;
+    rushPrice?: string;
+  }>({});
 
   // Update form prices when default rates change
   useEffect(() => {
