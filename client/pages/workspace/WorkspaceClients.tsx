@@ -727,53 +727,133 @@ const WorkspaceClients = () => {
               </CardHeader>
 
               <CardContent className="pt-4 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full">
-                    <Mail className="h-4 w-4 text-blue-600" />
+                {/* Contact Information Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center w-6 h-6 bg-blue-100 rounded-full">
+                      <Mail className="h-3 w-3 text-blue-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-gray-900 truncate">{client.email}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{client.email}</p>
-                    <p className="text-xs text-gray-500">Email Address</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full">
-                    <Phone className="h-4 w-4 text-green-600" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{client.phone}</p>
-                    <p className="text-xs text-gray-500">Phone Number</p>
-                  </div>
-                </div>
-
-                {(client.companyAddress || client.address) && (
-                  <div className="flex items-start gap-3">
-                    <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full mt-1">
-                      <MapPin className="h-4 w-4 text-purple-600" />
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full">
+                      <Phone className="h-3 w-3 text-green-600" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900 leading-relaxed">
-                        {client.companyAddress ?
-                          `${client.companyAddress}, ${client.companyCity}, ${client.companyState} ${client.companyZip}` :
-                          client.address
-                        }
-                      </p>
-                      <p className="text-xs text-gray-500">Business Address</p>
+                      <p className="text-xs font-medium text-gray-900">{client.phone}</p>
                     </div>
+                  </div>
+                </div>
+
+                {/* CRM Status Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2">
+                    <Target className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <p className="text-xs font-medium text-gray-900">
+                        {client.dealStage?.charAt(0).toUpperCase() + client.dealStage?.slice(1) || 'Prospect'}
+                      </p>
+                      <p className="text-xs text-gray-500">Deal Stage</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant={
+                        client.clientPriority === 'critical' ? 'destructive' :
+                        client.clientPriority === 'high' ? 'secondary' :
+                        'outline'
+                      }
+                      className="text-xs px-2 py-1"
+                    >
+                      {client.clientPriority?.charAt(0).toUpperCase() + client.clientPriority?.slice(1) || 'Normal'}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Revenue and Performance */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full">
+                      <DollarSign className="h-3 w-3 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-gray-900">${(client.totalRevenue || 0).toLocaleString()}</p>
+                      <p className="text-xs text-gray-500">Total Revenue</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center w-6 h-6 bg-orange-100 rounded-full">
+                      <Briefcase className="h-3 w-3 text-orange-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-gray-900">{client.totalJobs || 0}</p>
+                      <p className="text-xs text-gray-500">Total Jobs</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Activity and Follow-up */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-blue-600" />
+                    <div>
+                      <p className="text-xs font-medium text-gray-900">
+                        {client.lastContact ? new Date(client.lastContact).toLocaleDateString() : 'Never'}
+                      </p>
+                      <p className="text-xs text-gray-500">Last Contact</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <p className={`text-xs font-medium ${
+                        client.nextFollowUp && new Date(client.nextFollowUp) < new Date()
+                          ? 'text-red-600'
+                          : 'text-gray-900'
+                      }`}>
+                        {client.nextFollowUp ? new Date(client.nextFollowUp).toLocaleDateString() : 'None'}
+                      </p>
+                      <p className="text-xs text-gray-500">Next Follow-up</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Satisfaction Score */}
+                {client.satisfactionScore && (
+                  <div className="flex items-center gap-2 pt-2 border-t">
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-3 w-3 ${
+                            i < client.satisfactionScore! ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-gray-600">Client Satisfaction</span>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between pt-2 border-t">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-gray-400" />
-                    <span className="text-xs text-gray-500">
-                      Added {new Date(client.createdAt).toLocaleDateString()}
-                    </span>
+                {/* Quick Actions */}
+                <div className="flex items-center justify-between pt-3 border-t">
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="sm" className="h-7 px-2">
+                      <PhoneCall className="h-3 w-3 mr-1" />
+                      Call
+                    </Button>
+                    <Button variant="ghost" size="sm" className="h-7 px-2">
+                      <Mail className="h-3 w-3 mr-1" />
+                      Email
+                    </Button>
                   </div>
                   <div className="flex items-center gap-1">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-xs text-green-600 font-medium">Active</span>
+                    <div className={`w-2 h-2 rounded-full ${
+                      client.status === 'active' ? 'bg-green-500' : 'bg-gray-400'
+                    }`}></div>
+                    <span className="text-xs text-gray-500 capitalize">{client.status}</span>
                   </div>
                 </div>
               </CardContent>
