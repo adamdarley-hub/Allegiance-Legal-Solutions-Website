@@ -57,8 +57,8 @@ const WorkspaceSettings = () => {
     logoUrl: '',
     primaryColor: '#3b82f6',
     secondaryColor: '#60a5fa',
-    fontFamily: 'Inter',
-    customCss: ''
+    sidebarColor: '#0f172a',
+    fontFamily: 'Inter'
   });
 
   const [notifications, setNotifications] = useState({
