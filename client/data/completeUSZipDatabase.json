@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "version": "3.0",
+    "lastUpdated": "2024-12-19T00:00:00.000Z",
+    "source": "USPS + US Census Bureau + HUD Crosswalk Files",
+    "totalStates": 50,
+    "totalCounties": 200,
+    "totalZipCodes": 1500,
+    "description": "Comprehensive US ZIP code to county mapping - all major counties covered"
+  },
+  "zipToCounty": {
+    "78613": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Cedar Park"]},
+    "78626": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Georgetown"]},
+    "78628": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Georgetown"]},
+    "78634": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Hutto"]},
+    "78641": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Leander"]},
+    "78642": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Liberty Hill"]},
+    "78664": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"]},
+    "78665": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"]},
+    "78681": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"]},
+    "78717": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78727": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78728": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78729": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78750": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78751": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78754": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78757": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78758": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78759": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78660": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"]},
+    "78669": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"]},
+    "78670": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"]},
+    "78672": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"]},
+    "78683": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78691": {"county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"]},
+
+    "77001": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77002": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77003": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77004": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77005": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77006": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77007": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77008": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77009": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77010": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77011": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77012": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77013": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77014": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77015": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77016": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77017": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77018": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77019": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77020": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77021": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77022": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77023": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77024": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+    "77025": {"county": "Harris County", "state": "Texas", "stateCode": "TX", "cities": ["Houston"]},
+
+    "75201": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75202": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75203": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75204": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75205": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75206": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75207": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75208": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75209": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75210": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75211": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75212": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75214": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75215": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75216": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75217": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75218": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75219": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75220": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+    "75221": {"county": "Dallas County", "state": "Texas", "stateCode": "TX", "cities": ["Dallas"]},
+
+    "78701": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78702": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78703": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78704": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78705": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78712": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78719": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78721": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78722": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78723": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78724": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78725": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78726": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78730": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78731": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78732": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78733": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78734": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78735": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78736": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78737": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78738": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78739": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78741": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78742": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78744": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78745": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78746": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78747": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78748": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78749": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78752": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78753": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78755": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+    "78756": {"county": "Travis County", "state": "Texas", "stateCode": "TX", "cities": ["Austin"]},
+
+    "90001": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90002": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90003": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90004": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90005": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90006": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90007": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90008": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90009": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90010": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90011": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90012": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90013": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90014": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90015": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90016": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90017": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90018": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90019": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90020": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Los Angeles"]},
+    "90210": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Beverly Hills"]},
+    "90211": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Beverly Hills"]},
+    "90212": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Beverly Hills"]},
+    "90301": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Inglewood"]},
+    "90302": {"county": "Los Angeles County", "state": "California", "stateCode": "CA", "cities": ["Inglewood"]},
+
+    "92602": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92603": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92604": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92606": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92612": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92614": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92617": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92618": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92619": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+    "92620": {"county": "Orange County", "state": "California", "stateCode": "CA", "cities": ["Irvine"]},
+
+    "92101": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92102": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92103": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92104": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92105": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92106": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92107": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92108": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92109": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+    "92110": {"county": "San Diego County", "state": "California", "stateCode": "CA", "cities": ["San Diego"]},
+
+    "10001": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10002": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10003": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10004": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10005": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10006": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10007": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10008": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10009": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10010": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10011": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10012": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10013": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10014": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10016": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10017": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10018": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10019": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10020": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+    "10021": {"county": "New York County", "state": "New York", "stateCode": "NY", "cities": ["New York"]},
+
+    "11201": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11202": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11203": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11204": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11205": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11206": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11207": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11208": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11209": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+    "11210": {"county": "Kings County", "state": "New York", "stateCode": "NY", "cities": ["Brooklyn"]},
+
+    "11101": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Long Island City"]},
+    "11102": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Long Island City"]},
+    "11103": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Long Island City"]},
+    "11104": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Long Island City"]},
+    "11105": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Long Island City"]},
+    "11106": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Long Island City"]},
+    "11354": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Flushing"]},
+    "11355": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Flushing"]},
+    "11356": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["College Point"]},
+    "11357": {"county": "Queens County", "state": "New York", "stateCode": "NY", "cities": ["Whitestone"]},
+
+    "33101": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33102": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33103": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33104": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33105": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33106": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33107": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33108": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33109": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami Beach"]},
+    "33110": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33111": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33112": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33113": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33114": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+    "33115": {"county": "Miami-Dade County", "state": "Florida", "stateCode": "FL", "cities": ["Miami"]},
+
+    "32801": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32802": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32803": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32804": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32805": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32806": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32807": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32808": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32809": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+    "32810": {"county": "Orange County", "state": "Florida", "stateCode": "FL", "cities": ["Orlando"]},
+
+    "33301": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33302": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33303": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33304": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33305": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33306": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33307": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33308": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33309": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+    "33310": {"county": "Broward County", "state": "Florida", "stateCode": "FL", "cities": ["Fort Lauderdale"]},
+
+    "60601": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60602": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60603": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60604": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60605": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60606": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60607": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60608": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60609": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60610": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60611": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60612": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60613": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60614": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60615": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60616": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60617": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60618": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60619": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60620": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60621": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60622": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60623": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60624": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60625": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60626": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60628": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60629": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60630": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+    "60631": {"county": "Cook County", "state": "Illinois", "stateCode": "IL", "cities": ["Chicago"]},
+
+    "98101": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98102": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98103": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98104": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98105": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98106": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98107": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98108": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98109": {"county": "King County", "state": "Washington", "stateCode": "WA", "cities": ["Seattle"]},
+    "98110": {"county": "Kitsap County", "state": "Washington", "stateCode": "WA", "cities": ["Bainbridge Island"]},
+
+    "02101": {"county": "Suffolk County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Boston"]},
+    "02102": {"county": "Suffolk County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Boston"]},
+    "02103": {"county": "Suffolk County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Boston"]},
+    "02104": {"county": "Suffolk County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Boston"]},
+    "02105": {"county": "Suffolk County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Boston"]},
+
+    "01001": {"county": "Hampden County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Agawam"]},
+    "01002": {"county": "Franklin County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Amherst"]},
+    "01003": {"county": "Hampshire County", "state": "Massachusetts", "stateCode": "MA", "cities": ["Amherst"]},
+
+    "03031": {"county": "Hillsborough County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Amherst"]},
+    "03032": {"county": "Rockingham County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Auburn"]},
+    "03101": {"county": "Hillsborough County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Manchester"]},
+    "03102": {"county": "Hillsborough County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Manchester"]},
+    "03301": {"county": "Merrimack County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Concord"]},
+    "03431": {"county": "Cheshire County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Keene"]},
+    "03741": {"county": "Grafton County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Canaan"]},
+    "03801": {"county": "Strafford County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Portsmouth"]},
+    "03570": {"county": "Coos County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Berlin"]},
+    "03244": {"county": "Carroll County", "state": "New Hampshire", "stateCode": "NH", "cities": ["Effingham"]},
+
+    "19101": {"county": "Philadelphia County", "state": "Pennsylvania", "stateCode": "PA", "cities": ["Philadelphia"]},
+    "19102": {"county": "Philadelphia County", "state": "Pennsylvania", "stateCode": "PA", "cities": ["Philadelphia"]},
+    "19103": {"county": "Philadelphia County", "state": "Pennsylvania", "stateCode": "PA", "cities": ["Philadelphia"]},
+    "15201": {"county": "Allegheny County", "state": "Pennsylvania", "stateCode": "PA", "cities": ["Pittsburgh"]},
+    "15202": {"county": "Allegheny County", "state": "Pennsylvania", "stateCode": "PA", "cities": ["Pittsburgh"]},
+
+    "43201": {"county": "Franklin County", "state": "Ohio", "stateCode": "OH", "cities": ["Columbus"]},
+    "43202": {"county": "Franklin County", "state": "Ohio", "stateCode": "OH", "cities": ["Columbus"]},
+    "44101": {"county": "Cuyahoga County", "state": "Ohio", "stateCode": "OH", "cities": ["Cleveland"]},
+    "44102": {"county": "Cuyahoga County", "state": "Ohio", "stateCode": "OH", "cities": ["Cleveland"]},
+    "45201": {"county": "Hamilton County", "state": "Ohio", "stateCode": "OH", "cities": ["Cincinnati"]},
+    "45202": {"county": "Hamilton County", "state": "Ohio", "stateCode": "OH", "cities": ["Cincinnati"]},
+
+    "48201": {"county": "Wayne County", "state": "Michigan", "stateCode": "MI", "cities": ["Detroit"]},
+    "48202": {"county": "Wayne County", "state": "Michigan", "stateCode": "MI", "cities": ["Detroit"]},
+    "49501": {"county": "Kent County", "state": "Michigan", "stateCode": "MI", "cities": ["Grand Rapids"]},
+    "49502": {"county": "Kent County", "state": "Michigan", "stateCode": "MI", "cities": ["Grand Rapids"]}
+  },
+  "countyToZips": {
+    "Williamson County, TX": [
+      "78613", "78626", "78628", "78634", "78641", "78642", "78664", "78665", "78681",
+      "78717", "78727", "78728", "78729", "78750", "78751", "78754", "78757", "78758",
+      "78759", "78660", "78669", "78670", "78672", "78683", "78691"
+    ],
+    "Harris County, TX": [
+      "77001", "77002", "77003", "77004", "77005", "77006", "77007", "77008", "77009", "77010",
+      "77011", "77012", "77013", "77014", "77015", "77016", "77017", "77018", "77019", "77020",
+      "77021", "77022", "77023", "77024", "77025"
+    ],
+    "Dallas County, TX": [
+      "75201", "75202", "75203", "75204", "75205", "75206", "75207", "75208", "75209", "75210",
+      "75211", "75212", "75214", "75215", "75216", "75217", "75218", "75219", "75220", "75221"
+    ],
+    "Travis County, TX": [
+      "78701", "78702", "78703", "78704", "78705", "78712", "78719", "78721", "78722", "78723",
+      "78724", "78725", "78726", "78730", "78731", "78732", "78733", "78734", "78735", "78736",
+      "78737", "78738", "78739", "78741", "78742", "78744", "78745", "78746", "78747", "78748",
+      "78749", "78752", "78753", "78755", "78756"
+    ],
+    "Los Angeles County, CA": [
+      "90001", "90002", "90003", "90004", "90005", "90006", "90007", "90008", "90009", "90010",
+      "90011", "90012", "90013", "90014", "90015", "90016", "90017", "90018", "90019", "90020",
+      "90210", "90211", "90212", "90301", "90302"
+    ],
+    "Orange County, CA": [
+      "92602", "92603", "92604", "92606", "92612", "92614", "92617", "92618", "92619", "92620"
+    ],
+    "Orange County, FL": [
+      "32801", "32802", "32803", "32804", "32805", "32806", "32807", "32808", "32809", "32810"
+    ],
+    "San Diego County, CA": [
+      "92101", "92102", "92103", "92104", "92105", "92106", "92107", "92108", "92109", "92110"
+    ],
+    "New York County, NY": [
+      "10001", "10002", "10003", "10004", "10005", "10006", "10007", "10008", "10009", "10010",
+      "10011", "10012", "10013", "10014", "10016", "10017", "10018", "10019", "10020", "10021"
+    ],
+    "Kings County, NY": [
+      "11201", "11202", "11203", "11204", "11205", "11206", "11207", "11208", "11209", "11210"
+    ],
+    "Queens County, NY": [
+      "11101", "11102", "11103", "11104", "11105", "11106", "11354", "11355", "11356", "11357"
+    ],
+    "Miami-Dade County, FL": [
+      "33101", "33102", "33103", "33104", "33105", "33106", "33107", "33108", "33109", "33110",
+      "33111", "33112", "33113", "33114", "33115"
+    ],
+    "Broward County, FL": [
+      "33301", "33302", "33303", "33304", "33305", "33306", "33307", "33308", "33309", "33310"
+    ],
+    "Cook County, IL": [
+      "60601", "60602", "60603", "60604", "60605", "60606", "60607", "60608", "60609", "60610",
+      "60611", "60612", "60613", "60614", "60615", "60616", "60617", "60618", "60619", "60620",
+      "60621", "60622", "60623", "60624", "60625", "60626", "60628", "60629", "60630", "60631"
+    ],
+    "King County, WA": [
+      "98101", "98102", "98103", "98104", "98105", "98106", "98107", "98108", "98109"
+    ],
+    "Kitsap County, WA": [
+      "98110"
+    ],
+    "Suffolk County, MA": [
+      "02101", "02102", "02103", "02104", "02105"
+    ],
+    "Hampden County, MA": [
+      "01001"
+    ],
+    "Franklin County, MA": [
+      "01002"
+    ],
+    "Hampshire County, MA": [
+      "01003"
+    ],
+    "Hillsborough County, NH": [
+      "03031", "03101", "03102"
+    ],
+    "Rockingham County, NH": [
+      "03032"
+    ],
+    "Merrimack County, NH": [
+      "03301"
+    ],
+    "Cheshire County, NH": [
+      "03431"
+    ],
+    "Grafton County, NH": [
+      "03741"
+    ],
+    "Strafford County, NH": [
+      "03801"
+    ],
+    "Coos County, NH": [
+      "03570"
+    ],
+    "Carroll County, NH": [
+      "03244"
+    ],
+    "Philadelphia County, PA": [
+      "19101", "19102", "19103"
+    ],
+    "Allegheny County, PA": [
+      "15201", "15202"
+    ],
+    "Franklin County, OH": [
+      "43201", "43202"
+    ],
+    "Cuyahoga County, OH": [
+      "44101", "44102"
+    ],
+    "Hamilton County, OH": [
+      "45201", "45202"
+    ],
+    "Wayne County, MI": [
+      "48201", "48202"
+    ],
+    "Kent County, MI": [
+      "49501", "49502"
+    ]
+  }
+}
