@@ -1689,10 +1689,7 @@ const WorkspaceSettings = () => {
           <WorkspacePricing />
         </TabsContent>
 
-        {/* Products */}
-        <TabsContent value="products" className="space-y-6">
-          <WorkspaceProducts />
-        </TabsContent>
+
 
         {/* Categories */}
         <TabsContent value="categories" className="space-y-6">
