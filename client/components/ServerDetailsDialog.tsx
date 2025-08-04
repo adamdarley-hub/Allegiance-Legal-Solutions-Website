@@ -35,6 +35,8 @@ import {
 import { toast } from 'sonner';
 import ServerAddressAutocomplete, { AddressData } from './ServerAddressAutocomplete';
 
+type ServerWorkStatus = 'preferred' | 'neutral' | 'blacklisted';
+
 interface Server {
   id: string;
   workspaceId: string;
@@ -49,6 +51,8 @@ interface Server {
   state: string;
   zipCode: string;
   status: string;
+  workStatus: ServerWorkStatus;
+  workStatusReason?: string;
   rating: number;
   completedJobs: number;
   totalEarnings: number;
