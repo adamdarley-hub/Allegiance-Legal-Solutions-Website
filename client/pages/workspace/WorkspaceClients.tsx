@@ -56,6 +56,27 @@ import {
   TrendingUp,
   Calendar,
   Activity,
+  Star,
+  Clock,
+  Target,
+  MessageSquare,
+  FileText,
+  CheckCircle,
+  AlertTriangle,
+  Zap,
+  Globe,
+  Building2,
+  Linkedin,
+  Twitter,
+  Tag,
+  Filter,
+  BarChart3,
+  PieChart,
+  History,
+  UserPlus,
+  PhoneCall,
+  VideoIcon,
+  Calendar as CalendarIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
@@ -82,6 +103,28 @@ interface Client {
   companyCity?: string;
   companyState?: string;
   companyZip?: string;
+  // CRM Enhanced Fields
+  industry?: string;
+  companySize?: 'small' | 'medium' | 'large' | 'enterprise';
+  revenue?: number;
+  leadSource?: string;
+  assignedTo?: string;
+  clientPriority?: 'low' | 'medium' | 'high' | 'critical';
+  lastContact?: string;
+  nextFollowUp?: string;
+  dealStage?: 'prospect' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost';
+  dealValue?: number;
+  tags?: string[];
+  notes?: string;
+  totalRevenue?: number;
+  totalJobs?: number;
+  activeJobs?: number;
+  satisfactionScore?: number;
+  website?: string;
+  socialMedia?: {
+    linkedin?: string;
+    twitter?: string;
+  };
 }
 
 const WorkspaceClients = () => {
@@ -91,9 +134,16 @@ const WorkspaceClients = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+
+  // CRM Enhancement States
+  const [filterBy, setFilterBy] = useState<'all' | 'prospect' | 'active' | 'priority' | 'overdue'>('all');
+  const [sortBy, setSortBy] = useState<'name' | 'revenue' | 'lastContact' | 'created'>('name');
+  const [showQuickActions, setShowQuickActions] = useState(false);
+  const [selectedClients, setSelectedClients] = useState<string[]>([]);
+  const [showAnalytics, setShowAnalytics] = useState(false);
 
   // Client form state
   const [clientForm, setClientForm] = useState({
