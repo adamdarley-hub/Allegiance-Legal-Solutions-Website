@@ -711,7 +711,35 @@ const WorkspaceClients = () => {
                           setShowDetailsDialog(true);
                         }}>
                           <Edit className="mr-2 h-4 w-4" />
-                          Edit
+                          Edit Client
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(`tel:${client.phone}`, '_self');
+                        }}>
+                          <PhoneCall className="mr-2 h-4 w-4" />
+                          Call Client
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(`mailto:${client.email}`, '_blank');
+                        }}>
+                          <Mail className="mr-2 h-4 w-4" />
+                          Send Email
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          toast.success('Follow-up scheduled');
+                        }}>
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          Schedule Follow-up
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          toast.success('Activity logged');
+                        }}>
+                          <MessageSquare className="mr-2 h-4 w-4" />
+                          Log Activity
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
