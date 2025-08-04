@@ -92,13 +92,7 @@ const WorkspaceLayout = () => {
       document.documentElement.style.setProperty('--secondary-color', workspaceInfo.secondaryColor);
     }
 
-    return () => {
-      // Cleanup on unmount
-      const styleElement = document.getElementById('workspace-custom-css');
-      if (styleElement) {
-        styleElement.remove();
-      }
-    };
+    // No cleanup needed since we removed custom CSS support
   }, [workspaceInfo]);
 
   return (
