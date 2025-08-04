@@ -54,6 +54,7 @@ const AppRoutes = () => {
   return (
     <Routes>
               <Route path="/login" element={<Login />} />
+              <Route path="/client-portal" element={<ClientPortal />} />
 
               {/* Client Routes */}
               <Route path="/" element={<ProtectedRoute><WorkspaceRedirect><Layout /></WorkspaceRedirect></ProtectedRoute>}>
