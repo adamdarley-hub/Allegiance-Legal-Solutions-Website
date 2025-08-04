@@ -1724,15 +1724,6 @@ const JobCreate = () => {
                 state: '',
                 zipCode: ''
               });
-              setClientAddressData({
-                addressLine1: '',
-                addressLine2: '',
-                city: '',
-                state: '',
-                stateAbbr: '',
-                zipCode: '',
-                county: ''
-              });
             }}>
               Cancel
             </Button>
