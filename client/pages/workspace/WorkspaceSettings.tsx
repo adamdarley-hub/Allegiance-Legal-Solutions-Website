@@ -28,7 +28,8 @@ import {
   Eye,
   Save,
   RefreshCw,
-  Clock
+  Clock,
+  Scale
 } from 'lucide-react';
 import { toast } from 'sonner';
 import WorkspacePricing from '../../components/WorkspacePricing';
