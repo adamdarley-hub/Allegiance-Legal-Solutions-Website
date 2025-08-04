@@ -116,6 +116,8 @@ const Profile = () => {
       } else {
         setError(error instanceof Error ? error.message : 'Failed to fetch company data');
       }
+    } finally {
+      setIsRequestInProgress(false);
     }
   };
 
