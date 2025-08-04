@@ -423,12 +423,12 @@ const Login = () => {
 
               <div className="mt-4 space-y-3">
                 <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <p className="text-sm text-green-800 font-medium">Registered Workspace</p>
+                  <p className="text-sm text-green-800 font-medium">Client Portal Access</p>
                   <p className="text-xs text-green-700 mt-1">
-                    If you created an account, use your email and password
+                    For clients to check their case status and documents
                   </p>
                   <p className="text-xs text-green-700">
-                    Example: adamdarley@gmail.com with your password
+                    Example: client@lawfirm.com (contact your attorney for credentials)
                   </p>
                 </div>
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
