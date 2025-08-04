@@ -92,6 +92,25 @@ interface ServerDetailsDialogProps {
   onUpdate: (server: Server) => void;
 }
 
+// Helper functions for work status
+const getStatusIcon = (workStatus: ServerWorkStatus) => {
+  switch (workStatus) {
+    case 'preferred': return '✅';
+    case 'neutral': return '⚪';
+    case 'blacklisted': return '🚫';
+    default: return '⚪';
+  }
+};
+
+const getStatusLabel = (workStatus: ServerWorkStatus) => {
+  switch (workStatus) {
+    case 'preferred': return 'Preferred';
+    case 'neutral': return 'Neutral';
+    case 'blacklisted': return 'Blacklisted';
+    default: return 'Neutral';
+  }
+};
+
 export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
   server,
   open,
