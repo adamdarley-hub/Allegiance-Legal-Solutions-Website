@@ -259,28 +259,8 @@ const WorkspaceClients = () => {
       }
 
       if (!loadedSuccessfully) {
-        // Fallback to sample data
-        clientsData = [
-          {
-            id: 'client_1',
-            workspaceId: 'demo-workspace',
-            name: 'Action Civil Process',
-            contactName: 'Adam Darley',
-            email: 'adam@actioncivilprocess.com',
-            phone: '5126590421',
-            address: '119 Ravello Street, Liberty Hill, TX, 78642',
-            status: 'active',
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-            audit: {
-              createdBy: { id: 'admin', name: 'Admin User', email: 'admin@demo.com', role: 'admin' },
-              createdAt: new Date().toISOString(),
-              updatedBy: { id: 'admin', name: 'Admin User', email: 'admin@demo.com', role: 'admin' },
-              updatedAt: new Date().toISOString(),
-              version: 1
-            }
-          }
-        ];
+        // No fallback data - new workspaces start empty
+        clientsData = [];
       }
 
       // Sanitize client data before storing in state
