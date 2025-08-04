@@ -125,8 +125,8 @@ export const createLocalClient: RequestHandler = async (req, res) => {
       });
     }
 
-    // Create new client with generated ID and timestamps
-    const newClient = {
+    // Create new client with audit metadata
+    const newClientData = {
       id: clientData.id || `client_${Date.now()}`,
       workspaceId: clientData.workspaceId || null,
       name: clientData.name,
@@ -137,8 +137,6 @@ export const createLocalClient: RequestHandler = async (req, res) => {
       status: clientData.status || 'active',
       billingAddress: clientData.billingAddress || clientData.address || '',
       paymentMethods: clientData.paymentMethods || [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
       // Store additional form data
       firstName: clientData.firstName || '',
       lastName: clientData.lastName || '',
@@ -149,19 +147,21 @@ export const createLocalClient: RequestHandler = async (req, res) => {
       companyZip: clientData.companyZip || ''
     };
 
-    clients.push(newClient);
+    const auditedClient = await clientAuditManager.create(newClientData, user);
+
+    clients.push(auditedClient);
     await writeClients(clients);
 
     // Audit successful client creation
     await auditDataModification(req, '/api/clients', 'create_success', {
-      clientId: newClient.id,
-      clientName: newClient.name,
-      clientEmail: newClient.email
+      clientId: auditedClient.id,
+      clientName: auditedClient.name,
+      clientEmail: auditedClient.email
     });
 
     res.json({
       success: true,
-      client: newClient,
+      client: auditedClient,
       message: 'Client created successfully'
     });
 
