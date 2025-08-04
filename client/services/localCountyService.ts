@@ -73,6 +73,8 @@ class LocalCountyService {
 
   // Fast ZIP code to county lookup
   getCountyForZipCode(zipCode: string): RadarCountyData | null {
+    if (!this.data?.zipToCounty) return null;
+
     const result = this.data.zipToCounty[zipCode];
     if (!result) {
       return null;
