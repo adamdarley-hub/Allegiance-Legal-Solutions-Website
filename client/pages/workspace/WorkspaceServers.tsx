@@ -411,7 +411,6 @@ const WorkspaceServers = () => {
                 <TableHead>Rating</TableHead>
                 <TableHead>Jobs</TableHead>
                 <TableHead>Coverage</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead className="w-[70px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -471,11 +470,6 @@ const WorkspaceServers = () => {
                     <div className="text-sm">{getCoverageAreaSummary(server)}</div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={server.status === 'active' ? 'default' : 'secondary'}>
-                      {server.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" className="h-8 w-8 p-0">
@@ -532,12 +526,6 @@ const WorkspaceServers = () => {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    <Badge
-                      variant={server.status === 'active' ? 'default' : 'secondary'}
-                      className="font-medium px-2 py-1 text-xs"
-                    >
-                      {server.status}
-                    </Badge>
                     {server.rating > 0 && (
                       <div className="flex items-center gap-1 bg-yellow-100 px-2 py-1 rounded-full">
                         <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
