@@ -30,6 +30,7 @@ import {
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
+import { useDataViewAudit } from '../hooks/useNavigationAudit';
 
 const statusOptions = ['all', 'pending', 'in_progress', 'assigned', 'served', 'completed', 'not_served'];
 const priorityOptions = ['all', 'rush', 'routine'];
