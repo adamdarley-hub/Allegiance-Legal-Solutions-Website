@@ -459,6 +459,7 @@ const WorkspaceServers = () => {
                 <TableHead>Rating</TableHead>
                 <TableHead>Jobs</TableHead>
                 <TableHead>Coverage</TableHead>
+                <TableHead>Work Status</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="w-[70px]">Actions</TableHead>
               </TableRow>
