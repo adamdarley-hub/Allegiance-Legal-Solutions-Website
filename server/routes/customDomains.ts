@@ -70,10 +70,10 @@ export const setupCustomDomain: RequestHandler = async (req, res) => {
       });
     }
 
-    // Check if workspace exists
+    // Check if workspace exists and get current domain status
     const { data: workspace, error: workspaceError } = await supabase
       .from('workspaces')
-      .select('id')
+      .select('id, custom_domain, custom_domain_verified')
       .eq('id', workspaceId)
       .single();
 
@@ -81,6 +81,15 @@ export const setupCustomDomain: RequestHandler = async (req, res) => {
       return res.status(404).json({
         success: false,
         error: 'Workspace not found'
+      });
+    }
+
+    // Check if domain is already verified and prevent changes unless admin override
+    if (workspace.custom_domain_verified && workspace.custom_domain && !adminOverride) {
+      return res.status(400).json({
+        success: false,
+        error: 'Custom domain is locked once verified. Contact platform admin for changes.',
+        locked: true
       });
     }
 
