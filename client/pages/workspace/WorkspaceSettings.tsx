@@ -1117,42 +1117,80 @@ const WorkspaceSettings = () => {
               </div>
 
               {/* Preview */}
-              <div>
+              <div className="space-y-4">
                 <Label>Preview</Label>
-                <div 
-                  className="border rounded-lg p-4 mt-2"
-                  style={{ 
-                    backgroundColor: branding.primaryColor + '10',
-                    fontFamily: branding.fontFamily 
-                  }}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div 
-                      className="w-8 h-8 rounded"
-                      style={{ backgroundColor: branding.primaryColor }}
-                    ></div>
-                    <div>
-                      <h4 style={{ color: branding.primaryColor }} className="font-medium">
-                        {basicInfo.firmName || 'Your Firm Name'}
-                      </h4>
-                      <p className="text-sm text-slate-600">Sample text with your chosen font</p>
+
+                {/* Admin Interface Preview */}
+                <div>
+                  <h4 className="text-sm font-medium text-slate-700 mb-2">Admin Interface</h4>
+                  <div
+                    className="border rounded-lg p-4"
+                    style={{
+                      backgroundColor: branding.primaryColor + '10',
+                      fontFamily: branding.fontFamily
+                    }}
+                  >
+                    <div className="flex items-center space-x-3">
+                      {branding.logoUrl && (
+                        <img src={branding.logoUrl} alt="Admin Logo" className="h-8 w-auto object-contain" />
+                      )}
+                      <div>
+                        <h4 style={{ color: branding.primaryColor }} className="font-medium">
+                          {basicInfo.firmName || 'Your Firm Name'}
+                        </h4>
+                        <p className="text-sm text-slate-600">Admin interface with your branding</p>
+                      </div>
+                    </div>
+                    <div className="mt-3">
+                      <div
+                        className="inline-block px-3 py-1 rounded text-white text-sm"
+                        style={{ backgroundColor: branding.primaryColor }}
+                      >
+                        Admin Button
+                      </div>
                     </div>
                   </div>
-                  <div className="mt-3">
-                    <div 
-                      className="inline-block px-3 py-1 rounded text-white text-sm"
-                      style={{ backgroundColor: branding.primaryColor }}
-                    >
-                      Sample Button
+                </div>
+
+                {/* Client Portal Preview */}
+                <div>
+                  <h4 className="text-sm font-medium text-slate-700 mb-2">Client Portal</h4>
+                  <div
+                    className="border rounded-lg p-4"
+                    style={{
+                      backgroundColor: clientBranding.backgroundColor,
+                      fontFamily: clientBranding.fontFamily,
+                      color: clientBranding.textColor
+                    }}
+                  >
+                    <div className="flex items-center space-x-3">
+                      {branding.clientLogoUrl ? (
+                        <div
+                          className="p-2 rounded"
+                          style={{ backgroundColor: clientBranding.logoBackgroundColor }}
+                        >
+                          <img src={branding.clientLogoUrl} alt="Client Logo" className="h-8 w-auto object-contain" />
+                        </div>
+                      ) : (
+                        <div
+                          className="w-8 h-8 rounded"
+                          style={{ backgroundColor: branding.primaryColor }}
+                        ></div>
+                      )}
+                      <div>
+                        <h4 className="font-medium" style={{ color: clientBranding.textColor }}>
+                          {basicInfo.firmName || 'Your Firm Name'}
+                        </h4>
+                        <p className="text-sm opacity-70">Client portal with custom branding</p>
+                      </div>
                     </div>
-                    <div 
-                      className="inline-block px-3 py-1 rounded text-sm ml-2"
-                      style={{ 
-                        backgroundColor: branding.secondaryColor,
-                        color: 'white'
-                      }}
-                    >
-                      Secondary Button
+                    <div className="mt-3">
+                      <div
+                        className="inline-block px-3 py-1 rounded text-white text-sm"
+                        style={{ backgroundColor: branding.primaryColor }}
+                      >
+                        Client Button
+                      </div>
                     </div>
                   </div>
                 </div>
