@@ -436,8 +436,21 @@ const Login = () => {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => {
-                        window.location.href = '/client-portal?workspace=1&test=true';
+                      onClick={(e) => {
+                        e.preventDefault();
+                        // Auto-login as test client and redirect to client dashboard
+                        const mockClientUser = {
+                          id: 'client-test',
+                          email: 'client@test.com',
+                          name: 'Test Client',
+                          role: 'client',
+                          company: 'Test Law Firm',
+                          permissions: ['view_jobs', 'create_job', 'view_invoices']
+                        };
+
+                        localStorage.setItem('user', JSON.stringify(mockClientUser));
+                        localStorage.setItem('authToken', 'test-client-token');
+                        window.location.href = '/dashboard';
                       }}
                       className="bg-green-100 hover:bg-green-200 text-green-800 border-green-300"
                     >
