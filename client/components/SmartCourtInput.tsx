@@ -32,7 +32,15 @@ import {
 } from 'lucide-react';
 import { courtService, type CourtInfo } from '../services/courtService';
 import { toast } from 'sonner';
-import { debounce } from 'lodash';
+
+// Simple debounce utility
+function debounce<T extends (...args: any[]) => void>(func: T, wait: number): T {
+  let timeout: NodeJS.Timeout | null = null;
+  return ((...args: any[]) => {
+    if (timeout) clearTimeout(timeout);
+    timeout = setTimeout(() => func(...args), wait);
+  }) as T;
+}
 
 interface SmartCourtInputProps {
   value?: CourtInfo | null;
