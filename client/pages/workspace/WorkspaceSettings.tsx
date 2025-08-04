@@ -139,8 +139,8 @@ const WorkspaceSettings = () => {
             logoUrl: workspace.logoUrl || '',
             primaryColor: workspace.primaryColor || '#3b82f6',
             secondaryColor: workspace.secondaryColor || '#60a5fa',
-            fontFamily: workspace.fontFamily || 'Inter',
-            customCss: workspace.customCss || ''
+            sidebarColor: workspace.sidebarColor || '#0f172a',
+            fontFamily: workspace.fontFamily || 'Inter'
           });
 
           setNotifications({
