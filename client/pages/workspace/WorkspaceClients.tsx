@@ -459,60 +459,88 @@ const WorkspaceClients = () => {
           </Table>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredClients.map((client) => (
-            <Card 
-              key={client.id} 
-              className="cursor-pointer hover:shadow-md transition-shadow"
+            <Card
+              key={client.id}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-blue-200 bg-white"
               onClick={() => handleClientClick(client)}
             >
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
+              <CardHeader className="pb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b">
+                <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarFallback className="bg-blue-100 text-blue-700">
+                    <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
+                      <AvatarFallback className="bg-blue-600 text-white font-semibold text-lg">
                         {client.companyName?.charAt(0) || client.name?.charAt(0) || 'C'}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <CardTitle className="text-lg">{client.companyName || client.name}</CardTitle>
-                      <CardDescription>{client.contactName}</CardDescription>
+                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight">
+                        {client.companyName || client.name}
+                      </CardTitle>
+                      <CardDescription className="text-gray-600 font-medium">
+                        {client.contactName}
+                      </CardDescription>
                     </div>
                   </div>
-                  <Badge variant={client.status === 'active' ? 'default' : 'secondary'}>
+                  <Badge
+                    variant={client.status === 'active' ? 'default' : 'secondary'}
+                    className="font-medium px-3 py-1"
+                  >
                     {client.status}
                   </Badge>
                 </div>
               </CardHeader>
-              
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{client.email}</span>
+
+              <CardContent className="pt-4 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full">
+                    <Mail className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">{client.email}</p>
+                    <p className="text-xs text-gray-500">Email Address</p>
+                  </div>
                 </div>
-                
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span>{client.phone}</span>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full">
+                    <Phone className="h-4 w-4 text-green-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{client.phone}</p>
+                    <p className="text-xs text-gray-500">Phone Number</p>
+                  </div>
                 </div>
-                
+
                 {(client.companyAddress || client.address) && (
-                  <div className="flex items-start gap-2 text-sm">
-                    <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
-                    <span className="text-muted-foreground text-xs leading-relaxed">
-                      {client.companyAddress ? 
-                        `${client.companyAddress}, ${client.companyCity}, ${client.companyState} ${client.companyZip}` :
-                        client.address
-                      }
-                    </span>
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full mt-1">
+                      <MapPin className="h-4 w-4 text-purple-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900 leading-relaxed">
+                        {client.companyAddress ?
+                          `${client.companyAddress}, ${client.companyCity}, ${client.companyState} ${client.companyZip}` :
+                          client.address
+                        }
+                      </p>
+                      <p className="text-xs text-gray-500">Business Address</p>
+                    </div>
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">
-                    Created {new Date(client.createdAt).toLocaleDateString()}
-                  </span>
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-gray-400" />
+                    <span className="text-xs text-gray-500">
+                      Added {new Date(client.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="text-xs text-green-600 font-medium">Active</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
