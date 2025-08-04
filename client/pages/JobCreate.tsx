@@ -540,6 +540,13 @@ const JobCreate = () => {
         ...prev,
         recipients: prev.recipients.filter(r => r.id !== id)
       }));
+
+      // Clean up address data for removed recipient
+      setRecipientAddressData(prev => {
+        const newData = { ...prev };
+        delete newData[id];
+        return newData;
+      });
     }
   };
 
