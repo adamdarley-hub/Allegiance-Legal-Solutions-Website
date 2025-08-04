@@ -44,18 +44,25 @@ const writeJobs = async (jobs: any[]) => {
 export const getLocalJobs: RequestHandler = async (req, res) => {
   try {
     const jobs = await readJobs();
-    const { clientEmail } = req.query;
-    
+    const { clientEmail, workspaceId } = req.query;
+
     let filteredJobs = jobs;
-    
+
+    // Filter by workspaceId first (only return jobs that belong to this workspace)
+    if (workspaceId) {
+      filteredJobs = jobs.filter((job: any) =>
+        job.workspaceId === workspaceId
+      );
+    }
+
     // Filter by client email if provided (for client users)
     if (clientEmail) {
-      filteredJobs = jobs.filter((job: any) => 
-        job.client.email && 
+      filteredJobs = filteredJobs.filter((job: any) =>
+        job.client && job.client.email &&
         job.client.email.toLowerCase() === (clientEmail as string).toLowerCase()
       );
     }
-    
+
     res.json({
       success: true,
       jobs: filteredJobs,
