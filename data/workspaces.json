@@ -44,7 +44,12 @@
       "quotaGB": 5,
       "usedBytes": 0
     },
-    "jobNumberCurrent": 1001
+    "jobNumberPrefix": "BB",
+    "jobNumberStarting": 1000,
+    "jobNumberCurrent": 1001,
+    "jobNumberLength": 4,
+    "jobNumberFormat": "prefix-number",
+    "jobNumberSeparator": "-"
   },
   {
     "id": "workspace_1754325934894",
