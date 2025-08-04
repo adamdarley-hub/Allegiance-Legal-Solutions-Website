@@ -55,7 +55,7 @@ const AppRoutes = () => {
               <Route path="/login" element={<Login />} />
 
               {/* Client Routes */}
-              <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+              <Route path="/" element={<ProtectedRoute><WorkspaceRedirect><Layout /></WorkspaceRedirect></ProtectedRoute>}>
                 <Route index element={<Navigate to="/dashboard" replace />} />
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="jobs" element={<Jobs />} />
