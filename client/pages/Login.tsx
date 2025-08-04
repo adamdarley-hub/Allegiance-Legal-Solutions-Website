@@ -413,12 +413,24 @@ const Login = () => {
                     required
                   />
                 </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="client-login"
+                    checked={isClientLogin}
+                    onChange={(e) => setIsClientLogin(e.target.checked)}
+                    className="rounded"
+                  />
+                  <Label htmlFor="client-login" className="text-sm">
+                    I'm a client (not a business owner)
+                  </Label>
+                </div>
                 <Button
                   type="submit"
                   className="w-full"
                   disabled={isLoading}
                 >
-                  {isLoading ? 'Signing In...' : 'Sign In'}
+                  {isLoading ? 'Signing In...' : (isClientLogin ? 'Sign In to Client Portal' : 'Sign In to Business Portal')}
                 </Button>
               </form>
 
