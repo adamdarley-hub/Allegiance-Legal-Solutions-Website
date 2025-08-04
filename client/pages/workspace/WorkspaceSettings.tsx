@@ -161,6 +161,15 @@ const WorkspaceSettings = () => {
             allowClientPortal: workspace.allowClientPortal !== false
           });
 
+          setJobNumbering({
+            prefix: workspace.jobNumberPrefix || 'PS',
+            startingNumber: workspace.jobNumberStarting || 1000,
+            currentNumber: workspace.jobNumberCurrent || workspace.jobNumberStarting || 1000,
+            numberLength: workspace.jobNumberLength || 4,
+            format: workspace.jobNumberFormat || 'prefix-number',
+            separator: workspace.jobNumberSeparator || '-'
+          });
+
           setCustomDomain({
             domain: workspace.customDomain || '',
             isVerified: workspace.customDomainVerified || false,
