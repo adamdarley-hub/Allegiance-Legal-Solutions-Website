@@ -594,8 +594,14 @@ const WorkspaceServers = () => {
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <Badge
+                      variant="outline"
+                      className={`border font-medium px-3 py-1 ${getStatusColor(server.workStatus || 'neutral')}`}
+                    >
+                      {getStatusLabel(server.workStatus || 'neutral')}
+                    </Badge>
+                    <Badge
                       variant={server.status === 'active' ? 'default' : 'secondary'}
-                      className="font-medium px-3 py-1"
+                      className="font-medium px-2 py-1 text-xs"
                     >
                       {server.status}
                     </Badge>
