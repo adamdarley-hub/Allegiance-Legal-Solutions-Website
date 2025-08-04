@@ -479,7 +479,10 @@ const WorkspaceServers = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="font-medium">{server.name}</div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{server.name}</span>
+                          <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
+                        </div>
                         <div className="text-sm text-muted-foreground">{server.companyName || 'Independent'}</div>
                       </div>
                     </div>
