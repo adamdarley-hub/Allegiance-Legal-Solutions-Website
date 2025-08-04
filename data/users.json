@@ -53,5 +53,44 @@
     "updatedAt": "2025-08-03T02:25:31.890Z",
     "lastLoginAt": "2025-08-03T03:06:24.733Z",
     "lastActiveAt": "2025-08-03T03:06:24.733Z"
+  },
+  {
+    "id": "user_1754325510034",
+    "email": "adam@gmail.com",
+    "password": "KyBray0616!",
+    "role": "workspace_owner",
+    "name": "Adam Darley",
+    "workspaceId": "workspace_1754325510034",
+    "phone": "5126590421",
+    "avatar": "",
+    "bio": "",
+    "permissions": [
+      "manage_workspace_settings",
+      "manage_workspace_users",
+      "manage_clients",
+      "manage_jobs",
+      "manage_process_servers",
+      "manage_invoices",
+      "view_analytics",
+      "create_jobs",
+      "assign_jobs",
+      "view_jobs",
+      "broadcast_to_hive"
+    ],
+    "customPermissions": [],
+    "status": "active",
+    "isVerified": true,
+    "emailVerifiedAt": "2025-08-04T16:38:30.034Z",
+    "notificationSettings": {
+      "email": true,
+      "sms": false,
+      "push": true,
+      "jobUpdates": true,
+      "hiveAlerts": true
+    },
+    "createdAt": "2025-08-04T16:38:30.034Z",
+    "updatedAt": "2025-08-04T16:38:30.034Z",
+    "lastLoginAt": "2025-08-04T16:38:42.349Z",
+    "lastActiveAt": "2025-08-04T16:38:42.349Z"
   }
 ]
