@@ -388,10 +388,11 @@ const WorkspaceCourts = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>Court Name</TableHead>
-                <TableHead>Address</TableHead>
-                <TableHead>County</TableHead>
+                <TableHead>Type & Division</TableHead>
+                <TableHead>Contact Info</TableHead>
                 <TableHead>Location</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>Fees</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="w-[70px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
