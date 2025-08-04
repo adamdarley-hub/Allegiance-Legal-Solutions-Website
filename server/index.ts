@@ -485,6 +485,18 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.put("/api/payables/:payableId", updateLocalPayable);
   app.delete("/api/payables/:payableId", deleteLocalPayable);
 
+  // Local categories management routes
+  app.get("/api/categories", getLocalCategories);
+  app.post("/api/categories/create", createLocalCategory);
+  app.put("/api/categories/:categoryId", updateLocalCategory);
+  app.delete("/api/categories/:categoryId", deleteLocalCategory);
+
+  // Local job types management routes
+  app.get("/api/job-types", getLocalJobTypes);
+  app.post("/api/job-types/create", createLocalJobType);
+  app.put("/api/job-types/:jobTypeId", updateLocalJobType);
+  app.delete("/api/job-types/:jobTypeId", deleteLocalJobType);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
