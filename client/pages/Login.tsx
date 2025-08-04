@@ -66,6 +66,37 @@ const Login = () => {
 
   const { user, login, isLoading } = useAuth();
 
+  // Load client branding on component mount
+  useEffect(() => {
+    const loadClientBranding = async () => {
+      try {
+        // Try to detect workspace from URL or subdomain
+        const subdomain = window.location.hostname.split('.')[0];
+        if (subdomain && subdomain !== 'localhost' && subdomain !== 'www') {
+          const response = await fetch(`/api/workspaces/by-subdomain/${subdomain}`);
+          if (response.ok) {
+            const result = await response.json();
+            if (result.success && result.workspace) {
+              const workspace = result.workspace;
+              setClientBranding({
+                logoUrl: workspace.clientLogoUrl || workspace.logoUrl || '',
+                backgroundColor: workspace.clientBackgroundColor || '#ffffff',
+                textColor: workspace.clientTextColor || '#1f2937',
+                logoBackgroundColor: workspace.clientLogoBackgroundColor || '#ffffff',
+                fontFamily: workspace.clientFontFamily || 'Inter',
+                loginBackgroundColor: workspace.clientLoginBackgroundColor || '#f8fafc'
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load client branding:', error);
+      }
+    };
+
+    loadClientBranding();
+  }, []);
+
   if (user) {
     // Redirect based on user role
     let redirectPath = '/dashboard'; // Default for clients
