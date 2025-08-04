@@ -120,6 +120,17 @@ const Jobs = () => {
   useEffect(() => {
     if (isWorkspace) {
       loadWorkspaceJobs();
+      // Log workspace jobs data access
+      logDataView('jobs', undefined, {
+        context: 'workspace',
+        workspaceId: localStorage.getItem('workspaceId')
+      });
+    } else {
+      // Log regular jobs data access
+      logDataView('jobs', undefined, {
+        context: 'api',
+        filters: { status: statusFilter, priority: priorityFilter }
+      });
     }
   }, [isWorkspace]);
 
