@@ -69,13 +69,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           .join(' ');
       };
 
-      const email = isAdmin ? 'admin@servemanager.com' : (clientEmail || 'demo@lawfirm.com');
+      const email = isAdmin ? 'admin@processapp.com' : (clientEmail || 'demo@lawfirm.com');
 
       const userData = {
         id: isAdmin ? 'admin-1' : `client-${email.replace(/[^a-z0-9]/gi, '')}`,
         email,
         name: isAdmin ? 'Admin User' : getNameFromEmail(email),
-        company: isAdmin ? 'ServeManager System' : getCompanyFromEmail(email),
+        company: isAdmin ? '[AppName] System' : getCompanyFromEmail(email),
         role: userRole,
         permissions: isAdmin ? [
           'manage_users', 'manage_settings', 'view_all_jobs', 'manage_api_keys',

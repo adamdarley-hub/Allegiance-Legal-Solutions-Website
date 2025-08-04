@@ -579,7 +579,7 @@ const AdminBilling = () => {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => window.open('mailto:billing@servemanager.com', '_blank')}
+                  onClick={() => window.open('mailto:billing@[yourdomain].com', '_blank')}
                 >
                   <Mail className="h-4 w-4 mr-2" />
                   Contact Billing Support

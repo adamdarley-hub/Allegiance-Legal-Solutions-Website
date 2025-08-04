@@ -58,7 +58,7 @@ const AdminSettings = () => {
     const savedSettings = localStorage.getItem("companySettings");
     if (savedSettings) {
       const settings = JSON.parse(savedSettings);
-      setCompanyName(settings.name || "ServeManager Solutions");
+      setCompanyName(settings.name || "[YourCompanyName]");
       setCompanyLogo(settings.logo || "");
     }
 
@@ -79,10 +79,10 @@ const AdminSettings = () => {
   });
 
   // System Settings State
-  const [companyName, setCompanyName] = useState("ServeManager Solutions");
+  const [companyName, setCompanyName] = useState("[YourCompanyName]");
   const [companyLogo, setCompanyLogo] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [supportEmail, setSupportEmail] = useState("support@servemanager.com");
+  const [supportEmail, setSupportEmail] = useState("support@[yourdomain].com");
   const [defaultTimeZone, setDefaultTimeZone] = useState("America/New_York");
   const [autoAssignJobs, setAutoAssignJobs] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(true);
@@ -317,7 +317,7 @@ const AdminSettings = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">System Settings</h1>
-          <p className="text-slate-600">Configure your ServeManager system</p>
+          <p className="text-slate-600">Configure your system settings</p>
         </div>
       </div>
 
@@ -802,7 +802,7 @@ const AdminSettings = () => {
                   <Save className="h-4 w-4 mr-2" />
                   Save Billing Settings
                 </Button>
-                <Button variant="outline" onClick={() => window.open('mailto:billing@servemanager.com', '_blank')}>
+                <Button variant="outline" onClick={() => window.open('mailto:billing@[yourdomain].com', '_blank')}>
                   <Mail className="h-4 w-4 mr-2" />
                   Contact Billing Support
                 </Button>

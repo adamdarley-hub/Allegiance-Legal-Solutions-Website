@@ -45,7 +45,7 @@ const AdminLayout = () => {
 
   // Company settings - in a real app, this would come from a context or API
   const [companySettings, setCompanySettings] = useState({
-    name: "ServeManager",
+    name: "[AppName]",
     logo: "",
   });
 
