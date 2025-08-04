@@ -590,8 +590,23 @@ const WorkspaceSettings = () => {
                     </Button>
                   </div>
 
+                  {/* Domain Immutability Warning */}
+                  {customDomain.isVerified && (
+                    <div className="mt-2 p-3 rounded-lg bg-amber-50 border border-amber-200">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                        <span className="text-amber-800 font-medium">
+                          Custom domain is locked once verified
+                        </span>
+                      </div>
+                      <p className="text-xs text-amber-700 mt-1">
+                        Domain changes require platform admin approval for security and branding integrity.
+                      </p>
+                    </div>
+                  )}
+
                   {/* Domain Check Results */}
-                  {domainCheck.lastChecked && (
+                  {domainCheck.lastChecked && !customDomain.isVerified && (
                     <div className={`mt-2 p-3 rounded-lg ${
                       domainCheck.isAvailable
                         ? 'bg-green-50 border border-green-200'
