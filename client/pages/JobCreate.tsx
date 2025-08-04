@@ -235,7 +235,21 @@ const JobCreate = () => {
     // Set default deadline (5 business days, excluding Sundays)
     const defaultDeadline = calculateDeadline(5, true);
     setFormData(prev => ({ ...prev, deadline: defaultDeadline }));
+
+    // Auto-generate job number
+    generateJobNumber();
   }, []);
+
+  const generateJobNumber = async () => {
+    try {
+      const jobNumber = await getNextJobNumber();
+      setFormData(prev => ({ ...prev, clientJobNumber: jobNumber }));
+    } catch (error) {
+      console.error('Failed to generate job number:', error);
+      // Fallback to timestamp-based number
+      setFormData(prev => ({ ...prev, clientJobNumber: `JOB-${Date.now()}` }));
+    }
+  };
 
   const loadClients = async () => {
     try {
