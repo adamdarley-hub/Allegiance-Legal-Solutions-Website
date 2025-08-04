@@ -109,7 +109,8 @@ const WorkspaceCourts = () => {
   const loadCourts = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/courts');
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/courts?workspaceId=${workspaceId}`);
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
