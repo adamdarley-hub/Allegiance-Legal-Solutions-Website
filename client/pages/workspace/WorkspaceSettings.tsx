@@ -1101,6 +1101,156 @@ const WorkspaceSettings = () => {
           </Card>
         </TabsContent>
 
+        {/* Job Numbering */}
+        <TabsContent value="jobnumbers" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Database className="h-5 w-5 mr-2" />
+                Job Numbering Configuration
+              </CardTitle>
+              <CardDescription>
+                Configure how job numbers are generated for your workspace
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="jobPrefix">Job Number Prefix</Label>
+                  <Input
+                    id="jobPrefix"
+                    value={jobNumbering.prefix}
+                    onChange={(e) => setJobNumbering(prev => ({ ...prev, prefix: e.target.value.toUpperCase() }))}
+                    placeholder="PS"
+                    maxLength={10}
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    Letters/numbers to appear before the job number (e.g., PS, CASE, JOB)
+                  </p>
+                </div>
+
+                <div>
+                  <Label htmlFor="startingNumber">Starting Number</Label>
+                  <Input
+                    id="startingNumber"
+                    type="number"
+                    min="1"
+                    value={jobNumbering.startingNumber}
+                    onChange={(e) => setJobNumbering(prev => ({
+                      ...prev,
+                      startingNumber: parseInt(e.target.value) || 1,
+                      currentNumber: Math.max(parseInt(e.target.value) || 1, prev.currentNumber)
+                    }))}
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    The first job number to start with
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="numberLength">Minimum Number Length</Label>
+                  <Select
+                    value={jobNumbering.numberLength.toString()}
+                    onValueChange={(value) => setJobNumbering(prev => ({ ...prev, numberLength: parseInt(value) }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="3">3 digits (001, 002, ...)</SelectItem>
+                      <SelectItem value="4">4 digits (0001, 0002, ...)</SelectItem>
+                      <SelectItem value="5">5 digits (00001, 00002, ...)</SelectItem>
+                      <SelectItem value="6">6 digits (000001, 000002, ...)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="jobFormat">Number Format</Label>
+                  <Select
+                    value={jobNumbering.format}
+                    onValueChange={(value) => setJobNumbering(prev => ({ ...prev, format: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="prefix-number">Prefix-Number (PS-1001)</SelectItem>
+                      <SelectItem value="number-prefix">Number-Prefix (1001-PS)</SelectItem>
+                      <SelectItem value="number-only">Number Only (1001)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {jobNumbering.format !== 'number-only' && (
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <Label htmlFor="separator">Separator</Label>
+                    <Select
+                      value={jobNumbering.separator}
+                      onValueChange={(value) => setJobNumbering(prev => ({ ...prev, separator: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="-">Dash (-)</SelectItem>
+                        <SelectItem value="_">Underscore (_)</SelectItem>
+                        <SelectItem value=".">Period (.)</SelectItem>
+                        <SelectItem value="">No Separator</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label>Current Number</Label>
+                    <div className="text-sm text-slate-600 bg-slate-50 p-2 rounded border">
+                      Next job will be: <strong>{jobNumbering.currentNumber}</strong>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div className="flex items-start">
+                  <Eye className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-blue-900">Preview</h3>
+                    <p className="text-sm text-blue-700 mt-1">
+                      Next job number will be: <strong className="text-lg">
+                        {jobNumbering.format === 'prefix-number'
+                          ? `${jobNumbering.prefix}${jobNumbering.separator}${jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0')}`
+                          : jobNumbering.format === 'number-prefix'
+                          ? `${jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0')}${jobNumbering.separator}${jobNumbering.prefix}`
+                          : jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0')
+                        }
+                      </strong>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <div className="flex items-start">
+                  <Settings className="h-5 w-5 text-amber-600 mr-2 mt-0.5" />
+                  <div>
+                    <h3 className="font-medium text-amber-900">Important Notes</h3>
+                    <ul className="text-sm text-amber-700 mt-1 space-y-1">
+                      <li>• Changing the starting number only affects new jobs</li>
+                      <li>• Current number tracks the next job number to assign</li>
+                      <li>• Job numbers are automatically incremented for each new job</li>
+                      <li>• Format changes apply immediately to new jobs</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* Pricing */}
         <TabsContent value="pricing" className="space-y-6">
           <WorkspacePricing />
