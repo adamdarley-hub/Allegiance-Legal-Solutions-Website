@@ -84,18 +84,21 @@ export const getNextJobNumber = async (workspaceId?: string): Promise<string> =>
     // Generate the job number
     const jobNumber = generateJobNumber(config);
     
-    // Increment current number for next job
-    const updatedWorkspace = {
-      ...workspace,
-      jobNumberCurrent: config.currentNumber + 1
-    };
-    
-    // Update workspace with new current number
-    await fetch(`/api/workspaces/${workspaceId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedWorkspace)
-    });
+    // Only update workspace job counter for workspace owners (clients don't have workspaceId)
+    if (workspaceId) {
+      // Increment current number for next job
+      const updatedWorkspace = {
+        ...workspace,
+        jobNumberCurrent: config.currentNumber + 1
+      };
+
+      // Update workspace with new current number
+      await fetch(`/api/workspaces/${workspaceId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedWorkspace)
+      });
+    }
     
     return jobNumber;
     
