@@ -523,6 +523,14 @@ const WorkspaceServers = () => {
                     <div className="text-sm">{getCoverageAreaSummary(server)}</div>
                   </TableCell>
                   <TableCell>
+                    <Badge
+                      variant="outline"
+                      className={`border ${getStatusColor(server.workStatus || 'neutral')}`}
+                    >
+                      {getStatusIcon(server.workStatus || 'neutral')} {getStatusLabel(server.workStatus || 'neutral')}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
                     <Badge variant={server.status === 'active' ? 'default' : 'secondary'}>
                       {server.status}
                     </Badge>
