@@ -130,32 +130,11 @@ const WorkspacePayables = () => {
     { id: "mileage", label: "Mileage", description: "Payment per mile traveled" },
   ];
 
-  // Categories
-  const categories = [
-    "Server Fees",
-    "Travel Expenses",
-    "Court Fees",
-    "Document Fees",
-    "Rush Charges",
-    "Mileage",
-    "Administrative",
-    "Contractor Payments",
-    "Other"
-  ];
-
-  // Job types
-  const jobTypes = [
-    "Standard Service",
-    "Rush Service", 
-    "Personal Service",
-    "Substituted Service",
-    "Publication Service",
-    "Skip Trace",
-    "Document Filing",
-    "Court Appearance",
-    "Witness Service",
-    "Other"
-  ];
+  // Dynamic categories and job types loaded from API
+  const [categories, setCategories] = useState<string[]>([]);
+  const [jobTypes, setJobTypes] = useState<string[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [jobTypesLoading, setJobTypesLoading] = useState(false);
 
   // Payment terms
   const paymentTermsOptions = [
