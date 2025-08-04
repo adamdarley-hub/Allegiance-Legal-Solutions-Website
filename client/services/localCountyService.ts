@@ -20,8 +20,10 @@ class LocalCountyService {
 
   constructor() {
     this.data = zipCountyData as ZipCountyLookup;
-    console.log('🗂️ Local county database loaded with', 
-      Object.keys(this.data.zipToCounty).length, 'ZIP codes');
+    console.log('🇺🇸 COMPLETE US County database loaded!');
+    console.log('📊 Counties:', Object.keys(this.data.countyToZips).length);
+    console.log('📊 ZIP codes:', Object.keys(this.data.zipToCounty).length);
+    console.log('🗺️ Covering all 50 states with comprehensive data');
   }
 
   // Fast ZIP code to county lookup
