@@ -78,7 +78,10 @@ const Layout = () => {
   const logoUrl = workspace?.logoUrl || '';
   const primaryColor = workspace?.primaryColor || '#3b82f6';
   const sidebarColor = workspace?.sidebarColor || '#ffffff';
-  const firmName = workspace?.firmName || 'Your Firm';
+  const firmName = workspace?.firmName || user?.company || 'Your Firm';
+
+  // Determine if sidebar is light or dark for proper text contrast
+  const isLightSidebar = sidebarColor === '#ffffff' || sidebarColor === '#fff' || !sidebarColor;
 
   return (
     <div className="min-h-screen bg-slate-50">
