@@ -59,9 +59,329 @@
     "completedJobs": 0,
     "totalEarnings": 0,
     "createdAt": "2025-08-03T22:32:11.201Z",
-    "updatedAt": "2025-08-03T22:39:02.818Z",
+    "updatedAt": "2025-08-04T01:11:31.640Z",
     "county": "",
-    "lastActiveAt": "2025-08-03T22:39:02.495Z"
+    "lastActiveAt": "2025-08-04T01:11:31.183Z",
+    "countyServiceAreas": [
+      {
+        "county": "Travis County",
+        "state": "TX",
+        "routinePrice": 50,
+        "rushPrice": 25,
+        "zipCodes": [
+          {
+            "zipCode": "78701",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78702",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78703",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78704",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78705",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78712",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78719",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78721",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78722",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78723",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78724",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78725",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78726",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78730",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78731",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78732",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78733",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78734",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78735",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78736",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78737",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78738",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78739",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78741",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78742",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78744",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78745",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78746",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78747",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78748",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78749",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78752",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78753",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78755",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78756",
+            "city": "Austin",
+            "isActive": true
+          }
+        ],
+        "isActive": true
+      },
+      {
+        "county": "Williamson County",
+        "state": "TX",
+        "routinePrice": 50,
+        "rushPrice": 25,
+        "zipCodes": [
+          {
+            "zipCode": "78613",
+            "city": "Cedar Park",
+            "isActive": true
+          },
+          {
+            "zipCode": "78626",
+            "city": "Georgetown",
+            "isActive": true
+          },
+          {
+            "zipCode": "78628",
+            "city": "Georgetown",
+            "isActive": true
+          },
+          {
+            "zipCode": "78634",
+            "city": "Hutto",
+            "isActive": true
+          },
+          {
+            "zipCode": "78641",
+            "city": "Leander",
+            "isActive": true
+          },
+          {
+            "zipCode": "78642",
+            "city": "Liberty Hill",
+            "isActive": true
+          },
+          {
+            "zipCode": "78660",
+            "city": "Pflugerville",
+            "isActive": true
+          },
+          {
+            "zipCode": "78664",
+            "city": "Round Rock",
+            "isActive": true
+          },
+          {
+            "zipCode": "78665",
+            "city": "Round Rock",
+            "isActive": true
+          },
+          {
+            "zipCode": "78669",
+            "city": "Pflugerville",
+            "isActive": true
+          },
+          {
+            "zipCode": "78670",
+            "city": "Pflugerville",
+            "isActive": true
+          },
+          {
+            "zipCode": "78672",
+            "city": "Round Rock",
+            "isActive": true
+          },
+          {
+            "zipCode": "78681",
+            "city": "Round Rock",
+            "isActive": true
+          },
+          {
+            "zipCode": "78683",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78691",
+            "city": "Pflugerville",
+            "isActive": true
+          },
+          {
+            "zipCode": "78717",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78727",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78728",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78729",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78750",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78751",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78754",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78757",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78758",
+            "city": "Austin",
+            "isActive": true
+          },
+          {
+            "zipCode": "78759",
+            "city": "Austin",
+            "isActive": true
+          }
+        ],
+        "isActive": true
+      }
+    ]
   },
   {
     "id": "server_1754260772915",
