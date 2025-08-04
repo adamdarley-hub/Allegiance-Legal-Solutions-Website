@@ -236,6 +236,18 @@ import {
   addRecipientContact,
   searchLocalRecipients,
 } from "./routes/localRecipients";
+import {
+  getLocalAttempts,
+  getLocalAttempt,
+  createLocalAttempt,
+  updateLocalAttempt,
+  deleteLocalAttempt,
+  addAttemptAttachment,
+  finalizeAttempt,
+  approveAttempt,
+  getAttemptStats,
+  getJobAttempts,
+} from "./routes/localAttempts";
 
 export function createServer() {
   const app = express();
