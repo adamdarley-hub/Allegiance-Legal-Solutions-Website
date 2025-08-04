@@ -235,7 +235,23 @@ const JobCreate = () => {
 
   // Load data and set default deadline
   useEffect(() => {
-    loadClients();
+    // If user is a client, auto-populate their information
+    if (isClientUser && user) {
+      const clientInfo: Client = {
+        id: user.id,
+        name: user.company || user.name,
+        contactName: user.name,
+        email: user.email,
+        phone: '',
+        address: ''
+      };
+      setFormData(prev => ({ ...prev, client: clientInfo }));
+      setClientSearch(clientInfo.name);
+    } else {
+      // Only load all clients for workspace owners
+      loadClients();
+    }
+
     loadCourts();
     loadServers();
 
@@ -245,7 +261,7 @@ const JobCreate = () => {
 
     // Auto-generate job number
     generateJobNumber();
-  }, []);
+  }, [isClientUser, user]);
 
   const generateJobNumber = async () => {
     try {
