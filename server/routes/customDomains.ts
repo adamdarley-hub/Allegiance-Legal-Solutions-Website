@@ -52,7 +52,7 @@ export const checkDomainAvailability: RequestHandler = async (req, res) => {
 export const setupCustomDomain: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
-    const { domain } = req.body;
+    const { domain, adminOverride } = req.body;
 
     if (!domain) {
       return res.status(400).json({
