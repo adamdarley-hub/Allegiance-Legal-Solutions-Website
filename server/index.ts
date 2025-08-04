@@ -214,6 +214,18 @@ import {
   updateLocalPayable,
   deleteLocalPayable,
 } from "./routes/localPayables";
+import {
+  getLocalCategories,
+  createLocalCategory,
+  updateLocalCategory,
+  deleteLocalCategory,
+} from "./routes/localCategories";
+import {
+  getLocalJobTypes,
+  createLocalJobType,
+  updateLocalJobType,
+  deleteLocalJobType,
+} from "./routes/localJobTypes";
 
 export function createServer() {
   const app = express();
