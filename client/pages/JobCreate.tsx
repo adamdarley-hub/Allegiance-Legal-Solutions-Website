@@ -123,16 +123,22 @@ const JobCreate = () => {
     state: '',
     zipCode: ''
   });
-  const [clientAddressData, setClientAddressData] = useState<AddressData>({
-    addressLine1: '',
-    addressLine2: '',
-    city: '',
-    state: '',
-    stateAbbr: '',
-    zipCode: '',
-    county: ''
-  });
-  const [recipientAddressData, setRecipientAddressData] = useState<Record<string, AddressData>>({});
+  // Radar address data structures
+  interface RadarAddressData {
+    streetNumber?: string;
+    streetName?: string;
+    city?: string;
+    state?: string;
+    county?: string;
+    zipCode?: string;
+    country?: string;
+    formattedAddress: string;
+    placeId?: string;
+    coordinates?: {
+      lat: number;
+      lng: number;
+    };
+  }
   const [courtModalData, setCourtModalData] = useState({
     courtName: '',
     address: '',
