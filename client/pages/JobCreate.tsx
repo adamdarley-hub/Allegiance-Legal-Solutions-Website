@@ -31,6 +31,7 @@ import {
 import { toast } from 'sonner';
 import RadarAddressAutocomplete from '../components/RadarAddressAutocomplete';
 import { getNextJobNumber } from '../utils/jobNumbering';
+import AdminJobCreate from '../components/AdminJobCreate';
 
 interface Client {
   id: string;
