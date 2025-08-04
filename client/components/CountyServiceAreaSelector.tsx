@@ -469,7 +469,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       id="zip-code-input"
                       value={zipCodeInput}
                       onChange={(e) => setZipCodeInput(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                      placeholder="Enter any ZIP code in the county (e.g., 78642)"
+                      placeholder="e.g., 78642 for Williamson County, TX"
                       maxLength={5}
                       disabled={isDiscovering}
                       className="flex-1"
