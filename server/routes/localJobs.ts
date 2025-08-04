@@ -75,6 +75,7 @@ export const getLocalJobs: RequestHandler = async (req, res) => {
 export const createLocalJob: RequestHandler = async (req, res) => {
   try {
     const jobData = req.body;
+    const user = extractUserFromRequest(req);
 
     // Validate required fields - support both simple and complex job data
     const recipientName = jobData.recipient?.name || jobData.partyToServe;
