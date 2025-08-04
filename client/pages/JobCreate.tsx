@@ -412,6 +412,28 @@ const JobCreate = () => {
     }));
   };
 
+  // Handle address change for recipients
+  const handleRecipientAddressChange = (recipientId: string, newAddressData: AddressData) => {
+    setRecipientAddressData(prev => ({
+      ...prev,
+      [recipientId]: newAddressData
+    }));
+
+    // Update the recipient with the new address info
+    setFormData(prev => ({
+      ...prev,
+      recipients: prev.recipients.map(r =>
+        r.id === recipientId ? {
+          ...r,
+          address: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
+          city: newAddressData.city,
+          state: newAddressData.stateAbbr,
+          zipCode: newAddressData.zipCode
+        } : r
+      )
+    }));
+  };
+
   const openCourtModal = (name: string) => {
     setCourtModalData({
       courtName: name,
