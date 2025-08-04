@@ -135,8 +135,16 @@ const Profile = () => {
   }, [user?.email]);
 
   const handleRefresh = async () => {
+    if (isRequestInProgress) {
+      return; // Prevent multiple refresh calls
+    }
+
+    setError(null);
     await fetchCompanyData();
-    toast.success('Profile data refreshed');
+
+    if (!error) {
+      toast.success('Profile data refreshed');
+    }
   };
 
   if (!user) return null;
