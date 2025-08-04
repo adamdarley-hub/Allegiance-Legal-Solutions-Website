@@ -138,7 +138,7 @@ const WorkspaceLayout = () => {
               <img
                 src={workspaceInfo.logoUrl}
                 alt={`${workspaceInfo.firmName} logo`}
-                className="h-12 w-full object-contain"
+                className="h-16 w-full object-contain max-h-full"
               />
             ) : (
               <div className="flex items-center">
