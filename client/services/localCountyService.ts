@@ -112,8 +112,11 @@ class LocalCountyService {
 
     console.log(`✅ Found ${zipCodes.length} ZIP codes for ${countyKey}:`, zipCodes);
 
-    return zipCodes.map(zipCode => {
+    const result = zipCodes.map(zipCode => {
       const zipData = this.data.zipToCounty[zipCode];
+      if (!zipData) {
+        console.log(`⚠️ No data found for ZIP code: ${zipCode}`);
+      }
       return {
         zipCode: zipCode,
         city: zipData?.cities[0] || 'Unknown',
@@ -125,6 +128,9 @@ class LocalCountyService {
         coordinates: undefined
       };
     }).sort((a, b) => a.zipCode.localeCompare(b.zipCode));
+
+    console.log(`📤 Returning ${result.length} ZIP codes for ${countyKey}`);
+    return result;
   }
 
   // Search for counties by partial name
