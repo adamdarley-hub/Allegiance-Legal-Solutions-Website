@@ -225,8 +225,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('authToken', 'demo-jwt-token');
       localStorage.setItem('userRole', mockUser.role);
       localStorage.setItem('userId', mockUser.id);
-      // Only set workspaceId for workspace owners, not clients
-      localStorage.setItem('workspaceId', isAdmin ? '' : isWorkspaceOwner ? 'demo-workspace' : '');
+      // Set workspaceId for both workspace owners and clients (clients need it for branding)
+      // In a real app, clients would be looked up to find their associated workspace
+      localStorage.setItem('workspaceId', isAdmin ? '' : 'demo-workspace');
       localStorage.setItem('clientEmail', email);
       localStorage.setItem('loginTime', Date.now().toString());
 
