@@ -186,14 +186,9 @@ export const updateLocalJob: RequestHandler = async (req, res) => {
       });
     }
 
-    // Update job while preserving ID and createdAt
-    const updatedJob = {
-      ...jobs[jobIndex],
-      ...updates,
-      id: jobs[jobIndex].id, // Preserve original ID
-      createdAt: jobs[jobIndex].createdAt, // Preserve creation date
-      updatedAt: new Date().toISOString()
-    };
+    // Update job with audit metadata
+    const existingJob = jobs[jobIndex];
+    const updatedJob = await jobAuditManager.update(existingJob, updates, user);
 
     jobs[jobIndex] = updatedJob;
     await writeJobs(jobs);
