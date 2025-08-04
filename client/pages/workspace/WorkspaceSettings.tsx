@@ -55,10 +55,19 @@ const WorkspaceSettings = () => {
 
   const [branding, setBranding] = useState({
     logoUrl: '',
+    clientLogoUrl: '', // Separate logo for client-facing interfaces
     primaryColor: '#3b82f6',
     secondaryColor: '#60a5fa',
     sidebarColor: '#0f172a',
     fontFamily: 'Inter'
+  });
+
+  const [clientBranding, setClientBranding] = useState({
+    backgroundColor: '#ffffff',
+    textColor: '#1f2937',
+    logoBackgroundColor: '#ffffff',
+    fontFamily: 'Inter',
+    loginBackgroundColor: '#f8fafc'
   });
 
   const [notifications, setNotifications] = useState({
