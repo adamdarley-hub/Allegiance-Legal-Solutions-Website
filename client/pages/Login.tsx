@@ -711,6 +711,15 @@ const Login = () => {
               Contact Support
             </a>
           </div>
+
+          {/* Debug Info */}
+          <div className="mt-4 p-3 bg-gray-50 border rounded text-xs text-gray-600">
+            <strong>Debug Info:</strong><br />
+            Client Mode: {isClientLogin ? 'Yes' : 'No'}<br />
+            Current User: {user?.email || 'None'}<br />
+            User Role: {user?.role || 'None'}<br />
+            URL Params: {window.location.search}
+          </div>
         </CardContent>
       </Card>
     </div>
