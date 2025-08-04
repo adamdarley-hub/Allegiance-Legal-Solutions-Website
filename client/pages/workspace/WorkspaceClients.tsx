@@ -746,12 +746,14 @@ const WorkspaceClients = () => {
                       </CardDescription>
                     </div>
                   </div>
-                  <Badge
-                    variant={client.status === 'active' ? 'default' : 'secondary'}
-                    className="font-medium px-3 py-1"
-                  >
-                    {client.status}
-                  </Badge>
+                  <div className="flex flex-col gap-1">
+                    <Badge variant={getDealStageColor(client.dealStage)} className="text-xs">
+                      {client.dealStage?.charAt(0).toUpperCase() + client.dealStage?.slice(1) || 'Prospect'}
+                    </Badge>
+                    <Badge variant={getPriorityColor(client.clientPriority)} className="text-xs">
+                      {client.clientPriority?.charAt(0).toUpperCase() + client.clientPriority?.slice(1) || 'Normal'}
+                    </Badge>
+                  </div>
                 </div>
               </CardHeader>
 
