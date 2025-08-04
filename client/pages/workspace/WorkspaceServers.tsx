@@ -285,14 +285,19 @@ const WorkspaceServers = () => {
     setFormErrors({});
   };
 
-  // Filter servers based on search
-  const filteredServers = servers.filter(server =>
-    server.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    server.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    server.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    server.specializations?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    `${server.city} ${server.state}`.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter servers based on search and status
+  const filteredServers = servers.filter(server => {
+    const matchesSearch =
+      server.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      server.specializations?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      `${server.city} ${server.state}`.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesStatus = statusFilter === 'all' || server.workStatus === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
 
   // Calculate metrics
   const totalServers = servers.length;
