@@ -1350,38 +1350,20 @@ const JobCreate = () => {
                     </div>
                     
                     <div className="col-span-2">
-                      <Label>Service Address *</Label>
-                      <Input
-                        value={recipient.address}
-                        onChange={(e) => updateRecipient(recipient.id, 'address', e.target.value)}
-                        placeholder="Street address"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label>City *</Label>
-                      <Input
-                        value={recipient.city}
-                        onChange={(e) => updateRecipient(recipient.id, 'city', e.target.value)}
-                        placeholder="City"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label>State *</Label>
-                      <Input
-                        value={recipient.state}
-                        onChange={(e) => updateRecipient(recipient.id, 'state', e.target.value)}
-                        placeholder="State"
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label>ZIP Code</Label>
-                      <Input
-                        value={recipient.zipCode}
-                        onChange={(e) => updateRecipient(recipient.id, 'zipCode', e.target.value)}
-                        placeholder="ZIP"
+                      <AddressAutocomplete
+                        label="Service Address *"
+                        placeholder="Start typing service address..."
+                        onAddressChange={(addressData) => handleRecipientAddressChange(recipient.id, addressData)}
+                        initialAddress={recipientAddressData[recipient.id] || {
+                          addressLine1: recipient.address || '',
+                          addressLine2: '',
+                          city: recipient.city || '',
+                          state: recipient.state || '',
+                          stateAbbr: recipient.state || '',
+                          zipCode: recipient.zipCode || '',
+                          county: ''
+                        }}
+                        required
                       />
                     </div>
                     
