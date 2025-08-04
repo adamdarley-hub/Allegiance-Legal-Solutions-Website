@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import RadarAddressAutocomplete from '../components/RadarAddressAutocomplete';
+import { getNextJobNumber } from '../utils/jobNumbering';
 
 interface Client {
   id: string;
