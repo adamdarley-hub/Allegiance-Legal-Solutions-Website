@@ -76,12 +76,12 @@ const Layout = () => {
                 <Button variant="ghost" className="w-full justify-start px-3 py-2 h-auto">
                   <Avatar className="h-8 w-8 mr-3">
                     <AvatarFallback className="bg-blue-100 text-blue-700">
-                      {user?.name?.split(' ').map(n => n[0]).join('') || 'U'}
+                      {user?.name?.split(' ').filter(n => n.length > 0).map(n => n[0]).join('') || 'U'}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 text-left">
-                    <div className="text-sm font-medium text-slate-900">{user?.name}</div>
-                    <div className="text-xs text-slate-500">{user?.company}</div>
+                    <div className="text-sm font-medium text-slate-900">{user?.name || 'User'}</div>
+                    <div className="text-xs text-slate-500">{user?.company || 'Company'}</div>
                   </div>
                 </Button>
               </DropdownMenuTrigger>
