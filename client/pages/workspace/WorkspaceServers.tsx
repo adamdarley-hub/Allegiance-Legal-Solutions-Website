@@ -225,6 +225,7 @@ const WorkspaceServers = () => {
         defaultRoutinePrice: parseFloat(defaultRoutinePrice.toString()) || 50,
         defaultRushPrice: parseFloat(defaultRushPrice.toString()) || 75,
         status: 'active',
+        workStatus: 'neutral' as ServerWorkStatus,
         rating: 0,
         completedJobs: 0,
         totalEarnings: 0,
