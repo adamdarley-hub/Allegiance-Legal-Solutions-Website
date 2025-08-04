@@ -21,6 +21,8 @@ import {
   DialogTrigger,
 } from "../../components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
+import { Switch } from "../../components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import {
   Scale,
   User,
@@ -61,10 +63,19 @@ const WorkspaceCases = () => {
     courtId: "",
     plaintiff: "",
     defendant: "",
+    plaintiffAttorney: "",
+    defendantAttorney: "",
     caseType: "",
+    caseCategory: "",
     filingDate: "",
+    trialDate: "",
+    nextHearingDate: "",
+    estimatedValue: "",
     description: "",
+    notes: "",
+    priority: "normal",
     status: "active",
+    isConfidential: false,
   });
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -125,6 +136,8 @@ const WorkspaceCases = () => {
       newErrors.plaintiff = "Plaintiff is required";
     if (!caseForm.defendant.trim())
       newErrors.defendant = "Defendant is required";
+    if (!caseForm.courtId.trim())
+      newErrors.courtId = "Court selection is required";
 
     setFormErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -147,10 +160,19 @@ const WorkspaceCases = () => {
         courtId: caseForm.courtId,
         plaintiff: caseForm.plaintiff.trim(),
         defendant: caseForm.defendant.trim(),
+        plaintiffAttorney: caseForm.plaintiffAttorney.trim(),
+        defendantAttorney: caseForm.defendantAttorney.trim(),
         caseType: caseForm.caseType,
+        caseCategory: caseForm.caseCategory,
         filingDate: caseForm.filingDate,
+        trialDate: caseForm.trialDate,
+        nextHearingDate: caseForm.nextHearingDate,
+        estimatedValue: caseForm.estimatedValue ? parseFloat(caseForm.estimatedValue) : undefined,
         description: caseForm.description.trim(),
+        notes: caseForm.notes.trim(),
+        priority: caseForm.priority,
         status: caseForm.status,
+        isConfidential: caseForm.isConfidential,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -191,10 +213,19 @@ const WorkspaceCases = () => {
         courtId: "",
         plaintiff: "",
         defendant: "",
+        plaintiffAttorney: "",
+        defendantAttorney: "",
         caseType: "",
+        caseCategory: "",
         filingDate: "",
+        trialDate: "",
+        nextHearingDate: "",
+        estimatedValue: "",
         description: "",
+        notes: "",
+        priority: "normal",
         status: "active",
+        isConfidential: false,
       });
       setFormErrors({});
       setShowAddDialog(false);
@@ -214,7 +245,10 @@ const WorkspaceCases = () => {
     caseItem.caseNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     caseItem.caseName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     caseItem.plaintiff?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    caseItem.defendant?.toLowerCase().includes(searchTerm.toLowerCase())
+    caseItem.defendant?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    caseItem.plaintiffAttorney?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    caseItem.defendantAttorney?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    caseItem.caseType?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
