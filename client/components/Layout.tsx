@@ -156,18 +156,34 @@ const Layout = () => {
           </nav>
 
           {/* User profile */}
-          <div className="border-t p-4">
+          <div className="border-t border-opacity-20 p-4" style={{ borderTopColor: `${primaryColor}30` }}>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="w-full justify-start px-3 py-2 h-auto">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start px-3 py-2 h-auto hover:bg-transparent"
+                  style={{
+                    color: sidebarColor === '#ffffff' || sidebarColor === '#fff' ? '#1f2937' : '#ffffff'
+                  }}
+                >
                   <Avatar className="h-8 w-8 mr-3">
-                    <AvatarFallback className="bg-blue-100 text-blue-700">
+                    <AvatarFallback style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}>
                       {user?.name?.split(' ').filter(n => n.length > 0).map(n => n[0]).join('') || 'U'}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 text-left">
-                    <div className="text-sm font-medium text-slate-900">{user?.name || 'User'}</div>
-                    <div className="text-xs text-slate-500">{user?.company || 'Company'}</div>
+                    <div
+                      className="text-sm font-medium"
+                      style={{ color: sidebarColor === '#ffffff' || sidebarColor === '#fff' ? '#1f2937' : '#ffffff' }}
+                    >
+                      {user?.name || 'User'}
+                    </div>
+                    <div
+                      className="text-xs opacity-70"
+                      style={{ color: sidebarColor === '#ffffff' || sidebarColor === '#fff' ? '#64748b' : '#e2e8f0' }}
+                    >
+                      {user?.company || 'Company'}
+                    </div>
                   </div>
                 </Button>
               </DropdownMenuTrigger>
