@@ -113,6 +113,8 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
     certifications: '',
     defaultRoutinePrice: '',
     defaultRushPrice: '',
+    workStatus: 'neutral' as ServerWorkStatus,
+    workStatusReason: '',
   });
 
   const [addressData, setAddressData] = useState<AddressData>({
