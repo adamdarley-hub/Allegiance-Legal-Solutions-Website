@@ -572,7 +572,7 @@ const WorkspaceServers = () => {
                   ? 'bg-gradient-to-r from-red-100 to-red-200 border-b-red-300'
                   : server.workStatus === 'preferred'
                   ? 'bg-gradient-to-r from-green-50 to-green-75 border-b-green-200'
-                  : 'bg-gradient-to-r from-green-50 to-emerald-50'
+                  : 'bg-gradient-to-r from-slate-50 to-gray-50 border-b-gray-200'
               }`}>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
