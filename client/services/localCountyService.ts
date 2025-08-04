@@ -41,14 +41,14 @@ class LocalCountyService {
   private createFallbackData(): ZipCountyLookup {
     return {
       zipToCounty: {
-        "78642": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Liberty Hill"] },
-        "78641": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Leander"] },
-        "78664": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
-        "78665": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
         "78613": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Cedar Park"] },
         "78626": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Georgetown"] },
         "78628": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Georgetown"] },
         "78634": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Hutto"] },
+        "78641": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Leander"] },
+        "78642": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Liberty Hill"] },
+        "78664": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
+        "78665": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Round Rock"] },
         "78660": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
         "78669": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
         "78691": { "county": "Williamson County", "state": "Texas", "stateCode": "TX", "cities": ["Pflugerville"] },
