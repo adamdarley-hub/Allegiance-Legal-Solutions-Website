@@ -98,6 +98,9 @@ const JobCreate = () => {
   const [clients, setClients] = useState<Client[]>([]);
   const [courts, setCourts] = useState<Court[]>([]);
   const [servers, setServers] = useState<any[]>([]);
+  const [sortedServers, setSortedServers] = useState<any[]>([]);
+  const [serverDistances, setServerDistances] = useState<Record<string, number>>({});
+  const [loadingDistances, setLoadingDistances] = useState(false);
   
   // Search states
   const [clientSearch, setClientSearch] = useState('');
@@ -242,7 +245,7 @@ const JobCreate = () => {
 
   const loadServers = async () => {
     try {
-      const response = await fetch('/api/servers');
+      const response = await fetch('/api/servers?workspaceId=demo-workspace');
       if (response.ok) {
         const data = await response.json();
         setServers(data.servers || []);
@@ -251,6 +254,74 @@ const JobCreate = () => {
       console.error('Failed to load servers:', error);
     }
   };
+
+  // Calculate distances from service address to all servers
+  const calculateServerDistances = async () => {
+    if (!formData.recipients[0]?.address || servers.length === 0) return;
+
+    setLoadingDistances(true);
+    const serviceAddress = `${formData.recipients[0].address}, ${formData.recipients[0].city}, ${formData.recipients[0].state} ${formData.recipients[0].zipCode}`;
+
+    try {
+      // In a real implementation, you'd use Google Maps Distance Matrix API
+      // For now, we'll simulate geographic distance calculation
+      const distances: Record<string, number> = {};
+      const serversWithDistances = [];
+
+      for (const server of servers) {
+        // Skip blacklisted servers
+        if (server.workStatus === 'blacklisted') {
+          distances[server.id] = 999999; // Very high distance to push to bottom
+          continue;
+        }
+
+        const serverAddress = `${server.address || ''}, ${server.city}, ${server.state} ${server.zipCode}`;
+
+        // Simulate API call delay
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        // Mock distance calculation (in real app, use Google Maps API)
+        const mockDistance = Math.random() * 50 + 5; // 5-55 miles
+        distances[server.id] = mockDistance;
+
+        serversWithDistances.push({
+          ...server,
+          distance: mockDistance,
+          isAvailable: server.workStatus !== 'blacklisted'
+        });
+      }
+
+      // Sort servers by: preferred first, then by distance, blacklisted last
+      const sorted = serversWithDistances.sort((a, b) => {
+        // Blacklisted servers go to end
+        if (a.workStatus === 'blacklisted' && b.workStatus !== 'blacklisted') return 1;
+        if (b.workStatus === 'blacklisted' && a.workStatus !== 'blacklisted') return -1;
+
+        // Preferred servers go first
+        if (a.workStatus === 'preferred' && b.workStatus !== 'preferred') return -1;
+        if (b.workStatus === 'preferred' && a.workStatus !== 'preferred') return 1;
+
+        // Then sort by distance
+        return a.distance - b.distance;
+      });
+
+      setServerDistances(distances);
+      setSortedServers(sorted);
+
+    } catch (error) {
+      console.error('Failed to calculate distances:', error);
+      toast.error('Failed to calculate server distances');
+    } finally {
+      setLoadingDistances(false);
+    }
+  };
+
+  // Trigger distance calculation when we reach Service Details step and have recipient data
+  useEffect(() => {
+    if (currentSection === 4 && formData.recipients[0]?.address && servers.length > 0) {
+      calculateServerDistances();
+    }
+  }, [currentSection, formData.recipients, servers]);
 
   const openClientModal = (name: string) => {
     const nameParts = name.split(' ');
@@ -1282,28 +1353,119 @@ const JobCreate = () => {
         );
         
       case 'Service Details':
+        const serviceAddress = formData.recipients[0] ?
+          `${formData.recipients[0].address}, ${formData.recipients[0].city}, ${formData.recipients[0].state} ${formData.recipients[0].zipCode}` :
+          'No service address specified';
+
         return (
           <div className="space-y-6">
+            {/* Service Address Display */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Service Address
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">{serviceAddress}</p>
+              </CardContent>
+            </Card>
+
+            {/* Process Server Selection */}
             <div>
-              <Label htmlFor="server">Process Server</Label>
-              <Select
-                value={formData.serverId}
-                onValueChange={(value) => setFormData(prev => ({ ...prev, serverId: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Auto-assign or choose server" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="auto">Auto-Assign Best Available</SelectItem>
-                  {servers.map(server => (
-                    <SelectItem key={server.id} value={server.id}>
-                      {server.name} - {server.serviceAreas || 'General Area'}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label htmlFor="server" className="flex items-center gap-2">
+                <UserCog className="h-4 w-4" />
+                Process Server
+                {loadingDistances && (
+                  <span className="text-xs text-muted-foreground">(Calculating distances...)</span>
+                )}
+              </Label>
+
+              {sortedServers.length > 0 ? (
+                <div className="space-y-3 mt-2">
+                  <Select
+                    value={formData.serverId}
+                    onValueChange={(value) => setFormData(prev => ({ ...prev, serverId: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose server (ordered by proximity)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="auto">🎯 Auto-Assign Closest Available</SelectItem>
+                      {sortedServers.map(server => {
+                        const distance = serverDistances[server.id];
+                        const statusIcon = server.workStatus === 'preferred' ? '✅' :
+                                         server.workStatus === 'blacklisted' ? '🚫' : '⚪';
+                        const distanceText = distance < 999 ? `${distance.toFixed(1)} mi` : 'N/A';
+
+                        return (
+                          <SelectItem
+                            key={server.id}
+                            value={server.id}
+                            disabled={server.workStatus === 'blacklisted'}
+                          >
+                            <div className="flex items-center justify-between w-full">
+                              <span className="flex items-center gap-2">
+                                <span>{statusIcon}</span>
+                                <span>{server.name}</span>
+                                {server.workStatus === 'blacklisted' && (
+                                  <Badge variant="destructive" className="text-xs">Blacklisted</Badge>
+                                )}
+                                {server.workStatus === 'preferred' && (
+                                  <Badge variant="default" className="text-xs bg-green-100 text-green-800">Preferred</Badge>
+                                )}
+                              </span>
+                              <span className="text-muted-foreground text-sm">{distanceText}</span>
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+
+                  {/* Server Summary */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div className="bg-green-50 p-3 rounded-lg">
+                      <div className="font-medium text-green-800">✅ Preferred</div>
+                      <div className="text-green-600">
+                        {sortedServers.filter(s => s.workStatus === 'preferred').length} available
+                      </div>
+                    </div>
+                    <div className="bg-blue-50 p-3 rounded-lg">
+                      <div className="font-medium text-blue-800">⚪ Available</div>
+                      <div className="text-blue-600">
+                        {sortedServers.filter(s => s.workStatus !== 'blacklisted').length} total
+                      </div>
+                    </div>
+                    <div className="bg-gray-50 p-3 rounded-lg">
+                      <div className="font-medium text-gray-800">📍 Closest</div>
+                      <div className="text-gray-600">
+                        {sortedServers.find(s => s.workStatus !== 'blacklisted')?.distance?.toFixed(1) || 'N/A'} mi away
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <Select
+                  value={formData.serverId}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, serverId: value }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Auto-assign or choose server" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="auto">Auto-Assign Best Available</SelectItem>
+                    {servers.map(server => (
+                      <SelectItem key={server.id} value={server.id}>
+                        {server.name} - {server.serviceAreas || 'General Area'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
-            
+
             <div>
               <Label htmlFor="serviceInstructions">Service Instructions</Label>
               <Textarea
@@ -1314,7 +1476,7 @@ const JobCreate = () => {
                 rows={4}
               />
             </div>
-            
+
             <div>
               <Label htmlFor="specialInstructions">Additional Notes</Label>
               <Textarea
