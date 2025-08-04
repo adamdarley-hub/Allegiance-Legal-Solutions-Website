@@ -123,6 +123,15 @@ const JobCreate = () => {
     state: '',
     zipCode: ''
   });
+  const [clientAddressData, setClientAddressData] = useState<AddressData>({
+    addressLine1: '',
+    addressLine2: '',
+    city: '',
+    state: '',
+    stateAbbr: '',
+    zipCode: '',
+    county: ''
+  });
   const [courtModalData, setCourtModalData] = useState({
     courtName: '',
     address: '',
