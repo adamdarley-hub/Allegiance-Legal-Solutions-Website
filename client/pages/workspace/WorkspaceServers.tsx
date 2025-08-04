@@ -582,8 +582,14 @@ const WorkspaceServers = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight">
-                        {server.name}
+                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight flex items-center gap-2">
+                        <span>{server.name}</span>
+                        {server.workStatus === 'preferred' && (
+                          <span className="text-green-600" title="Preferred Server">✅</span>
+                        )}
+                        {server.workStatus === 'blacklisted' && (
+                          <span className="text-red-600" title="Blacklisted Server">🚫</span>
+                        )}
                       </CardTitle>
                       <CardDescription className="text-gray-600 font-medium">
                         {server.companyName || 'Independent'}
