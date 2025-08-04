@@ -718,7 +718,20 @@ const Login = () => {
             Client Mode: {isClientLogin ? 'Yes' : 'No'}<br />
             Current User: {user?.email || 'None'}<br />
             User Role: {user?.role || 'None'}<br />
-            URL Params: {window.location.search}
+            URL Params: {window.location.search}<br />
+            Workspace ID: {localStorage.getItem('workspaceId') || 'None'}
+            <br />
+            <button
+              onClick={() => {
+                // Clear all auth data
+                localStorage.clear();
+                sessionStorage.clear();
+                window.location.reload();
+              }}
+              className="mt-2 px-2 py-1 bg-red-100 text-red-700 text-xs rounded"
+            >
+              Clear Auth & Reload
+            </button>
           </div>
         </CardContent>
       </Card>
