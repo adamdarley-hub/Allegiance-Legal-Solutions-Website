@@ -164,7 +164,8 @@ const WorkspaceLayout = memo(() => {
               <img
                 src={workspaceInfo.logoUrl}
                 alt={`${workspaceInfo.firmName} logo`}
-                className="h-16 w-full object-contain max-h-full"
+                className="max-h-16 w-full object-contain"
+                style={{ maxWidth: '100%', height: 'auto' }}
               />
             ) : (
               <div className="flex items-center">
