@@ -432,12 +432,12 @@ const Login = () => {
                   </p>
                 </div>
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800 font-medium">Demo Workspace Owner</p>
+                  <p className="text-sm text-blue-800 font-medium">Law Firm / Process Service Business</p>
                   <p className="text-xs text-blue-700 mt-1">
-                    Test as a process service firm owner
+                    For law firms and process service businesses to manage jobs
                   </p>
                   <p className="text-xs text-blue-700">
-                    Email: owner@processservices.com (any password)
+                    Example: owner@processservices.com (any password)
                   </p>
                 </div>
                 <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg">
