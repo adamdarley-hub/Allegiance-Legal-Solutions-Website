@@ -1718,11 +1718,10 @@ const JobCreate = () => {
               />
             </div>
             <div className="col-span-2">
-              <AddressAutocomplete
+              <RadarAddressAutocomplete
                 label="Office Address"
                 placeholder="Start typing office address..."
-                onAddressChange={handleClientAddressChange}
-                initialAddress={clientAddressData}
+                onAddressSelect={handleClientAddressSelect}
                 required
               />
             </div>
