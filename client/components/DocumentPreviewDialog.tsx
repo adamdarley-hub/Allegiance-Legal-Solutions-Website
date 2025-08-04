@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
+import { logAuditEvent, validateSession } from "../utils/soc2Security";
 
 interface Document {
   id: string;
