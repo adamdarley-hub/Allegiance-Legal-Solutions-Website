@@ -640,7 +640,7 @@ export const nominatimZipToCounty: RequestHandler = async (req, res) => {
 
     const response = await fetch(nominatimUrl, {
       headers: {
-        'User-Agent': 'ServeManager-Process-Server-App/1.0'
+        'User-Agent': 'Process-Server-App/1.0'
       }
     });
 
@@ -735,7 +735,7 @@ export const nominatimCountyZipDiscovery: RequestHandler = async (req, res) => {
 
       const countyResponse = await fetch(nominatimUrl, {
         headers: {
-          'User-Agent': 'ServeManager-Process-Server-App/1.0'
+          'User-Agent': 'Process-Server-App/1.0'
         }
       });
 
@@ -785,7 +785,7 @@ export const nominatimCountyZipDiscovery: RequestHandler = async (req, res) => {
 
           const reverseResponse = await fetch(reverseUrl, {
             headers: {
-              'User-Agent': 'ServeManager-Process-Server-App/1.0'
+              'User-Agent': 'Process-Server-App/1.0'
             }
           });
 
@@ -850,7 +850,7 @@ export const nominatimCountyZipDiscovery: RequestHandler = async (req, res) => {
 
               const reverseResponse = await fetch(reverseUrl, {
                 headers: {
-                  'User-Agent': 'ServeManager-Process-Server-App/1.0'
+                  'User-Agent': 'Process-Server-App/1.0'
                 }
               });
 

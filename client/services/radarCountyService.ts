@@ -279,7 +279,7 @@ class RadarCountyService {
 
           const reverseResponse = await fetch(reverseUrl, {
             headers: {
-              'User-Agent': 'ServeManager-Process-Server-App/1.0'
+              'User-Agent': 'Process-Server-App/1.0'
             }
           });
 
@@ -342,7 +342,7 @@ class RadarCountyService {
 
             const reverseResponse = await fetch(reverseUrl, {
               headers: {
-                'User-Agent': 'ServeManager-Process-Server-App/1.0'
+                'User-Agent': 'Process-Server-App/1.0'
               }
             });
 
