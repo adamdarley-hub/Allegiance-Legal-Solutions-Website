@@ -1171,6 +1171,153 @@ const WorkspaceSettings = () => {
                     </div>
                   </div>
                 </div>
+
+                {/* Client Portal Preview Button */}
+                <div className="mt-6 pt-4 border-t">
+                  <Dialog open={previewModalOpen} onOpenChange={setPreviewModalOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="w-full" variant="outline" size="lg">
+                        <Eye className="h-4 w-4 mr-2" />
+                        Preview Client Portal
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Client Portal Preview</DialogTitle>
+                        <DialogDescription>
+                          This is how your clients will see the login portal with your current branding settings.
+                        </DialogDescription>
+                      </DialogHeader>
+
+                      {/* Client Portal Preview */}
+                      <div
+                        className="w-full h-[600px] border rounded-lg overflow-hidden"
+                        style={{
+                          backgroundColor: clientBranding.loginBackgroundColor,
+                          fontFamily: clientBranding.fontFamily
+                        }}
+                      >
+                        <div className="h-full flex items-center justify-center p-8">
+                          <div
+                            className="w-full max-w-md border rounded-lg shadow-lg p-6"
+                            style={{ backgroundColor: clientBranding.backgroundColor }}
+                          >
+                            {/* Header */}
+                            <div className="text-center mb-6">
+                              <div className="flex justify-center mb-4">
+                                {branding.clientLogoUrl ? (
+                                  <div
+                                    className="p-3 rounded-lg"
+                                    style={{ backgroundColor: clientBranding.logoBackgroundColor }}
+                                  >
+                                    <img
+                                      src={branding.clientLogoUrl}
+                                      alt="Company Logo"
+                                      className="h-12 w-auto object-contain"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center space-x-2">
+                                    <Scale className="h-8 w-8 text-blue-600" />
+                                    <span
+                                      className="text-2xl font-bold"
+                                      style={{ color: clientBranding.textColor }}
+                                    >
+                                      {basicInfo.firmName || 'Your Firm'}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                              <h2
+                                className="text-2xl font-bold mb-2"
+                                style={{ color: clientBranding.textColor }}
+                              >
+                                Client Portal
+                              </h2>
+                              <p
+                                className="text-sm opacity-70"
+                                style={{ color: clientBranding.textColor }}
+                              >
+                                Sign in to view your cases and documents
+                              </p>
+                            </div>
+
+                            {/* Login Form Preview */}
+                            <div className="space-y-4">
+                              <div>
+                                <label
+                                  className="block text-sm font-medium mb-1"
+                                  style={{ color: clientBranding.textColor }}
+                                >
+                                  Email
+                                </label>
+                                <div
+                                  className="w-full px-3 py-2 border rounded text-sm"
+                                  style={{
+                                    borderColor: `${clientBranding.textColor}20`,
+                                    backgroundColor: clientBranding.backgroundColor,
+                                    color: clientBranding.textColor
+                                  }}
+                                >
+                                  client@example.com
+                                </div>
+                              </div>
+
+                              <div>
+                                <label
+                                  className="block text-sm font-medium mb-1"
+                                  style={{ color: clientBranding.textColor }}
+                                >
+                                  Password
+                                </label>
+                                <div
+                                  className="w-full px-3 py-2 border rounded text-sm"
+                                  style={{
+                                    borderColor: `${clientBranding.textColor}20`,
+                                    backgroundColor: clientBranding.backgroundColor,
+                                    color: clientBranding.textColor
+                                  }}
+                                >
+                                  ••••••••
+                                </div>
+                              </div>
+
+                              <div
+                                className="w-full py-2 px-4 rounded font-medium text-center text-white cursor-pointer"
+                                style={{ backgroundColor: branding.primaryColor }}
+                              >
+                                Sign In
+                              </div>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="mt-6 text-center">
+                              <p
+                                className="text-xs opacity-60"
+                                style={{ color: clientBranding.textColor }}
+                              >
+                                Need help? Contact {basicInfo.firmName || 'us'} for assistance
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div className="flex items-start space-x-3">
+                          <Eye className="h-5 w-5 text-blue-600 mt-0.5" />
+                          <div>
+                            <h4 className="font-medium text-blue-900">Preview Notes</h4>
+                            <p className="text-sm text-blue-700 mt-1">
+                              This preview shows how your client portal login page will appear with your current branding settings.
+                              Changes to logos, colors, and fonts will be reflected here in real-time.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </div>
             </CardContent>
           </Card>
