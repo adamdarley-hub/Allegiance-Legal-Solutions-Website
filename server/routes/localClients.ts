@@ -77,6 +77,13 @@ export const createLocalClient: RequestHandler = async (req, res) => {
     const clientData = req.body;
     console.log('Client creation request data:', JSON.stringify(clientData, null, 2));
 
+    // Audit client creation attempt
+    await auditDataModification(req, '/api/clients', 'create', {
+      clientName: clientData.name,
+      clientEmail: clientData.email,
+      workspaceId: clientData.workspaceId
+    });
+
     // Validate required fields
     const missingFields = [];
     if (!clientData.name || !clientData.name.trim()) {
