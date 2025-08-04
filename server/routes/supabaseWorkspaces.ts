@@ -348,7 +348,14 @@ export const updateWorkspace: RequestHandler = async (req, res) => {
       customDomain: 'custom_domain',
       customDomainVerified: 'custom_domain_verified',
       customDomainStatus: 'custom_domain_status',
-      customDomainDnsRecords: 'custom_domain_dns_records'
+      customDomainDnsRecords: 'custom_domain_dns_records',
+      // Client branding fields
+      clientLogoUrl: 'client_logo_url',
+      clientBackgroundColor: 'client_background_color',
+      clientTextColor: 'client_text_color',
+      clientLogoBackgroundColor: 'client_logo_background_color',
+      clientFontFamily: 'client_font_family',
+      clientLoginBackgroundColor: 'client_login_background_color'
     };
 
     // Convert fields
