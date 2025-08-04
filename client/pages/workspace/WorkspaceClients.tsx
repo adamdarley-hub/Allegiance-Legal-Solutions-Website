@@ -141,6 +141,8 @@ interface Client {
 
 const WorkspaceClients = () => {
   const location = useLocation();
+  const { logDataView, logDataExport } = useDataViewAudit();
+  const { logFormEvent } = useFormAudit('client-management');
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
