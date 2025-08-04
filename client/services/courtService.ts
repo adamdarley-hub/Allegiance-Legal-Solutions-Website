@@ -318,15 +318,17 @@ class CourtService {
       
       // If we have location, also search with Radar
       if (location && localResults.length < 5) {
-        const radarResults = await radarService.searchPlaces(
-          `${query} court`,
-          location
-        );
-        
-        const radarCourts = radarResults.map(result => 
-          this.convertRadarResultToCourt(result, { caseNumber: '' })
-        );
-        
+        const searchQuery = `${query} court ${location.city || ''} ${location.state || ''}`.trim();
+        const radarResults = await radarService.autocomplete(searchQuery);
+
+        const radarCourts = [];
+        for (const result of radarResults.slice(0, 5)) {
+          const placeDetails = await radarService.getPlaceDetails(result.place_id);
+          if (placeDetails) {
+            radarCourts.push(this.convertRadarResultToCourt(placeDetails, { caseNumber: '' }));
+          }
+        }
+
         return [...localResults, ...radarCourts].slice(0, 10);
       }
 
