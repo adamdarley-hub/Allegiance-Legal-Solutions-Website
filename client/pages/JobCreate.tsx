@@ -405,16 +405,15 @@ const JobCreate = () => {
     }
   };
 
-  // Handle address change from autocomplete
-  const handleClientAddressChange = (newAddressData: AddressData) => {
-    setClientAddressData(newAddressData);
+  // Handle address selection from Radar autocomplete
+  const handleClientAddressSelect = (addressData: RadarAddressData) => {
     // Update clientModalData with the new address info
     setClientModalData(prev => ({
       ...prev,
-      address: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
-      city: newAddressData.city,
-      state: newAddressData.stateAbbr,
-      zipCode: newAddressData.zipCode
+      address: `${addressData.streetNumber || ''} ${addressData.streetName || ''}`.trim() || addressData.formattedAddress,
+      city: addressData.city || '',
+      state: addressData.state || '',
+      zipCode: addressData.zipCode || ''
     }));
   };
 
