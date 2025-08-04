@@ -26,13 +26,26 @@ export const generateJobNumber = (config: JobNumberingConfig): string => {
 };
 
 export const getNextJobNumber = async (workspaceId?: string): Promise<string> => {
+  const getFallbackJobNumber = () => {
+    const now = new Date();
+    const dateStr = now.getFullYear().toString().slice(-2) +
+                    (now.getMonth() + 1).toString().padStart(2, '0') +
+                    now.getDate().toString().padStart(2, '0');
+    const timeStr = now.getHours().toString().padStart(2, '0') +
+                    now.getMinutes().toString().padStart(2, '0');
+    return `JOB-${dateStr}-${timeStr}`;
+  };
+
   try {
+    // Get workspaceId from localStorage if not provided
     if (!workspaceId) {
       workspaceId = localStorage.getItem('workspaceId') || '';
+      console.log('Job numbering: Using workspaceId from localStorage:', workspaceId);
     }
 
-    // If no workspaceId (client user), use default settings
+    // If no workspaceId (client user), use client defaults
     if (!workspaceId) {
+      console.log('Job numbering: No workspaceId found, using client defaults');
       const defaultConfig: JobNumberingConfig = {
         prefix: 'CLT',
         startingNumber: 1000,
@@ -45,30 +58,29 @@ export const getNextJobNumber = async (workspaceId?: string): Promise<string> =>
     }
 
     // Fetch workspace settings for workspace owners
+    console.log('Job numbering: Fetching workspace settings for:', workspaceId);
     const response = await fetch(`/api/workspaces/${workspaceId}`);
+
     if (!response.ok) {
-      throw new Error('Failed to fetch workspace settings');
+      console.warn(`Job numbering: Workspace API returned ${response.status} ${response.statusText}`);
+      console.warn('Job numbering: Using fallback due to API error');
+      return getFallbackJobNumber();
     }
 
     const result = await response.json();
+    console.log('Job numbering: Workspace API response:', result);
+
     if (!result.success || !result.workspace) {
-      throw new Error('Failed to get workspace data');
+      console.warn('Job numbering: Invalid workspace response, using fallback');
+      return getFallbackJobNumber();
     }
 
     const workspace = result.workspace;
-    
+
     // Validate workspace data
     if (!workspace || typeof workspace !== 'object') {
-      console.warn('Invalid workspace data, using defaults');
-      const defaultConfig: JobNumberingConfig = {
-        prefix: 'PS',
-        startingNumber: 1000,
-        currentNumber: 1000,
-        numberLength: 4,
-        format: 'prefix-number',
-        separator: '-'
-      };
-      return generateJobNumber(defaultConfig);
+      console.warn('Job numbering: Invalid workspace data structure, using fallback');
+      return getFallbackJobNumber();
     }
 
     // Extract job numbering config with defaults
@@ -80,38 +92,37 @@ export const getNextJobNumber = async (workspaceId?: string): Promise<string> =>
       format: workspace.jobNumberFormat || 'prefix-number',
       separator: workspace.jobNumberSeparator || '-'
     };
-    
+
+    console.log('Job numbering: Using config:', config);
+
     // Generate the job number
     const jobNumber = generateJobNumber(config);
-    
-    // Only update workspace job counter for workspace owners (clients don't have workspaceId)
-    if (workspaceId) {
-      // Increment current number for next job
+    console.log('Job numbering: Generated number:', jobNumber);
+
+    // Update workspace job counter in background (don't block on this)
+    try {
       const updatedWorkspace = {
         ...workspace,
         jobNumberCurrent: config.currentNumber + 1
       };
 
-      // Update workspace with new current number
-      await fetch(`/api/workspaces/${workspaceId}`, {
+      // Fire and forget - don't await this
+      fetch(`/api/workspaces/${workspaceId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedWorkspace)
+      }).catch(error => {
+        console.warn('Job numbering: Failed to update workspace counter (non-critical):', error);
       });
+    } catch (updateError) {
+      console.warn('Job numbering: Failed to update workspace counter (non-critical):', updateError);
     }
-    
+
     return jobNumber;
-    
+
   } catch (error) {
-    console.error('Failed to generate job number:', error);
-    // Fallback to date-based number that's more readable
-    const now = new Date();
-    const dateStr = now.getFullYear().toString().slice(-2) +
-                    (now.getMonth() + 1).toString().padStart(2, '0') +
-                    now.getDate().toString().padStart(2, '0');
-    const timeStr = now.getHours().toString().padStart(2, '0') +
-                    now.getMinutes().toString().padStart(2, '0');
-    return `JOB-${dateStr}-${timeStr}`;
+    console.error('Job numbering: Unexpected error, using fallback:', error);
+    return getFallbackJobNumber();
   }
 };
 
