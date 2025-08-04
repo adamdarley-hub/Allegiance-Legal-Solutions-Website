@@ -219,48 +219,6 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
         return;
       }
 
-      const currentCounty = manualCountyName;
-      const currentState = manualStateCode;
-
-      console.log(`📍 County found: ${currentCounty}, ${currentState}`);
-      console.log(`🔍 Now searching for other ZIP codes in ${currentCounty}, ${currentState}...`);
-
-      // Now find other ZIP codes in this county using local database
-      const zipCodes = await radarCountyService.discoverZipCodesFromSampleZip(zipCodeInput, currentCounty, currentState);
-
-      console.log(`📊 Discovery result: ${zipCodes.length} ZIP codes found`);
-      if (zipCodes.length > 0) {
-        console.log(`📋 ZIP codes:`, zipCodes.map(z => z.zipCode).join(', '));
-      }
-
-      if (zipCodes.length === 0) {
-        console.log(`⚠️ No ZIP codes found in database for ${currentCounty}, ${currentState}`);
-
-        // Create a single ZIP entry with the input ZIP code
-        const singleZip = [{
-          zipCode: zipCodeInput,
-          city: localResult?.city || 'Unknown',
-          county: currentCounty,
-          state: currentState,
-          stateCode: currentState,
-          country: 'US',
-          countryCode: 'US'
-        }];
-
-        setDiscoveredZipCodes(singleZip);
-        setSelectedZipCodes(new Set([zipCodeInput]));
-
-        console.log(`✅ Added single ZIP code ${zipCodeInput} for ${currentCounty}, ${currentState}`);
-        return;
-      }
-
-      setDiscoveredZipCodes(zipCodes);
-      // Auto-select all discovered ZIP codes - user can uncheck unwanted ones
-      const allZips = zipCodes.map(data => data.zipCode);
-      setSelectedZipCodes(new Set(allZips));
-
-      console.log(`✅ Successfully found ${zipCodes.length} ZIP codes in ${currentCounty}, ${currentState}`);
-
     } catch (error) {
       console.error('Error discovering ZIP codes:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
