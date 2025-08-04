@@ -523,10 +523,12 @@ const WorkspaceClients = () => {
           <h1 className="text-2xl font-bold text-slate-900">Clients</h1>
           <p className="text-slate-600">Manage your client accounts and relationships</p>
         </div>
-        <Button onClick={() => setShowAddDialog(true)}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Client
-        </Button>
+        <RoleGuard requiredPermission="write" logAccess={true} resourceName="add_client_button">
+          <Button onClick={() => setShowAddDialog(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Add Client
+          </Button>
+        </RoleGuard>
       </div>
 
       {/* CRM Analytics Dashboard */}
