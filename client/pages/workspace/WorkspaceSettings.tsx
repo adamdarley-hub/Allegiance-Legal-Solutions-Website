@@ -1322,9 +1322,11 @@ const WorkspaceSettings = () => {
                   <Button
                     size="lg"
                     onClick={() => {
-                      const workspaceId = localStorage.getItem('workspaceId');
-                      const url = `/client-portal?workspace=${workspaceId}&test=true`;
-                      window.location.href = url;
+                      // Clear current user and redirect to login with client mode
+                      localStorage.setItem('loginAsWorkspaceOwner', 'false');
+                      localStorage.removeItem('user');
+                      localStorage.removeItem('authToken');
+                      window.location.href = '/login?client=true';
                     }}
                   >
                     <Globe className="h-4 w-4 mr-2" />
