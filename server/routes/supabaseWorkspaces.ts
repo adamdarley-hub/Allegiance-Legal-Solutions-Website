@@ -256,6 +256,9 @@ export const updateWorkspace: RequestHandler = async (req, res) => {
     const { workspaceId } = req.params;
     const updates = req.body;
 
+    console.log('UpdateWorkspace called with ID:', workspaceId);
+    console.log('Updates payload keys:', Object.keys(updates));
+
     // Check if Supabase is configured
     if (!isSupabaseConfigured()) {
       console.log('Supabase not configured, using local file storage for workspace update');
