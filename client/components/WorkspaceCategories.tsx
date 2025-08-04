@@ -55,56 +55,17 @@ const WorkspaceCategories = () => {
   const loadCategories = async () => {
     setIsLoading(true);
     try {
-      // TODO: Implement API call to load categories
-      // For now, use mock data
-      const mockCategories: Category[] = [
-        {
-          id: 'service',
-          name: 'Service Add-on',
-          description: 'Additional services that can be added to any job',
-          color: '#3b82f6',
-          emoji: '⚖️',
-          isActive: true,
-          productCount: 3
-        },
-        {
-          id: 'filing',
-          name: 'Filing/Court',
-          description: 'Court filing and administrative services',
-          color: '#059669',
-          emoji: '📄',
-          isActive: true,
-          productCount: 2
-        },
-        {
-          id: 'delivery',
-          name: 'Delivery Method',
-          description: 'Different methods of document delivery',
-          color: '#dc2626',
-          emoji: '📮',
-          isActive: true,
-          productCount: 1
-        },
-        {
-          id: 'research',
-          name: 'Research/Investigation',
-          description: 'Investigation and research services',
-          color: '#7c3aed',
-          emoji: '🔍',
-          isActive: true,
-          productCount: 1
-        },
-        {
-          id: 'other',
-          name: 'Other',
-          description: 'Miscellaneous services and products',
-          color: '#6b7280',
-          emoji: '📦',
-          isActive: true,
-          productCount: 2
-        }
-      ];
-      setCategories(mockCategories);
+      const response = await fetch('/api/categories');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        setCategories(data.categories || []);
+      } else {
+        throw new Error(data.error || 'Failed to load categories');
+      }
     } catch (error) {
       console.error('Failed to load categories:', error);
       toast.error('Failed to load categories');
