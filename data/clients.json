@@ -60,7 +60,27 @@
     "companyAddress": "119 Ravello Street",
     "companyCity": "Liberty Hill",
     "companyState": "TX",
-    "companyZip": "78642"
+    "companyZip": "78642",
+    "industry": "Real Estate",
+    "companySize": "medium",
+    "revenue": 85000,
+    "leadSource": "Referral",
+    "assignedTo": "Account Manager",
+    "clientPriority": "critical",
+    "lastContact": "2023-12-28T09:15:00.000Z",
+    "nextFollowUp": "2024-01-10T11:00:00.000Z",
+    "dealStage": "prospect",
+    "dealValue": 15000,
+    "tags": ["real-estate", "overdue", "follow-up-needed"],
+    "notes": "Overdue follow-up. Showed strong interest but needs nurturing.",
+    "totalRevenue": 34200,
+    "totalJobs": 12,
+    "activeJobs": 1,
+    "satisfactionScore": 3.5,
+    "website": "https://bobbbbb.com",
+    "socialMedia": {
+      "linkedin": "https://linkedin.com/company/bobbbbb"
+    }
   },
   {
     "id": "client_1754199429208",
