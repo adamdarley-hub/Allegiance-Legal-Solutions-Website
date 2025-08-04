@@ -33,6 +33,16 @@ const Login = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Client branding state
+  const [clientBranding, setClientBranding] = useState({
+    logoUrl: '',
+    backgroundColor: '#ffffff',
+    textColor: '#1f2937',
+    logoBackgroundColor: '#ffffff',
+    fontFamily: 'Inter',
+    loginBackgroundColor: '#f8fafc'
+  });
+
   // Auto-format website URL
   const formatWebsiteUrl = (input: string): string => {
     if (!input.trim()) return input;
