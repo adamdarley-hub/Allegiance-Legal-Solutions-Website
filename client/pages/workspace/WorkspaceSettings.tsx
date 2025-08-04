@@ -445,7 +445,7 @@ const WorkspaceSettings = () => {
           <TabsTrigger value="service">Service</TabsTrigger>
           <TabsTrigger value="jobnumbers">Job Numbers</TabsTrigger>
           <TabsTrigger value="pricing">Pricing</TabsTrigger>
-          <TabsTrigger value="products">Products</TabsTrigger>
+
           <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="jobtypes">Job Types</TabsTrigger>
           <TabsTrigger value="forms">Visual Forms</TabsTrigger>
