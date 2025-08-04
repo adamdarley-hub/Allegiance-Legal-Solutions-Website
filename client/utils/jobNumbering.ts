@@ -1,0 +1,106 @@
+// Job numbering utility functions
+
+export interface JobNumberingConfig {
+  prefix: string;
+  startingNumber: number;
+  currentNumber: number;
+  numberLength: number;
+  format: 'prefix-number' | 'number-prefix' | 'number-only';
+  separator: string;
+}
+
+export const generateJobNumber = (config: JobNumberingConfig): string => {
+  const paddedNumber = config.currentNumber.toString().padStart(config.numberLength, '0');
+  
+  switch (config.format) {
+    case 'prefix-number':
+      return `${config.prefix}${config.separator}${paddedNumber}`;
+    case 'number-prefix':
+      return `${paddedNumber}${config.separator}${config.prefix}`;
+    case 'number-only':
+      return paddedNumber;
+    default:
+      return `${config.prefix}${config.separator}${paddedNumber}`;
+  }
+};
+
+export const getNextJobNumber = async (workspaceId?: string): Promise<string> => {
+  try {
+    if (!workspaceId) {
+      workspaceId = localStorage.getItem('workspaceId') || '';
+    }
+    
+    // Fetch workspace settings
+    const response = await fetch(`/api/workspaces/${workspaceId}`);
+    if (!response.ok) {
+      throw new Error('Failed to fetch workspace settings');
+    }
+    
+    const result = await response.json();
+    if (!result.success) {
+      throw new Error('Failed to get workspace data');
+    }
+    
+    const workspace = result.workspace;
+    
+    // Extract job numbering config with defaults
+    const config: JobNumberingConfig = {
+      prefix: workspace.jobNumberPrefix || 'PS',
+      startingNumber: workspace.jobNumberStarting || 1000,
+      currentNumber: workspace.jobNumberCurrent || workspace.jobNumberStarting || 1000,
+      numberLength: workspace.jobNumberLength || 4,
+      format: workspace.jobNumberFormat || 'prefix-number',
+      separator: workspace.jobNumberSeparator || '-'
+    };
+    
+    // Generate the job number
+    const jobNumber = generateJobNumber(config);
+    
+    // Increment current number for next job
+    const updatedWorkspace = {
+      ...workspace,
+      jobNumberCurrent: config.currentNumber + 1
+    };
+    
+    // Update workspace with new current number
+    await fetch(`/api/workspaces/${workspaceId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedWorkspace)
+    });
+    
+    return jobNumber;
+    
+  } catch (error) {
+    console.error('Failed to generate job number:', error);
+    // Fallback to timestamp-based number
+    return `JOB_${Date.now()}`;
+  }
+};
+
+export const validateJobNumberConfig = (config: Partial<JobNumberingConfig>): string[] => {
+  const errors: string[] = [];
+  
+  if (config.prefix && config.prefix.length > 10) {
+    errors.push('Prefix must be 10 characters or less');
+  }
+  
+  if (config.prefix && !/^[A-Z0-9]+$/.test(config.prefix)) {
+    errors.push('Prefix can only contain letters and numbers');
+  }
+  
+  if (config.startingNumber && config.startingNumber < 1) {
+    errors.push('Starting number must be greater than 0');
+  }
+  
+  if (config.numberLength && (config.numberLength < 1 || config.numberLength > 10)) {
+    errors.push('Number length must be between 1 and 10');
+  }
+  
+  return errors;
+};
+
+export const previewJobNumber = (config: JobNumberingConfig, increment: number = 0): string => {
+  const tempConfig = { ...config, currentNumber: config.currentNumber + increment };
+  return generateJobNumber(tempConfig);
+};
