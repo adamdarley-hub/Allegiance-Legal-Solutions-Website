@@ -211,12 +211,22 @@ const Jobs = () => {
     }
   };
 
-  // Calculate SLA status for each job
+  // Calculate SLA status for each job and filter for client users
   const jobsWithSLA = useMemo(() => {
-    return jobs.map(job => {
+    // Filter jobs for client users - they should only see their own jobs
+    let filteredJobs = jobs;
+    if (user?.role === 'client') {
+      filteredJobs = jobs.filter(job =>
+        job.client?.email === user.email ||
+        job.client?.name === user.company ||
+        job.clientEmail === user.email
+      );
+    }
+
+    return filteredJobs.map(job => {
       const alerts = AlertManager.evaluateJobSLA(job, DEFAULT_SLA_CONFIG);
       const slaAlert = alerts.find(a => a.type === AlertType.SLA_RISK || a.type === AlertType.DEADLINE_MISSED);
-      
+
       return {
         ...job,
         slaStatus: slaAlert ? {
@@ -227,7 +237,7 @@ const Jobs = () => {
         } : null
       };
     });
-  }, [jobs]);
+  }, [jobs, user]);
 
   // Filter jobs based on current filters
   const filteredJobs = useMemo(() => {
