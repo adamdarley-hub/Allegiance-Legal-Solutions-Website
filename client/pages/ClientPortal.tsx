@@ -1,13 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Badge } from '../components/ui/badge';
-import { toast } from 'sonner';
-import { Scale, Eye, FileText, Calendar, User, LogOut, Briefcase } from 'lucide-react';
+import { useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 
 const ClientPortal = () => {
   const [searchParams] = useSearchParams();
