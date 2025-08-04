@@ -735,7 +735,9 @@ const WorkspaceClients = () => {
                       <div className="text-sm">{client.contactName}</div>
                       <div className="text-xs text-muted-foreground flex items-center gap-1">
                         <Mail className="h-3 w-3" />
-                        {client.email}
+                        <PIIGuard data={client.email} type="email" showToggle={false}>
+                          {(masked) => <span>{masked}</span>}
+                        </PIIGuard>
                       </div>
                     </div>
                   </TableCell>
