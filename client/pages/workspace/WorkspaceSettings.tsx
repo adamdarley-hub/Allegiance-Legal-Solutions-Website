@@ -1172,15 +1172,16 @@ const WorkspaceSettings = () => {
                   </div>
                 </div>
 
-                {/* Client Portal Preview Button */}
-                <div className="mt-6 pt-4 border-t">
-                  <Dialog open={previewModalOpen} onOpenChange={setPreviewModalOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="w-full" variant="outline" size="lg">
-                        <Eye className="h-4 w-4 mr-2" />
-                        Preview Client Portal
-                      </Button>
-                    </DialogTrigger>
+                {/* Client Portal Actions */}
+                <div className="mt-6 pt-4 border-t space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Dialog open={previewModalOpen} onOpenChange={setPreviewModalOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="lg">
+                          <Eye className="h-4 w-4 mr-2" />
+                          Preview Portal
+                        </Button>
+                      </DialogTrigger>
                     <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                       <DialogHeader>
                         <DialogTitle>Client Portal Preview</DialogTitle>
@@ -1317,6 +1318,24 @@ const WorkspaceSettings = () => {
                       </div>
                     </DialogContent>
                   </Dialog>
+
+                  <Button
+                    size="lg"
+                    onClick={() => {
+                      const workspaceId = localStorage.getItem('workspaceId');
+                      const url = `/client-portal?workspace=${workspaceId}&test=true`;
+                      window.open(url, '_blank', 'width=1200,height=800');
+                    }}
+                  >
+                    <Globe className="h-4 w-4 mr-2" />
+                    Launch Client Portal
+                  </Button>
+                  </div>
+
+                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+                    <strong>Launch Portal:</strong> Opens the actual client portal in a new window with your branding applied.
+                    Use test credentials: <code className="bg-blue-100 px-1 rounded">client@test.com</code> / <code className="bg-blue-100 px-1 rounded">password</code>
+                  </div>
                 </div>
               </div>
             </CardContent>
