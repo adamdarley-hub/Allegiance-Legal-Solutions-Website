@@ -2015,7 +2015,7 @@ const JobDetails = memo(() => {
                     Create Invoice
                   </Button>
                   <Button variant="outline" size="sm" asChild>
-                    <Link to="/invoices">
+                    <Link to={`${isWorkspace ? '/workspace' : ''}/invoices`}>
                       <FileText className="h-4 w-4 mr-2" />
                       All Invoices
                     </Link>
