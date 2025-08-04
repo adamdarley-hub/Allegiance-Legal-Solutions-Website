@@ -1,1 +1,39 @@
-[]
+[
+  {
+    "id": "client_1754350278983",
+    "workspaceId": "demo-workspace",
+    "name": "test",
+    "contactName": "Test test",
+    "email": "test@test.com",
+    "phone": "5126590421",
+    "address": ",",
+    "status": "active",
+    "billingAddress": ",",
+    "paymentMethods": [],
+    "firstName": "Test",
+    "lastName": "test",
+    "companyPhone": "",
+    "companyAddress": "",
+    "companyCity": "",
+    "companyState": "",
+    "companyZip": "",
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2025-08-04T23:31:18.812Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2025-08-04T23:31:18.812Z",
+      "version": 1,
+      "auditTrailId": "audit_1754350278812_14ok2yy6q"
+    }
+  }
+]
