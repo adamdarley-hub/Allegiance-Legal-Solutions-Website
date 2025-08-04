@@ -112,13 +112,14 @@ class CourtService {
       // If no local match, use Radar to search for courts
       if (location?.city && location?.state) {
         const searchQuery = this.buildCourtSearchQuery(caseInfo, location);
-        const radarResults = await radarService.searchPlaces(
-          searchQuery,
-          { city: location.city, state: location.state }
-        );
+        const radarResults = await radarService.autocomplete(searchQuery);
 
         if (radarResults && radarResults.length > 0) {
-          return this.convertRadarResultToCourt(radarResults[0], caseInfo);
+          // Get place details for the first result
+          const placeDetails = await radarService.getPlaceDetails(radarResults[0].place_id);
+          if (placeDetails) {
+            return this.convertRadarResultToCourt(placeDetails, caseInfo);
+          }
         }
       }
 
