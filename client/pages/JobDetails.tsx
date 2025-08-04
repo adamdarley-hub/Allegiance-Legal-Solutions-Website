@@ -72,7 +72,11 @@ import { AuditableJob } from "../../shared/types/audit";
 
 const JobDetails = memo(() => {
   const { jobId } = useParams<{ jobId: string }>();
+  const location = useLocation();
   const { jobs } = useApi();
+
+  // Detect if we're in workspace mode
+  const isWorkspace = location.pathname.startsWith('/workspace');
 
   const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -174,7 +178,7 @@ const JobDetails = memo(() => {
 
     // For local uploads, return the URL as-is
     if (originalUrl.startsWith('/uploads/')) {
-      console.log(`��� Local upload URL, returning as-is: ${originalUrl}`);
+      console.log(`✅ Local upload URL, returning as-is: ${originalUrl}`);
       return originalUrl;
     }
 
