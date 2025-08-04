@@ -86,6 +86,9 @@ const WorkspaceLayout = memo(() => {
 
   // Load workspace information with caching
   useEffect(() => {
+    // Auto-cleanup demo data when workspace layout loads
+    autoCleanupDemoData();
+
     const loadWorkspaceInfo = async () => {
       const workspaceId = localStorage.getItem('workspaceId');
       if (!workspaceId) return;
