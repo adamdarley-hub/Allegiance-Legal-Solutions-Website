@@ -25,7 +25,7 @@ import {
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Jobs', href: '/jobs', icon: Briefcase },
-  { name: 'Order Services', href: '/job-create', icon: ShoppingCart },
+  { name: 'Order Services', href: '/jobs/new', icon: ShoppingCart },
   { name: 'Invoices', href: '/invoices', icon: FileText },
   { name: 'Profile', href: '/profile', icon: User },
 ];
