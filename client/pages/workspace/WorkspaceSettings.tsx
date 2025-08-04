@@ -872,17 +872,23 @@ const WorkspaceSettings = () => {
                 <p className="text-xs text-slate-500 mt-1">Choose the font family for your workspace</p>
               </div>
 
-              {/* Custom CSS */}
+              {/* Sidebar Color */}
               <div>
-                <Label>Custom CSS</Label>
-                <Textarea
-                  value={branding.customCss}
-                  onChange={(e) => setBranding(prev => ({ ...prev, customCss: e.target.value }))}
-                  placeholder="/* Add your custom CSS here */&#10;.custom-class {&#10;  color: #333;&#10;}"
-                  rows={6}
-                  className="font-mono text-sm mt-2"
-                />
-                <p className="text-xs text-slate-500 mt-1">Advanced: Add custom CSS to further customize your workspace appearance</p>
+                <Label>Sidebar Color</Label>
+                <div className="flex items-center space-x-2 mt-2">
+                  <input
+                    type="color"
+                    value={branding.sidebarColor}
+                    onChange={(e) => setBranding(prev => ({ ...prev, sidebarColor: e.target.value }))}
+                    className="w-12 h-10 border rounded cursor-pointer"
+                  />
+                  <Input
+                    value={branding.sidebarColor}
+                    onChange={(e) => setBranding(prev => ({ ...prev, sidebarColor: e.target.value }))}
+                    placeholder="#0f172a"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 mt-1">Background color for the navigation sidebar</p>
               </div>
 
               {/* Preview */}
