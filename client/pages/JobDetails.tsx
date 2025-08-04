@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, memo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 import SmartServerAssignment from "../components/SmartServerAssignment";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
@@ -174,7 +174,7 @@ const JobDetails = memo(() => {
 
     // For local uploads, return the URL as-is
     if (originalUrl.startsWith('/uploads/')) {
-      console.log(`✅ Local upload URL, returning as-is: ${originalUrl}`);
+      console.log(`��� Local upload URL, returning as-is: ${originalUrl}`);
       return originalUrl;
     }
 
