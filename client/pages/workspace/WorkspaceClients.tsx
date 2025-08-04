@@ -856,33 +856,74 @@ const WorkspaceClients = () => {
                 </div>
 
                 {/* Satisfaction Score */}
-                {client.satisfactionScore && (
-                  <div className="flex items-center gap-2 pt-2 border-t">
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="flex items-center gap-2">
                     <div className="flex items-center gap-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
                           className={`h-3 w-3 ${
-                            i < client.satisfactionScore! ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+                            i < Math.floor(client.satisfactionScore || 0)
+                              ? 'text-yellow-400 fill-yellow-400'
+                              : 'text-gray-300'
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-xs text-gray-600">Client Satisfaction</span>
+                    <span className="text-xs text-gray-600">
+                      {client.satisfactionScore ? client.satisfactionScore.toFixed(1) : 'No rating'}
+                    </span>
                   </div>
-                )}
+                  <div className={`text-xs px-2 py-1 rounded-full ${
+                    client.activeJobs && client.activeJobs > 0
+                      ? 'bg-green-100 text-green-700'
+                      : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    {client.activeJobs || 0} active jobs
+                  </div>
+                </div>
 
                 {/* Quick Actions */}
                 <div className="flex items-center justify-between pt-3 border-t">
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="sm" className="h-7 px-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 hover:bg-blue-50 hover:text-blue-700"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(`tel:${client.phone}`, '_self');
+                      }}
+                    >
                       <PhoneCall className="h-3 w-3 mr-1" />
                       Call
                     </Button>
-                    <Button variant="ghost" size="sm" className="h-7 px-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 hover:bg-green-50 hover:text-green-700"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        window.open(`mailto:${client.email}`, '_blank');
+                      }}
+                    >
                       <Mail className="h-3 w-3 mr-1" />
                       Email
                     </Button>
+                    {client.website && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 hover:bg-purple-50 hover:text-purple-700"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(client.website, '_blank');
+                        }}
+                      >
+                        <Globe className="h-3 w-3 mr-1" />
+                        Web
+                      </Button>
+                    )}
                   </div>
                   <div className="flex items-center gap-1">
                     <div className={`w-2 h-2 rounded-full ${
