@@ -148,12 +148,15 @@ export const createLocalJob: RequestHandler = async (req, res) => {
       isArchived: jobData.isArchived || false
     };
 
-    jobs.push(newJob);
+    // Apply audit metadata to the job
+    const auditedJob = await jobAuditManager.create(newJob, user);
+
+    jobs.push(auditedJob);
     await writeJobs(jobs);
 
     res.json({
       success: true,
-      job: newJob,
+      job: auditedJob,
       message: 'Job created successfully'
     });
 
