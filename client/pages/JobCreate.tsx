@@ -622,7 +622,7 @@ const JobCreate = () => {
 
       const jobData = {
         id: `job_${Date.now()}`,
-        clientJobNumber: formData.clientJobNumber || `JOB-${Date.now()}`,
+        clientJobNumber: formData.clientJobNumber,
         serviceType: formData.jobType,
         priority: formData.priority,
         status: 'pending',
