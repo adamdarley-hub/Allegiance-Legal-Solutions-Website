@@ -1,0 +1,90 @@
+[
+  {
+    "id": "standard-service",
+    "name": "Standard Service",
+    "description": "Regular process service of legal documents",
+    "icon": "📄",
+    "color": "#3b82f6",
+    "estimatedDays": 5,
+    "isRushEligible": true,
+    "isActive": true,
+    "category": "standard"
+  },
+  {
+    "id": "rush-service",
+    "name": "Rush Service",
+    "description": "Expedited service within 1-2 business days",
+    "icon": "⚡",
+    "color": "#f59e0b",
+    "estimatedDays": 2,
+    "isRushEligible": false,
+    "isActive": true,
+    "category": "urgent"
+  },
+  {
+    "id": "personal-service",
+    "name": "Personal Service",
+    "description": "Direct hand-to-hand service to individual",
+    "icon": "👤",
+    "color": "#059669",
+    "estimatedDays": 5,
+    "isRushEligible": true,
+    "isActive": true,
+    "category": "standard"
+  },
+  {
+    "id": "substituted-service",
+    "name": "Substituted Service",
+    "description": "Alternative service when personal service unavailable",
+    "icon": "🏠",
+    "color": "#7c3aed",
+    "estimatedDays": 7,
+    "isRushEligible": true,
+    "isActive": true,
+    "category": "standard"
+  },
+  {
+    "id": "publication-service",
+    "name": "Publication Service",
+    "description": "Service by publication in newspaper",
+    "icon": "📰",
+    "color": "#dc2626",
+    "estimatedDays": 30,
+    "isRushEligible": false,
+    "isActive": true,
+    "category": "special"
+  },
+  {
+    "id": "skip-trace",
+    "name": "Skip Trace",
+    "description": "Locate individuals for service",
+    "icon": "🔍",
+    "color": "#ec4899",
+    "estimatedDays": 10,
+    "isRushEligible": true,
+    "isActive": true,
+    "category": "special"
+  },
+  {
+    "id": "document-filing",
+    "name": "Document Filing",
+    "description": "Court document filing and retrieval",
+    "icon": "📁",
+    "color": "#10b981",
+    "estimatedDays": 3,
+    "isRushEligible": true,
+    "isActive": true,
+    "category": "court"
+  },
+  {
+    "id": "subpoena",
+    "name": "Subpoena Service",
+    "description": "Service of subpoenas for court appearances",
+    "icon": "⚖️",
+    "color": "#8b5cf6",
+    "estimatedDays": 3,
+    "isRushEligible": true,
+    "isActive": true,
+    "category": "court"
+  }
+]

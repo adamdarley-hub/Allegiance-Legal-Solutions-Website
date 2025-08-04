@@ -121,17 +121,9 @@ const WorkspaceTemplates = () => {
     { id: "letter", label: "Letter Template", icon: FileText, description: "Formal correspondence" },
   ];
 
-  // Categories
-  const categories = [
-    "Service Process",
-    "Court Filing",
-    "Client Communication",
-    "Legal Documents",
-    "Notifications",
-    "Follow-up",
-    "Administrative",
-    "Other"
-  ];
+  // Dynamic categories loaded from API
+  const [categories, setCategories] = useState<string[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
 
   // Job types
   const jobTypes = [

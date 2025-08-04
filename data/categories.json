@@ -1,0 +1,65 @@
+[
+  {
+    "id": "service-process",
+    "name": "Service Process",
+    "description": "Process serving and legal document delivery",
+    "color": "#3b82f6",
+    "emoji": "⚖️",
+    "isActive": true,
+    "type": "template"
+  },
+  {
+    "id": "court-filing",
+    "name": "Court Filing",
+    "description": "Court filing and administrative services",
+    "color": "#059669",
+    "emoji": "📄",
+    "isActive": true,
+    "type": "template"
+  },
+  {
+    "id": "client-communication",
+    "name": "Client Communication",
+    "description": "Client-facing communications and updates",
+    "color": "#dc2626",
+    "emoji": "📮",
+    "isActive": true,
+    "type": "template"
+  },
+  {
+    "id": "service-fees",
+    "name": "Service Fees",
+    "description": "Standard service charges and fees",
+    "color": "#7c3aed",
+    "emoji": "💰",
+    "isActive": true,
+    "type": "product"
+  },
+  {
+    "id": "filing-fees",
+    "name": "Filing Fees",
+    "description": "Court filing and administrative fees",
+    "color": "#f59e0b",
+    "emoji": "📄",
+    "isActive": true,
+    "type": "product"
+  },
+  {
+    "id": "travel-costs",
+    "name": "Travel Costs",
+    "description": "Mileage and travel-related expenses",
+    "color": "#ec4899",
+    "emoji": "🚛",
+    "isActive": true,
+    "type": "product"
+  },
+  {
+    "id": "server-fees",
+    "name": "Server Fees",
+    "description": "Process server compensation and rates",
+    "color": "#10b981",
+    "emoji": "👤",
+    "isActive": true,
+    "type": "payable"
+  }
+]
