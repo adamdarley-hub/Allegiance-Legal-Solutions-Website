@@ -44,34 +44,83 @@ const navigation = [
   { name: "My Account", href: "/workspace/settings", icon: Settings },
 ];
 
+// Cache workspace info to prevent re-loading on every navigation
+let cachedWorkspaceInfo: any = null;
+let cacheTimestamp = 0;
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
 const WorkspaceLayout = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
 
-  // Load workspace information
+  // Initialize with cached data or localStorage fallback to prevent flashing
+  const [workspaceInfo, setWorkspaceInfo] = useState<any>(() => {
+    // Try to get from cache first
+    if (cachedWorkspaceInfo && (Date.now() - cacheTimestamp) < CACHE_DURATION) {
+      return cachedWorkspaceInfo;
+    }
+
+    // Fallback to localStorage for immediate color loading
+    const workspaceId = localStorage.getItem('workspaceId');
+    if (workspaceId) {
+      try {
+        const cached = localStorage.getItem(`workspace_${workspaceId}`);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          return parsed;
+        }
+      } catch (error) {
+        console.error('Failed to parse cached workspace:', error);
+      }
+    }
+
+    // Return default values to prevent flashing
+    return {
+      sidebarColor: "#0f172a",
+      primaryColor: "#3b82f6",
+      secondaryColor: "#60a5fa",
+      fontFamily: "Inter"
+    };
+  });
+
+  // Load workspace information with caching
   useEffect(() => {
     const loadWorkspaceInfo = async () => {
       const workspaceId = localStorage.getItem('workspaceId');
-      if (workspaceId) {
-        try {
-          const response = await fetch(`/api/workspaces/${workspaceId}`);
-          if (response.ok) {
-            const result = await response.json();
-            if (result.success) {
-              setWorkspaceInfo(result.workspace);
-            }
+      if (!workspaceId) return;
+
+      // Check cache first
+      if (cachedWorkspaceInfo && (Date.now() - cacheTimestamp) < CACHE_DURATION) {
+        setWorkspaceInfo(cachedWorkspaceInfo);
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/workspaces/${workspaceId}`);
+        if (response.ok) {
+          const result = await response.json();
+          if (result.success) {
+            const workspace = result.workspace;
+
+            // Update cache
+            cachedWorkspaceInfo = workspace;
+            cacheTimestamp = Date.now();
+
+            // Cache in localStorage for next page load
+            localStorage.setItem(`workspace_${workspaceId}`, JSON.stringify(workspace));
+
+            setWorkspaceInfo(workspace);
           }
-        } catch (error) {
-          console.error('Failed to load workspace info:', error);
         }
+      } catch (error) {
+        console.error('Failed to load workspace info:', error);
       }
     };
 
     loadWorkspaceInfo();
   }, []);
 
-  // Theme settings - use workspace branding if available
+  // Theme settings - use workspace branding with fast defaults
   const themeSettings = {
     sidebarColor: workspaceInfo?.sidebarColor || "#0f172a",
     sidebarTextColor: "#ffffff",
