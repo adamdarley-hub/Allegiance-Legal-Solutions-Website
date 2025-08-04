@@ -334,9 +334,17 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
       updatedAreas.push(newCountyArea);
     }
 
-    onCountyServiceAreasChange(updatedAreas);
-    setShowAddDialog(false);
-    resetForm();
+    try {
+      onCountyServiceAreasChange(updatedAreas);
+      setShowAddDialog(false);
+      resetForm();
+      console.log(`✅ Successfully ${existingAreaIndex >= 0 ? 'updated' : 'added'} county area: ${manualCountyName.trim()}, ${manualStateCode}`);
+    } catch (error) {
+      console.error('Failed to save county area:', error);
+      setFormErrors({ county: 'Failed to save county area. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleEditCountyArea = (area: CountyServiceArea) => {
