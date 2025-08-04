@@ -75,6 +75,7 @@ const formatPriority = (priority: string) => {
 
 const Jobs = () => {
   const navigate = useNavigate();
+  const { logDataView, logDataExport } = useDataViewAudit();
   const location = useLocation();
 
   // Detect if we're in workspace context
