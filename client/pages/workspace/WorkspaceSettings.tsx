@@ -223,12 +223,20 @@ const WorkspaceSettings = () => {
         ...notifications,
         ...features,
         ...serviceDefaults,
+        // Client branding fields
+        clientBackgroundColor: clientBranding.backgroundColor,
+        clientTextColor: clientBranding.textColor,
+        clientLogoBackgroundColor: clientBranding.logoBackgroundColor,
+        clientFontFamily: clientBranding.fontFamily,
+        clientLoginBackgroundColor: clientBranding.loginBackgroundColor,
+        // Job numbering
         jobNumberPrefix: jobNumbering.prefix,
         jobNumberStarting: jobNumbering.startingNumber,
         jobNumberCurrent: jobNumbering.currentNumber,
         jobNumberLength: jobNumbering.numberLength,
         jobNumberFormat: jobNumbering.format,
         jobNumberSeparator: jobNumbering.separator,
+        // Custom domain
         customDomain: customDomain.domain,
         customDomainVerified: customDomain.isVerified,
         customDomainStatus: customDomain.verificationStatus,
