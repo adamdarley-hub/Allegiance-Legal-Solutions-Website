@@ -11,10 +11,12 @@ import { Scale, Building, User, Mail, Phone } from 'lucide-react';
 import { logAuditEvent } from '../utils/soc2Security';
 
 const Login = () => {
+  const [searchParams] = useSearchParams();
+
   // Login state
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [isClientLogin, setIsClientLogin] = useState(false);
+  const [isClientLogin, setIsClientLogin] = useState(searchParams.get('client') === 'true');
 
   // Registration state - Enhanced for ServeManager integration
   const [regEmail, setRegEmail] = useState('');
