@@ -572,6 +572,7 @@ const WorkspaceSettings = () => {
                       }}
                       placeholder="yourfirm.com"
                       className="flex-1"
+                      disabled={customDomain.isVerified}
                     />
                     <Button
                       variant="outline"
