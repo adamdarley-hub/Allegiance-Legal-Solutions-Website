@@ -406,6 +406,8 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.get("/api/audit/stats", getAuditStats);
   app.get("/api/audit/export", exportAuditLogs);
   app.post("/api/audit/cleanup", cleanupAuditLogs);
+  app.get("/api/audit/retention-stats", getRetentionStats);
+  app.post("/api/audit/archive", archiveAuditLogs);
 
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
