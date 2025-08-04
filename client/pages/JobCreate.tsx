@@ -398,6 +398,19 @@ const JobCreate = () => {
     }
   };
 
+  // Handle address change from autocomplete
+  const handleClientAddressChange = (newAddressData: AddressData) => {
+    setClientAddressData(newAddressData);
+    // Update clientModalData with the new address info
+    setClientModalData(prev => ({
+      ...prev,
+      address: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
+      city: newAddressData.city,
+      state: newAddressData.stateAbbr,
+      zipCode: newAddressData.zipCode
+    }));
+  };
+
   const openCourtModal = (name: string) => {
     setCourtModalData({
       courtName: name,
