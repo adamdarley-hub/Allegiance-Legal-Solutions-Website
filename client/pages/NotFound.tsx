@@ -30,7 +30,7 @@ const NotFound = () => {
 
         <div className="space-x-4">
           <Button asChild>
-            <Link to="/dashboard">
+            <Link to={dashboardRoute}>
               <Home className="h-4 w-4 mr-2" />
               Go to Dashboard
             </Link>
