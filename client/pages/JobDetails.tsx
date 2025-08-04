@@ -505,9 +505,22 @@ const JobDetails = memo(() => {
         updatedAt: new Date().toISOString()
       };
 
+      // Get authentication data for request headers
+      const authToken = localStorage.getItem('authToken');
+      const userId = localStorage.getItem('userId');
+      const userRole = localStorage.getItem('userRole');
+      const clientEmail = localStorage.getItem('clientEmail');
+
       const response = await fetch(`/api/jobs/${job.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`,
+          'X-Session-ID': userId || 'unknown',
+          'X-User-ID': userId || 'unknown',
+          'X-User-Role': userRole || 'client',
+          'X-User-Email': clientEmail || 'unknown'
+        },
         body: JSON.stringify(updatedJob)
       });
 
@@ -570,9 +583,22 @@ const JobDetails = memo(() => {
         updatedAt: new Date().toISOString()
       };
 
+      // Get authentication data for request headers
+      const authToken = localStorage.getItem('authToken');
+      const userId = localStorage.getItem('userId');
+      const userRole = localStorage.getItem('userRole');
+      const clientEmail = localStorage.getItem('clientEmail');
+
       const response = await fetch(`/api/jobs/${job.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`,
+          'X-Session-ID': userId || 'unknown',
+          'X-User-ID': userId || 'unknown',
+          'X-User-Role': userRole || 'client',
+          'X-User-Email': clientEmail || 'unknown'
+        },
         body: JSON.stringify(updatedJob)
       });
 
