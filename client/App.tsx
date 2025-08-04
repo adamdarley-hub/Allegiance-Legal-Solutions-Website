@@ -43,6 +43,7 @@ import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
 import WorkspaceClients from "./pages/workspace/WorkspaceClients";
 import WorkspaceServers from "./pages/workspace/WorkspaceServers";
 import WorkspaceCourtsContainer from "./pages/workspace/WorkspaceCourtsContainer";
+import ClientPortal from "./pages/ClientPortal";
 
 const queryClient = new QueryClient();
 
