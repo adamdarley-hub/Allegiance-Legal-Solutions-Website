@@ -138,7 +138,7 @@ const WorkspaceProducts = () => {
   const loadCategories = async () => {
     setCategoriesLoading(true);
     try {
-      const response = await fetch('/api/categories?type=product');
+      const response = await fetch('/api/categories');
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
