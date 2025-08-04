@@ -8,6 +8,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../co
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import { Scale, Building, User, Mail, Phone } from 'lucide-react';
+import { logAuditEvent } from '../utils/soc2Security';
 
 const Login = () => {
   // Login state
