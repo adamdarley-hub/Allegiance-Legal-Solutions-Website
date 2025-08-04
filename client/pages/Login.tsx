@@ -335,14 +335,41 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 px-4 py-8">
-      <Card className="w-full max-w-2xl">
+    <div
+      className="min-h-screen flex items-center justify-center px-4 py-8"
+      style={{
+        backgroundColor: clientBranding.loginBackgroundColor,
+        fontFamily: clientBranding.fontFamily
+      }}
+    >
+      <Card
+        className="w-full max-w-2xl"
+        style={{ backgroundColor: clientBranding.backgroundColor }}
+      >
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="flex items-center space-x-2">
-              <Scale className="h-8 w-8 text-blue-600" />
-              <span className="text-2xl font-bold text-slate-900">ServeManager</span>
-            </div>
+            {clientBranding.logoUrl ? (
+              <div
+                className="p-3 rounded-lg"
+                style={{ backgroundColor: clientBranding.logoBackgroundColor }}
+              >
+                <img
+                  src={clientBranding.logoUrl}
+                  alt="Company Logo"
+                  className="h-12 w-auto object-contain"
+                />
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Scale className="h-8 w-8 text-blue-600" />
+                <span
+                  className="text-2xl font-bold"
+                  style={{ color: clientBranding.textColor }}
+                >
+                  ServeManager
+                </span>
+              </div>
+            )}
           </div>
           <CardTitle className="text-2xl">ServeManager Portal</CardTitle>
           <CardDescription>
