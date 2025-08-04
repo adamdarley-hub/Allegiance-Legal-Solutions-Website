@@ -507,6 +507,16 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.put("/api/job-types/:jobTypeId", updateLocalJobType);
   app.delete("/api/job-types/:jobTypeId", deleteLocalJobType);
 
+  // Local recipients management routes
+  app.get("/api/recipients", getLocalRecipients);
+  app.get("/api/recipients/search", searchLocalRecipients);
+  app.get("/api/recipients/:recipientId", getLocalRecipient);
+  app.post("/api/recipients/create", createLocalRecipient);
+  app.put("/api/recipients/:recipientId", updateLocalRecipient);
+  app.delete("/api/recipients/:recipientId", deleteLocalRecipient);
+  app.post("/api/recipients/:recipientId/addresses", addRecipientAddress);
+  app.post("/api/recipients/:recipientId/contacts", addRecipientContact);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
