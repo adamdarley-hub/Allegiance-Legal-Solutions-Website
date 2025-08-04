@@ -110,8 +110,20 @@ const WorkspaceCategories = () => {
         toast.error(`Cannot delete category "${category.name}" - it has ${category.productCount} products assigned`);
         return;
       }
-      setCategories(prev => prev.filter(c => c.id !== categoryId));
-      toast.success('Category deleted successfully');
+
+      const response = await fetch(`/api/categories/${categoryId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) throw new Error('Failed to delete category');
+
+      const data = await response.json();
+      if (data.success) {
+        await loadCategories(); // Reload the list
+        toast.success('Category deleted successfully');
+      } else {
+        throw new Error(data.error || 'Failed to delete category');
+      }
     } catch (error) {
       console.error('Failed to delete category:', error);
       toast.error('Failed to delete category');
