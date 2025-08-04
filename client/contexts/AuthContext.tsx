@@ -208,6 +208,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('userId', mockUser.id);
       localStorage.setItem('workspaceId', isAdmin ? '' : 'demo-workspace');
       localStorage.setItem('clientEmail', email);
+      localStorage.setItem('loginTime', Date.now().toString());
+
+      // Initialize SOC2 session for audit compliance
+      const soc2Session = {
+        userId: email,
+        role: mockUser.role,
+        permissions: mockUser.permissions,
+        sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+        lastActivity: Date.now()
+      };
+      sessionStorage.setItem('soc2_session', JSON.stringify(soc2Session));
 
       setUser(mockUser);
       return true;
