@@ -189,8 +189,9 @@ const WorkspaceServers = () => {
 
     setIsCreating(true);
     try {
+      const workspaceId = localStorage.getItem('workspaceId');
       const newServer = {
-        workspaceId: 'demo-workspace',
+        workspaceId: workspaceId,
         name: `${serverForm.firstName} ${serverForm.lastName}`,
         firstName: serverForm.firstName,
         lastName: serverForm.lastName,
