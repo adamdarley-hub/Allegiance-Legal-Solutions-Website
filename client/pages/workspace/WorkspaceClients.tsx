@@ -295,7 +295,7 @@ const WorkspaceClients = () => {
       // Create client data locally
       const newClient = {
         id: `client_${Date.now()}`,
-        workspaceId: 'demo-workspace',
+        workspaceId: localStorage.getItem('workspaceId'),
         name: sanitizeInput(formData.name || formData.companyName || ''),
         contactName: sanitizeInput(formData.contactName || ''),
         email: sanitizeInput(formData.email || ''),
