@@ -125,18 +125,9 @@ const WorkspaceTemplates = () => {
   const [categories, setCategories] = useState<string[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(false);
 
-  // Job types
-  const jobTypes = [
-    "Standard Service",
-    "Rush Service", 
-    "Personal Service",
-    "Substituted Service",
-    "Publication Service",
-    "Skip Trace",
-    "Document Filing",
-    "Court Appearance",
-    "Other"
-  ];
+  // Dynamic job types loaded from API
+  const [jobTypes, setJobTypes] = useState<string[]>([]);
+  const [jobTypesLoading, setJobTypesLoading] = useState(false);
 
   // Common template variables
   const commonVariables = [
