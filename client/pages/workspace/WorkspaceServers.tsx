@@ -103,6 +103,7 @@ const WorkspaceServers = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [selectedServer, setSelectedServer] = useState<Server | null>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | ServerWorkStatus>('all');
 
   // Server form state
   const [serverForm, setServerForm] = useState({
