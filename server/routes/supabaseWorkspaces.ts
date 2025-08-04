@@ -11,10 +11,20 @@ const WORKSPACES_FILE = path.join(DATA_DIR, 'workspaces.json');
 const isSupabaseConfigured = () => {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return supabaseUrl &&
+  const isConfigured = supabaseUrl &&
          supabaseServiceKey &&
          !supabaseUrl.includes('your-project-id') &&
          !supabaseServiceKey.includes('your-service-role-key');
+
+  console.log('Supabase configuration check:', {
+    hasUrl: !!supabaseUrl,
+    hasKey: !!supabaseServiceKey,
+    urlValid: supabaseUrl && !supabaseUrl.includes('your-project-id'),
+    keyValid: supabaseServiceKey && !supabaseServiceKey.includes('your-service-role-key'),
+    isConfigured
+  });
+
+  return isConfigured;
 };
 
 // Helper function to read workspaces from local file
