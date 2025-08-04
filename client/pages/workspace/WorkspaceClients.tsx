@@ -77,6 +77,7 @@ import {
   PhoneCall,
   VideoIcon,
   Calendar as CalendarIcon,
+  Shield,
 } from "lucide-react";
 import { toast } from "sonner";
 import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
