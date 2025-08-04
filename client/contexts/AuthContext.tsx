@@ -198,19 +198,26 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           .join(' ');
       };
 
+      // Check if this is a workspace owner (business) vs client
+      const isWorkspaceOwner = email.includes('owner') || email.includes('process') ||
+                               email.includes('admin') || email.includes('firm') ||
+                               localStorage.getItem('loginAsWorkspaceOwner') === 'true';
+
       const mockUser = {
-        id: isAdmin ? 'admin-1' : `client-${email.replace(/[^a-z0-9]/gi, '')}`,
+        id: isAdmin ? 'admin-1' : isWorkspaceOwner ? `workspace-${email.replace(/[^a-z0-9]/gi, '')}` : `client-${email.replace(/[^a-z0-9]/gi, '')}`,
         email,
         name: isAdmin ? 'Platform Administrator' : getNameFromEmail(email),
         company: isAdmin ? 'Platform Admin' : getCompanyFromEmail(email),
-        role: isAdmin ? 'admin' as const : 'client' as const,
+        role: isAdmin ? 'admin' as const : isWorkspaceOwner ? 'workspace_owner' as const : 'client' as const,
         permissions: isAdmin ? [
           'manage_users', 'manage_settings', 'view_all_jobs', 'manage_api_keys',
           'view_analytics', 'manage_servers', 'manage_billing'
-        ] : [
+        ] : isWorkspaceOwner ? [
           'manage_workspace_settings', 'manage_workspace_users', 'manage_clients',
           'manage_jobs', 'manage_process_servers', 'manage_invoices',
           'view_analytics', 'create_jobs', 'assign_jobs', 'view_jobs', 'broadcast_to_hive'
+        ] : [
+          'view_jobs', 'create_job', 'view_invoices'
         ]
       };
 
