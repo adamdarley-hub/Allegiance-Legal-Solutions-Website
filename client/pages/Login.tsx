@@ -151,6 +151,37 @@ const Login = () => {
       return;
     }
 
+    // If client login is checked, create a mock client user
+    if (isClientLogin) {
+      const mockClientUser = {
+        id: 'client-test',
+        email: loginEmail,
+        name: 'Test Client',
+        role: 'client',
+        company: 'Test Law Firm',
+        permissions: ['view_jobs', 'create_job', 'view_invoices']
+      };
+
+      localStorage.setItem('user', JSON.stringify(mockClientUser));
+      localStorage.setItem('authToken', 'test-client-token');
+
+      await logAuditEvent({
+        eventType: 'login_success',
+        userId: loginEmail,
+        userRole: 'client',
+        resource: '/login',
+        action: 'authentication_success',
+        details: {
+          loginTime: new Date().toISOString(),
+          userType: 'client'
+        }
+      });
+
+      toast.success('Welcome to your client portal!');
+      window.location.href = '/dashboard';
+      return;
+    }
+
     const success = await login(loginEmail, loginPassword);
     if (success) {
       const isAdmin = loginEmail.toLowerCase().includes('admin') || loginEmail.toLowerCase().startsWith('admin@');
@@ -159,16 +190,16 @@ const Login = () => {
       await logAuditEvent({
         eventType: 'login_success',
         userId: loginEmail,
-        userRole: isAdmin ? 'admin' : 'client',
+        userRole: isAdmin ? 'admin' : 'workspace_owner',
         resource: '/login',
         action: 'authentication_success',
         details: {
           loginTime: new Date().toISOString(),
-          userType: isAdmin ? 'admin' : 'client'
+          userType: isAdmin ? 'admin' : 'workspace_owner'
         }
       });
 
-      toast.success(`Welcome back! Logging in as ${isAdmin ? 'Admin' : 'Client'}`);
+      toast.success(`Welcome back! Logging in as ${isAdmin ? 'Admin' : 'Business Owner'}`);
     } else {
       // Log failed login
       await logAuditEvent({
