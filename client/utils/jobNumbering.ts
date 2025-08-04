@@ -101,8 +101,14 @@ export const getNextJobNumber = async (workspaceId?: string): Promise<string> =>
     
   } catch (error) {
     console.error('Failed to generate job number:', error);
-    // Fallback to timestamp-based number
-    return `JOB_${Date.now()}`;
+    // Fallback to date-based number that's more readable
+    const now = new Date();
+    const dateStr = now.getFullYear().toString().slice(-2) +
+                    (now.getMonth() + 1).toString().padStart(2, '0') +
+                    now.getDate().toString().padStart(2, '0');
+    const timeStr = now.getHours().toString().padStart(2, '0') +
+                    now.getMinutes().toString().padStart(2, '0');
+    return `JOB-${dateStr}-${timeStr}`;
   }
 };
 
