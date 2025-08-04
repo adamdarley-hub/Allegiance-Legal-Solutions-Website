@@ -173,13 +173,18 @@ class RadarCountyService {
   // Fallback: Discover all ZIP codes in a county using Nominatim (slower, less reliable)
   async discoverZipCodesInCountyFallback(county: string, state: string): Promise<RadarCountyData[]> {
     try {
-      console.log(`Fallback: Starting ZIP code discovery for ${county}, ${state}...`);
+      console.log(`⚠️ Fallback: API discovery for ${county}, ${state} (not in local database)`);
 
       const response = await fetch(`/api/nominatim/county-zip-discovery?county=${encodeURIComponent(county)}&state=${encodeURIComponent(state)}`);
+
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+      }
+
       const data = await response.json();
 
-      if (data.success) {
-        console.log(`Successfully discovered ${data.zipCodes.length} ZIP codes`);
+      if (data.success && data.zipCodes && data.zipCodes.length > 0) {
+        console.log(`✅ API discovered ${data.zipCodes.length} ZIP codes`);
 
         // Cache the results
         data.zipCodes.forEach((zipData: RadarCountyData) => {
@@ -188,12 +193,12 @@ class RadarCountyService {
 
         return data.zipCodes;
       } else {
-        console.error('County ZIP discovery failed:', data.error);
-        throw new Error(data.error || 'Failed to discover ZIP codes');
+        console.warn(`⚠️ No ZIP codes found via API for ${county}, ${state}`);
+        return []; // Return empty array instead of throwing error
       }
     } catch (error) {
-      console.error('Failed to discover ZIP codes for county:', error);
-      throw error;
+      console.error('API fallback failed:', error);
+      return []; // Return empty array instead of throwing error
     }
   }
 
