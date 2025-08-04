@@ -145,8 +145,48 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
 
       if (localResult) {
         console.log(`✅ Found in local database: ${localResult.county}, ${localResult.stateCode}`);
-        setManualCountyName(localResult.county);
-        setManualStateCode(localResult.stateCode);
+
+        // Immediately discover all ZIP codes in this county using the found county info
+        console.log(`🔍 Now searching for other ZIP codes in ${localResult.county}, ${localResult.stateCode}...`);
+
+        // Now find other ZIP codes in this county using local database
+        const zipCodes = await radarCountyService.discoverZipCodesFromSampleZip(zipCodeInput, localResult.county, localResult.stateCode);
+
+        console.log(`📊 Discovery result: ${zipCodes.length} ZIP codes found`);
+        if (zipCodes.length > 0) {
+          console.log(`📋 ZIP codes:`, zipCodes.map(z => z.zipCode).join(', '));
+        }
+
+        if (zipCodes.length === 0) {
+          console.log(`⚠️ No ZIP codes found in database for ${localResult.county}, ${localResult.stateCode}`);
+
+          // Create a single ZIP entry with the input ZIP code
+          const singleZip = [{
+            zipCode: zipCodeInput,
+            city: localResult?.city || 'Unknown',
+            county: localResult.county,
+            state: localResult.state,
+            stateCode: localResult.stateCode,
+            country: 'US',
+            countryCode: 'US'
+          }];
+
+          setDiscoveredZipCodes(singleZip);
+          setSelectedZipCodes(new Set([zipCodeInput]));
+
+          console.log(`✅ Added single ZIP code ${zipCodeInput} for ${localResult.county}, ${localResult.stateCode}`);
+          setIsDiscovering(false);
+          return;
+        }
+
+        setDiscoveredZipCodes(zipCodes);
+        // Auto-select all discovered ZIP codes - user can uncheck unwanted ones
+        const allZips = zipCodes.map(data => data.zipCode);
+        setSelectedZipCodes(new Set(allZips));
+
+        console.log(`✅ Successfully found ${zipCodes.length} ZIP codes in ${localResult.county}, ${localResult.stateCode}`);
+        setIsDiscovering(false);
+        return;
       } else {
         // ZIP code not in our local database
         console.log(`⚠️ ZIP ${zipCodeInput} not found in local database`);
