@@ -12,8 +12,8 @@ const WorkspaceRedirect: React.FC<WorkspaceRedirectProps> = ({ children }) => {
   const workspaceId = localStorage.getItem('workspaceId');
   const userRole = localStorage.getItem('userRole');
   
-  // If user is a workspace user and on a client route, redirect to workspace equivalent
-  if (workspaceId && userRole === 'client' && !location.pathname.startsWith('/workspace') && !location.pathname.startsWith('/admin')) {
+  // If user is a workspace owner and on a client route, redirect to workspace equivalent
+  if (workspaceId && userRole === 'workspace_owner' && !location.pathname.startsWith('/workspace') && !location.pathname.startsWith('/admin')) {
     const workspacePath = `/workspace${location.pathname}`;
     return <Navigate to={workspacePath} replace />;
   }
