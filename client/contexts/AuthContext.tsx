@@ -123,14 +123,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           const userData = result.user;
 
           // Map the user role to the expected format
-          let role: 'admin' | 'client' = 'client';
+          let role: 'admin' | 'client' | 'workspace_owner' = 'client';
           let company = 'Unknown';
 
           if (userData.role === 'platform_admin') {
             role = 'admin';
             company = 'Platform Admin';
           } else if (['workspace_owner', 'workspace_admin'].includes(userData.role)) {
-            role = 'client'; // For routing purposes, but they'll get workspace interface
+            role = 'workspace_owner'; // Keep workspace_owner role for proper routing
             company = 'Workspace Manager';
           } else {
             role = 'client';
