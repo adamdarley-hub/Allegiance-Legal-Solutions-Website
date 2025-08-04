@@ -37,6 +37,7 @@ import {
   UserCheck
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { logAuditEvent, validateSession, auditAdminAction } from '../../utils/soc2Security';
 
 interface User {
   id: string;
