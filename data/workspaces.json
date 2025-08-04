@@ -46,7 +46,8 @@
     "totalRevenue": 4500,
     "storageUsedBytes": 256000000,
     "createdAt": "2024-01-01T00:00:00Z",
-    "updatedAt": "2025-08-04T14:31:01.943Z"
+    "updatedAt": "2025-08-04T14:37:40.350Z",
+    "sidebarColor": "#253e79"
   },
   {
     "id": "workspace_demo_001",
