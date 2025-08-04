@@ -59,11 +59,27 @@ import CourtDetailsDialog from "../../components/CourtDetailsDialog";
 interface Court {
   id: string;
   courtName: string;
+  courtType?: string;
+  division?: string;
+  department?: string;
+  judgeName?: string;
+  clerkName?: string;
   address: string;
   cityStateZip: string;
   county: string;
+  phone?: string;
+  fax?: string;
+  email?: string;
+  website?: string;
+  filingFee?: number;
+  serviceFee?: number;
+  hours?: string;
+  notes?: string;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  createdBy?: string;
+  updatedBy?: string;
 }
 
 const WorkspaceCourts = () => {
@@ -80,7 +96,21 @@ const WorkspaceCourts = () => {
   // Court form state
   const [courtForm, setCourtForm] = useState({
     courtName: "",
+    courtType: "",
+    division: "",
+    department: "",
+    judgeName: "",
+    clerkName: "",
     county: "",
+    phone: "",
+    fax: "",
+    email: "",
+    website: "",
+    filingFee: "",
+    serviceFee: "",
+    hours: "",
+    notes: "",
+    isActive: true,
   });
 
   // Address data from autocomplete
@@ -149,9 +179,23 @@ const WorkspaceCourts = () => {
     try {
       const newCourt = {
         courtName: courtForm.courtName,
+        courtType: courtForm.courtType,
+        division: courtForm.division,
+        department: courtForm.department,
+        judgeName: courtForm.judgeName,
+        clerkName: courtForm.clerkName,
         address: `${addressData.addressLine1}${addressData.addressLine2 ? ' ' + addressData.addressLine2 : ''}`,
         cityStateZip: `${addressData.city}, ${addressData.stateAbbr} ${addressData.zipCode}`,
         county: courtForm.county || addressData.county,
+        phone: courtForm.phone,
+        fax: courtForm.fax,
+        email: courtForm.email,
+        website: courtForm.website,
+        filingFee: courtForm.filingFee ? parseFloat(courtForm.filingFee) : undefined,
+        serviceFee: courtForm.serviceFee ? parseFloat(courtForm.serviceFee) : undefined,
+        hours: courtForm.hours,
+        notes: courtForm.notes,
+        isActive: courtForm.isActive,
       };
 
       const response = await fetch('/api/courts/create', {
@@ -187,7 +231,21 @@ const WorkspaceCourts = () => {
   const resetForm = () => {
     setCourtForm({
       courtName: "",
+      courtType: "",
+      division: "",
+      department: "",
+      judgeName: "",
+      clerkName: "",
       county: "",
+      phone: "",
+      fax: "",
+      email: "",
+      website: "",
+      filingFee: "",
+      serviceFee: "",
+      hours: "",
+      notes: "",
+      isActive: true,
     });
     setAddressData({
       addressLine1: "",
