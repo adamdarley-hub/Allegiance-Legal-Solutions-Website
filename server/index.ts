@@ -124,6 +124,7 @@ import {
   getWorkspaces,
   createWorkspace,
   getWorkspace,
+  getWorkspaceBySubdomain,
   updateWorkspace,
   deleteWorkspace,
   updateWorkspaceUsage,
