@@ -146,10 +146,19 @@ const WorkspaceSettings = () => {
 
           setBranding({
             logoUrl: workspace.logoUrl || '',
+            clientLogoUrl: workspace.clientLogoUrl || '',
             primaryColor: workspace.primaryColor || '#3b82f6',
             secondaryColor: workspace.secondaryColor || '#60a5fa',
             sidebarColor: workspace.sidebarColor || '#0f172a',
             fontFamily: workspace.fontFamily || 'Inter'
+          });
+
+          setClientBranding({
+            backgroundColor: workspace.clientBackgroundColor || '#ffffff',
+            textColor: workspace.clientTextColor || '#1f2937',
+            logoBackgroundColor: workspace.clientLogoBackgroundColor || '#ffffff',
+            fontFamily: workspace.clientFontFamily || 'Inter',
+            loginBackgroundColor: workspace.clientLoginBackgroundColor || '#f8fafc'
           });
 
           setNotifications({
