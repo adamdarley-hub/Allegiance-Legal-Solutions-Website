@@ -48,7 +48,11 @@
     "nextFollowUp": "2024-01-20T14:00:00.000Z",
     "dealStage": "negotiation",
     "dealValue": 25000,
-    "tags": ["legal", "priority", "contract-ready"],
+    "tags": [
+      "legal",
+      "priority",
+      "contract-ready"
+    ],
     "notes": "Potential for large ongoing contract. Responsive and professional.",
     "totalRevenue": 89500,
     "totalJobs": 45,
@@ -90,7 +94,11 @@
     "nextFollowUp": "2024-01-10T11:00:00.000Z",
     "dealStage": "prospect",
     "dealValue": 15000,
-    "tags": ["real-estate", "overdue", "follow-up-needed"],
+    "tags": [
+      "real-estate",
+      "overdue",
+      "follow-up-needed"
+    ],
     "notes": "Overdue follow-up. Showed strong interest but needs nurturing.",
     "totalRevenue": 34200,
     "totalJobs": 12,
@@ -163,5 +171,75 @@
     "companyCity": "Guildhall",
     "companyState": "VT",
     "companyZip": "05905"
+  },
+  {
+    "id": "client_workspace_1754325510034_1",
+    "workspaceId": "workspace_1754325510034",
+    "name": "Smith & Associates Law Firm",
+    "contactName": "John Smith",
+    "email": "john@smithlaw.com",
+    "phone": "(555) 123-4567",
+    "address": "123 Main Street, Austin, TX 78701",
+    "billingAddress": "123 Main Street, Austin, TX 78701",
+    "status": "active",
+    "paymentMethods": [
+      "credit_card"
+    ],
+    "firstName": "John",
+    "lastName": "Smith",
+    "companyPhone": "(555) 123-4567",
+    "companyAddress": "123 Main Street",
+    "companyCity": "Austin",
+    "companyState": "TX",
+    "companyZip": "78701",
+    "createdAt": "2025-08-04T16:40:59.704Z",
+    "updatedAt": "2025-08-04T16:40:59.704Z"
+  },
+  {
+    "id": "client_workspace_1754325510034_2",
+    "workspaceId": "workspace_1754325510034",
+    "name": "Johnson Legal Group",
+    "contactName": "Sarah Johnson",
+    "email": "sarah@johnsonlegal.com",
+    "phone": "(555) 987-6543",
+    "address": "456 Oak Avenue, Austin, TX 78702",
+    "billingAddress": "456 Oak Avenue, Austin, TX 78702",
+    "status": "active",
+    "paymentMethods": [
+      "invoice"
+    ],
+    "firstName": "Sarah",
+    "lastName": "Johnson",
+    "companyPhone": "(555) 987-6543",
+    "companyAddress": "456 Oak Avenue",
+    "companyCity": "Austin",
+    "companyState": "TX",
+    "companyZip": "78702",
+    "createdAt": "2025-08-04T16:40:59.704Z",
+    "updatedAt": "2025-08-04T16:40:59.704Z"
+  },
+  {
+    "id": "client_workspace_1754325510034_3",
+    "workspaceId": "workspace_1754325510034",
+    "name": "Davis & Partners",
+    "contactName": "Michael Davis",
+    "email": "michael@davispartners.com",
+    "phone": "(555) 456-7890",
+    "address": "789 Elm Street, Austin, TX 78703",
+    "billingAddress": "789 Elm Street, Austin, TX 78703",
+    "status": "active",
+    "paymentMethods": [
+      "credit_card",
+      "ach"
+    ],
+    "firstName": "Michael",
+    "lastName": "Davis",
+    "companyPhone": "(555) 456-7890",
+    "companyAddress": "789 Elm Street",
+    "companyCity": "Austin",
+    "companyState": "TX",
+    "companyZip": "78703",
+    "createdAt": "2025-08-04T16:40:59.704Z",
+    "updatedAt": "2025-08-04T16:40:59.704Z"
   }
 ]
