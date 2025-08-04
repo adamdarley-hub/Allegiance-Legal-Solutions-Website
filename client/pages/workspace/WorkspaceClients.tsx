@@ -204,23 +204,84 @@ const WorkspaceClients = () => {
     }));
   };
 
-  // Load clients
+  // SOC 2 Secure Data Loading
   const loadClients = async () => {
+    const session = validateSession();
+    if (!session) {
+      setSessionExpired(true);
+      return;
+    }
+
+    if (!hasPermission(session.role, 'read')) {
+      toast.error('Insufficient permissions to load client data');
+      return;
+    }
+
     setLoading(true);
+
     try {
-      const response = await fetch('/api/clients?workspaceId=demo-workspace');
+      // Log data access attempt
+      await logAuditEvent({
+        eventType: 'data_access_attempt',
+        userId: session.userId,
+        userRole: session.role,
+        resource: 'clients_data',
+        action: 'load'
+      });
+
+      const response = await fetch('/api/clients?workspaceId=demo-workspace', {
+        headers: {
+          'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`,
+          'X-Session-ID': session.userId,
+          'X-Request-ID': `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+        }
+      });
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
       const data = await response.json();
       if (data.success) {
-        setClients(data.clients || []);
+        // Sanitize client data before storing in state
+        const sanitizedClients = data.clients?.map((client: any) => ({
+          ...client,
+          email: sanitizeInput(client.email || ''),
+          phone: sanitizeInput(client.phone || ''),
+          notes: sanitizeInput(client.notes || ''),
+          companyName: sanitizeInput(client.companyName || ''),
+          contactName: sanitizeInput(client.contactName || '')
+        })) || [];
+
+        setClients(sanitizedClients);
+
+        // Log successful data load
+        await logAuditEvent({
+          eventType: 'data_access_success',
+          userId: session.userId,
+          userRole: session.role,
+          resource: 'clients_data',
+          action: 'load_success',
+          details: { recordCount: sanitizedClients.length }
+        });
       } else {
         throw new Error(data.error || 'Failed to load clients');
       }
     } catch (error) {
       console.error('Failed to load clients:', error);
+
+      // Log failed data access
+      if (session) {
+        await logAuditEvent({
+          eventType: 'data_access_failed',
+          userId: session.userId,
+          userRole: session.role,
+          resource: 'clients_data',
+          action: 'load_failed',
+          details: { error: (error as Error).message }
+        });
+      }
+
       toast.error('Failed to load clients');
     } finally {
       setLoading(false);
