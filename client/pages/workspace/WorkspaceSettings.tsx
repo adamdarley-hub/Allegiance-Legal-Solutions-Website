@@ -1213,7 +1213,7 @@ const WorkspaceSettings = () => {
                         <SelectItem value="-">Dash (-)</SelectItem>
                         <SelectItem value="_">Underscore (_)</SelectItem>
                         <SelectItem value=".">Period (.)</SelectItem>
-                        <SelectItem value="">No Separator</SelectItem>
+                        <SelectItem value="none">No Separator</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
