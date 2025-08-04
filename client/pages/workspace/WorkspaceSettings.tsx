@@ -435,33 +435,6 @@ const WorkspaceSettings = () => {
         </div>
       </div>
 
-      {/* Subscription Status */}
-      {workspaceInfo && (
-        <Card className={`border ${workspaceInfo.subscriptionStatus === 'trial' ? 'border-blue-200 bg-blue-50' : 'border-green-200 bg-green-50'}`}>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Crown className={`h-5 w-5 mr-3 ${workspaceInfo.subscriptionStatus === 'trial' ? 'text-blue-600' : 'text-green-600'}`} />
-                <div>
-                  <h3 className={`font-medium ${workspaceInfo.subscriptionStatus === 'trial' ? 'text-blue-900' : 'text-green-900'}`}>
-                    {workspaceInfo.subscriptionStatus === 'trial' ? 'Free Trial' : 'Active Subscription'}
-                  </h3>
-                  <p className={`text-sm ${workspaceInfo.subscriptionStatus === 'trial' ? 'text-blue-700' : 'text-green-700'}`}>
-                    {workspaceInfo.subscriptionStatus === 'trial' 
-                      ? `Trial expires on ${new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}`
-                      : 'All features unlocked'
-                    }
-                  </p>
-                </div>
-              </div>
-              <Badge className={workspaceInfo.subscriptionStatus === 'trial' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}>
-                {workspaceInfo.subscriptionStatus}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Settings Tabs */}
       <Tabs defaultValue="basic" className="space-y-6">
         <TabsList className="grid w-full grid-cols-12">
