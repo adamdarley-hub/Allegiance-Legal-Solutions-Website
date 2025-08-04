@@ -120,7 +120,7 @@ const Layout = () => {
               const isActive = location.pathname === item.href ||
                 (item.href === '/jobs' && location.pathname.startsWith('/jobs/'));
 
-              const isLightSidebar = sidebarColor === '#ffffff' || sidebarColor === '#fff' || !sidebarColor;
+
 
               return (
                 <Link
