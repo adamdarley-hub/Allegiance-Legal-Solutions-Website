@@ -174,7 +174,8 @@ export const updateLocalJob: RequestHandler = async (req, res) => {
   try {
     const { jobId } = req.params;
     const updates = req.body;
-    
+    const user = extractUserFromRequest(req);
+
     const jobs = await readJobs();
     const jobIndex = jobs.findIndex((job: any) => job.id === jobId);
     
