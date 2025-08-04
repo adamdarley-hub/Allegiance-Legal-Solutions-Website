@@ -529,6 +529,18 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.post("/api/recipients/:recipientId/addresses", addRecipientAddress);
   app.post("/api/recipients/:recipientId/contacts", addRecipientContact);
 
+  // Service attempts management routes
+  app.get("/api/attempts", getLocalAttempts);
+  app.get("/api/attempts/stats", getAttemptStats);
+  app.get("/api/attempts/:attemptId", getLocalAttempt);
+  app.post("/api/attempts/create", createLocalAttempt);
+  app.put("/api/attempts/:attemptId", updateLocalAttempt);
+  app.delete("/api/attempts/:attemptId", deleteLocalAttempt);
+  app.post("/api/attempts/:attemptId/attachments", addAttemptAttachment);
+  app.post("/api/attempts/:attemptId/finalize", finalizeAttempt);
+  app.post("/api/attempts/:attemptId/approve", approveAttempt);
+  app.get("/api/jobs/:jobId/attempts", getJobAttempts);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
