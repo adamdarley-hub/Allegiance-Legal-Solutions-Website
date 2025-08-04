@@ -784,22 +784,19 @@ const WorkspaceClients = () => {
                     <Target className="h-4 w-4 text-purple-600" />
                     <div>
                       <p className="text-xs font-medium text-gray-900">
-                        {client.dealStage?.charAt(0).toUpperCase() + client.dealStage?.slice(1) || 'Prospect'}
+                        ${(client.dealValue || 0).toLocaleString()}
                       </p>
-                      <p className="text-xs text-gray-500">Deal Stage</p>
+                      <p className="text-xs text-gray-500">Deal Value</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge
-                      variant={
-                        client.clientPriority === 'critical' ? 'destructive' :
-                        client.clientPriority === 'high' ? 'secondary' :
-                        'outline'
-                      }
-                      className="text-xs px-2 py-1"
-                    >
-                      {client.clientPriority?.charAt(0).toUpperCase() + client.clientPriority?.slice(1) || 'Normal'}
-                    </Badge>
+                    <Building2 className="h-4 w-4 text-blue-600" />
+                    <div>
+                      <p className="text-xs font-medium text-gray-900">
+                        {client.industry || 'Not specified'}
+                      </p>
+                      <p className="text-xs text-gray-500">Industry</p>
+                    </div>
                   </div>
                 </div>
 
