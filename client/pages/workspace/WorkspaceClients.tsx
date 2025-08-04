@@ -288,70 +288,46 @@ const WorkspaceClients = () => {
     }
   };
 
-  // Create client
-  const handleCreateClient = async () => {
-    setFormErrors({});
-    
-    // Validation
-    const errors: Record<string, string> = {};
-    if (!clientForm.firstName.trim()) errors.firstName = 'First name is required';
-    if (!clientForm.lastName.trim()) errors.lastName = 'Last name is required';
-    if (!clientForm.companyName.trim()) errors.companyName = 'Company name is required';
-    if (!clientForm.email.trim()) errors.email = 'Email is required';
-    if (!clientForm.phone.trim()) errors.phone = 'Phone is required';
-
-    if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
+  // SOC 2 Secure Client Creation
+  const handleCreateClient = async (formData: Record<string, any>) => {
+    const session = validateSession();
+    if (!session) {
+      toast.error('Session expired. Please log in again.');
       return;
     }
 
-    setIsCreating(true);
+    if (!hasPermission(session.role, 'write')) {
+      toast.error('You do not have permission to create clients.');
+      return;
+    }
+
     try {
-      const newClient = {
+      const result = await secureSubmit('/api/clients/create', {
+        ...formData,
         workspaceId: 'demo-workspace',
-        name: clientForm.companyName,
-        contactName: `${clientForm.firstName} ${clientForm.lastName}`,
-        firstName: clientForm.firstName,
-        lastName: clientForm.lastName,
-        companyName: clientForm.companyName,
-        email: clientForm.email,
-        phone: clientForm.phone,
-        companyPhone: clientForm.companyPhone,
-        address: `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`,
-        billingAddress: `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`,
-        companyAddress: clientAddressData.addressLine1 + (clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''),
-        companyCity: clientAddressData.city,
-        companyState: clientAddressData.stateAbbr,
-        companyZip: clientAddressData.zipCode,
-        status: 'active',
-      };
+        status: 'active'
+      }, 'client_create');
 
-      const response = await fetch('/api/clients/create', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(newClient),
-      });
+      if (result.success) {
+        // Sanitize the returned client data
+        const sanitizedClient = {
+          ...result.client,
+          email: sanitizeInput(result.client.email || ''),
+          phone: sanitizeInput(result.client.phone || ''),
+          companyName: sanitizeInput(result.client.companyName || ''),
+          contactName: sanitizeInput(result.client.contactName || '')
+        };
 
-      if (!response.ok) {
-        throw new Error('Failed to create client');
-      }
-
-      const data = await response.json();
-      if (data.success) {
-        setClients(prev => [data.client, ...prev]);
+        setClients(prev => [sanitizedClient, ...prev]);
         setShowAddDialog(false);
         resetForm();
         toast.success('Client created successfully');
       } else {
-        throw new Error(data.error || 'Failed to create client');
+        throw new Error(result.error || 'Failed to create client');
       }
     } catch (error) {
       console.error('Failed to create client:', error);
-      toast.error('Failed to create client');
-    } finally {
-      setIsCreating(false);
+      toast.error(`Failed to create client: ${(error as Error).message}`);
     }
   };
 
