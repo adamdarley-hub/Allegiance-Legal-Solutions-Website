@@ -770,13 +770,29 @@ const JobCreate = () => {
               </div>
 
               <div>
-                <Label htmlFor="clientJobNumber">Client Job Number</Label>
-                <Input
-                  id="clientJobNumber"
-                  value={formData.clientJobNumber}
-                  onChange={(e) => setFormData(prev => ({ ...prev, clientJobNumber: e.target.value }))}
-                  placeholder="Client's internal job reference"
-                />
+                <Label htmlFor="clientJobNumber">Job Number</Label>
+                <div className="flex space-x-2">
+                  <Input
+                    id="clientJobNumber"
+                    value={formData.clientJobNumber}
+                    onChange={(e) => setFormData(prev => ({ ...prev, clientJobNumber: e.target.value }))}
+                    placeholder="Auto-generated job number"
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={generateJobNumber}
+                    className="px-3"
+                    title="Generate new job number"
+                  >
+                    <Clock className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Auto-generated based on workspace settings. Click refresh to generate a new number.
+                </p>
               </div>
             </div>
 
