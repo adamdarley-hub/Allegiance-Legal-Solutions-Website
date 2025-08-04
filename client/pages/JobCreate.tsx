@@ -1630,7 +1630,32 @@ const JobCreate = () => {
       </div>
 
       {/* Client Creation Modal */}
-      <Dialog open={showClientModal} onOpenChange={setShowClientModal}>
+      <Dialog open={showClientModal} onOpenChange={(open) => {
+        setShowClientModal(open);
+        if (!open) {
+          // Reset form data when closing
+          setClientModalData({
+            firstName: '',
+            lastName: '',
+            companyName: '',
+            email: '',
+            phone: '',
+            address: '',
+            city: '',
+            state: '',
+            zipCode: ''
+          });
+          setClientAddressData({
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            state: '',
+            stateAbbr: '',
+            zipCode: '',
+            county: ''
+          });
+        }
+      }}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Create New Client</DialogTitle>
