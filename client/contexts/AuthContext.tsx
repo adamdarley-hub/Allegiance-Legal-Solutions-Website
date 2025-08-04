@@ -88,6 +88,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         ]
       };
 
+      // Initialize SOC2 session if missing but auth token exists
+      if (!sessionStorage.getItem('soc2_session')) {
+        const soc2Session = {
+          userId: email,
+          role: userRole,
+          permissions: userData.permissions,
+          sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+          lastActivity: Date.now()
+        };
+        sessionStorage.setItem('soc2_session', JSON.stringify(soc2Session));
+      }
+
       console.log('Setting user data:', userData);
       setUser(userData);
     }
