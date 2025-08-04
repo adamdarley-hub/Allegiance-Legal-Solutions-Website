@@ -83,12 +83,32 @@ const Layout = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Sidebar */}
-      <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg">
+      <div
+        className="fixed inset-y-0 left-0 z-50 w-64 shadow-lg"
+        style={{ backgroundColor: sidebarColor }}
+      >
         <div className="flex h-full flex-col">
           {/* Logo */}
-          <div className="flex h-16 items-center px-6 border-b">
-            <Scale className="h-8 w-8 text-blue-600" />
-            <span className="ml-2 text-xl font-bold text-slate-900">[YourLogo]</span>
+          <div className="flex h-16 items-center px-6 border-b border-opacity-20" style={{ borderBottomColor: `${primaryColor}30` }}>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={`${firmName} Logo`}
+                className="h-8 w-auto object-contain max-w-[200px]"
+              />
+            ) : (
+              <>
+                <Scale className="h-8 w-8" style={{ color: primaryColor }} />
+                <span
+                  className="ml-2 text-xl font-bold"
+                  style={{
+                    color: sidebarColor === '#ffffff' || sidebarColor === '#fff' ? '#1f2937' : '#ffffff'
+                  }}
+                >
+                  {firmName}
+                </span>
+              </>
+            )}
           </div>
           
           {/* Navigation */}
