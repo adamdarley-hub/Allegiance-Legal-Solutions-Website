@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import {
   Card,
@@ -17,8 +17,21 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../../components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
 import {
   Building2,
   Mail,
@@ -30,33 +43,43 @@ import {
   MoreHorizontal,
   RefreshCw,
   Search,
-  AlertCircle,
   Scale,
+  Gavel,
+  FileText,
+  Users,
+  Calendar,
+  Activity,
+  Clock,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
 import { toast } from "sonner";
 import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
+import ViewToggle, { ViewMode } from "../../components/ViewToggle";
+import CourtDetailsDialog from "../../components/CourtDetailsDialog";
+
+interface Court {
+  id: string;
+  courtName: string;
+  address: string;
+  cityStateZip: string;
+  county: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 const WorkspaceCourts = () => {
   const location = useLocation();
-  const [courts, setCourts] = useState<any[]>([]);
+  const [courts, setCourts] = useState<Court[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [selectedCourt, setSelectedCourt] = useState<Court | null>(null);
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
 
   // Court form state
   const [courtForm, setCourtForm] = useState({
     courtName: "",
-    address: "",
-    city: "",
-    state: "",
-    zipCode: "",
     county: "",
   });
 
@@ -76,14 +99,9 @@ const WorkspaceCourts = () => {
   // Handle address change from autocomplete
   const handleAddressChange = (newAddressData: AddressData) => {
     setAddressData(newAddressData);
-    // Update legacy court form fields for compatibility
     setCourtForm(prev => ({
       ...prev,
-      address: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
-      city: newAddressData.city,
-      state: newAddressData.stateAbbr,
-      zipCode: newAddressData.zipCode,
-      county: newAddressData.county
+      county: newAddressData.county || prev.county
     }));
   };
 
@@ -105,230 +123,150 @@ const WorkspaceCourts = () => {
     } catch (error) {
       console.error('Failed to load courts:', error);
       toast.error('Failed to load courts');
-      setCourts([]);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadCourts();
-  }, []);
-
-  // Form validation
-  const validateCourtForm = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    // Required fields
-    if (!courtForm.courtName.trim()) {
-      newErrors.courtName = "Court name is required";
-    }
-
-    // Check if we have address data
-    const hasAddressData = addressData.addressLine1 || courtForm.address;
-    const hasCityStateZip = (addressData.city && addressData.stateAbbr) ||
-                           (courtForm.city && courtForm.state);
-
-    if (!hasAddressData) {
-      newErrors.address = "Address is required";
-    }
-
-    if (!hasCityStateZip) {
-      newErrors.cityStateZip = "City and state are required";
-    }
-
-    setFormErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Handle court creation
+  // Create court
   const handleCreateCourt = async () => {
-    if (!validateCourtForm()) {
-      toast.error("Please correct the errors in the form");
+    setFormErrors({});
+    
+    // Validation
+    const errors: Record<string, string> = {};
+    if (!courtForm.courtName.trim()) errors.courtName = 'Court name is required';
+    if (!addressData.addressLine1.trim()) errors.address = 'Address is required';
+    if (!addressData.city.trim()) errors.city = 'City is required';
+    if (!addressData.stateAbbr.trim()) errors.state = 'State is required';
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       return;
     }
 
     setIsCreating(true);
-
     try {
-      const fullAddress = addressData.addressLine1
-        ? `${addressData.addressLine1}${addressData.addressLine2 ? ' ' + addressData.addressLine2 : ''}`
-        : courtForm.address.trim();
-
-      const cityStateZip = addressData.city || addressData.stateAbbr || addressData.zipCode
-        ? `${addressData.city}, ${addressData.stateAbbr} ${addressData.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
-        : (courtForm.city || courtForm.state || courtForm.zipCode
-          ? `${courtForm.city}, ${courtForm.state} ${courtForm.zipCode}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
-          : '');
-
       const newCourt = {
-        courtName: courtForm.courtName.trim(),
-        address: fullAddress,
-        cityStateZip: cityStateZip,
-        county: addressData.county || courtForm.county.trim(),
-        // Store the full address data for future use
-        fullAddressData: addressData
+        courtName: courtForm.courtName,
+        address: `${addressData.addressLine1}${addressData.addressLine2 ? ' ' + addressData.addressLine2 : ''}`,
+        cityStateZip: `${addressData.city}, ${addressData.stateAbbr} ${addressData.zipCode}`,
+        county: courtForm.county || addressData.county,
       };
 
-      console.log('Creating court with data:', JSON.stringify(newCourt, null, 2));
-
-      const response = await fetch("/api/courts/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newCourt)
+      const response = await fetch('/api/courts/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newCourt),
       });
-
-      const data = await response.json();
 
       if (!response.ok) {
-        const errorMessage = data.error || `HTTP ${response.status}: ${response.statusText}`;
-        console.error('Court creation error response:', JSON.stringify(data, null, 2));
-        throw new Error(errorMessage);
+        throw new Error('Failed to create court');
       }
 
-      if (!data.success) {
-        throw new Error(data.error || "Failed to create court");
+      const data = await response.json();
+      if (data.success) {
+        setCourts(prev => [data.court, ...prev]);
+        setShowAddDialog(false);
+        resetForm();
+        toast.success('Court created successfully');
+      } else {
+        throw new Error(data.error || 'Failed to create court');
       }
-
-      toast.success("Court created successfully!");
-
-      // Reset form and close dialog
-      setCourtForm({
-        courtName: "",
-        address: "",
-        city: "",
-        state: "",
-        zipCode: "",
-        county: "",
-      });
-      setAddressData({
-        addressLine1: "",
-        addressLine2: "",
-        city: "",
-        state: "",
-        stateAbbr: "",
-        zipCode: "",
-        county: "",
-      });
-      setFormErrors({});
-      setShowAddDialog(false);
-
-      // Reload courts
-      await loadCourts();
     } catch (error) {
-      console.error("Court creation failed:", error);
-      toast.error(`Court creation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Failed to create court:', error);
+      toast.error('Failed to create court');
     } finally {
       setIsCreating(false);
     }
   };
 
-  // Filter courts based on search term
-  const filteredCourts = courts.filter((court) =>
+  // Reset form
+  const resetForm = () => {
+    setCourtForm({
+      courtName: "",
+      county: "",
+    });
+    setAddressData({
+      addressLine1: "",
+      addressLine2: "",
+      city: "",
+      state: "",
+      stateAbbr: "",
+      zipCode: "",
+      county: "",
+    });
+    setFormErrors({});
+  };
+
+  // Filter courts based on search
+  const filteredCourts = courts.filter(court =>
     court.courtName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     court.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    court.county?.toLowerCase().includes(searchTerm.toLowerCase())
+    court.county?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    court.cityStateZip?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // Calculate metrics
+  const totalCourts = courts.length;
+  const courtsWithAddresses = courts.filter(c => c.address && c.address.trim() !== '').length;
+  const uniqueCounties = new Set(courts.map(c => c.county).filter(Boolean)).size;
+
+  // Handle court click
+  const handleCourtClick = (court: Court) => {
+    setSelectedCourt(court);
+    setShowDetailsDialog(true);
+  };
+
+  // Handle court update
+  const handleCourtUpdate = (updatedCourt: Court) => {
+    setCourts(prev => prev.map(c => c.id === updatedCourt.id ? updatedCourt : c));
+  };
+
+  // Get court location summary
+  const getLocationSummary = (court: Court) => {
+    return court.cityStateZip || `${court.address}`.substring(0, 50) + '...';
+  };
+
+  useEffect(() => {
+    loadCourts();
+  }, [location]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+        <span className="ml-2 text-muted-foreground">Loading courts...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end items-center">
-        <div className="flex gap-2">
-          <Button onClick={loadCourts} variant="outline" disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Court
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader>
-                <DialogTitle>Add New Court</DialogTitle>
-                <DialogDescription>
-                  Add a new court to your database.
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="courtName">Court Name *</Label>
-                  <Input
-                    id="courtName"
-                    value={courtForm.courtName}
-                    onChange={(e) =>
-                      setCourtForm({ ...courtForm, courtName: e.target.value })
-                    }
-                    className={formErrors.courtName ? "border-red-500" : ""}
-                    placeholder="District Court of Travis County"
-                  />
-                  {formErrors.courtName && (
-                    <p className="text-sm text-red-500">{formErrors.courtName}</p>
-                  )}
-                </div>
-
-                <ServerAddressAutocomplete
-                  onAddressChange={handleAddressChange}
-                  initialAddress={addressData}
-                  label="Court Address"
-                  placeholder="Enter court address..."
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAddDialog(false)}
-                  disabled={isCreating}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={handleCreateCourt} disabled={isCreating}>
-                  {isCreating ? (
-                    <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                      Creating...
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Court
-                    </>
-                  )}
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Courts</h1>
+          <p className="text-slate-600">Manage court information and jurisdictions</p>
         </div>
+        <Button onClick={() => setShowAddDialog(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          Add Court
+        </Button>
       </div>
 
-      {/* Search */}
-      <div className="flex gap-4">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <Input
-            placeholder="Search courts..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Courts</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{courts.length}</div>
+            <div className="text-2xl font-bold">{totalCourts}</div>
             <p className="text-xs text-muted-foreground">
-              Courts in your database
+              In the system
             </p>
           </CardContent>
         </Card>
@@ -339,11 +277,9 @@ const WorkspaceCourts = () => {
             <MapPin className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {courts.filter(c => c.address && c.address.trim()).length}
-            </div>
+            <div className="text-2xl font-bold">{courtsWithAddresses}</div>
             <p className="text-xs text-muted-foreground">
-              Courts with full address info
+              Complete information
             </p>
           </CardContent>
         </Card>
@@ -354,116 +290,307 @@ const WorkspaceCourts = () => {
             <Scale className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {new Set(courts.filter(c => c.county).map(c => c.county)).size}
-            </div>
+            <div className="text-2xl font-bold">{uniqueCounties}</div>
             <p className="text-xs text-muted-foreground">
-              Unique counties represented
+              Unique jurisdictions
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Courts List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Courts Directory</CardTitle>
-          <CardDescription>
-            {loading
-              ? "Loading courts..."
-              : filteredCourts.length === 0 && courts.length === 0
-              ? "No courts found. Add your first court to get started."
-              : filteredCourts.length === 0
-              ? "No courts match your search criteria."
-              : `Showing ${filteredCourts.length} of ${courts.length} courts`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <RefreshCw className="h-6 w-6 animate-spin" />
-              <span className="ml-2">Loading courts...</span>
-            </div>
-          ) : filteredCourts.length === 0 ? (
-            <div className="text-center py-8">
-              <Building2 className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {courts.length === 0 ? "No courts yet" : "No courts found"}
-              </h3>
-              <p className="text-gray-500 mb-4">
-                {courts.length === 0
-                  ? "Add your first court to start managing judicial institutions."
-                  : "Try adjusting your search criteria to find the court you're looking for."}
-              </p>
-              {courts.length === 0 && (
-                <Button onClick={() => setShowAddDialog(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add First Court
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="grid gap-4">
+      {/* Search and View Toggle */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search courts..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
+      </div>
+
+      {/* Content based on view mode */}
+      {viewMode === 'table' ? (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Court Name</TableHead>
+                <TableHead>Address</TableHead>
+                <TableHead>County</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="w-[70px]">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredCourts.map((court) => (
-                <div
-                  key={court.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                <TableRow 
+                  key={court.id} 
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => handleCourtClick(court)}
                 >
-                  <div className="flex items-center space-x-4">
-                    <div className="p-2 bg-blue-100 rounded-lg">
-                      <Building2 className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium">{court.courtName}</h3>
-                      <div className="text-sm text-gray-500 space-y-1">
-                        {court.address && (
-                          <div className="flex items-center">
-                            <MapPin className="h-3 w-3 mr-1" />
-                            {court.address}
-                          </div>
-                        )}
-                        {court.cityStateZip && (
-                          <div className="text-xs text-gray-500">
-                            {court.cityStateZip}
-                          </div>
-                        )}
-                        {court.county && (
-                          <div className="text-xs text-gray-500">
-                            County: {court.county}
-                          </div>
-                        )}
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full">
+                        <Gavel className="h-4 w-4 text-purple-600" />
+                      </div>
+                      <div>
+                        <div className="font-medium">{court.courtName}</div>
+                        <div className="text-sm text-muted-foreground">Court</div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">{court.address}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{court.county || 'N/A'}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm">{court.cityStateZip}</span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      {new Date(court.createdAt).toLocaleDateString()}
+                    </div>
+                  </TableCell>
+                  <TableCell>
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
+                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Eye className="h-4 w-4 mr-2" />
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          handleCourtClick(court);
+                        }}>
+                          <Eye className="mr-2 h-4 w-4" />
                           View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Edit className="h-4 w-4 mr-2" />
-                          Edit Court
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Scale className="h-4 w-4 mr-2" />
-                          View Cases
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedCourt(court);
+                          setShowDetailsDialog(true);
+                        }}>
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredCourts.map((court) => (
+            <Card 
+              key={court.id} 
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-purple-200 bg-white"
+              onClick={() => handleCourtClick(court)}
+            >
+              <CardHeader className="pb-4 bg-gradient-to-r from-purple-50 to-indigo-50 border-b">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-12 h-12 bg-purple-600 rounded-full border-2 border-white shadow-sm">
+                      <Gavel className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight">
+                        {court.courtName}
+                      </CardTitle>
+                      <CardDescription className="text-gray-600 font-medium">
+                        Court of Law
+                      </CardDescription>
+                    </div>
+                  </div>
+                  {court.county && (
+                    <Badge variant="outline" className="font-medium px-3 py-1">
+                      {court.county}
+                    </Badge>
+                  )}
+                </div>
+              </CardHeader>
+              
+              <CardContent className="pt-4 space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full mt-1">
+                    <MapPin className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900 leading-relaxed">
+                      {court.address}
+                    </p>
+                    <p className="text-xs text-gray-500">Street Address</p>
                   </div>
                 </div>
-              ))}
+                
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full">
+                    <Building2 className="h-4 w-4 text-green-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{court.cityStateZip}</p>
+                    <p className="text-xs text-gray-500">City, State ZIP</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full">
+                    <Scale className="h-4 w-4 text-purple-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{court.county || 'County not specified'}</p>
+                    <p className="text-xs text-gray-500">Jurisdiction</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full">
+                    <FileText className="h-4 w-4 text-orange-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">Active Court</p>
+                    <p className="text-xs text-gray-500">Status</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-gray-400" />
+                    <span className="text-xs text-gray-500">
+                      Added {new Date(court.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <span className="text-xs text-purple-600 font-medium">Active</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {filteredCourts.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-12">
+            <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-medium mb-2">No courts found</h3>
+            <p className="text-muted-foreground mb-4">
+              {searchTerm ? 'Try adjusting your search terms.' : 'Get started by adding your first court.'}
+            </p>
+            {!searchTerm && (
+              <Button onClick={() => setShowAddDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Court
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Add Court Dialog */}
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add New Court</DialogTitle>
+            <DialogDescription>
+              Add a court to your system with location and jurisdiction information.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Court Information */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Court Information</h3>
+              
+              <div className="space-y-2">
+                <Label htmlFor="courtName">Court Name *</Label>
+                <Input
+                  id="courtName"
+                  value={courtForm.courtName}
+                  onChange={(e) => setCourtForm(prev => ({ ...prev, courtName: e.target.value }))}
+                  className={formErrors.courtName ? "border-red-500" : ""}
+                  placeholder="e.g., Superior Court of California"
+                />
+                {formErrors.courtName && (
+                  <p className="text-sm text-red-600">{formErrors.courtName}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="county">County</Label>
+                <Input
+                  id="county"
+                  value={courtForm.county}
+                  onChange={(e) => setCourtForm(prev => ({ ...prev, county: e.target.value }))}
+                  placeholder="e.g., Los Angeles County"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Court Address *</Label>
+                <ServerAddressAutocomplete
+                  onAddressChange={handleAddressChange}
+                  initialAddress={addressData}
+                  placeholder="Enter court address"
+                />
+                {formErrors.address && (
+                  <p className="text-sm text-red-600">{formErrors.address}</p>
+                )}
+              </div>
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowAddDialog(false);
+                resetForm();
+              }}
+              disabled={isCreating}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleCreateCourt} disabled={isCreating}>
+              {isCreating ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Court
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Court Details Dialog */}
+      <CourtDetailsDialog
+        court={selectedCourt}
+        open={showDetailsDialog}
+        onOpenChange={setShowDetailsDialog}
+        onUpdate={handleCourtUpdate}
+      />
     </div>
   );
 };
