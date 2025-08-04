@@ -577,7 +577,7 @@ const WorkspaceSettings = () => {
                     <Button
                       variant="outline"
                       onClick={() => checkDomainAvailability(customDomain.domain)}
-                      disabled={!customDomain.domain || domainCheck.isChecking}
+                      disabled={!customDomain.domain || domainCheck.isChecking || customDomain.isVerified}
                     >
                       {domainCheck.isChecking ? (
                         <>
