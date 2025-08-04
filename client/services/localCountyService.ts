@@ -94,9 +94,11 @@ class LocalCountyService {
 
   // Get all ZIP codes for a county
   getZipCodesForCounty(county: string, stateCode: string): RadarCountyData[] {
+    if (!this.data?.countyToZips) return [];
+
     const countyKey = `${county}, ${stateCode}`;
     const zipCodes = this.data.countyToZips[countyKey];
-    
+
     if (!zipCodes) {
       return [];
     }
