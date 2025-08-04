@@ -262,6 +262,7 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
               <DialogTitle className="flex items-center gap-2">
                 <UserCog className="h-5 w-5" />
                 {server.name}
+                <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
               </DialogTitle>
               <DialogDescription>
                 Process server details and performance metrics
