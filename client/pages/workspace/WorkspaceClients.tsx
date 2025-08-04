@@ -156,6 +156,12 @@ const WorkspaceClients = () => {
   const [selectedClients, setSelectedClients] = useState<string[]>([]);
   const [showAnalytics, setShowAnalytics] = useState(false);
 
+  // SOC 2 Security States
+  const [userSession, setUserSession] = useState<any>(null);
+  const [hasReadPermission, setHasReadPermission] = useState(false);
+  const [hasWritePermission, setHasWritePermission] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+
   // Client form state
   const [clientForm, setClientForm] = useState({
     firstName: "",
