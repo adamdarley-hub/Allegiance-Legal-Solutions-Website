@@ -1643,15 +1643,6 @@ const JobCreate = () => {
             state: '',
             zipCode: ''
           });
-          setClientAddressData({
-            addressLine1: '',
-            addressLine2: '',
-            city: '',
-            state: '',
-            stateAbbr: '',
-            zipCode: '',
-            county: ''
-          });
         }
       }}>
         <DialogContent className="max-w-2xl">
