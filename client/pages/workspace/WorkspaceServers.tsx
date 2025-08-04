@@ -301,11 +301,33 @@ const WorkspaceServers = () => {
   const getCoverageAreaSummary = (server: Server) => {
     if (server.countyServiceAreas && server.countyServiceAreas.length > 0) {
       const counties = server.countyServiceAreas.length;
-      const totalZips = server.countyServiceAreas.reduce((sum, area) => 
+      const totalZips = server.countyServiceAreas.reduce((sum, area) =>
         sum + (area.zipCodes?.length || 0), 0);
       return `${counties} counties, ${totalZips} ZIP codes`;
     }
     return 'No coverage areas';
+  };
+
+  // Get row styling based on work status
+  const getRowStyling = (server: Server) => {
+    if (server.workStatus === 'blacklisted') {
+      return 'bg-gray-50 opacity-60 hover:bg-gray-100';
+    }
+    if (server.workStatus === 'preferred') {
+      return 'bg-green-50 hover:bg-green-100 border-l-4 border-l-green-500';
+    }
+    return 'hover:bg-muted/50';
+  };
+
+  // Get card styling based on work status
+  const getCardStyling = (server: Server) => {
+    if (server.workStatus === 'blacklisted') {
+      return 'cursor-pointer transition-all duration-200 border-2 bg-gray-50 opacity-60 hover:shadow-md hover:border-gray-300';
+    }
+    if (server.workStatus === 'preferred') {
+      return 'cursor-pointer transition-all duration-200 border-2 bg-green-50 border-green-200 hover:shadow-lg hover:border-green-300';
+    }
+    return 'cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200 bg-white';
   };
 
   useEffect(() => {
@@ -421,9 +443,9 @@ const WorkspaceServers = () => {
             </TableHeader>
             <TableBody>
               {filteredServers.map((server) => (
-                <TableRow 
-                  key={server.id} 
-                  className="cursor-pointer hover:bg-muted/50"
+                <TableRow
+                  key={server.id}
+                  className={`cursor-pointer ${getRowStyling(server)}`}
                   onClick={() => handleServerClick(server)}
                 >
                   <TableCell>
@@ -534,10 +556,16 @@ const WorkspaceServers = () => {
           {filteredServers.map((server) => (
             <Card
               key={server.id}
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200 bg-white"
+              className={getCardStyling(server)}
               onClick={() => handleServerClick(server)}
             >
-              <CardHeader className="pb-4 bg-gradient-to-r from-green-50 to-emerald-50 border-b">
+              <CardHeader className={`pb-4 border-b ${
+                server.workStatus === 'blacklisted'
+                  ? 'bg-gradient-to-r from-gray-100 to-gray-200'
+                  : server.workStatus === 'preferred'
+                  ? 'bg-gradient-to-r from-green-100 to-emerald-100'
+                  : 'bg-gradient-to-r from-green-50 to-emerald-50'
+              }`}>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
