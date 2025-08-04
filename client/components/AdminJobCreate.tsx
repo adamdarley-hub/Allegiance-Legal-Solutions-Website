@@ -60,7 +60,7 @@ interface JobFormData {
   clientContactMethod: 'email' | 'phone' | 'portal';
   
   // Court & Case Information
-  courtId: string;
+  court: CourtInfo | null;
   caseNumber: string;
   caseName: string;
   judge: string;
