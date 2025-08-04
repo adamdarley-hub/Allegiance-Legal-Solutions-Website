@@ -410,27 +410,52 @@ const WorkspaceCourts = () => {
                       </div>
                       <div>
                         <div className="font-medium">{court.courtName}</div>
-                        <div className="text-sm text-muted-foreground">Court</div>
+                        <div className="text-sm text-muted-foreground">{court.county || 'Court'}</div>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{court.address}</span>
+                    <div className="space-y-1">
+                      {court.courtType && <div className="text-sm font-medium">{court.courtType}</div>}
+                      {court.division && <div className="text-xs text-muted-foreground">Division: {court.division}</div>}
+                      {court.department && <div className="text-xs text-muted-foreground">Dept: {court.department}</div>}
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{court.county || 'N/A'}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-sm">{court.cityStateZip}</span>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      {new Date(court.createdAt).toLocaleDateString()}
+                    <div className="space-y-1">
+                      {court.phone && (
+                        <div className="flex items-center gap-1 text-sm">
+                          <Phone className="h-3 w-3" />
+                          {court.phone}
+                        </div>
+                      )}
+                      {court.email && (
+                        <div className="flex items-center gap-1 text-sm">
+                          <Mail className="h-3 w-3" />
+                          {court.email}
+                        </div>
+                      )}
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1 text-sm">
+                        <MapPin className="h-3 w-3" />
+                        {court.address}
+                      </div>
+                      <div className="text-xs text-muted-foreground">{court.cityStateZip}</div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="space-y-1">
+                      {court.filingFee && <div className="text-sm">Filing: ${court.filingFee}</div>}
+                      {court.serviceFee && <div className="text-sm">Service: ${court.serviceFee}</div>}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={court.isActive === false ? "destructive" : "default"}>
+                      {court.isActive === false ? "Inactive" : "Active"}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
