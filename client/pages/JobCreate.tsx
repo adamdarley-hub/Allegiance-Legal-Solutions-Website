@@ -1329,19 +1329,11 @@ const JobCreate = () => {
                     </div>
                     
                     <div className="col-span-2">
-                      <AddressAutocomplete
+                      <RadarAddressAutocomplete
                         label="Service Address *"
                         placeholder="Start typing service address..."
-                        onAddressChange={(addressData) => handleRecipientAddressChange(recipient.id, addressData)}
-                        initialAddress={recipientAddressData[recipient.id] || {
-                          addressLine1: recipient.address || '',
-                          addressLine2: '',
-                          city: recipient.city || '',
-                          state: recipient.state || '',
-                          stateAbbr: recipient.state || '',
-                          zipCode: recipient.zipCode || '',
-                          county: ''
-                        }}
+                        onAddressSelect={(addressData) => handleRecipientAddressSelect(recipient.id, addressData)}
+                        defaultValue={recipient.address ? `${recipient.address}, ${recipient.city}, ${recipient.state} ${recipient.zipCode}`.trim() : ''}
                         required
                       />
                     </div>
