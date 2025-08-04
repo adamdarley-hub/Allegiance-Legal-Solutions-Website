@@ -208,12 +208,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    // Log logout event before clearing session
+    if (user) {
+      try {
+        await logAuditEvent({
+          eventType: 'user_logout',
+          userId: user.email,
+          userRole: user.role,
+          resource: '/logout',
+          action: 'logout',
+          details: {
+            logoutTime: new Date().toISOString(),
+            sessionDuration: Date.now() - (parseInt(localStorage.getItem('loginTime') || '0'))
+          }
+        });
+      } catch (error) {
+        console.error('Failed to log logout event:', error);
+      }
+    }
+
     localStorage.removeItem('authToken');
     localStorage.removeItem('userRole');
     localStorage.removeItem('userId');
     localStorage.removeItem('workspaceId');
     localStorage.removeItem('clientEmail');
+    localStorage.removeItem('loginTime');
     setUser(null);
   };
 
