@@ -1723,7 +1723,29 @@ const JobCreate = () => {
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button variant="outline" onClick={() => setShowClientModal(false)}>
+            <Button variant="outline" onClick={() => {
+              setShowClientModal(false);
+              setClientModalData({
+                firstName: '',
+                lastName: '',
+                companyName: '',
+                email: '',
+                phone: '',
+                address: '',
+                city: '',
+                state: '',
+                zipCode: ''
+              });
+              setClientAddressData({
+                addressLine1: '',
+                addressLine2: '',
+                city: '',
+                state: '',
+                stateAbbr: '',
+                zipCode: '',
+                county: ''
+              });
+            }}>
               Cancel
             </Button>
             <Button
