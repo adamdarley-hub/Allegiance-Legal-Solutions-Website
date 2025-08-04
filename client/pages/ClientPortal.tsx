@@ -167,9 +167,15 @@ const ClientPortal = () => {
             </CardDescription>
             {isTestMode && (
               <div className="mt-3 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-700">
-                <strong>Test Mode:</strong> This is a preview of your client portal with current branding
+                <strong>🎯 CLIENT PORTAL TEST MODE</strong><br />
+                This is YOUR CLIENT-FACING PORTAL with your branding applied.<br />
+                This is NOT your workspace management interface.
               </div>
             )}
+            <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded text-xs text-green-700">
+              <strong>✅ You are viewing: CLIENT PORTAL</strong><br />
+              URL: {window.location.pathname + window.location.search}
+            </div>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
