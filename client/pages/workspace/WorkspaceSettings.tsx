@@ -1234,12 +1234,18 @@ const WorkspaceSettings = () => {
                     <h3 className="font-medium text-blue-900">Preview</h3>
                     <p className="text-sm text-blue-700 mt-1">
                       Next job number will be: <strong className="text-lg">
-                        {jobNumbering.format === 'prefix-number'
-                          ? `${jobNumbering.prefix}${jobNumbering.separator}${jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0')}`
-                          : jobNumbering.format === 'number-prefix'
-                          ? `${jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0')}${jobNumbering.separator}${jobNumbering.prefix}`
-                          : jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0')
-                        }
+                        {(() => {
+                          const separator = jobNumbering.separator === 'none' ? '' : jobNumbering.separator;
+                          const paddedNumber = jobNumbering.currentNumber.toString().padStart(jobNumbering.numberLength, '0');
+
+                          if (jobNumbering.format === 'prefix-number') {
+                            return `${jobNumbering.prefix}${separator}${paddedNumber}`;
+                          } else if (jobNumbering.format === 'number-prefix') {
+                            return `${paddedNumber}${separator}${jobNumbering.prefix}`;
+                          } else {
+                            return paddedNumber;
+                          }
+                        })()}
                       </strong>
                     </p>
                   </div>
