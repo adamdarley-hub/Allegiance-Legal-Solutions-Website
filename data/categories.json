@@ -5,8 +5,9 @@
     "description": "Process serving and legal document delivery",
     "color": "#3b82f6",
     "emoji": "⚖️",
-    "isActive": true,
-    "type": "template"
+    "isActive": false,
+    "type": "template",
+    "updatedAt": "2025-08-04T21:13:14.871Z"
   },
   {
     "id": "court-filing",
@@ -61,5 +62,15 @@
     "emoji": "👤",
     "isActive": true,
     "type": "payable"
+  },
+  {
+    "id": "",
+    "name": "test",
+    "description": "test",
+    "color": "#10b981",
+    "emoji": "⚖️",
+    "isActive": true,
+    "createdAt": "2025-08-04T21:13:39.997Z",
+    "updatedAt": "2025-08-04T21:13:39.997Z"
   }
 ]

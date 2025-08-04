@@ -142,7 +142,7 @@ const WorkspaceProducts = () => {
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setCategories(data.categories.map((cat: any) => cat.name));
+          setCategories(data.categories.filter((cat: any) => cat.isActive).map((cat: any) => cat.name));
         }
       }
     } catch (error) {
