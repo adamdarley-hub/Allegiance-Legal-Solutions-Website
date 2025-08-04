@@ -212,13 +212,14 @@ class RadarCountyService {
       const zipCodes = await this.discoverZipCodesInCounty(county, state);
 
       if (zipCodes.length > 0) {
-        console.log(`�� Local database discovery complete: found ${zipCodes.length} ZIP codes instantly!`);
+        console.log(`⚡ Local database discovery complete: found ${zipCodes.length} ZIP codes instantly!`);
         return zipCodes;
       }
 
-      // If not in local database, fall back to Nominatim sampling
-      console.log('County not in local database, falling back to geocoding...');
-      return await this.discoverZipCodesFromSampleZipFallback(sampleZip, county, state);
+      // If not in local database, return empty array (no geocoding fallback)
+      console.log(`⚠️ County not in local database, no ZIP codes found for ${county}, ${state}`);
+      console.log(`💡 Try using a county from our supported list:`, localCountyService.getStats().availableStates);
+      return [];
 
     } catch (error) {
       console.error('Local discovery failed, falling back to geocoding:', error);
