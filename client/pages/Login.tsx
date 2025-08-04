@@ -371,8 +371,13 @@ const Login = () => {
               </div>
             )}
           </div>
-          <CardTitle className="text-2xl">ServeManager Portal</CardTitle>
-          <CardDescription>
+          <CardTitle
+            className="text-2xl"
+            style={{ color: clientBranding.textColor }}
+          >
+            ServeManager Portal
+          </CardTitle>
+          <CardDescription style={{ color: `${clientBranding.textColor}80` }}>
             Sign in to your workspace or create a new process service firm account
           </CardDescription>
         </CardHeader>
