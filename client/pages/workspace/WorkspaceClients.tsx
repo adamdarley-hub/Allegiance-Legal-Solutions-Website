@@ -93,6 +93,7 @@ import {
   secureSubmit,
   clearSession
 } from "../../utils/soc2Security";
+import { useDataViewAudit, useFormAudit } from "../../hooks/useNavigationAudit";
 
 interface Client {
   id: string;
