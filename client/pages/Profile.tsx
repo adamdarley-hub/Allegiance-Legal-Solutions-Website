@@ -70,7 +70,14 @@ const Profile = () => {
   const [isRequestInProgress, setIsRequestInProgress] = useState(false);
 
   const fetchCompanyData = async () => {
+    // Prevent multiple simultaneous requests
+    if (isRequestInProgress) {
+      console.log('Request already in progress, skipping');
+      return;
+    }
+
     try {
+      setIsRequestInProgress(true);
       const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user?.email || '')}`);
 
       // Check if response is ok before trying to read body
