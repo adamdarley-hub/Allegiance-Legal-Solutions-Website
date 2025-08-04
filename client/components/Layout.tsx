@@ -41,8 +41,10 @@ const Layout = () => {
     const loadWorkspace = async () => {
       try {
         const workspaceId = localStorage.getItem('workspaceId');
+        console.log('Layout: Loading workspace with ID:', workspaceId);
 
         if (!workspaceId || workspaceId === '') {
+          console.log('Layout: No workspaceId found, using defaults');
           setLoading(false);
           return;
         }
@@ -50,22 +52,31 @@ const Layout = () => {
         // Check if workspace data is cached
         const cachedWorkspace = localStorage.getItem(`workspace_${workspaceId}`);
         if (cachedWorkspace) {
+          console.log('Layout: Using cached workspace data');
           setWorkspace(JSON.parse(cachedWorkspace));
           setLoading(false);
           return;
         }
 
         // Fetch workspace data
+        console.log('Layout: Fetching workspace data from API');
         const response = await fetch(`/api/workspaces/${workspaceId}`);
+        console.log('Layout: API response status:', response.status);
+
         if (response.ok) {
           const result = await response.json();
+          console.log('Layout: API response:', result);
+
           if (result.success) {
             setWorkspace(result.workspace);
             localStorage.setItem(`workspace_${workspaceId}`, JSON.stringify(result.workspace));
+            console.log('Layout: Workspace loaded successfully:', result.workspace.firmName);
           }
+        } else {
+          console.error('Layout: API request failed with status:', response.status);
         }
       } catch (error) {
-        console.error('Failed to load workspace:', error);
+        console.error('Layout: Failed to load workspace:', error);
       } finally {
         setLoading(false);
       }
