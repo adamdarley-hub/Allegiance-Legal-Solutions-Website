@@ -150,26 +150,5 @@
     "companyCity": "Liberty Hill",
     "companyState": "TX",
     "companyZip": "78642"
-  },
-  {
-    "id": "client_1754270549443",
-    "workspaceId": "demo-workspace",
-    "name": "Darley Law",
-    "contactName": "Adam Darley",
-    "email": "dl@gmail.com",
-    "phone": "5555555555",
-    "address": "1234 Eagles Nest Rd, Guildhall, VT 05905",
-    "status": "active",
-    "billingAddress": "1234 Eagles Nest Rd, Guildhall, VT 05905",
-    "paymentMethods": [],
-    "createdAt": "2025-08-04T01:22:28.979Z",
-    "updatedAt": "2025-08-04T01:22:28.979Z",
-    "firstName": "Adam",
-    "lastName": "Darley",
-    "companyPhone": "",
-    "companyAddress": "1234 Eagles Nest Rd",
-    "companyCity": "Guildhall",
-    "companyState": "VT",
-    "companyZip": "05905"
   }
 ]
