@@ -753,7 +753,7 @@ const WorkspaceSettings = () => {
                 <div className="flex items-center space-x-4 mt-2">
                   {branding.logoUrl ? (
                     <div className="relative">
-                      <img src={branding.logoUrl} alt="Logo" className="h-16 w-16 object-contain border rounded" />
+                      <img src={branding.logoUrl} alt="Logo" className="h-24 w-32 object-contain border rounded bg-white" />
                       <Button
                         variant="outline"
                         size="sm"
