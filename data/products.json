@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "product_1754341408616",
+    "name": "Test",
+    "description": "",
+    "category": "Service Fees",
+    "price": 10,
+    "currency": "USD",
+    "isDefault": false,
+    "isActive": true,
+    "jobTypes": [],
+    "taxable": true,
+    "trackInventory": false,
+    "createdAt": "2025-08-04T21:03:28.616Z",
+    "updatedAt": "2025-08-04T21:03:28.616Z"
+  }
+]
