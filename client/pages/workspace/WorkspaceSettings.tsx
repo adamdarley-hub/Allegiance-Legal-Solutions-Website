@@ -768,8 +768,13 @@ const WorkspaceSettings = () => {
                 <Label>Company Logo</Label>
                 <div className="flex items-center space-x-4 mt-2">
                   {branding.logoUrl ? (
-                    <div className="relative">
-                      <img src={branding.logoUrl} alt="Logo" className="h-24 w-32 object-contain border rounded bg-white" />
+                    <div className="relative inline-block">
+                      <img
+                        src={branding.logoUrl}
+                        alt="Logo"
+                        className="max-h-24 max-w-32 object-contain border rounded bg-white p-2"
+                        style={{ minHeight: '60px', minWidth: '80px' }}
+                      />
                       <Button
                         variant="outline"
                         size="sm"
