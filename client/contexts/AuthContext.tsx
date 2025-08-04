@@ -63,6 +63,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       };
 
       const getNameFromEmail = (email: string) => {
+        if (!email || !email.includes('@')) return 'User';
         const localPart = email.split('@')[0];
         return localPart
           .split(/[._-]/)
