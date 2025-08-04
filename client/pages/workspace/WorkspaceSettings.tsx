@@ -190,6 +190,7 @@ const WorkspaceSettings = () => {
     try {
       setSaving(true);
       const workspaceId = localStorage.getItem('workspaceId');
+      console.log('Saving workspace settings for ID:', workspaceId);
       
       const updatedWorkspace = {
         ...basicInfo,
