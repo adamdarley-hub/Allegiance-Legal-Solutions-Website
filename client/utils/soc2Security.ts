@@ -1,0 +1,332 @@
+// SOC 2 Compliance Security Utilities
+// Handles data sanitization, validation, audit logging, and access control
+
+export interface AuditEvent {
+  eventType: string;
+  userId: string;
+  userRole: string;
+  timestamp: string;
+  resource: string;
+  action: string;
+  clientIp?: string;
+  userAgent?: string;
+  details?: Record<string, any>;
+}
+
+export interface UserSession {
+  userId: string;
+  role: 'admin' | 'client' | 'server' | 'viewer';
+  permissions: string[];
+  sessionExpiry: number;
+  lastActivity: number;
+}
+
+// Data sanitization to prevent XSS and injection attacks
+export const sanitizeInput = (input: string): string => {
+  if (!input || typeof input !== 'string') return '';
+  
+  return input
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Remove script tags
+    .replace(/javascript:/gi, '') // Remove javascript: URLs
+    .replace(/on\w+\s*=/gi, '') // Remove event handlers
+    .replace(/[<>'"]/g, (char) => { // Escape HTML characters
+      const escapes: Record<string, string> = {
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#x27;'
+      };
+      return escapes[char] || char;
+    })
+    .trim();
+};
+
+// Validate email format
+export const validateEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email) && email.length <= 320; // RFC 5321 limit
+};
+
+// Validate phone number (flexible format)
+export const validatePhone = (phone: string): boolean => {
+  const phoneRegex = /^[\+]?[1-9]?[\d\s\-\(\)\.]{7,15}$/;
+  return phoneRegex.test(phone.replace(/\s/g, ''));
+};
+
+// Validate ZIP code (US format)
+export const validateZipCode = (zip: string): boolean => {
+  const zipRegex = /^\d{5}(-\d{4})?$/;
+  return zipRegex.test(zip);
+};
+
+// PII data masking for logs and display
+export const maskPII = (data: string, type: 'email' | 'phone' | 'ssn' | 'address' = 'email'): string => {
+  if (!data) return '';
+  
+  switch (type) {
+    case 'email':
+      const [local, domain] = data.split('@');
+      if (!domain) return '***@***.***';
+      return `${local.charAt(0)}***@${domain}`;
+    
+    case 'phone':
+      const digits = data.replace(/\D/g, '');
+      if (digits.length >= 10) {
+        return `(***) ***-${digits.slice(-4)}`;
+      }
+      return '***-***-****';
+    
+    case 'address':
+      const words = data.split(' ');
+      if (words.length > 2) {
+        return `${words[0]} *** ${words[words.length - 1]}`;
+      }
+      return '*** *** ***';
+    
+    default:
+      return '***';
+  }
+};
+
+// Role-based access control
+export const hasPermission = (userRole: string, requiredPermission: string): boolean => {
+  const permissions: Record<string, string[]> = {
+    admin: ['read', 'write', 'delete', 'manage_users', 'view_pii', 'export_data', 'audit_logs'],
+    client: ['read_own', 'write_own', 'view_jobs'],
+    server: ['read_assigned', 'update_status', 'view_jobs'],
+    viewer: ['read']
+  };
+  
+  return permissions[userRole]?.includes(requiredPermission) || false;
+};
+
+// Audit logging function
+export const logAuditEvent = async (event: Omit<AuditEvent, 'timestamp'>): Promise<void> => {
+  const auditEvent: AuditEvent = {
+    ...event,
+    timestamp: new Date().toISOString(),
+    clientIp: await getClientIP(),
+    userAgent: navigator.userAgent
+  };
+  
+  // Remove sensitive data from audit logs
+  const sanitizedEvent = {
+    ...auditEvent,
+    details: auditEvent.details ? sanitizePIIFromObject(auditEvent.details) : undefined
+  };
+  
+  try {
+    // Send to secure audit endpoint
+    await fetch('/api/audit/log', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Audit-Token': await getAuditToken()
+      },
+      body: JSON.stringify(sanitizedEvent)
+    });
+  } catch (error) {
+    console.error('Audit logging failed:', error);
+    // Fallback: store in secure local storage for retry
+    const failedLogs = JSON.parse(localStorage.getItem('soc2_failed_audits') || '[]');
+    failedLogs.push(sanitizedEvent);
+    localStorage.setItem('soc2_failed_audits', JSON.stringify(failedLogs));
+  }
+};
+
+// Remove PII from objects for logging
+const sanitizePIIFromObject = (obj: Record<string, any>): Record<string, any> => {
+  const sensitiveFields = ['email', 'phone', 'ssn', 'address', 'notes', 'password'];
+  const sanitized = { ...obj };
+  
+  Object.keys(sanitized).forEach(key => {
+    if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
+      sanitized[key] = '***REDACTED***';
+    }
+  });
+  
+  return sanitized;
+};
+
+// Session management
+export const validateSession = (): UserSession | null => {
+  const sessionData = sessionStorage.getItem('soc2_session');
+  if (!sessionData) return null;
+  
+  try {
+    const session: UserSession = JSON.parse(sessionData);
+    const now = Date.now();
+    
+    // Check session expiry
+    if (now > session.sessionExpiry) {
+      clearSession();
+      return null;
+    }
+    
+    // Check activity timeout (30 minutes)
+    if (now - session.lastActivity > 30 * 60 * 1000) {
+      clearSession();
+      return null;
+    }
+    
+    // Update last activity
+    session.lastActivity = now;
+    sessionStorage.setItem('soc2_session', JSON.stringify(session));
+    
+    return session;
+  } catch {
+    clearSession();
+    return null;
+  }
+};
+
+export const clearSession = (): void => {
+  sessionStorage.removeItem('soc2_session');
+  localStorage.removeItem('soc2_cache');
+  
+  // Clear any sensitive form data
+  const forms = document.querySelectorAll('form');
+  forms.forEach(form => form.reset());
+};
+
+// Secure form submission
+export const secureSubmit = async (
+  endpoint: string, 
+  data: Record<string, any>, 
+  eventType: string
+): Promise<any> => {
+  const session = validateSession();
+  if (!session) {
+    throw new Error('Session expired. Please log in again.');
+  }
+  
+  // Sanitize input data
+  const sanitizedData = Object.keys(data).reduce((acc, key) => {
+    if (typeof data[key] === 'string') {
+      acc[key] = sanitizeInput(data[key]);
+    } else {
+      acc[key] = data[key];
+    }
+    return acc;
+  }, {} as Record<string, any>);
+  
+  // Log the submission attempt
+  await logAuditEvent({
+    eventType,
+    userId: session.userId,
+    userRole: session.role,
+    resource: endpoint,
+    action: 'submit',
+    details: { dataKeys: Object.keys(sanitizedData) }
+  });
+  
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${await getSecureToken()}`,
+        'X-Session-ID': session.userId,
+        'X-Request-ID': generateRequestId()
+      },
+      body: JSON.stringify(sanitizedData)
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const result = await response.json();
+    
+    // Log successful submission
+    await logAuditEvent({
+      eventType: `${eventType}_success`,
+      userId: session.userId,
+      userRole: session.role,
+      resource: endpoint,
+      action: 'submit_success'
+    });
+    
+    return result;
+    
+  } catch (error) {
+    // Log failed submission
+    await logAuditEvent({
+      eventType: `${eventType}_failed`,
+      userId: session.userId,
+      userRole: session.role,
+      resource: endpoint,
+      action: 'submit_failed',
+      details: { error: (error as Error).message }
+    });
+    
+    throw error;
+  }
+};
+
+// Utility functions
+const getClientIP = async (): Promise<string> => {
+  try {
+    const response = await fetch('/api/client-ip');
+    const data = await response.json();
+    return data.ip || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+};
+
+const getAuditToken = async (): Promise<string> => {
+  // In production, this would be a secure JWT token
+  return 'audit-token-placeholder';
+};
+
+const getSecureToken = async (): Promise<string> => {
+  // In production, this would be a secure JWT token
+  return sessionStorage.getItem('auth_token') || '';
+};
+
+const generateRequestId = (): string => {
+  return `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+};
+
+// Input validation rules
+export const validationRules = {
+  required: (value: any) => value !== null && value !== undefined && value !== '',
+  email: (value: string) => validateEmail(value),
+  phone: (value: string) => validatePhone(value),
+  zipCode: (value: string) => validateZipCode(value),
+  maxLength: (max: number) => (value: string) => value.length <= max,
+  minLength: (min: number) => (value: string) => value.length >= min,
+  noScript: (value: string) => !/<script/i.test(value)
+};
+
+// Form field validation
+export const validateField = (
+  value: any, 
+  rules: Array<(val: any) => boolean>, 
+  fieldName: string
+): { isValid: boolean; error?: string } => {
+  for (const rule of rules) {
+    if (!rule(value)) {
+      return {
+        isValid: false,
+        error: getValidationError(rule.name, fieldName)
+      };
+    }
+  }
+  return { isValid: true };
+};
+
+const getValidationError = (ruleName: string, fieldName: string): string => {
+  const errors: Record<string, string> = {
+    required: `${fieldName} is required`,
+    email: 'Please enter a valid email address',
+    phone: 'Please enter a valid phone number',
+    zipCode: 'Please enter a valid ZIP code',
+    maxLength: `${fieldName} is too long`,
+    minLength: `${fieldName} is too short`,
+    noScript: `${fieldName} contains invalid characters`
+  };
+  
+  return errors[ruleName] || `${fieldName} is invalid`;
+};
