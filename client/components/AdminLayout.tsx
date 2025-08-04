@@ -37,6 +37,7 @@ const navigation = [
   { name: "Usage & Billing", href: "/admin/billing", icon: DollarSign },
   { name: "Platform Analytics", href: "/admin/analytics", icon: BarChart3 },
   { name: "Storage Management", href: "/admin/pricing", icon: Activity },
+  { name: "Audit Logs", href: "/admin/audit-logs", icon: FileText },
   { name: "API Settings", href: "/admin/settings", icon: Settings },
 ];
 
