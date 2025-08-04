@@ -93,7 +93,11 @@ interface JobFormData {
 const JobCreate = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [currentSection, setCurrentSection] = useState(0);
+
+  // Detect if we're in workspace mode
+  const isWorkspace = location.pathname.startsWith('/workspace');
   const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Data for autocomplete
