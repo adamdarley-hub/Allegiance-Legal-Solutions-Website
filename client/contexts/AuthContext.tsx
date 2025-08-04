@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { logAuditEvent } from '../utils/soc2Security';
 
 interface User {
   id: string;
