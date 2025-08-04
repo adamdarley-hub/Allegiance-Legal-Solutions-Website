@@ -610,28 +610,55 @@ const WorkspaceClients = () => {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>{client.contactName}</TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      {client.email}
+                    <div>
+                      <div className="text-sm">{client.contactName}</div>
+                      <div className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Mail className="h-3 w-3" />
+                        {client.email}
+                      </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-muted-foreground" />
-                      {client.phone}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={client.status === 'active' ? 'default' : 'secondary'}>
-                      {client.status}
+                    <Badge
+                      variant={
+                        client.dealStage === 'won' ? 'default' :
+                        client.dealStage === 'negotiation' ? 'secondary' :
+                        client.dealStage === 'lost' ? 'destructive' : 'outline'
+                      }
+                    >
+                      {client.dealStage?.charAt(0).toUpperCase() + client.dealStage?.slice(1) || 'Prospect'}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      {new Date(client.createdAt).toLocaleDateString()}
+                    <div className="flex items-center gap-1">
+                      <DollarSign className="h-4 w-4 text-green-600" />
+                      <span className="font-medium">{(client.totalRevenue || 0).toLocaleString()}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        client.clientPriority === 'critical' ? 'destructive' :
+                        client.clientPriority === 'high' ? 'secondary' :
+                        'outline'
+                      }
+                    >
+                      {client.clientPriority?.charAt(0).toUpperCase() + client.clientPriority?.slice(1) || 'Normal'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm">
+                      {client.lastContact ? new Date(client.lastContact).toLocaleDateString() : 'Never'}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className={`text-sm ${
+                      client.nextFollowUp && new Date(client.nextFollowUp) < new Date()
+                        ? 'text-red-600 font-medium'
+                        : 'text-muted-foreground'
+                    }`}>
+                      {client.nextFollowUp ? new Date(client.nextFollowUp).toLocaleDateString() : 'None'}
                     </div>
                   </TableCell>
                   <TableCell>
