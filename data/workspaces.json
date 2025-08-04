@@ -96,6 +96,11 @@
       "quotaGB": 5,
       "usedBytes": 0
     },
-    "jobNumberCurrent": 1015
+    "jobNumberPrefix": "DD",
+    "jobNumberStarting": 1000,
+    "jobNumberCurrent": 1015,
+    "jobNumberLength": 4,
+    "jobNumberFormat": "prefix-number",
+    "jobNumberSeparator": "-"
   }
 ]
