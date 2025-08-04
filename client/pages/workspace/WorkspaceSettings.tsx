@@ -197,6 +197,7 @@ const WorkspaceSettings = () => {
         ...branding,
         ...notifications,
         ...features,
+        ...serviceDefaults,
         jobNumberPrefix: jobNumbering.prefix,
         jobNumberStarting: jobNumbering.startingNumber,
         jobNumberCurrent: jobNumbering.currentNumber,
