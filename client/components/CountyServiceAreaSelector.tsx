@@ -440,7 +440,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
               County Coverage Areas
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">
-              Define service coverage by county with ZIP code level control
+              Add entire counties to your service area - we'll automatically find all ZIP codes for you
             </p>
           </div>
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
