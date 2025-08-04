@@ -118,6 +118,8 @@ const WorkspaceSettings = () => {
     lastChecked: null
   });
 
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+
   useEffect(() => {
     loadWorkspaceSettings();
   }, []);
