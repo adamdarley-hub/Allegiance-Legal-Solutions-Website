@@ -161,6 +161,13 @@ const WorkspaceSettings = () => {
             allowClientPortal: workspace.allowClientPortal !== false
           });
 
+          setServiceDefaults({
+            defaultServiceDeadlineDays: workspace.defaultServiceDeadlineDays || 5,
+            excludeSundays: workspace.excludeSundays !== false,
+            defaultPriority: workspace.defaultPriority || 'standard',
+            defaultServiceType: workspace.defaultServiceType || 'standard-service'
+          });
+
           setJobNumbering({
             prefix: workspace.jobNumberPrefix || 'PS',
             startingNumber: workspace.jobNumberStarting || 1000,
