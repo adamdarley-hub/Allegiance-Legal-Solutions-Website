@@ -73,95 +73,17 @@ const WorkspaceJobTypes = () => {
   const loadJobTypes = async () => {
     setIsLoading(true);
     try {
-      // TODO: Implement API call to load job types
-      // For now, use mock data
-      const mockJobTypes: JobType[] = [
-        {
-          id: 'all-standard',
-          name: 'All Standard',
-          description: 'Applies to all standard service types',
-          icon: '📋',
-          color: '#6b7280',
-          estimatedDays: 5,
-          isRushEligible: true,
-          isActive: true,
-          category: 'standard',
-          productCount: 5
-        },
-        {
-          id: 'standard-service',
-          name: 'Standard Service',
-          description: 'Regular process service of legal documents',
-          icon: '📄',
-          color: '#3b82f6',
-          estimatedDays: 5,
-          isRushEligible: true,
-          isActive: true,
-          category: 'standard',
-          productCount: 3
-        },
-        {
-          id: 'rush-service',
-          name: 'Rush Service',
-          description: 'Expedited service within 1-2 business days',
-          icon: '⚡',
-          color: '#f59e0b',
-          estimatedDays: 2,
-          isRushEligible: false,
-          isActive: true,
-          category: 'urgent',
-          productCount: 2
-        },
-        {
-          id: 'subpoena',
-          name: 'Subpoena Service',
-          description: 'Service of subpoenas for court appearances',
-          icon: '⚖️',
-          color: '#059669',
-          estimatedDays: 3,
-          isRushEligible: true,
-          isActive: true,
-          category: 'court',
-          productCount: 2
-        },
-        {
-          id: 'citation',
-          name: 'Citation Service',
-          description: 'Service of citations and court notices',
-          icon: '📋',
-          color: '#7c3aed',
-          estimatedDays: 3,
-          isRushEligible: true,
-          isActive: true,
-          category: 'court',
-          productCount: 1
-        },
-        {
-          id: 'notice',
-          name: 'Notice Service',
-          description: 'Service of various legal notices',
-          icon: '📢',
-          color: '#ec4899',
-          estimatedDays: 4,
-          isRushEligible: true,
-          isActive: true,
-          category: 'standard',
-          productCount: 1
-        },
-        {
-          id: 'special',
-          name: 'Special Service',
-          description: 'Custom or specialized service requirements',
-          icon: '🎯',
-          color: '#dc2626',
-          estimatedDays: 7,
-          isRushEligible: false,
-          isActive: true,
-          category: 'special',
-          productCount: 0
-        }
-      ];
-      setJobTypes(mockJobTypes);
+      const response = await fetch('/api/job-types');
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        setJobTypes(data.jobTypes || []);
+      } else {
+        throw new Error(data.error || 'Failed to load job types');
+      }
     } catch (error) {
       console.error('Failed to load job types:', error);
       toast.error('Failed to load job types');
