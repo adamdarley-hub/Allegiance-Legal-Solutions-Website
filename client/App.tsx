@@ -45,15 +45,12 @@ import WorkspaceCourtsContainer from "./pages/workspace/WorkspaceCourtsContainer
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <ApiProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
+// Component to handle navigation audit logging
+const AppRoutes = () => {
+  useNavigationAudit();
+
+  return (
+    <Routes>
               <Route path="/login" element={<Login />} />
 
               {/* Client Routes */}
@@ -105,6 +102,18 @@ const App = () => (
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+  );
+};
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <AuthProvider>
+        <ApiProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AppRoutes />
           </BrowserRouter>
         </ApiProvider>
       </AuthProvider>
