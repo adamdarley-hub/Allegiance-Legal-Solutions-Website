@@ -322,10 +322,10 @@ const WorkspaceServers = () => {
   // Get card styling based on work status
   const getCardStyling = (server: Server) => {
     if (server.workStatus === 'blacklisted') {
-      return 'cursor-pointer transition-all duration-200 border-2 bg-gray-50 opacity-60 hover:shadow-md hover:border-gray-300';
+      return 'cursor-pointer transition-all duration-200 border-2 border-red-300 bg-red-50 opacity-75 hover:shadow-md hover:border-red-400';
     }
     if (server.workStatus === 'preferred') {
-      return 'cursor-pointer transition-all duration-200 border-2 bg-green-50 border-green-200 hover:shadow-lg hover:border-green-300';
+      return 'cursor-pointer transition-all duration-200 border-2 border-green-300 bg-green-50 hover:shadow-lg hover:border-green-400';
     }
     return 'cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200 bg-white';
   };
