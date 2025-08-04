@@ -861,6 +861,78 @@ const WorkspaceSettings = () => {
                 </div>
               </div>
 
+              {/* Client Interface Logo Upload */}
+              <div>
+                <Label>Client Portal Logo</Label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Logo displayed to clients on their login portal and dashboard
+                </p>
+                <div className="flex items-center space-x-4 mt-2">
+                  {branding.clientLogoUrl ? (
+                    <div className="relative inline-block">
+                      <img
+                        src={branding.clientLogoUrl}
+                        alt="Client Logo"
+                        className="max-h-24 max-w-32 object-contain border rounded bg-white p-2"
+                        style={{ minHeight: '60px', minWidth: '80px' }}
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="absolute -top-2 -right-2 h-6 w-6 p-0"
+                        onClick={() => setBranding(prev => ({ ...prev, clientLogoUrl: '' }))}
+                      >
+                        ×
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="h-16 w-16 border-2 border-dashed border-slate-300 rounded flex items-center justify-center">
+                      <Upload className="h-6 w-6 text-slate-400" />
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-2">
+                    <div>
+                      <input
+                        type="file"
+                        id="client-logo-upload"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            // Create a data URL for preview
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                              setBranding(prev => ({ ...prev, clientLogoUrl: event.target?.result as string }));
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                      <Button
+                        variant="outline"
+                        onClick={() => document.getElementById('client-logo-upload')?.click()}
+                        className="w-full"
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        Upload Client Logo
+                      </Button>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        value={branding.clientLogoUrl.startsWith('data:') ? '' : branding.clientLogoUrl}
+                        onChange={(e) => setBranding(prev => ({ ...prev, clientLogoUrl: e.target.value }))}
+                        placeholder="Or enter client logo URL: https://your-logo.com/client-logo.png"
+                        className="text-sm"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Separate logo for client-facing interfaces. Should work well on light backgrounds.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <Separator />
 
               {/* Color Scheme */}
