@@ -228,14 +228,20 @@ class RadarCountyService {
   // Fallback fast discovery using Nominatim geocoding (slower)
   async discoverZipCodesFromSampleZipFallback(sampleZip: string, county: string, state: string): Promise<RadarCountyData[]> {
     try {
-      console.log(`Fast discovery: Finding ZIP codes in ${county}, ${state} starting from ${sampleZip}...`);
+      console.log(`⚠️ Fallback geocoding discovery for ${county}, ${state} starting from ${sampleZip}...`);
 
       // Strategy: Use the sample ZIP to get county coordinates, then do targeted sampling
       const response = await fetch(`/api/nominatim/zip-to-county?zipCode=${sampleZip}`);
+
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+      }
+
       const data = await response.json();
 
       if (!data.success) {
-        throw new Error(data.error);
+        console.warn(`⚠️ Could not geocode ZIP ${sampleZip}`);
+        return [];
       }
 
       const centerLat = data.coordinates.latitude;
