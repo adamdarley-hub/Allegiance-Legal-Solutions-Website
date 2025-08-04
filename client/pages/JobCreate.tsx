@@ -1329,13 +1329,40 @@ const JobCreate = () => {
                     </div>
                     
                     <div className="col-span-2">
+                      <Label>Street Address *</Label>
                       <RadarAddressAutocomplete
-                        label="Service Address *"
-                        placeholder="Start typing service address..."
+                        placeholder="Start typing street address..."
                         onAddressSelect={(addressData) => handleRecipientAddressSelect(recipient.id, addressData)}
-                        defaultValue={recipient.address ? `${recipient.address}, ${recipient.city}, ${recipient.state} ${recipient.zipCode}`.trim() : ''}
+                        defaultValue={recipient.address || ''}
                         required
                         allowManualEntry={true}
+                      />
+                    </div>
+
+                    <div>
+                      <Label>City *</Label>
+                      <Input
+                        value={recipient.city}
+                        onChange={(e) => updateRecipient(recipient.id, 'city', e.target.value)}
+                        placeholder="City"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>State *</Label>
+                      <Input
+                        value={recipient.state}
+                        onChange={(e) => updateRecipient(recipient.id, 'state', e.target.value)}
+                        placeholder="State"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>ZIP Code</Label>
+                      <Input
+                        value={recipient.zipCode}
+                        onChange={(e) => updateRecipient(recipient.id, 'zipCode', e.target.value)}
+                        placeholder="ZIP"
                       />
                     </div>
                     
