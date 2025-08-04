@@ -42,6 +42,8 @@ import {
   Lightbulb
 } from 'lucide-react';
 import { toast } from 'sonner';
+import SmartCourtInput from './SmartCourtInput';
+import { type CourtInfo } from '../services/courtService';
 
 interface JobFormData {
   // Basic Information
