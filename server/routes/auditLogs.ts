@@ -3,6 +3,15 @@ import { Request, Response } from 'express';
 // In-memory audit log storage (in production, this would be a secure database)
 let auditLogs: any[] = [];
 
+// Accessors for retention service
+export const getStoredAuditLogs = async (): Promise<any[]> => {
+  return [...auditLogs];
+};
+
+export const setStoredAuditLogs = async (logs: any[]): Promise<void> => {
+  auditLogs = [...logs];
+};
+
 // Store audit log event
 export const storeAuditLog = async (req: Request, res: Response) => {
   try {
