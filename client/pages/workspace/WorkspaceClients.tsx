@@ -82,6 +82,17 @@ import { toast } from "sonner";
 import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
 import ViewToggle, { ViewMode } from "../../components/ViewToggle";
 import ClientDetailsDialog from "../../components/ClientDetailsDialog";
+import { RoleGuard, PIIGuard, SecureDisplay } from "../../components/RoleGuard";
+import { SecureForm, SecureField } from "../../components/SecureForm";
+import {
+  validateSession,
+  hasPermission,
+  logAuditEvent,
+  sanitizeInput,
+  validationRules,
+  secureSubmit,
+  clearSession
+} from "../../utils/soc2Security";
 
 interface Client {
   id: string;
