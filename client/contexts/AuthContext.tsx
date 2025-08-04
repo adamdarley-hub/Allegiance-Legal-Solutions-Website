@@ -222,6 +222,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('clientEmail', email);
       localStorage.setItem('loginTime', Date.now().toString());
 
+      // Preload workspace data for faster UI rendering
+      if (!isAdmin) {
+        try {
+          const response = await fetch('/api/workspaces/demo-workspace');
+          if (response.ok) {
+            const result = await response.json();
+            if (result.success) {
+              localStorage.setItem('workspace_demo-workspace', JSON.stringify(result.workspace));
+            }
+          }
+        } catch (error) {
+          console.error('Failed to preload workspace:', error);
+        }
+      }
+
       // Initialize SOC2 session for audit compliance
       const soc2Session = {
         userId: email,
