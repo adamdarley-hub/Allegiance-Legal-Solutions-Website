@@ -90,7 +90,46 @@
     },
     "createdAt": "2025-08-04T16:38:30.034Z",
     "updatedAt": "2025-08-04T16:38:30.034Z",
-    "lastLoginAt": "2025-08-04T16:40:59.137Z",
-    "lastActiveAt": "2025-08-04T16:40:59.137Z"
+    "lastLoginAt": "2025-08-04T16:44:37.842Z",
+    "lastActiveAt": "2025-08-04T16:44:37.842Z"
+  },
+  {
+    "id": "user_1754325934894",
+    "email": "jon@doe.com",
+    "password": "KyBray0616",
+    "role": "workspace_owner",
+    "name": "John Doe",
+    "workspaceId": "workspace_1754325934894",
+    "phone": "5555555555",
+    "avatar": "",
+    "bio": "",
+    "permissions": [
+      "manage_workspace_settings",
+      "manage_workspace_users",
+      "manage_clients",
+      "manage_jobs",
+      "manage_process_servers",
+      "manage_invoices",
+      "view_analytics",
+      "create_jobs",
+      "assign_jobs",
+      "view_jobs",
+      "broadcast_to_hive"
+    ],
+    "customPermissions": [],
+    "status": "active",
+    "isVerified": true,
+    "emailVerifiedAt": "2025-08-04T16:45:34.894Z",
+    "notificationSettings": {
+      "email": true,
+      "sms": false,
+      "push": true,
+      "jobUpdates": true,
+      "hiveAlerts": true
+    },
+    "createdAt": "2025-08-04T16:45:34.894Z",
+    "updatedAt": "2025-08-04T16:45:34.894Z",
+    "lastLoginAt": "2025-08-04T16:45:47.611Z",
+    "lastActiveAt": "2025-08-04T16:45:47.611Z"
   }
 ]
