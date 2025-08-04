@@ -912,7 +912,7 @@ const JobDetails = memo(() => {
         <p className="text-sm text-slate-500 mb-4">
           The requested job could not be found.
         </p>
-        <Link to="/jobs">
+        <Link to={`${isWorkspace ? '/workspace' : ''}/jobs`}>
           <Button variant="outline">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Jobs
@@ -928,7 +928,7 @@ const JobDetails = memo(() => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <Link to="/jobs">
+          <Link to={`${isWorkspace ? '/workspace' : ''}/jobs`}>
             <Button variant="outline" size="sm">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Jobs
