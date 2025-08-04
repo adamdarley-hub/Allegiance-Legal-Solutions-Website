@@ -1,4 +1,4 @@
-import zipCountyData from '../../data/zipCountyLookup.json';
+import zipCountyData from '../../data/completeZipCountyDatabase.json';
 import { RadarCountyData } from './radarCountyService';
 
 interface ZipCountyLookup {
