@@ -11,9 +11,17 @@ import { Scale, Eye, FileText, Calendar, User, LogOut, Briefcase } from 'lucide-
 
 const ClientPortal = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const workspaceId = searchParams.get('workspace');
   const isTestMode = searchParams.get('test') === 'true';
+
+  // Prevent any auth redirects - this is a standalone client portal
+  useEffect(() => {
+    // Clear any existing auth state that might cause redirects
+    const currentPath = window.location.pathname;
+    if (!currentPath.includes('/client-portal')) {
+      window.location.href = `/client-portal?workspace=${workspaceId}&test=${isTestMode}`;
+    }
+  }, []);
 
   // Auth state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
