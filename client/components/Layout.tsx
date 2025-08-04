@@ -42,7 +42,7 @@ const Layout = () => {
           {/* Logo */}
           <div className="flex h-16 items-center px-6 border-b">
             <Scale className="h-8 w-8 text-blue-600" />
-            <span className="ml-2 text-xl font-bold text-slate-900">ServeManager</span>
+            <span className="ml-2 text-xl font-bold text-slate-900">[YourLogo]</span>
           </div>
           
           {/* Navigation */}
