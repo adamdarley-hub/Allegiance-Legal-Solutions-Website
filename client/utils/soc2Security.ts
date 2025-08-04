@@ -150,33 +150,76 @@ const sanitizePIIFromObject = (obj: Record<string, any>): Record<string, any> =>
 
 // Session management
 export const validateSession = (): UserSession | null => {
+  // First check if main auth is still valid
+  const authToken = localStorage.getItem('authToken');
+  const userId = localStorage.getItem('userId');
+  const userRole = localStorage.getItem('userRole');
+  const clientEmail = localStorage.getItem('clientEmail');
+
+  if (!authToken || !userId || !userRole) {
+    return null; // No main auth, don't clear anything
+  }
+
   const sessionData = sessionStorage.getItem('soc2_session');
-  if (!sessionData) return null;
-  
+  if (!sessionData) {
+    // SOC2 session missing but main auth exists - recreate SOC2 session
+    const newSession: UserSession = {
+      userId: clientEmail || userId,
+      role: userRole as 'admin' | 'client' | 'server' | 'viewer',
+      permissions: [],
+      sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+      lastActivity: Date.now()
+    };
+    sessionStorage.setItem('soc2_session', JSON.stringify(newSession));
+    return newSession;
+  }
+
   try {
     const session: UserSession = JSON.parse(sessionData);
     const now = Date.now();
-    
-    // Check session expiry
+
+    // Check session expiry - recreate if expired but main auth exists
     if (now > session.sessionExpiry) {
-      clearSession();
-      return null;
+      const newSession: UserSession = {
+        userId: clientEmail || userId,
+        role: userRole as 'admin' | 'client' | 'server' | 'viewer',
+        permissions: session.permissions || [],
+        sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+        lastActivity: Date.now()
+      };
+      sessionStorage.setItem('soc2_session', JSON.stringify(newSession));
+      return newSession;
     }
-    
-    // Check activity timeout (30 minutes)
-    if (now - session.lastActivity > 30 * 60 * 1000) {
-      clearSession();
-      return null;
+
+    // Check activity timeout (2 hours instead of 30 minutes)
+    if (now - session.lastActivity > 2 * 60 * 60 * 1000) {
+      const newSession: UserSession = {
+        userId: clientEmail || userId,
+        role: userRole as 'admin' | 'client' | 'server' | 'viewer',
+        permissions: session.permissions || [],
+        sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+        lastActivity: Date.now()
+      };
+      sessionStorage.setItem('soc2_session', JSON.stringify(newSession));
+      return newSession;
     }
-    
+
     // Update last activity
     session.lastActivity = now;
     sessionStorage.setItem('soc2_session', JSON.stringify(session));
-    
+
     return session;
   } catch {
-    clearSession();
-    return null;
+    // Parse error - recreate session if main auth exists
+    const newSession: UserSession = {
+      userId: clientEmail || userId,
+      role: userRole as 'admin' | 'client' | 'server' | 'viewer',
+      permissions: [],
+      sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+      lastActivity: Date.now()
+    };
+    sessionStorage.setItem('soc2_session', JSON.stringify(newSession));
+    return newSession;
   }
 };
 
