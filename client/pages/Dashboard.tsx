@@ -115,9 +115,21 @@ const Dashboard = () => {
     try {
       // Load jobs and calculate metrics
       const allJobs = jobs || [];
-      const filteredJobs = showOnlyMyItems 
-        ? allJobs.filter(job => job.assignedTo === user?.id || job.createdBy === user?.id)
-        : allJobs;
+
+      // Filter jobs based on user role and preferences
+      let filteredJobs = allJobs;
+
+      // If user is a client, only show their jobs
+      if (user?.role === 'client') {
+        filteredJobs = allJobs.filter(job =>
+          job.client?.email === user.email ||
+          job.client?.name === user.company ||
+          job.clientEmail === user.email
+        );
+      } else if (showOnlyMyItems) {
+        // For workspace owners/admins, filter by assigned/created jobs when requested
+        filteredJobs = allJobs.filter(job => job.assignedTo === user?.id || job.createdBy === user?.id);
+      }
 
       // Calculate metrics
       const now = new Date();
