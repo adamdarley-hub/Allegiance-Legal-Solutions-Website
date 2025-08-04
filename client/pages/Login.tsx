@@ -423,13 +423,27 @@ const Login = () => {
 
               <div className="mt-4 space-y-3">
                 <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <p className="text-sm text-green-800 font-medium">Client Portal Access</p>
-                  <p className="text-xs text-green-700 mt-1">
-                    For clients to check their case status and documents
-                  </p>
-                  <p className="text-xs text-green-700">
-                    Example: client@lawfirm.com (contact your attorney for credentials)
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-green-800 font-medium">Client Portal Access</p>
+                      <p className="text-xs text-green-700 mt-1">
+                        For clients to check their case status and documents
+                      </p>
+                      <p className="text-xs text-green-700">
+                        Example: client@lawfirm.com (contact your attorney for credentials)
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        window.location.href = '/client-portal?workspace=1&test=true';
+                      }}
+                      className="bg-green-100 hover:bg-green-200 text-green-800 border-green-300"
+                    >
+                      Go to Client Portal
+                    </Button>
+                  </div>
                 </div>
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-sm text-blue-800 font-medium">Law Firm / Process Service Business</p>
