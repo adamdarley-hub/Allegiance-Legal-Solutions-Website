@@ -37,6 +37,7 @@ import AdminBilling from "./pages/admin/AdminBilling";
 import AdminPricing from "./pages/admin/AdminPricing";
 import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
 import WorkspaceLayout from "./components/WorkspaceLayout";
+import WorkspaceRedirect from "./components/WorkspaceRedirect";
 import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
 import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
 import WorkspaceClients from "./pages/workspace/WorkspaceClients";
