@@ -230,8 +230,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.setItem('clientEmail', email);
       localStorage.setItem('loginTime', Date.now().toString());
 
-      // Preload workspace data for faster UI rendering
-      if (!isAdmin) {
+      // Preload workspace data for faster UI rendering (only for workspace owners)
+      if (isWorkspaceOwner) {
         try {
           const response = await fetch('/api/workspaces/demo-workspace');
           if (response.ok) {
