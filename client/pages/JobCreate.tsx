@@ -1335,6 +1335,7 @@ const JobCreate = () => {
                         onAddressSelect={(addressData) => handleRecipientAddressSelect(recipient.id, addressData)}
                         defaultValue={recipient.address ? `${recipient.address}, ${recipient.city}, ${recipient.state} ${recipient.zipCode}`.trim() : ''}
                         required
+                        allowManualEntry={true}
                       />
                     </div>
                     
