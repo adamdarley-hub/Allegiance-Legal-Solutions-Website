@@ -69,6 +69,65 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setEditingArea(null);
   };
 
+  // Helper function to guess state from ZIP code pattern
+  const guessStateFromZip = (zipCode: string): string | null => {
+    const zip = parseInt(zipCode);
+    if (isNaN(zip)) return null;
+
+    // Basic ZIP code to state mapping based on first 2-3 digits
+    if (zip >= 1000 && zip <= 2799) return 'MA'; // Massachusetts/New England
+    if (zip >= 3000 && zip <= 3899) return 'NH'; // New Hampshire
+    if (zip >= 4000 && zip <= 4999) return 'ME'; // Maine
+    if (zip >= 5000 && zip <= 5999) return 'VT'; // Vermont
+    if (zip >= 6000 && zip <= 6999) return 'CT'; // Connecticut
+    if (zip >= 7000 && zip <= 8999) return 'NJ'; // New Jersey
+    if (zip >= 10000 && zip <= 14999) return 'NY'; // New York
+    if (zip >= 15000 && zip <= 19699) return 'PA'; // Pennsylvania
+    if (zip >= 20000 && zip <= 20599) return 'DC'; // Washington DC
+    if (zip >= 20600 && zip <= 21999) return 'MD'; // Maryland
+    if (zip >= 22000 && zip <= 24699) return 'VA'; // Virginia
+    if (zip >= 25000 && zip <= 26999) return 'WV'; // West Virginia
+    if (zip >= 27000 && zip <= 28999) return 'NC'; // North Carolina
+    if (zip >= 29000 && zip <= 29999) return 'SC'; // South Carolina
+    if (zip >= 30000 && zip <= 31999) return 'GA'; // Georgia
+    if (zip >= 32000 && zip <= 34999) return 'FL'; // Florida
+    if (zip >= 35000 && zip <= 36999) return 'AL'; // Alabama
+    if (zip >= 37000 && zip <= 38599) return 'TN'; // Tennessee
+    if (zip >= 38600 && zip <= 39999) return 'MS'; // Mississippi
+    if (zip >= 40000 && zip <= 42999) return 'KY'; // Kentucky
+    if (zip >= 43000 && zip <= 45999) return 'OH'; // Ohio
+    if (zip >= 46000 && zip <= 47999) return 'IN'; // Indiana
+    if (zip >= 48000 && zip <= 49999) return 'MI'; // Michigan
+    if (zip >= 50000 && zip <= 52999) return 'IA'; // Iowa
+    if (zip >= 53000 && zip <= 54999) return 'WI'; // Wisconsin
+    if (zip >= 55000 && zip <= 56999) return 'MN'; // Minnesota
+    if (zip >= 57000 && zip <= 57999) return 'SD'; // South Dakota
+    if (zip >= 58000 && zip <= 58999) return 'ND'; // North Dakota
+    if (zip >= 59000 && zip <= 59999) return 'MT'; // Montana
+    if (zip >= 60000 && zip <= 62999) return 'IL'; // Illinois
+    if (zip >= 63000 && zip <= 65999) return 'MO'; // Missouri
+    if (zip >= 66000 && zip <= 67999) return 'KS'; // Kansas
+    if (zip >= 68000 && zip <= 69999) return 'NE'; // Nebraska
+    if (zip >= 70000 && zip <= 71499) return 'LA'; // Louisiana
+    if (zip >= 71600 && zip <= 72999) return 'AR'; // Arkansas
+    if (zip >= 73000 && zip <= 74999) return 'OK'; // Oklahoma
+    if (zip >= 75000 && zip <= 79999) return 'TX'; // Texas
+    if (zip >= 80000 && zip <= 81999) return 'CO'; // Colorado
+    if (zip >= 82000 && zip <= 83199) return 'WY'; // Wyoming
+    if (zip >= 83200 && zip <= 83999) return 'ID'; // Idaho
+    if (zip >= 84000 && zip <= 84999) return 'UT'; // Utah
+    if (zip >= 85000 && zip <= 86999) return 'AZ'; // Arizona
+    if (zip >= 87000 && zip <= 88499) return 'NM'; // New Mexico
+    if (zip >= 88500 && zip <= 88999) return 'TX'; // Texas (El Paso area)
+    if (zip >= 89000 && zip <= 89999) return 'NV'; // Nevada
+    if (zip >= 90000 && zip <= 96199) return 'CA'; // California
+    if (zip >= 96700 && zip <= 96999) return 'HI'; // Hawaii
+    if (zip >= 97000 && zip <= 97999) return 'OR'; // Oregon
+    if (zip >= 98000 && zip <= 99999) return 'WA'; // Washington
+
+    return null;
+  };
+
   // Fast ZIP-to-county discovery
   const handleDiscoverFromZip = async () => {
     if (!zipCodeInput.trim() || zipCodeInput.length !== 5) {
