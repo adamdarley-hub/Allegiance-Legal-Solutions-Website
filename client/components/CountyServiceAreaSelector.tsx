@@ -89,17 +89,35 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
         setManualCountyName(localResult.county);
         setManualStateCode(localResult.stateCode);
       } else {
-        // Fallback to API if not in local database
-        console.log(`⚠️ ZIP ${zipCodeInput} not in local database, trying API...`);
-        const response = await fetch(`/api/hud/zip-to-county?zipCode=${zipCodeInput}`);
-        const data = await response.json();
+        // ZIP code not in our local database
+        console.log(`⚠️ ZIP ${zipCodeInput} not found in local database`);
 
-        if (!response.ok || !data.success) {
-          throw new Error(data.error || 'ZIP code not found in any database');
+        // For now, we'll create a basic entry and let the user manually enter county info
+        alert(`ZIP code ${zipCodeInput} is not in our database. Please enter the county name manually.`);
+
+        // Don't set any county/state, let user fill it manually
+        // Or we could try a simple pattern-based guess for some ZIP codes
+        const stateGuess = this.guessStateFromZip(zipCodeInput);
+        if (stateGuess) {
+          setManualStateCode(stateGuess);
+          console.log(`💡 Guessed state: ${stateGuess} based on ZIP pattern`);
         }
 
-        setManualCountyName(data.county);
-        setManualStateCode(data.stateCode);
+        // Set the ZIP input as a single ZIP that user can still add
+        const singleZip = [{
+          zipCode: zipCodeInput,
+          city: 'Unknown',
+          county: 'Unknown County',
+          state: stateGuess || 'Unknown',
+          stateCode: stateGuess || 'XX',
+          country: 'US',
+          countryCode: 'US'
+        }];
+
+        setDiscoveredZipCodes(singleZip);
+        setSelectedZipCodes(new Set([zipCodeInput]));
+        setIsDiscovering(false);
+        return;
       }
 
       const currentCounty = manualCountyName;
