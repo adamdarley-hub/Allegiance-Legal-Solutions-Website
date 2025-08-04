@@ -43,6 +43,29 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
     }
   };
 
+  const handleDownload = async () => {
+    try {
+      const session = validateSession();
+      if (session && document) {
+        await logAuditEvent({
+          eventType: 'document_download',
+          userId: session.userId,
+          userRole: session.role,
+          resource: `/documents/${document.id}`,
+          action: 'download',
+          details: {
+            documentId: document.id,
+            documentTitle: document.title,
+            downloadUrl: document.downloadUrl,
+            timestamp: new Date().toISOString()
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Failed to log document download:', error);
+    }
+  };
+
   if (!document) return null;
 
   return (
