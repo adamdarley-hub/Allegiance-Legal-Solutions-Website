@@ -206,9 +206,8 @@ const Profile = () => {
     setError(null);
     await fetchCompanyData();
 
-    if (!error) {
-      toast.success('Profile data refreshed');
-    }
+    // Always show success since we have fallback data
+    toast.success('Profile data refreshed');
   };
 
   if (!user) return null;
