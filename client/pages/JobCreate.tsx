@@ -683,7 +683,7 @@ const JobCreate = () => {
         const result = await response.json();
         console.log('Job creation response:', result);
         toast.success('Service job created successfully!');
-        navigate('/workspace/jobs');
+        navigate(`${isWorkspace ? '/workspace' : ''}/jobs`);
       } else {
         const errorData = await response.text();
         console.error('Job creation failed with status:', response.status, errorData);
