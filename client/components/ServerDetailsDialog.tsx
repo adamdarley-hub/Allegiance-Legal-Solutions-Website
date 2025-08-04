@@ -187,6 +187,8 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
         certifications: server.certifications || '',
         defaultRoutinePrice: server.defaultRoutinePrice?.toString() || '',
         defaultRushPrice: server.defaultRushPrice?.toString() || '',
+        workStatus: server.workStatus || 'neutral',
+        workStatusReason: server.workStatusReason || '',
       });
 
       setAddressData({
