@@ -276,6 +276,11 @@ const JobCreate = () => {
 
   const loadClients = async () => {
     try {
+      // Only workspace owners should see all clients
+      if (isClientUser) {
+        return; // Clients don't need to load other clients
+      }
+
       const response = await fetch('/api/clients');
       if (response.ok) {
         const data = await response.json();
