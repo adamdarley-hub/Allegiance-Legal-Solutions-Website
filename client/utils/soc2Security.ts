@@ -225,8 +225,8 @@ export const validateSession = (): UserSession | null => {
 
 export const clearSession = (): void => {
   sessionStorage.removeItem('soc2_session');
-  localStorage.removeItem('soc2_cache');
-  
+  sessionStorage.removeItem('soc2_cache');
+
   // Clear any sensitive form data
   const forms = document.querySelectorAll('form');
   forms.forEach(form => form.reset());
