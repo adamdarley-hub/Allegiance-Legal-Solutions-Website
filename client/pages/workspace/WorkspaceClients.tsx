@@ -427,8 +427,46 @@ const WorkspaceClients = () => {
     setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
   };
 
+  // SOC 2 Session Validation
   useEffect(() => {
-    loadClients();
+    const validateUserSession = async () => {
+      const session = validateSession();
+
+      if (!session) {
+        setSessionExpired(true);
+        setUserSession(null);
+        clearSession();
+        toast.error('Your session has expired. Please log in again.');
+        return;
+      }
+
+      setUserSession(session);
+      setHasReadPermission(hasPermission(session.role, 'read'));
+      setHasWritePermission(hasPermission(session.role, 'write'));
+
+      // Log page access for audit
+      await logAuditEvent({
+        eventType: 'page_access',
+        userId: session.userId,
+        userRole: session.role,
+        resource: 'clients_page',
+        action: 'view'
+      });
+
+      // Load data only if user has permission
+      if (hasPermission(session.role, 'read')) {
+        loadClients();
+      } else {
+        toast.error('You do not have permission to view client data.');
+      }
+    };
+
+    validateUserSession();
+
+    // Set up session check interval (every 5 minutes)
+    const sessionCheckInterval = setInterval(validateUserSession, 5 * 60 * 1000);
+
+    return () => clearInterval(sessionCheckInterval);
   }, [location]);
 
   if (loading) {
