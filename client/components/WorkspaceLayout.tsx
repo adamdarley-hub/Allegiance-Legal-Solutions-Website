@@ -80,26 +80,9 @@ const WorkspaceLayout = () => {
     fontFamily: workspaceInfo?.fontFamily || "Inter",
   };
 
-  // Apply custom fonts and CSS if available
+  // Apply theme variables for workspace branding
   useEffect(() => {
-    if (workspaceInfo?.fontFamily) {
-      document.documentElement.style.setProperty('--font-family', workspaceInfo.fontFamily);
-      document.body.style.fontFamily = workspaceInfo.fontFamily;
-    }
-
-    if (workspaceInfo?.customCss) {
-      const styleElement = document.createElement('style');
-      styleElement.id = 'workspace-custom-css';
-      styleElement.textContent = workspaceInfo.customCss;
-
-      // Remove existing custom CSS
-      const existingStyle = document.getElementById('workspace-custom-css');
-      if (existingStyle) {
-        existingStyle.remove();
-      }
-
-      document.head.appendChild(styleElement);
-    }
+    // Only apply workspace-specific styling, don't override global fonts
 
     // Apply CSS variables for theming
     if (workspaceInfo?.primaryColor) {
