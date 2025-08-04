@@ -17,7 +17,8 @@ import {
   Bell,
   Settings,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  CheckCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 
