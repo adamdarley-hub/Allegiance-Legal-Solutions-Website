@@ -348,7 +348,35 @@ const WorkspaceClients = () => {
       }
     });
 
-  // Enhanced CRM metrics calculation
+  // CRM utility functions
+  const isOverdue = (date: string | undefined) => {
+    if (!date) return false;
+    return new Date(date) < new Date();
+  };
+
+  const getDealStageColor = (stage: string | undefined) => {
+    switch (stage) {
+      case 'won': return 'default';
+      case 'negotiation': return 'secondary';
+      case 'proposal': return 'outline';
+      case 'qualified': return 'outline';
+      case 'prospect': return 'outline';
+      case 'lost': return 'destructive';
+      default: return 'outline';
+    }
+  };
+
+  const getPriorityColor = (priority: string | undefined) => {
+    switch (priority) {
+      case 'critical': return 'destructive';
+      case 'high': return 'secondary';
+      case 'medium': return 'outline';
+      case 'low': return 'outline';
+      default: return 'outline';
+    }
+  };
+
+  // Enhanced CRM metrics calculation with proper defaults
   const totalClients = clients.length;
   const activeClients = clients.filter(c => c.status === 'active').length;
   const prospectClients = clients.filter(c => c.dealStage === 'prospect' || c.dealStage === 'qualified').length;
@@ -362,14 +390,14 @@ const WorkspaceClients = () => {
   }).length;
 
   const totalRevenue = clients.reduce((sum, c) => sum + (c.totalRevenue || 0), 0);
-  const averageDealValue = clients.filter(c => c.dealValue).reduce((sum, c) => sum + (c.dealValue || 0), 0) / clients.filter(c => c.dealValue).length || 0;
+  const averageDealValue = clients.filter(c => c.dealValue && c.dealValue > 0).reduce((sum, c) => sum + (c.dealValue || 0), 0) / Math.max(clients.filter(c => c.dealValue && c.dealValue > 0).length, 1);
 
-  const overdueFollowUps = clients.filter(c => {
-    if (!c.nextFollowUp) return false;
-    return new Date(c.nextFollowUp) < new Date();
-  }).length;
+  const overdueFollowUps = clients.filter(c => isOverdue(c.nextFollowUp)).length;
 
-  const averageSatisfaction = clients.filter(c => c.satisfactionScore).reduce((sum, c) => sum + (c.satisfactionScore || 0), 0) / clients.filter(c => c.satisfactionScore).length || 0;
+  const satisfactionClients = clients.filter(c => c.satisfactionScore && c.satisfactionScore > 0);
+  const averageSatisfaction = satisfactionClients.length > 0
+    ? satisfactionClients.reduce((sum, c) => sum + (c.satisfactionScore || 0), 0) / satisfactionClients.length
+    : 0;
 
   // Handle client click
   const handleClientClick = (client: Client) => {
