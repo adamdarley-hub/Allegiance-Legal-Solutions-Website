@@ -18,7 +18,7 @@ const MigrationStatusBanner: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <strong>Migration Complete!</strong> Your system is now running on local data. 
-              All ServeManager data has been successfully migrated.
+              All external data has been successfully migrated.
               <Badge variant="outline" className="ml-2 text-green-700 border-green-300">
                 Local Mode
               </Badge>
@@ -50,7 +50,7 @@ const MigrationStatusBanner: React.FC = () => {
             </div>
             <Button variant="outline" size="sm" asChild>
               <Link to="/admin/settings?tab=migration" className="flex items-center gap-2">
-                Import from ServeManager
+                Import External Data
                 <Database className="h-4 w-4" />
               </Link>
             </Button>
@@ -68,8 +68,8 @@ const MigrationStatusBanner: React.FC = () => {
         <AlertDescription className="text-amber-800">
           <div className="flex items-center justify-between">
             <div>
-              <strong>ServeManager Connected</strong> - You're currently using live data. 
-              Consider migrating to local storage for independence from ServeManager.
+              <strong>External API Connected</strong> - You're currently using live data. 
+              Consider migrating to local storage for independence from external APIs.
               <Badge variant="outline" className="ml-2 text-amber-700 border-amber-300">
                 Live Mode
               </Badge>
