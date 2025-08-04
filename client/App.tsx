@@ -34,6 +34,7 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminBilling from "./pages/admin/AdminBilling";
 import AdminPricing from "./pages/admin/AdminPricing";
+import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
 import WorkspaceLayout from "./components/WorkspaceLayout";
 import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
 import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
@@ -81,6 +82,7 @@ const App = () => (
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="billing" element={<AdminBilling />} />
                 <Route path="pricing" element={<AdminPricing />} />
+                <Route path="audit-logs" element={<AdminAuditLogs />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>
 
