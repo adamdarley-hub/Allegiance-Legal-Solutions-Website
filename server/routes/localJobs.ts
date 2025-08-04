@@ -1,6 +1,8 @@
 import { RequestHandler } from "express";
 import { promises as fs } from "fs";
 import path from "path";
+import { jobAuditManager, extractUserFromRequest, applyAuditToEntity } from "../lib/auditMiddleware";
+import { ENTITY_TYPES } from "../../shared/types/audit";
 
 // Data storage paths
 const DATA_DIR = path.join(process.cwd(), 'data');
