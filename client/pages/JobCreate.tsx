@@ -99,6 +99,9 @@ const JobCreate = () => {
   // Detect if we're in workspace mode
   const isWorkspace = location.pathname.startsWith('/workspace');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Check if current user is a client (not workspace owner)
+  const isClientUser = user?.role === 'client';
   
   // Data for autocomplete
   const [clients, setClients] = useState<Client[]>([]);
