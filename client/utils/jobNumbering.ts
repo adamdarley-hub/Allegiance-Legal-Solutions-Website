@@ -11,16 +11,17 @@ export interface JobNumberingConfig {
 
 export const generateJobNumber = (config: JobNumberingConfig): string => {
   const paddedNumber = config.currentNumber.toString().padStart(config.numberLength, '0');
-  
+  const separator = config.separator === 'none' ? '' : config.separator;
+
   switch (config.format) {
     case 'prefix-number':
-      return `${config.prefix}${config.separator}${paddedNumber}`;
+      return `${config.prefix}${separator}${paddedNumber}`;
     case 'number-prefix':
-      return `${paddedNumber}${config.separator}${config.prefix}`;
+      return `${paddedNumber}${separator}${config.prefix}`;
     case 'number-only':
       return paddedNumber;
     default:
-      return `${config.prefix}${config.separator}${paddedNumber}`;
+      return `${config.prefix}${separator}${paddedNumber}`;
   }
 };
 
