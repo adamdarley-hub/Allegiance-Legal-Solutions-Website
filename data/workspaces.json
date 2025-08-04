@@ -176,7 +176,7 @@
     "status": "active",
     "isVerified": false,
     "createdAt": "2025-08-04T16:45:34.894Z",
-    "updatedAt": "2025-08-04T16:48:26.544Z",
+    "updatedAt": "2025-08-04T16:49:21.790Z",
     "lastActiveAt": "2025-08-04T16:45:34.894Z",
     "registrationSource": "self_service",
     "bucketConfig": {
@@ -189,6 +189,6 @@
       "quotaGB": 5,
       "usedBytes": 0
     },
-    "jobNumberCurrent": 1001
+    "jobNumberCurrent": 1002
   }
 ]
