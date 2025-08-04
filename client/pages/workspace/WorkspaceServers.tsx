@@ -62,6 +62,8 @@ import ServerDetailsDialog from "../../components/ServerDetailsDialog";
 import CountyServiceAreaSelector from "../../components/CountyServiceAreaSelector";
 import { CountyServiceArea } from "../../../shared/types/server";
 
+type ServerWorkStatus = 'preferred' | 'neutral' | 'blacklisted';
+
 interface Server {
   id: string;
   workspaceId: string;
@@ -75,7 +77,9 @@ interface Server {
   city: string;
   state: string;
   zipCode: string;
-  status: string;
+  status: string; // active/inactive
+  workStatus: ServerWorkStatus; // preferred/neutral/blacklisted
+  workStatusReason?: string;
   rating: number;
   completedJobs: number;
   totalEarnings: number;
