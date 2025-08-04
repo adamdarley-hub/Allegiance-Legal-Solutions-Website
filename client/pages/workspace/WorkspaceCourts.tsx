@@ -528,39 +528,76 @@ const WorkspaceCourts = () => {
                     <p className="text-sm font-medium text-gray-900 leading-relaxed">
                       {court.address}
                     </p>
-                    <p className="text-xs text-gray-500">Street Address</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full">
-                    <Building2 className="h-4 w-4 text-green-600" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{court.cityStateZip}</p>
-                    <p className="text-xs text-gray-500">City, State ZIP</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full">
-                    <Scale className="h-4 w-4 text-purple-600" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{court.county || 'County not specified'}</p>
-                    <p className="text-xs text-gray-500">Jurisdiction</p>
+                    <p className="text-xs text-gray-500">{court.cityStateZip}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full">
-                    <FileText className="h-4 w-4 text-orange-600" />
+                {(court.phone || court.email) && (
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full mt-1">
+                      <Phone className="h-4 w-4 text-green-600" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      {court.phone && (
+                        <p className="text-sm font-medium text-gray-900">{court.phone}</p>
+                      )}
+                      {court.email && (
+                        <p className="text-xs text-gray-500">{court.email}</p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">Active Court</p>
-                    <p className="text-xs text-gray-500">Status</p>
+                )}
+
+                {(court.courtType || court.division || court.department) && (
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full mt-1">
+                      <Scale className="h-4 w-4 text-purple-600" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      {court.courtType && (
+                        <p className="text-sm font-medium text-gray-900">{court.courtType}</p>
+                      )}
+                      {court.division && (
+                        <p className="text-xs text-gray-500">Division: {court.division}</p>
+                      )}
+                      {court.department && (
+                        <p className="text-xs text-gray-500">Department: {court.department}</p>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {(court.judgeName || court.clerkName) && (
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full mt-1">
+                      <Users className="h-4 w-4 text-orange-600" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      {court.judgeName && (
+                        <p className="text-sm font-medium text-gray-900">{court.judgeName}</p>
+                      )}
+                      {court.clerkName && (
+                        <p className="text-xs text-gray-500">Clerk: {court.clerkName}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {(court.filingFee || court.serviceFee) && (
+                  <div className="flex items-start gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 bg-emerald-100 rounded-full mt-1">
+                      <FileText className="h-4 w-4 text-emerald-600" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      {court.filingFee && (
+                        <p className="text-sm font-medium text-gray-900">Filing Fee: ${court.filingFee}</p>
+                      )}
+                      {court.serviceFee && (
+                        <p className="text-xs text-gray-500">Service Fee: ${court.serviceFee}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between pt-2 border-t">
                   <div className="flex items-center gap-2">
@@ -570,8 +607,10 @@ const WorkspaceCourts = () => {
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span className="text-xs text-purple-600 font-medium">Active</span>
+                    <div className={`w-2 h-2 rounded-full ${court.isActive === false ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                    <span className={`text-xs font-medium ${court.isActive === false ? 'text-red-600' : 'text-green-600'}`}>
+                      {court.isActive === false ? 'Inactive' : 'Active'}
+                    </span>
                   </div>
                 </div>
               </CardContent>
