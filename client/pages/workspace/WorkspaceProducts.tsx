@@ -104,27 +104,11 @@ const WorkspaceProducts = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  // Available categories and job types
-  const categories = [
-    "Service Fees",
-    "Filing Fees", 
-    "Travel Costs",
-    "Document Fees",
-    "Rush Charges",
-    "Administrative Fees",
-    "Other"
-  ];
-
-  const jobTypes = [
-    "Standard Service",
-    "Rush Service", 
-    "Personal Service",
-    "Substituted Service",
-    "Publication Service",
-    "Skip Trace",
-    "Document Filing",
-    "Other"
-  ];
+  // Dynamic categories and job types loaded from API
+  const [categories, setCategories] = useState<string[]>([]);
+  const [jobTypes, setJobTypes] = useState<string[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [jobTypesLoading, setJobTypesLoading] = useState(false);
 
   // Load products
   const loadProducts = async () => {
