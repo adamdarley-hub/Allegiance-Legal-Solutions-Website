@@ -128,8 +128,20 @@ const WorkspaceJobTypes = () => {
         toast.error(`Cannot delete job type "${jobType.name}" - it has ${jobType.productCount} products assigned`);
         return;
       }
-      setJobTypes(prev => prev.filter(jt => jt.id !== jobTypeId));
-      toast.success('Job type deleted successfully');
+
+      const response = await fetch(`/api/job-types/${jobTypeId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) throw new Error('Failed to delete job type');
+
+      const data = await response.json();
+      if (data.success) {
+        await loadJobTypes(); // Reload the list
+        toast.success('Job type deleted successfully');
+      } else {
+        throw new Error(data.error || 'Failed to delete job type');
+      }
     } catch (error) {
       console.error('Failed to delete job type:', error);
       toast.error('Failed to delete job type');
