@@ -314,15 +314,28 @@ const WorkspaceClients = () => {
     client.companyName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Calculate metrics
+  // Enhanced CRM metrics calculation
   const totalClients = clients.length;
   const activeClients = clients.filter(c => c.status === 'active').length;
+  const prospectClients = clients.filter(c => c.dealStage === 'prospect' || c.dealStage === 'qualified').length;
+  const highPriorityClients = clients.filter(c => c.clientPriority === 'high' || c.clientPriority === 'critical').length;
+
   const recentClients = clients.filter(c => {
     const createdDate = new Date(c.createdAt);
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     return createdDate > thirtyDaysAgo;
   }).length;
+
+  const totalRevenue = clients.reduce((sum, c) => sum + (c.totalRevenue || 0), 0);
+  const averageDealValue = clients.filter(c => c.dealValue).reduce((sum, c) => sum + (c.dealValue || 0), 0) / clients.filter(c => c.dealValue).length || 0;
+
+  const overdueFollowUps = clients.filter(c => {
+    if (!c.nextFollowUp) return false;
+    return new Date(c.nextFollowUp) < new Date();
+  }).length;
+
+  const averageSatisfaction = clients.filter(c => c.satisfactionScore).reduce((sum, c) => sum + (c.satisfactionScore || 0), 0) / clients.filter(c => c.satisfactionScore).length || 0;
 
   // Handle client click
   const handleClientClick = (client: Client) => {
