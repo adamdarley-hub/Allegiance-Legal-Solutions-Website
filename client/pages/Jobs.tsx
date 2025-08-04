@@ -674,20 +674,27 @@ const Jobs = () => {
               </TableHeader>
               <TableBody>
                 {filteredJobs.map((job) => (
-                  <TableRow key={job.id} className="hover:bg-muted/50">
-                    <TableCell>
+                  <TableRow
+                    key={job.id}
+                    className="hover:bg-muted/50 cursor-pointer"
+                    onClick={(e) => {
+                      // Don't navigate if checkbox was clicked
+                      if ((e.target as HTMLElement).closest('[data-checkbox]')) {
+                        return;
+                      }
+                      window.location.href = `${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`;
+                    }}
+                  >
+                    <TableCell data-checkbox onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         checked={selectedJobs.includes(job.id)}
                         onCheckedChange={(checked) => handleJobSelect(job.id, checked as boolean)}
                       />
                     </TableCell>
                     <TableCell>
-                      <Link 
-                        to={`${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`}
-                        className="font-mono text-sm hover:underline"
-                      >
+                      <div className="font-mono text-sm font-medium text-blue-600">
                         {job.clientJobNumber || job.id}
-                      </Link>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="font-medium">{job.client?.name}</div>
