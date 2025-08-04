@@ -76,7 +76,33 @@ const Login = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Log login attempt
+    await logAuditEvent({
+      eventType: 'login_attempt',
+      userId: loginEmail || 'unknown',
+      userRole: 'unknown',
+      resource: '/login',
+      action: 'authentication',
+      details: {
+        email: loginEmail,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent
+      }
+    });
+
     if (!loginEmail || !loginPassword) {
+      // Log validation failure
+      await logAuditEvent({
+        eventType: 'login_validation_failed',
+        userId: loginEmail || 'unknown',
+        userRole: 'unknown',
+        resource: '/login',
+        action: 'validation_error',
+        details: {
+          missingFields: [!loginEmail && 'email', !loginPassword && 'password'].filter(Boolean)
+        }
+      });
+
       toast.error('Please fill in all fields');
       return;
     }
@@ -84,8 +110,36 @@ const Login = () => {
     const success = await login(loginEmail, loginPassword);
     if (success) {
       const isAdmin = loginEmail.toLowerCase().includes('admin') || loginEmail.toLowerCase().startsWith('admin@');
+
+      // Log successful login
+      await logAuditEvent({
+        eventType: 'login_success',
+        userId: loginEmail,
+        userRole: isAdmin ? 'admin' : 'client',
+        resource: '/login',
+        action: 'authentication_success',
+        details: {
+          loginTime: new Date().toISOString(),
+          userType: isAdmin ? 'admin' : 'client'
+        }
+      });
+
       toast.success(`Welcome back! Logging in as ${isAdmin ? 'Admin' : 'Client'}`);
     } else {
+      // Log failed login
+      await logAuditEvent({
+        eventType: 'login_failed',
+        userId: loginEmail,
+        userRole: 'unknown',
+        resource: '/login',
+        action: 'authentication_failed',
+        details: {
+          email: loginEmail,
+          failureTime: new Date().toISOString(),
+          reason: 'invalid_credentials'
+        }
+      });
+
       toast.error('Login failed. Please try again.');
     }
   };
