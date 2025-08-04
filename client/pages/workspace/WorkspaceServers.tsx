@@ -69,8 +69,6 @@ import ServerDetailsDialog from "../../components/ServerDetailsDialog";
 import CountyServiceAreaSelector from "../../components/CountyServiceAreaSelector";
 import { CountyServiceArea } from "../../../shared/types/server";
 
-type ServerWorkStatus = 'preferred' | 'neutral' | 'blacklisted';
-
 interface Server {
   id: string;
   workspaceId: string;
@@ -85,8 +83,6 @@ interface Server {
   state: string;
   zipCode: string;
   status: string; // active/inactive
-  workStatus: ServerWorkStatus; // preferred/neutral/blacklisted
-  workStatusReason?: string;
   rating: number;
   completedJobs: number;
   totalEarnings: number;
@@ -110,7 +106,7 @@ const WorkspaceServers = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [selectedServer, setSelectedServer] = useState<Server | null>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<'all' | ServerWorkStatus>('all');
+
 
   // Server form state
   const [serverForm, setServerForm] = useState({
@@ -140,33 +136,7 @@ const WorkspaceServers = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  // Helper functions for server status
-  const getStatusIcon = (workStatus: ServerWorkStatus) => {
-    switch (workStatus) {
-      case 'preferred': return '✅';
-      case 'neutral': return '⚪';
-      case 'blacklisted': return '🚫';
-      default: return '⚪';
-    }
-  };
 
-  const getStatusLabel = (workStatus: ServerWorkStatus) => {
-    switch (workStatus) {
-      case 'preferred': return 'Preferred';
-      case 'neutral': return 'Neutral';
-      case 'blacklisted': return 'Blacklisted';
-      default: return 'Neutral';
-    }
-  };
-
-  const getStatusColor = (workStatus: ServerWorkStatus) => {
-    switch (workStatus) {
-      case 'preferred': return 'bg-green-100 text-green-800 border-green-200';
-      case 'neutral': return 'bg-gray-100 text-gray-800 border-gray-200';
-      case 'blacklisted': return 'bg-red-100 text-red-800 border-red-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
-  };
 
   // Handle address change from autocomplete
   const handleServerAddressChange = (newAddressData: AddressData) => {
@@ -232,7 +202,6 @@ const WorkspaceServers = () => {
         defaultRoutinePrice: parseFloat(defaultRoutinePrice.toString()) || 50,
         defaultRushPrice: parseFloat(defaultRushPrice.toString()) || 75,
         status: 'active',
-        workStatus: 'neutral' as ServerWorkStatus,
         rating: 0,
         completedJobs: 0,
         totalEarnings: 0,
@@ -293,7 +262,7 @@ const WorkspaceServers = () => {
     setFormErrors({});
   };
 
-  // Filter servers based on search and status
+  // Filter servers based on search
   const filteredServers = servers.filter(server => {
     const matchesSearch =
       server.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -302,9 +271,7 @@ const WorkspaceServers = () => {
       server.specializations?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       `${server.city} ${server.state}`.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesStatus = statusFilter === 'all' || server.workStatus === statusFilter;
-
-    return matchesSearch && matchesStatus;
+    return matchesSearch;
   });
 
   // Calculate metrics
@@ -418,31 +385,16 @@ const WorkspaceServers = () => {
         </Card>
       </div>
 
-      {/* Search, Filter and View Toggle */}
+      {/* Search and View Toggle */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              placeholder="Search servers..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="min-w-[160px]">
-            <Select value={statusFilter} onValueChange={(value: 'all' | ServerWorkStatus) => setStatusFilter(value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Servers</SelectItem>
-                <SelectItem value="preferred">✅ Preferred</SelectItem>
-                <SelectItem value="neutral">⚪ Neutral</SelectItem>
-                <SelectItem value="blacklisted">🚫 Blacklisted</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search servers..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
         </div>
         <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
       </div>
@@ -459,7 +411,6 @@ const WorkspaceServers = () => {
                 <TableHead>Rating</TableHead>
                 <TableHead>Jobs</TableHead>
                 <TableHead>Coverage</TableHead>
-                <TableHead>Work Status</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="w-[70px]">Actions</TableHead>
               </TableRow>
@@ -479,10 +430,7 @@ const WorkspaceServers = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium">{server.name}</span>
-                          <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
-                        </div>
+                        <div className="font-medium">{server.name}</div>
                         <div className="text-sm text-muted-foreground">{server.companyName || 'Independent'}</div>
                       </div>
                     </div>
@@ -521,14 +469,6 @@ const WorkspaceServers = () => {
                   </TableCell>
                   <TableCell>
                     <div className="text-sm">{getCoverageAreaSummary(server)}</div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={`border ${getStatusColor(server.workStatus || 'neutral')}`}
-                    >
-                      {getStatusIcon(server.workStatus || 'neutral')} {getStatusLabel(server.workStatus || 'neutral')}
-                    </Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={server.status === 'active' ? 'default' : 'secondary'}>
@@ -583,9 +523,8 @@ const WorkspaceServers = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight flex items-center gap-2">
+                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight">
                         {server.name}
-                        <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
                       </CardTitle>
                       <CardDescription className="text-gray-600 font-medium">
                         {server.companyName || 'Independent'}
@@ -593,12 +532,6 @@ const WorkspaceServers = () => {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    <Badge
-                      variant="outline"
-                      className={`border font-medium px-3 py-1 ${getStatusColor(server.workStatus || 'neutral')}`}
-                    >
-                      {getStatusLabel(server.workStatus || 'neutral')}
-                    </Badge>
                     <Badge
                       variant={server.status === 'active' ? 'default' : 'secondary'}
                       className="font-medium px-2 py-1 text-xs"
