@@ -13,15 +13,18 @@ const ClientPortal = () => {
   const [searchParams] = useSearchParams();
   const workspaceId = searchParams.get('workspace');
   const isTestMode = searchParams.get('test') === 'true';
+  const bypassAuth = searchParams.get('bypass') === 'true';
 
-  // Prevent any auth redirects - this is a standalone client portal
+  // This is a standalone client portal - prevent auth system interference
   useEffect(() => {
-    // Clear any existing auth state that might cause redirects
-    const currentPath = window.location.pathname;
-    if (!currentPath.includes('/client-portal')) {
-      window.location.href = `/client-portal?workspace=${workspaceId}&test=${isTestMode}`;
+    if (bypassAuth) {
+      // Clear any auth tokens that might cause redirects to workspace
+      sessionStorage.removeItem('authToken');
+      sessionStorage.removeItem('user');
+      // But don't interfere with the main window's auth
+      console.log('Client portal opened in bypass mode');
     }
-  }, []);
+  }, [bypassAuth]);
 
   // Auth state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
