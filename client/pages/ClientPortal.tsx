@@ -3,20 +3,31 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 
 const ClientPortal = () => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const workspaceId = searchParams.get('workspace');
   const isTestMode = searchParams.get('test') === 'true';
-  const bypassAuth = searchParams.get('bypass') === 'true';
 
-  // This is a standalone client portal - prevent auth system interference
   useEffect(() => {
-    if (bypassAuth) {
-      // Clear any auth tokens that might cause redirects to workspace
-      sessionStorage.removeItem('authToken');
-      sessionStorage.removeItem('user');
-      // But don't interfere with the main window's auth
-      console.log('Client portal opened in bypass mode');
+    // Auto-login as test client if in test mode
+    if (isTestMode) {
+      // Simulate client login - set mock client user in auth
+      const mockClientUser = {
+        id: 'client-test',
+        email: 'client@test.com',
+        name: 'Test Client',
+        role: 'client',
+        company: 'Test Law Firm',
+        permissions: ['view_jobs', 'create_job', 'view_invoices']
+      };
+
+      // Store client user data
+      localStorage.setItem('user', JSON.stringify(mockClientUser));
+      localStorage.setItem('authToken', 'test-client-token');
+
+      // Redirect to the original client dashboard
+      navigate('/dashboard');
     }
-  }, [bypassAuth]);
+  }, [isTestMode, navigate]);
 
   // Auth state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
