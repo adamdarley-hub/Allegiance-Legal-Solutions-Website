@@ -2526,6 +2526,20 @@ const JobDetails = memo(() => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Audit Information Section */}
+      {(jobDetails?.audit || job?.audit) && (
+        <div className="mt-6">
+          <AuditInfo
+            audit={(jobDetails?.audit || job?.audit) as any}
+            entityType="job"
+            entityId={jobId || ''}
+            adminView={true}
+            showFullTrail={false}
+          />
+        </div>
+      )}
+
       </div>
     </ErrorBoundary>
   );
