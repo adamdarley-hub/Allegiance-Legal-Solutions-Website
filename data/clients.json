@@ -18,7 +18,28 @@
     "companyAddress": "119 Ravello Street",
     "companyCity": "Liberty Hill",
     "companyState": "TX",
-    "companyZip": "78642"
+    "companyZip": "78642",
+    "industry": "Legal Services",
+    "companySize": "small",
+    "revenue": 150000,
+    "leadSource": "Website",
+    "assignedTo": "Sales Team",
+    "clientPriority": "high",
+    "lastContact": "2024-01-15T10:30:00.000Z",
+    "nextFollowUp": "2024-01-20T14:00:00.000Z",
+    "dealStage": "negotiation",
+    "dealValue": 25000,
+    "tags": ["legal", "priority", "contract-ready"],
+    "notes": "Potential for large ongoing contract. Responsive and professional.",
+    "totalRevenue": 89500,
+    "totalJobs": 45,
+    "activeJobs": 3,
+    "satisfactionScore": 4.8,
+    "website": "https://actioncivilprocess.com",
+    "socialMedia": {
+      "linkedin": "https://linkedin.com/company/action-civil",
+      "twitter": "@actioncivil"
+    }
   },
   {
     "id": "client_1754189617784",
