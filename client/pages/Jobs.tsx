@@ -682,7 +682,7 @@ const Jobs = () => {
                       if ((e.target as HTMLElement).closest('[data-checkbox]')) {
                         return;
                       }
-                      window.location.href = `${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`;
+                      navigate(`${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`);
                     }}
                   >
                     <TableCell data-checkbox onClick={(e) => e.stopPropagation()}>
