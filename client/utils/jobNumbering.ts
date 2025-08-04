@@ -30,18 +30,31 @@ export const getNextJobNumber = async (workspaceId?: string): Promise<string> =>
     if (!workspaceId) {
       workspaceId = localStorage.getItem('workspaceId') || '';
     }
-    
-    // Fetch workspace settings
+
+    // If no workspaceId (client user), use default settings
+    if (!workspaceId) {
+      const defaultConfig: JobNumberingConfig = {
+        prefix: 'CLT',
+        startingNumber: 1000,
+        currentNumber: 1000 + Math.floor(Math.random() * 1000), // Random number for clients
+        numberLength: 4,
+        format: 'prefix-number',
+        separator: '-'
+      };
+      return generateJobNumber(defaultConfig);
+    }
+
+    // Fetch workspace settings for workspace owners
     const response = await fetch(`/api/workspaces/${workspaceId}`);
     if (!response.ok) {
       throw new Error('Failed to fetch workspace settings');
     }
-    
+
     const result = await response.json();
-    if (!result.success) {
+    if (!result.success || !result.workspace) {
       throw new Error('Failed to get workspace data');
     }
-    
+
     const workspace = result.workspace;
     
     // Extract job numbering config with defaults
