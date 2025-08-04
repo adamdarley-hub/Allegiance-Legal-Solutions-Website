@@ -733,23 +733,37 @@ const JobCreate = () => {
         return (
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-6">
-              {/* Client Selection */}
+              {/* Client Selection - Different for clients vs workspace owners */}
               <div className="relative">
                 <Label htmlFor="client">Client *</Label>
-                <div className="relative">
-                  <Input
-                    id="client"
-                    value={clientSearch}
-                    onChange={(e) => {
-                      setClientSearch(e.target.value);
-                      setShowClientDropdown(true);
-                    }}
-                    onFocus={() => setShowClientDropdown(true)}
-                    placeholder="Search clients or type to create new..."
-                    className="pr-10"
-                  />
-                  <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                </div>
+                {isClientUser ? (
+                  // For client users - show their info, no selection needed
+                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <User className="h-4 w-4 text-blue-600" />
+                      <div>
+                        <p className="font-medium text-blue-900">{user?.company || user?.name}</p>
+                        <p className="text-sm text-blue-700">{user?.email}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  // For workspace owners - show client selection
+                  <div className="relative">
+                    <Input
+                      id="client"
+                      value={clientSearch}
+                      onChange={(e) => {
+                        setClientSearch(e.target.value);
+                        setShowClientDropdown(true);
+                      }}
+                      onFocus={() => setShowClientDropdown(true)}
+                      placeholder="Search clients or type to create new..."
+                      className="pr-10"
+                    />
+                    <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  </div>
+                )}
 
                 {showClientDropdown && (
                   <div className="absolute z-10 w-full mt-1 bg-white border rounded-md shadow-lg max-h-60 overflow-auto">
