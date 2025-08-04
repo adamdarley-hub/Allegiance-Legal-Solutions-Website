@@ -152,6 +152,84 @@ export const getWorkspace: RequestHandler = async (req, res) => {
   }
 };
 
+// Get workspace by subdomain for client branding
+export const getWorkspaceBySubdomain: RequestHandler = async (req, res) => {
+  try {
+    const { subdomain } = req.params;
+
+    // Check if Supabase is configured
+    if (!isSupabaseConfigured()) {
+      console.log('Supabase not configured, using local file storage for workspace lookup');
+      const workspaces = await readWorkspacesFromFile();
+      const workspace = workspaces.find((w: any) =>
+        w.slug === subdomain ||
+        w.customDomain === subdomain ||
+        w.customDomain === `${subdomain}.com` ||
+        w.customDomain === `www.${subdomain}.com`
+      );
+
+      if (!workspace) {
+        return res.status(404).json({
+          success: false,
+          error: 'Workspace not found'
+        });
+      }
+
+      return res.json({
+        success: true,
+        workspace,
+        source: 'local_file'
+      });
+    }
+
+    // Use Supabase if configured
+    const { supabase } = await import("../lib/supabase");
+
+    // Try to find workspace by slug first, then by custom domain
+    let { data: workspace, error } = await supabase
+      .from('workspaces')
+      .select('*')
+      .eq('slug', subdomain)
+      .single();
+
+    // If not found by slug, try custom domain
+    if (error && error.code === 'PGRST116') {
+      const { data: domainWorkspace, error: domainError } = await supabase
+        .from('workspaces')
+        .select('*')
+        .or(`custom_domain.eq.${subdomain},custom_domain.eq.${subdomain}.com,custom_domain.eq.www.${subdomain}.com`)
+        .single();
+
+      if (domainError && domainError.code === 'PGRST116') {
+        return res.status(404).json({
+          success: false,
+          error: 'Workspace not found'
+        });
+      }
+
+      if (domainError) {
+        throw domainError;
+      }
+
+      workspace = domainWorkspace;
+    } else if (error) {
+      throw error;
+    }
+
+    res.json({
+      success: true,
+      workspace
+    });
+
+  } catch (error) {
+    console.error('Failed to get workspace by subdomain:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch workspace'
+    });
+  }
+};
+
 // Create new workspace (auto-creation during signup)
 export const createWorkspace: RequestHandler = async (req, res) => {
   try {
