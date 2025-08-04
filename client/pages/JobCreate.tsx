@@ -29,7 +29,7 @@ import {
   Clock
 } from 'lucide-react';
 import { toast } from 'sonner';
-import AddressAutocomplete, { AddressData } from '../components/AddressAutocomplete';
+import RadarAddressAutocomplete from '../components/RadarAddressAutocomplete';
 
 interface Client {
   id: string;
