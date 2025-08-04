@@ -514,20 +514,6 @@ const JobCreate = () => {
       notes: ''
     };
 
-    // Initialize empty address data for the new recipient
-    setRecipientAddressData(prev => ({
-      ...prev,
-      [newRecipient.id]: {
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        state: '',
-        stateAbbr: '',
-        zipCode: '',
-        county: ''
-      }
-    }));
-
     setFormData(prev => ({
       ...prev,
       recipients: [...prev.recipients, newRecipient]
