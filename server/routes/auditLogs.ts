@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { auditRetentionService } from '../lib/auditRetention';
 
 // In-memory audit log storage (in production, this would be a secure database)
 let auditLogs: any[] = [];
