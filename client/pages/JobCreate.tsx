@@ -101,9 +101,13 @@ const JobCreate = () => {
 
   // Role-based UI determination
   const isClientUser = user?.role === 'client';
-  const isWorkspaceOwnerOrAdmin = ['admin', 'manager', 'owner'].includes(user?.role || '') ||
-                                   user?.userType === 'workspace_owner' ||
-                                   user?.isWorkspaceOwner;
+  const isWorkspaceOwnerOrAdmin = ['admin', 'workspace_owner', 'manager', 'owner'].includes(user?.role || '');
+
+  console.log('JobCreate role check:', {
+    userRole: user?.role,
+    isWorkspaceOwnerOrAdmin,
+    isWorkspace
+  });
 
   // If user is workspace owner/admin, show expanded admin interface
   if (isWorkspaceOwnerOrAdmin && isWorkspace) {
