@@ -74,6 +74,8 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setRushPrice(defaultRushPrice.toString() || "");
     setSelectedZipCodes(new Set());
     setEditingArea(null);
+    setFormErrors({});
+    setIsSubmitting(false);
   };
 
   // Helper function to guess state from ZIP code pattern
