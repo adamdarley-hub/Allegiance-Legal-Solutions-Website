@@ -575,9 +575,21 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       type="number"
                       step="0.01"
                       value={rushPrice}
-                      onChange={(e) => setRushPrice(e.target.value)}
+                      onChange={(e) => {
+                        setRushPrice(e.target.value);
+                        if (formErrors.rushPrice) {
+                          setFormErrors(prev => ({ ...prev, rushPrice: undefined }));
+                        }
+                      }}
                       placeholder="Enter rush price"
+                      className={formErrors.rushPrice ? "border-red-500" : ""}
                     />
+                    {formErrors.rushPrice && (
+                      <div className="flex items-center text-sm text-red-600 mt-1">
+                        <AlertCircle className="h-4 w-4 mr-1" />
+                        {formErrors.rushPrice}
+                      </div>
+                    )}
                   </div>
                 </div>
 
