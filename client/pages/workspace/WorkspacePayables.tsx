@@ -171,6 +171,42 @@ const WorkspacePayables = () => {
     }
   };
 
+  // Load categories from API
+  const loadCategories = async () => {
+    setCategoriesLoading(true);
+    try {
+      const response = await fetch('/api/categories?type=payable');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setCategories(data.categories.map((cat: any) => cat.name));
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load categories:', error);
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
+
+  // Load job types from API
+  const loadJobTypes = async () => {
+    setJobTypesLoading(true);
+    try {
+      const response = await fetch('/api/job-types');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setJobTypes(data.jobTypes.map((jt: any) => jt.name));
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load job types:', error);
+    } finally {
+      setJobTypesLoading(false);
+    }
+  };
+
   // Validate form
   const validateForm = () => {
     const errors: Record<string, string> = {};
