@@ -14,6 +14,7 @@ const Login = () => {
   // Login state
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [isClientLogin, setIsClientLogin] = useState(false);
 
   // Registration state - Enhanced for ServeManager integration
   const [regEmail, setRegEmail] = useState('');
