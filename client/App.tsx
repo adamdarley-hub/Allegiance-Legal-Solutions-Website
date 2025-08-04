@@ -62,6 +62,7 @@ const AppRoutes = () => {
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="jobs" element={<Jobs />} />
                 <Route path="jobs/new" element={<JobCreate />} />
+                <Route path="job-create" element={<Navigate to="/jobs/new" replace />} />
                 <Route path="jobs/:jobId" element={<JobDetails />} />
                 <Route path="invoices" element={<Invoices />} />
                 <Route path="profile" element={<Profile />} />
