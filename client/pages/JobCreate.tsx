@@ -305,7 +305,8 @@ const JobCreate = () => {
 
   const loadServers = async () => {
     try {
-      const response = await fetch('/api/servers?workspaceId=demo-workspace');
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/servers?workspaceId=${workspaceId}`);
       if (response.ok) {
         const data = await response.json();
         setServers(data.servers || []);
