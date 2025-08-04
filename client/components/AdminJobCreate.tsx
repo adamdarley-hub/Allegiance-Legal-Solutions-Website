@@ -126,7 +126,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     clientId: '',
     clientJobNumber: '',
     clientContactMethod: 'email',
-    courtId: '',
+    court: null,
     caseNumber: '',
     caseName: '',
     judge: '',
