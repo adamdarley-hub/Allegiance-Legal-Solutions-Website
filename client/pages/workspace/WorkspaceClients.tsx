@@ -222,10 +222,11 @@ const WorkspaceClients = () => {
         return;
       }
 
-      // Try multiple API endpoints
+      // Try multiple API endpoints with workspace ID
+      const workspaceId = localStorage.getItem('workspaceId');
       const endpoints = [
-        '/api/clients',
-        '/api/local/clients',
+        `/api/clients?workspaceId=${workspaceId}`,
+        `/api/local/clients?workspaceId=${workspaceId}`,
         '/data/clients.json'
       ];
 
