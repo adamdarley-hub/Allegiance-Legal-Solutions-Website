@@ -156,7 +156,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
 
         // Don't set any county/state, let user fill it manually
         // Or we could try a simple pattern-based guess for some ZIP codes
-        const stateGuess = this.guessStateFromZip(zipCodeInput);
+        const stateGuess = guessStateFromZip(zipCodeInput);
         if (stateGuess) {
           setManualStateCode(stateGuess);
           console.log(`💡 Guessed state: ${stateGuess} based on ZIP pattern`);
