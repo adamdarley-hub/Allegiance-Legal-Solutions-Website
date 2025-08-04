@@ -34,14 +34,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ServerAddressAutocomplete, { AddressData } from './ServerAddressAutocomplete';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select';
-import { Textarea } from './ui/textarea';
+
 
 interface Server {
   id: string;
