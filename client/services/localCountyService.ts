@@ -120,6 +120,8 @@ class LocalCountyService {
 
   // Search for counties by partial name
   searchCounties(searchTerm: string, stateCode?: string): string[] {
+    if (!this.data?.countyToZips) return [];
+
     const counties = Object.keys(this.data.countyToZips);
     
     return counties
