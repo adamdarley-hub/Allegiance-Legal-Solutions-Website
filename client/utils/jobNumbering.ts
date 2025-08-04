@@ -57,6 +57,20 @@ export const getNextJobNumber = async (workspaceId?: string): Promise<string> =>
 
     const workspace = result.workspace;
     
+    // Validate workspace data
+    if (!workspace || typeof workspace !== 'object') {
+      console.warn('Invalid workspace data, using defaults');
+      const defaultConfig: JobNumberingConfig = {
+        prefix: 'PS',
+        startingNumber: 1000,
+        currentNumber: 1000,
+        numberLength: 4,
+        format: 'prefix-number',
+        separator: '-'
+      };
+      return generateJobNumber(defaultConfig);
+    }
+
     // Extract job numbering config with defaults
     const config: JobNumberingConfig = {
       prefix: workspace.jobNumberPrefix || 'PS',
