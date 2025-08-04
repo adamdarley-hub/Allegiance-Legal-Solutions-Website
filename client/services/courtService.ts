@@ -271,18 +271,37 @@ class CourtService {
    * Get courts near a location
    */
   async getCourtsNearLocation(
-    lat: number, 
-    lng: number, 
+    lat: number,
+    lng: number,
     radiusKm: number = 50
   ): Promise<CourtInfo[]> {
     try {
-      const searchResults = await radarService.searchPlaces(
-        'court',
-        { lat, lng },
-        radiusKm * 1000 // Convert to meters
+      // Use reverse geocode to get area info, then search for courts in that area
+      const location = await radarService.reverseGeocode(lat, lng);
+      if (!location) return [];
+
+      const cityComp = location.address_components?.find((comp: any) =>
+        comp.types.includes('locality')
+      );
+      const stateComp = location.address_components?.find((comp: any) =>
+        comp.types.includes('administrative_area_level_1')
       );
 
-      return searchResults.map(result => this.convertRadarResultToCourt(result, { caseNumber: '' }));
+      if (cityComp && stateComp) {
+        const searchQuery = `court ${cityComp.long_name} ${stateComp.short_name}`;
+        const searchResults = await radarService.autocomplete(searchQuery);
+
+        const courts = [];
+        for (const result of searchResults.slice(0, 5)) {
+          const placeDetails = await radarService.getPlaceDetails(result.place_id);
+          if (placeDetails) {
+            courts.push(this.convertRadarResultToCourt(placeDetails, { caseNumber: '' }));
+          }
+        }
+        return courts;
+      }
+
+      return [];
     } catch (error) {
       console.error('Error getting courts near location:', error);
       return [];
