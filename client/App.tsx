@@ -45,6 +45,11 @@ import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
 import WorkspaceClients from "./pages/workspace/WorkspaceClients";
 import WorkspaceServers from "./pages/workspace/WorkspaceServers";
 import WorkspaceCourtsContainer from "./pages/workspace/WorkspaceCourtsContainer";
+import WorkspaceProducts from "./pages/workspace/WorkspaceProducts";
+import WorkspaceApiKeys from "./pages/workspace/WorkspaceApiKeys";
+import WorkspaceWebhooks from "./pages/workspace/WorkspaceWebhooks";
+import WorkspaceTemplates from "./pages/workspace/WorkspaceTemplates";
+import WorkspacePayables from "./pages/workspace/WorkspacePayables";
 import ClientPortal from "./pages/ClientPortal";
 
 const queryClient = new QueryClient();
@@ -106,6 +111,11 @@ const AppRoutes = () => {
                 <Route path="servers" element={<WorkspaceServers />} />
                 <Route path="courts" element={<WorkspaceCourtsContainer />} />
                 <Route path="cases" element={<WorkspaceCourtsContainer />} />
+                <Route path="products" element={<WorkspaceProducts />} />
+                <Route path="api-keys" element={<WorkspaceApiKeys />} />
+                <Route path="webhooks" element={<WorkspaceWebhooks />} />
+                <Route path="templates" element={<WorkspaceTemplates />} />
+                <Route path="payables" element={<WorkspacePayables />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="invoices" element={<Invoices />} />
                 <Route path="settings" element={<WorkspaceSettings />} />
