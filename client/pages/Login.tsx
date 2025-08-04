@@ -104,6 +104,8 @@ const Login = () => {
 
     if (user.role === 'admin') {
       redirectPath = '/admin/dashboard'; // Platform admin
+    } else if (user.role === 'client') {
+      redirectPath = '/dashboard'; // Client portal
     } else {
       // Check if user has workspace management permissions (workspace owner/admin)
       const workspaceId = localStorage.getItem('workspaceId');
