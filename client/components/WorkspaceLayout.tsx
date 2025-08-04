@@ -21,7 +21,12 @@ import {
   FileText,
   Building2,
   Scale,
-  FolderOpen
+  FolderOpen,
+  Package,
+  Key,
+  Webhook,
+  Mail,
+  Zap
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import {
