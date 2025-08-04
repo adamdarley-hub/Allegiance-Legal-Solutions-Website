@@ -71,6 +71,13 @@ const Profile = () => {
   const fetchCompanyData = async () => {
     try {
       const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user?.email || '')}`);
+
+      // Check if response is ok before trying to read body
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      // Clone response or check if body has already been read
       const data = await response.json();
 
       if (data.success && data.companies && data.companies.length > 0) {
@@ -94,7 +101,13 @@ const Profile = () => {
       }
     } catch (error) {
       console.error('Failed to fetch company data:', error);
-      setError(error instanceof Error ? error.message : 'Failed to fetch company data');
+
+      // More specific error handling
+      if (error instanceof TypeError && error.message.includes('body stream already read')) {
+        setError('Network error - please try refreshing the page');
+      } else {
+        setError(error instanceof Error ? error.message : 'Failed to fetch company data');
+      }
     }
   };
 
