@@ -284,5 +284,181 @@
     "totalEarnings": 0,
     "createdAt": "2025-08-04T00:38:37.646Z",
     "updatedAt": "2025-08-04T00:38:37.646Z"
+  },
+  {
+    "id": "server_1754269581861",
+    "workspaceId": "demo-workspace",
+    "name": "Adam222 Darley222",
+    "firstName": "Adam222",
+    "lastName": "Darley222",
+    "companyName": "Action Civil Process",
+    "email": "adam222@actioncivilprocess.com",
+    "phone": "5126590421",
+    "address": "119 Ravello Street, Liberty Hill, TX 78642",
+    "city": "Liberty Hill",
+    "state": "TX",
+    "zipCode": "78642",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "78642",
+        "city": "Liberty Hill",
+        "county": "Williamson County",
+        "state": "Texas",
+        "routinePrice": 50,
+        "rushPrice": 25,
+        "isActive": true
+      }
+    ],
+    "defaultRoutinePrice": 50,
+    "defaultRushPrice": 25,
+    "serviceAreas": "78642 (Liberty Hill, )",
+    "serviceAreasText": "78642 (Liberty Hill, )",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-04T01:06:21.406Z",
+    "updatedAt": "2025-08-04T01:07:12.521Z",
+    "county": "",
+    "countyServiceAreas": [
+      {
+        "county": "Harris County",
+        "state": "TX",
+        "routinePrice": 50,
+        "rushPrice": 25,
+        "zipCodes": [
+          {
+            "zipCode": "77001",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77002",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77003",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77004",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77005",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77006",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77007",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77008",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77009",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77010",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77011",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77012",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77013",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77014",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77015",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77016",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77017",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77018",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77019",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77020",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77021",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77022",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77023",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77024",
+            "city": "Houston",
+            "isActive": true
+          },
+          {
+            "zipCode": "77025",
+            "city": "Houston",
+            "isActive": true
+          }
+        ],
+        "isActive": true
+      }
+    ],
+    "lastActiveAt": "2025-08-04T01:07:12.066Z"
   }
 ]
