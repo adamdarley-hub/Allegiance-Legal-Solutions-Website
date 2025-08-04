@@ -5,10 +5,12 @@ import { createRoot } from "react-dom/client";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ApiProvider } from "./contexts/ApiContext";
 import { useNavigationAudit } from "./hooks/useNavigationAudit";
+import { autoCleanupDemoData } from "./utils/clearDemoData";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Jobs from "./pages/Jobs";
@@ -50,6 +52,11 @@ const queryClient = new QueryClient();
 // Component to handle navigation audit logging
 const AppRoutes = () => {
   useNavigationAudit();
+
+  // Auto-cleanup demo data on app initialization
+  React.useEffect(() => {
+    autoCleanupDemoData();
+  }, []);
 
   return (
     <Routes>
