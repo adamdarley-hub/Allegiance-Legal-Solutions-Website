@@ -735,40 +735,106 @@ const WorkspaceCases = () => {
               {filteredCases.map((caseItem) => (
                 <div
                   key={caseItem.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                  className="flex items-start justify-between p-6 border rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  <div className="flex items-center space-x-4">
-                    <div className="p-2 bg-purple-100 rounded-lg">
+                  <div className="flex items-start space-x-4 flex-1">
+                    <div className="p-3 bg-purple-100 rounded-lg">
                       <Scale className="h-6 w-6 text-purple-600" />
                     </div>
-                    <div>
-                      <h3 className="font-medium">{caseItem.caseName}</h3>
-                      <div className="text-sm text-gray-500 space-y-1">
-                        <div>Case #{caseItem.caseNumber}</div>
-                        <div className="flex items-center">
-                          <User className="h-3 w-3 mr-1" />
-                          {caseItem.plaintiff} v. {caseItem.defendant}
+                    <div className="flex-1 space-y-3">
+                      <div>
+                        <h3 className="font-semibold text-lg">{caseItem.caseName}</h3>
+                        <div className="text-sm text-gray-500">Case #{caseItem.caseNumber}</div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center text-sm">
+                            <User className="h-4 w-4 mr-2 text-green-600" />
+                            <span className="font-medium">Plaintiff:</span>
+                            <span className="ml-1">{caseItem.plaintiff}</span>
+                          </div>
+                          {caseItem.plaintiffAttorney && (
+                            <div className="text-xs text-gray-500 ml-6">
+                              Attorney: {caseItem.plaintiffAttorney}
+                            </div>
+                          )}
                         </div>
+
+                        <div className="space-y-2">
+                          <div className="flex items-center text-sm">
+                            <User className="h-4 w-4 mr-2 text-red-600" />
+                            <span className="font-medium">Defendant:</span>
+                            <span className="ml-1">{caseItem.defendant}</span>
+                          </div>
+                          {caseItem.defendantAttorney && (
+                            <div className="text-xs text-gray-500 ml-6">
+                              Attorney: {caseItem.defendantAttorney}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center flex-wrap gap-2">
                         {caseItem.caseType && (
                           <Badge variant="outline" className="text-xs">
                             {caseItem.caseType}
                           </Badge>
                         )}
+                        {caseItem.caseCategory && (
+                          <Badge variant="secondary" className="text-xs">
+                            {caseItem.caseCategory}
+                          </Badge>
+                        )}
+                        {caseItem.priority && caseItem.priority !== 'normal' && (
+                          <Badge
+                            variant={caseItem.priority === 'urgent' || caseItem.priority === 'high' ? 'destructive' : 'default'}
+                            className="text-xs"
+                          >
+                            {caseItem.priority} priority
+                          </Badge>
+                        )}
+                        {caseItem.isConfidential && (
+                          <Badge variant="destructive" className="text-xs">
+                            Confidential
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="flex items-center space-x-4 text-xs text-gray-500">
                         {caseItem.filingDate && (
-                          <div className="flex items-center text-xs text-gray-500">
+                          <div className="flex items-center">
                             <Calendar className="h-3 w-3 mr-1" />
                             Filed: {new Date(caseItem.filingDate).toLocaleDateString()}
+                          </div>
+                        )}
+                        {caseItem.nextHearingDate && (
+                          <div className="flex items-center">
+                            <Clock className="h-3 w-3 mr-1" />
+                            Next: {new Date(caseItem.nextHearingDate).toLocaleDateString()}
+                          </div>
+                        )}
+                        {caseItem.estimatedValue && (
+                          <div className="flex items-center">
+                            <div className="w-3 h-3 mr-1 rounded-full bg-green-500"></div>
+                            Value: ${caseItem.estimatedValue.toLocaleString()}
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2">
+
+                  <div className="flex flex-col items-end space-y-2">
                     <Badge
-                      variant={caseItem.status === "active" ? "default" : "secondary"}
+                      variant={
+                        caseItem.status === "active" ? "default" :
+                        caseItem.status === "closed" || caseItem.status === "settled" ? "secondary" :
+                        caseItem.status === "pending" ? "outline" : "destructive"
+                      }
                     >
                       {caseItem.status || "active"}
                     </Badge>
+
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="sm">
@@ -787,6 +853,10 @@ const WorkspaceCases = () => {
                         <DropdownMenuItem>
                           <FileText className="h-4 w-4 mr-2" />
                           View Documents
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Calendar className="h-4 w-4 mr-2" />
+                          Schedule Hearing
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
