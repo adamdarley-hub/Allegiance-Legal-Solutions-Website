@@ -95,6 +95,7 @@ import {
   clearSession
 } from "../../utils/soc2Security";
 import { useDataViewAudit, useFormAudit } from "../../hooks/useNavigationAudit";
+import { clearWorkspaceCache, getWorkspaceCache, setWorkspaceCache, initializeWorkspaceCache } from "../../utils/workspaceCache";
 
 interface Client {
   id: string;
@@ -215,30 +216,17 @@ const WorkspaceClients = () => {
     try {
       const workspaceId = localStorage.getItem('workspaceId');
 
-      // Check if workspace ID has changed - if so, clear old cached data
-      const lastWorkspaceId = localStorage.getItem('lastWorkspaceId');
-      if (lastWorkspaceId && lastWorkspaceId !== workspaceId) {
-        // Clear all workspace-specific cache when switching workspaces
-        localStorage.removeItem('workspace_clients');
-        localStorage.removeItem('workspace_jobs');
-        localStorage.removeItem('workspace_servers');
-        console.log('Cleared cached data for workspace change');
+      // Initialize workspace cache system
+      if (workspaceId) {
+        initializeWorkspaceCache(workspaceId);
       }
-      localStorage.setItem('lastWorkspaceId', workspaceId || '');
 
-      // Try to load from local storage first as fallback (but only if it's for current workspace)
-      const storedClients = localStorage.getItem('workspace_clients');
-      const storedWorkspaceId = localStorage.getItem('cachedWorkspaceId');
-
-      if (storedClients && storedWorkspaceId === workspaceId) {
-        const parsedClients = JSON.parse(storedClients);
-        setClients(parsedClients);
+      // Try to load from workspace cache first
+      const cachedClients = getWorkspaceCache<Client>('clients');
+      if (cachedClients) {
+        setClients(cachedClients);
         setLoading(false);
         return;
-      } else if (storedClients && storedWorkspaceId !== workspaceId) {
-        // Clear cached data from different workspace
-        localStorage.removeItem('workspace_clients');
-        console.log('Cleared stale workspace clients cache');
       }
 
       // Try multiple API endpoints with workspace ID
@@ -293,9 +281,8 @@ const WorkspaceClients = () => {
 
       setClients(sanitizedClients);
 
-      // Store in localStorage for faster loading next time
-      localStorage.setItem('workspace_clients', JSON.stringify(sanitizedClients));
-      localStorage.setItem('cachedWorkspaceId', workspaceId || '');
+      // Store in workspace cache for faster loading next time
+      setWorkspaceCache('clients', sanitizedClients);
 
     } catch (error) {
       console.error('Failed to load clients:', error);
@@ -352,10 +339,9 @@ const WorkspaceClients = () => {
       // Update local state
       setClients(prev => [newClient, ...prev]);
 
-      // Update localStorage
+      // Update workspace cache
       const updatedClients = [newClient, ...clients];
-      localStorage.setItem('workspace_clients', JSON.stringify(updatedClients));
-      localStorage.setItem('cachedWorkspaceId', localStorage.getItem('workspaceId') || '');
+      setWorkspaceCache('clients', updatedClients);
 
       setShowAddDialog(false);
       resetForm();
