@@ -314,7 +314,7 @@ const WorkspaceServers = () => {
       return 'bg-gray-50 opacity-60 hover:bg-gray-100';
     }
     if (server.workStatus === 'preferred') {
-      return 'bg-green-50 hover:bg-green-100 border-l-4 border-l-green-500';
+      return 'bg-green-100 hover:bg-green-200 border-l-4 border-l-green-600 border-2 border-green-300';
     }
     return 'hover:bg-muted/50';
   };
@@ -325,7 +325,7 @@ const WorkspaceServers = () => {
       return 'cursor-pointer transition-all duration-200 border-2 border-red-300 bg-red-50 opacity-75 hover:shadow-md hover:border-red-400';
     }
     if (server.workStatus === 'preferred') {
-      return 'cursor-pointer transition-all duration-200 border-2 border-green-300 bg-green-50 hover:shadow-lg hover:border-green-400';
+      return 'cursor-pointer transition-all duration-200 border-4 border-green-500 bg-green-100 shadow-lg hover:shadow-xl hover:border-green-600 ring-2 ring-green-200';
     }
     return 'cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200 bg-white';
   };
@@ -571,7 +571,7 @@ const WorkspaceServers = () => {
                 server.workStatus === 'blacklisted'
                   ? 'bg-gradient-to-r from-red-100 to-red-200 border-b-red-300'
                   : server.workStatus === 'preferred'
-                  ? 'bg-gradient-to-r from-green-100 to-green-200 border-b-green-300'
+                  ? 'bg-gradient-to-r from-green-200 to-green-300 border-b-green-500'
                   : 'bg-gradient-to-r from-green-50 to-emerald-50'
               }`}>
                 <div className="flex items-start justify-between">
