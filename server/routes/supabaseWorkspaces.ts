@@ -342,6 +342,8 @@ export const updateWorkspace: RequestHandler = async (req, res) => {
       dbUpdates[dbField] = updates[key];
     });
 
+    // Import Supabase for database operations
+    const { supabase } = await import("../lib/supabase");
     const { data: workspace, error } = await supabase
       .from('workspaces')
       .update(dbUpdates)
