@@ -49,7 +49,7 @@ let cachedWorkspaceInfo: any = null;
 let cacheTimestamp = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
-const WorkspaceLayout = () => {
+const WorkspaceLayout = memo(() => {
   const { user, logout } = useAuth();
   const location = useLocation();
 
@@ -351,6 +351,8 @@ const WorkspaceLayout = () => {
       </div>
     </div>
   );
-};
+});
+
+WorkspaceLayout.displayName = 'WorkspaceLayout';
 
 export default WorkspaceLayout;
