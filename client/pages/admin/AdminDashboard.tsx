@@ -49,6 +49,27 @@ interface SubscriptionPlan {
 
 const AdminDashboard = () => {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+
+  // Log admin dashboard access
+  useEffect(() => {
+    const logAdminAccess = async () => {
+      const session = validateSession();
+      if (session) {
+        await logAuditEvent({
+          eventType: 'admin_dashboard_access',
+          userId: session.userId,
+          userRole: session.role,
+          resource: '/admin/dashboard',
+          action: 'view',
+          details: {
+            timestamp: new Date().toISOString(),
+            dashboardSection: 'business_overview'
+          }
+        });
+      }
+    };
+    logAdminAccess();
+  }, []);
   const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
 
