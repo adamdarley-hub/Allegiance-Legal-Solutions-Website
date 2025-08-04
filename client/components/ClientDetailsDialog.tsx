@@ -499,6 +499,27 @@ export const ClientDetailsDialog: React.FC<ClientDetailsDialogProps> = ({
               </CardContent>
             </Card>
           </TabsContent>
+
+          <TabsContent value="audit" className="space-y-6">
+            {(client as any)?.audit ? (
+              <AuditInfo
+                audit={(client as any).audit}
+                entityType="client"
+                entityId={client.id}
+                adminView={true}
+                showFullTrail={false}
+              />
+            ) : (
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <p className="text-muted-foreground">No audit information available for this client.</p>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Audit metadata is automatically added to new clients and modifications.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
         </Tabs>
       </DialogContent>
     </Dialog>
