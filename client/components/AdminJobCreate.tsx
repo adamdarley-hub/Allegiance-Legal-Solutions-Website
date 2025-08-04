@@ -626,6 +626,82 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             </CollapsibleContent>
           </Collapsible>
 
+          {/* Court & Case Section */}
+          {(['process_service', 'court_filing'].includes(formData.serviceType)) && (
+            <Collapsible open={expandedSections.court}>
+              <SectionHeader
+                title="Court & Case Information"
+                icon={Building}
+                isExpanded={expandedSections.court}
+                onToggle={() => toggleSection('court')}
+              />
+              <CollapsibleContent>
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="space-y-4">
+                      <SmartCourtInput
+                        value={formData.court}
+                        onChange={(court) => updateFormData('court', court)}
+                        caseNumber={formData.caseNumber}
+                        onCaseNumberChange={(caseNumber) => updateFormData('caseNumber', caseNumber)}
+                        clientLocation={{
+                          city: clients.find(c => c.id === formData.clientId)?.city,
+                          state: clients.find(c => c.id === formData.clientId)?.state
+                        }}
+                      />
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="caseName">Case Name</Label>
+                          <Input
+                            id="caseName"
+                            value={formData.caseName}
+                            onChange={(e) => updateFormData('caseName', e.target.value)}
+                            placeholder="Case title or name"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="judge">Judge</Label>
+                          <Input
+                            id="judge"
+                            value={formData.judge}
+                            onChange={(e) => updateFormData('judge', e.target.value)}
+                            placeholder="Presiding judge"
+                          />
+                        </div>
+                      </div>
+
+                      {formData.serviceType === 'court_filing' && (
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="hearingDate">Hearing Date</Label>
+                            <Input
+                              id="hearingDate"
+                              type="date"
+                              value={formData.hearingDate || ''}
+                              onChange={(e) => updateFormData('hearingDate', e.target.value)}
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor="filingDeadline">Filing Deadline</Label>
+                            <Input
+                              id="filingDeadline"
+                              type="date"
+                              value={formData.filingDeadline || ''}
+                              onChange={(e) => updateFormData('filingDeadline', e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+
           {/* Recipients Section */}
           <Collapsible open={expandedSections.recipients}>
             <SectionHeader
