@@ -132,6 +132,7 @@ const JobCreate = () => {
     zipCode: '',
     county: ''
   });
+  const [recipientAddressData, setRecipientAddressData] = useState<Record<string, AddressData>>({});
   const [courtModalData, setCourtModalData] = useState({
     courtName: '',
     address: '',
