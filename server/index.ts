@@ -226,6 +226,16 @@ import {
   updateLocalJobType,
   deleteLocalJobType,
 } from "./routes/localJobTypes";
+import {
+  getLocalRecipients,
+  getLocalRecipient,
+  createLocalRecipient,
+  updateLocalRecipient,
+  deleteLocalRecipient,
+  addRecipientAddress,
+  addRecipientContact,
+  searchLocalRecipients,
+} from "./routes/localRecipients";
 
 export function createServer() {
   const app = express();
