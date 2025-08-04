@@ -1706,6 +1706,7 @@ const JobCreate = () => {
                 placeholder="Start typing office address..."
                 onAddressSelect={handleClientAddressSelect}
                 required
+                allowManualEntry={true}
               />
             </div>
           </div>
