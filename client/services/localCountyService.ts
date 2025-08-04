@@ -137,6 +137,8 @@ class LocalCountyService {
 
   // Get all counties for a state
   getCountiesForState(stateCode: string): string[] {
+    if (!this.data?.countyToZips) return [];
+
     return Object.keys(this.data.countyToZips)
       .filter(countyKey => countyKey.endsWith(`, ${stateCode}`))
       .map(countyKey => countyKey.split(', ')[0])
