@@ -94,15 +94,27 @@ const WorkspaceJobTypes = () => {
 
   const saveJobType = async (jobType: JobType) => {
     try {
-      // TODO: Implement API call to save job type
-      const updatedJobTypes = jobTypes.map(jt => jt.id === jobType.id ? jobType : jt);
-      if (!jobTypes.find(jt => jt.id === jobType.id)) {
-        updatedJobTypes.push({ ...jobType, id: Date.now().toString(), productCount: 0 });
+      const isEdit = !!jobType.id && jobTypes.find(jt => jt.id === jobType.id);
+      const url = isEdit ? `/api/job-types/${jobType.id}` : '/api/job-types/create';
+      const method = isEdit ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(jobType),
+      });
+
+      if (!response.ok) throw new Error('Failed to save job type');
+
+      const data = await response.json();
+      if (data.success) {
+        await loadJobTypes(); // Reload the list
+        setEditingJobType(null);
+        setShowJobTypeDialog(false);
+        toast.success('Job type saved successfully');
+      } else {
+        throw new Error(data.error || 'Failed to save job type');
       }
-      setJobTypes(updatedJobTypes);
-      setEditingJobType(null);
-      setShowJobTypeDialog(false);
-      toast.success('Job type saved successfully');
     } catch (error) {
       console.error('Failed to save job type:', error);
       toast.error('Failed to save job type');
