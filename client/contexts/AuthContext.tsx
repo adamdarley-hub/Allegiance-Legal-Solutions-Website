@@ -49,6 +49,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       // Helper functions for client data
       const getCompanyFromEmail = (email: string) => {
+        if (!email || !email.includes('@')) return 'Client Company';
         const domain = email.split('@')[1];
         if (!domain) return 'Client Company';
 
