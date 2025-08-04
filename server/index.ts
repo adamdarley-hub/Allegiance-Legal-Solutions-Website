@@ -203,6 +203,16 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
 
+  // Client IP endpoint for audit logging
+  app.get("/api/client-ip", (req, res) => {
+    const clientIP = req.ip ||
+      req.connection.remoteAddress ||
+      req.socket.remoteAddress ||
+      (req.headers['x-forwarded-for'] as string)?.split(',')[0] ||
+      'unknown';
+    res.json({ ip: clientIP });
+  });
+
   // ServeManager API routes
   app.post("/api/servemanager/validate-key", validateApiKey);
   app.post("/api/servemanager/test-connection", testServeManagerConnection);
