@@ -43,8 +43,6 @@ import {
 } from './ui/select';
 import { Textarea } from './ui/textarea';
 
-type ServerWorkStatus = 'preferred' | 'neutral' | 'blacklisted';
-
 interface Server {
   id: string;
   workspaceId: string;
@@ -59,8 +57,6 @@ interface Server {
   state: string;
   zipCode: string;
   status: string;
-  workStatus: ServerWorkStatus;
-  workStatusReason?: string;
   rating: number;
   completedJobs: number;
   totalEarnings: number;
@@ -92,24 +88,7 @@ interface ServerDetailsDialogProps {
   onUpdate: (server: Server) => void;
 }
 
-// Helper functions for work status
-const getStatusIcon = (workStatus: ServerWorkStatus) => {
-  switch (workStatus) {
-    case 'preferred': return '✅';
-    case 'neutral': return '⚪';
-    case 'blacklisted': return '🚫';
-    default: return '⚪';
-  }
-};
 
-const getStatusLabel = (workStatus: ServerWorkStatus) => {
-  switch (workStatus) {
-    case 'preferred': return 'Preferred';
-    case 'neutral': return 'Neutral';
-    case 'blacklisted': return 'Blacklisted';
-    default: return 'Neutral';
-  }
-};
 
 export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
   server,
@@ -132,8 +111,6 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
     certifications: '',
     defaultRoutinePrice: '',
     defaultRushPrice: '',
-    workStatus: 'neutral' as ServerWorkStatus,
-    workStatusReason: '',
   });
 
   const [addressData, setAddressData] = useState<AddressData>({
@@ -187,8 +164,6 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
         certifications: server.certifications || '',
         defaultRoutinePrice: server.defaultRoutinePrice?.toString() || '',
         defaultRushPrice: server.defaultRushPrice?.toString() || '',
-        workStatus: server.workStatus || 'neutral',
-        workStatusReason: server.workStatusReason || '',
       });
 
       setAddressData({
@@ -219,8 +194,6 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
         zipCode: addressData.zipCode,
         defaultRoutinePrice: parseFloat(editForm.defaultRoutinePrice) || 0,
         defaultRushPrice: parseFloat(editForm.defaultRushPrice) || 0,
-        workStatus: editForm.workStatus,
-        workStatusReason: editForm.workStatusReason,
         updatedAt: new Date().toISOString(),
       };
 
@@ -262,7 +235,6 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
               <DialogTitle className="flex items-center gap-2">
                 <UserCog className="h-5 w-5" />
                 {server.name}
-                <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
               </DialogTitle>
               <DialogDescription>
                 Process server details and performance metrics
@@ -475,85 +447,6 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
                       />
                     ) : (
                       <p className="text-sm">{server.certifications || 'None listed'}</p>
-                    )}
-                  </div>
-
-                  {/* Work Status Section */}
-                  <div className="space-y-4 pt-4 border-t">
-                    <Label className="text-base font-semibold">Work Status</Label>
-
-                    <div className="space-y-2">
-                      <Label>Status</Label>
-                      {isEditing ? (
-                        <Select
-                          value={editForm.workStatus}
-                          onValueChange={(value: ServerWorkStatus) => setEditForm(prev => ({ ...prev, workStatus: value }))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="preferred">✅ Preferred</SelectItem>
-                            <SelectItem value="neutral">⚪ Neutral</SelectItem>
-                            <SelectItem value="blacklisted">🚫 Blacklisted</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
-                          <span className="text-sm font-medium">{getStatusLabel(server.workStatus || 'neutral')}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {(editForm.workStatus !== 'neutral' || server.workStatusReason) && (
-                      <div className="space-y-2">
-                        <Label>Reason/Notes</Label>
-                        {isEditing ? (
-                          <Textarea
-                            value={editForm.workStatusReason}
-                            onChange={(e) => setEditForm(prev => ({ ...prev, workStatusReason: e.target.value }))}
-                            placeholder={
-                              editForm.workStatus === 'preferred'
-                                ? "Why is this server preferred? (e.g., excellent track record, reliable, fast service)"
-                                : editForm.workStatus === 'blacklisted'
-                                ? "Reason for blacklisting (e.g., missed deadlines, poor service, customer complaints)"
-                                : "Additional notes"
-                            }
-                            rows={3}
-                          />
-                        ) : (
-                          <p className="text-sm">{server.workStatusReason || 'No notes'}</p>
-                        )}
-                      </div>
-                    )}
-
-                    {server.workStatus === 'blacklisted' && !isEditing && (
-                      <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                        <div className="flex items-start gap-2">
-                          <span className="text-red-500 mt-0.5">⚠️</span>
-                          <div>
-                            <p className="text-sm font-medium text-red-800">Blacklisted Server</p>
-                            <p className="text-xs text-red-600 mt-1">
-                              This server is blacklisted and cannot be assigned to new jobs.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {server.workStatus === 'preferred' && !isEditing && (
-                      <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                        <div className="flex items-start gap-2">
-                          <span className="text-green-500 mt-0.5">⭐</span>
-                          <div>
-                            <p className="text-sm font-medium text-green-800">Preferred Server</p>
-                            <p className="text-xs text-green-600 mt-1">
-                              This server is preferred and will be prioritized for job assignments.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
                     )}
                   </div>
                 </CardContent>
