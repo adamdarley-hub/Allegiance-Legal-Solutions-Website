@@ -133,6 +133,34 @@ const WorkspaceServers = () => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
+  // Helper functions for server status
+  const getStatusIcon = (workStatus: ServerWorkStatus) => {
+    switch (workStatus) {
+      case 'preferred': return '✅';
+      case 'neutral': return '⚪';
+      case 'blacklisted': return '🚫';
+      default: return '⚪';
+    }
+  };
+
+  const getStatusLabel = (workStatus: ServerWorkStatus) => {
+    switch (workStatus) {
+      case 'preferred': return 'Preferred';
+      case 'neutral': return 'Neutral';
+      case 'blacklisted': return 'Blacklisted';
+      default: return 'Neutral';
+    }
+  };
+
+  const getStatusColor = (workStatus: ServerWorkStatus) => {
+    switch (workStatus) {
+      case 'preferred': return 'bg-green-100 text-green-800 border-green-200';
+      case 'neutral': return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'blacklisted': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
   // Handle address change from autocomplete
   const handleServerAddressChange = (newAddressData: AddressData) => {
     setServerAddressData(newAddressData);
