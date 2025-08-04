@@ -134,12 +134,12 @@ const AdminMigration: React.FC = () => {
         })
       });
 
-      // Get counts from each endpoint
-      const [jobsRes, clientsRes, serversRes, invoicesRes] = await Promise.all([
-        fetch('/api/servemanager/jobs?fetchAll=true').then(r => r.json()),
-        fetch('/api/servemanager/clients').then(r => r.json()),
-        fetch('/api/servemanager/servers').then(r => r.json()),
-        fetch('/api/servemanager/invoices').then(r => r.json())
+      // Get counts from each endpoint - using allSettled to prevent single failures from breaking everything
+      const [jobsRes, clientsRes, serversRes, invoicesRes] = await Promise.allSettled([
+        fetch('/api/servemanager/jobs?fetchAll=true').then(r => r.ok ? r.json() : { jobs: [] }),
+        fetch('/api/servemanager/clients').then(r => r.ok ? r.json() : { clients: [] }),
+        fetch('/api/servemanager/servers').then(r => r.ok ? r.json() : { servers: [] }),
+        fetch('/api/servemanager/invoices').then(r => r.ok ? r.json() : { invoices: [] })
       ]);
 
       const stats: MigrationStats = {
