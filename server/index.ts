@@ -183,6 +183,37 @@ import {
   getRetentionStats,
   archiveAuditLogs,
 } from "./routes/auditLogs";
+import {
+  getLocalProducts,
+  createLocalProduct,
+  updateLocalProduct,
+  deleteLocalProduct,
+} from "./routes/localProducts";
+import {
+  getLocalApiKeys,
+  createLocalApiKey,
+  toggleApiKey,
+  deleteLocalApiKey,
+} from "./routes/localApiKeys";
+import {
+  getLocalWebhooks,
+  createLocalWebhook,
+  toggleWebhook,
+  testWebhook,
+  deleteLocalWebhook,
+} from "./routes/localWebhooks";
+import {
+  getLocalTemplates,
+  createLocalTemplate,
+  updateLocalTemplate,
+  deleteLocalTemplate,
+} from "./routes/localTemplates";
+import {
+  getLocalPayables,
+  createLocalPayable,
+  updateLocalPayable,
+  deleteLocalPayable,
+} from "./routes/localPayables";
 
 export function createServer() {
   const app = express();
