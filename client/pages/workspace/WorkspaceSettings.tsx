@@ -214,8 +214,12 @@ const WorkspaceSettings = () => {
         body: JSON.stringify(updatedWorkspace)
       });
 
+      console.log('Workspace update response status:', response.status);
+      console.log('Workspace update response ok:', response.ok);
+
       if (response.ok) {
         const result = await response.json();
+        console.log('Workspace update result:', result);
         if (result.success) {
           toast.success('Workspace settings saved successfully!');
           setWorkspaceInfo(result.workspace);
