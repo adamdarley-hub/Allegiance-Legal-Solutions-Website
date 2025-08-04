@@ -1080,15 +1080,120 @@ const WorkspaceClients = () => {
         </Card>
       )}
 
-      {/* Add Client Dialog */}
+      {/* SOC 2 Secure Add Client Dialog */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add New Client</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-green-600" />
+              Add New Client
+            </DialogTitle>
             <DialogDescription>
-              Create a new client account for your workspace.
+              Create a new client account with SOC 2 compliant security measures.
             </DialogDescription>
           </DialogHeader>
+
+          <SecureForm
+            title="Client Information"
+            endpoint="/api/clients/create"
+            eventType="client_create"
+            requiredPermission="write"
+            onSuccess={(result) => {
+              handleCreateClient(result);
+            }}
+            onError={(error) => {
+              toast.error(`Failed to create client: ${error.message}`);
+            }}
+            submitLabel="Create Client"
+          >
+            <div className="grid grid-cols-2 gap-4">
+              <SecureField
+                name="firstName"
+                label="First Name"
+                type="text"
+                required={true}
+                validation={[validationRules.required, validationRules.noScript]}
+                maxLength={50}
+                sensitive={true}
+              />
+
+              <SecureField
+                name="lastName"
+                label="Last Name"
+                type="text"
+                required={true}
+                validation={[validationRules.required, validationRules.noScript]}
+                maxLength={50}
+                sensitive={true}
+              />
+            </div>
+
+            <SecureField
+              name="companyName"
+              label="Company Name"
+              type="text"
+              required={true}
+              validation={[validationRules.required, validationRules.noScript]}
+              maxLength={100}
+            />
+
+            <SecureField
+              name="email"
+              label="Email Address"
+              type="email"
+              required={true}
+              validation={[validationRules.required, validationRules.email]}
+              maxLength={320}
+              sensitive={true}
+            />
+
+            <SecureField
+              name="phone"
+              label="Phone Number"
+              type="phone"
+              required={true}
+              validation={[validationRules.required, validationRules.phone]}
+              maxLength={20}
+              sensitive={true}
+            />
+
+            <SecureField
+              name="industry"
+              label="Industry"
+              type="text"
+              validation={[validationRules.noScript]}
+              maxLength={100}
+              placeholder="e.g., Legal Services, Real Estate"
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <SecureField
+                name="companySize"
+                label="Company Size"
+                type="text"
+                placeholder="Small, Medium, Large, Enterprise"
+                maxLength={20}
+              />
+
+              <SecureField
+                name="leadSource"
+                label="Lead Source"
+                type="text"
+                placeholder="Website, Referral, Cold Call"
+                maxLength={50}
+              />
+            </div>
+
+            <SecureField
+              name="notes"
+              label="Initial Notes"
+              type="textarea"
+              validation={[validationRules.noScript]}
+              maxLength={1000}
+              placeholder="Any initial observations or requirements..."
+              sensitive={true}
+            />
+          </SecureForm>
 
           <div className="space-y-6">
             {/* Contact Information */}
