@@ -139,6 +139,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           localStorage.setItem('userRole', role);
           localStorage.setItem('userId', userData.id);
           localStorage.setItem('workspaceId', userData.workspaceId || '');
+          localStorage.setItem('loginTime', Date.now().toString());
+
+          // Initialize SOC2 session for audit compliance
+          const soc2Session = {
+            userId: userData.email,
+            role: role,
+            permissions: userData.permissions || [],
+            sessionExpiry: Date.now() + (8 * 60 * 60 * 1000), // 8 hours
+            lastActivity: Date.now()
+          };
+          sessionStorage.setItem('soc2_session', JSON.stringify(soc2Session));
 
           setUser(mappedUser);
           return true;
