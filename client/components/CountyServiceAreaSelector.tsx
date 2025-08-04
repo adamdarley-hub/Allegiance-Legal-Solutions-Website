@@ -677,9 +677,16 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                 </Button>
                 <Button
                   onClick={editingArea ? handleUpdateCountyArea : handleAddCountyArea}
-                  disabled={!manualCountyName.trim() || selectedZipCodes.size === 0 || !routinePrice || !rushPrice}
+                  disabled={isSubmitting || !manualCountyName.trim() || selectedZipCodes.size === 0 || !routinePrice || !rushPrice}
                 >
-                  {editingArea ? "Update County" : "Add County"}
+                  {isSubmitting ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      {editingArea ? "Updating..." : "Adding..."}
+                    </>
+                  ) : (
+                    editingArea ? "Update County" : "Add County"
+                  )}
                 </Button>
               </div>
             </DialogContent>
