@@ -600,41 +600,117 @@ const WorkspaceCourts = () => {
 
       {/* Add Court Dialog */}
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New Court</DialogTitle>
             <DialogDescription>
-              Add a court to your system with location and jurisdiction information.
+              Add a comprehensive court record with complete information and contact details.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-6">
-            {/* Court Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Court Information</h3>
-              
-              <div className="space-y-2">
-                <Label htmlFor="courtName">Court Name *</Label>
-                <Input
-                  id="courtName"
-                  value={courtForm.courtName}
-                  onChange={(e) => setCourtForm(prev => ({ ...prev, courtName: e.target.value }))}
-                  className={formErrors.courtName ? "border-red-500" : ""}
-                  placeholder="e.g., Superior Court of California"
-                />
-                {formErrors.courtName && (
-                  <p className="text-sm text-red-600">{formErrors.courtName}</p>
-                )}
-              </div>
+          <Tabs defaultValue="basic" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="basic">Basic Info</TabsTrigger>
+              <TabsTrigger value="contact">Contact</TabsTrigger>
+              <TabsTrigger value="fees">Fees & Hours</TabsTrigger>
+              <TabsTrigger value="notes">Notes</TabsTrigger>
+            </TabsList>
 
-              <div className="space-y-2">
-                <Label htmlFor="county">County</Label>
-                <Input
-                  id="county"
-                  value={courtForm.county}
-                  onChange={(e) => setCourtForm(prev => ({ ...prev, county: e.target.value }))}
-                  placeholder="e.g., Los Angeles County"
-                />
+            <TabsContent value="basic" className="space-y-4 mt-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="courtName">Court Name *</Label>
+                  <Input
+                    id="courtName"
+                    value={courtForm.courtName}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, courtName: e.target.value }))}
+                    className={formErrors.courtName ? "border-red-500" : ""}
+                    placeholder="e.g., Superior Court of California"
+                  />
+                  {formErrors.courtName && (
+                    <p className="text-sm text-red-600">{formErrors.courtName}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="courtType">Court Type</Label>
+                  <Select value={courtForm.courtType} onValueChange={(value) => setCourtForm(prev => ({ ...prev, courtType: value }))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select court type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="superior">Superior Court</SelectItem>
+                      <SelectItem value="district">District Court</SelectItem>
+                      <SelectItem value="municipal">Municipal Court</SelectItem>
+                      <SelectItem value="federal">Federal Court</SelectItem>
+                      <SelectItem value="appellate">Appellate Court</SelectItem>
+                      <SelectItem value="bankruptcy">Bankruptcy Court</SelectItem>
+                      <SelectItem value="family">Family Court</SelectItem>
+                      <SelectItem value="juvenile">Juvenile Court</SelectItem>
+                      <SelectItem value="traffic">Traffic Court</SelectItem>
+                      <SelectItem value="small-claims">Small Claims Court</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="division">Division</Label>
+                  <Input
+                    id="division"
+                    value={courtForm.division}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, division: e.target.value }))}
+                    placeholder="e.g., Civil Division, Criminal Division"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="department">Department</Label>
+                  <Input
+                    id="department"
+                    value={courtForm.department}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, department: e.target.value }))}
+                    placeholder="e.g., Department 1, Room 101"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="judgeName">Judge Name</Label>
+                  <Input
+                    id="judgeName"
+                    value={courtForm.judgeName}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, judgeName: e.target.value }))}
+                    placeholder="e.g., Hon. John Smith"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="clerkName">Clerk Name</Label>
+                  <Input
+                    id="clerkName"
+                    value={courtForm.clerkName}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, clerkName: e.target.value }))}
+                    placeholder="e.g., Jane Doe, Court Clerk"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="county">County</Label>
+                  <Input
+                    id="county"
+                    value={courtForm.county}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, county: e.target.value }))}
+                    placeholder="e.g., Los Angeles County"
+                  />
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="isActive"
+                    checked={courtForm.isActive}
+                    onCheckedChange={(checked) => setCourtForm(prev => ({ ...prev, isActive: checked }))}
+                  />
+                  <Label htmlFor="isActive">Court is active</Label>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -648,10 +724,110 @@ const WorkspaceCourts = () => {
                   <p className="text-sm text-red-600">{formErrors.address}</p>
                 )}
               </div>
-            </div>
-          </div>
+            </TabsContent>
 
-          <div className="flex justify-end gap-2 pt-4">
+            <TabsContent value="contact" className="space-y-4 mt-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={courtForm.phone}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, phone: e.target.value }))}
+                    placeholder="(555) 123-4567"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="fax">Fax Number</Label>
+                  <Input
+                    id="fax"
+                    type="tel"
+                    value={courtForm.fax}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, fax: e.target.value }))}
+                    placeholder="(555) 123-4568"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={courtForm.email}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, email: e.target.value }))}
+                    placeholder="clerk@court.gov"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="website">Website</Label>
+                  <Input
+                    id="website"
+                    type="url"
+                    value={courtForm.website}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, website: e.target.value }))}
+                    placeholder="https://www.court.gov"
+                  />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="fees" className="space-y-4 mt-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="filingFee">Filing Fee ($)</Label>
+                  <Input
+                    id="filingFee"
+                    type="number"
+                    step="0.01"
+                    value={courtForm.filingFee}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, filingFee: e.target.value }))}
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="serviceFee">Service Fee ($)</Label>
+                  <Input
+                    id="serviceFee"
+                    type="number"
+                    step="0.01"
+                    value={courtForm.serviceFee}
+                    onChange={(e) => setCourtForm(prev => ({ ...prev, serviceFee: e.target.value }))}
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="hours">Court Hours</Label>
+                <Textarea
+                  id="hours"
+                  value={courtForm.hours}
+                  onChange={(e) => setCourtForm(prev => ({ ...prev, hours: e.target.value }))}
+                  placeholder="Monday - Friday: 8:00 AM - 5:00 PM&#10;Saturday: 9:00 AM - 1:00 PM&#10;Sunday: Closed"
+                  rows={4}
+                />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="notes" className="space-y-4 mt-6">
+              <div className="space-y-2">
+                <Label htmlFor="notes">Additional Notes</Label>
+                <Textarea
+                  id="notes"
+                  value={courtForm.notes}
+                  onChange={(e) => setCourtForm(prev => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Special instructions, parking information, security requirements, etc."
+                  rows={6}
+                />
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          <div className="flex justify-end gap-2 pt-4 border-t">
             <Button
               variant="outline"
               onClick={() => {
