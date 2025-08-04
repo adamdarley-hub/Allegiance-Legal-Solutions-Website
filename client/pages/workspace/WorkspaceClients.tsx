@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import {
   Card,
@@ -12,7 +12,6 @@ import { Badge } from "../../components/ui/badge";
 import { Avatar, AvatarFallback } from "../../components/ui/avatar";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { Textarea } from "../../components/ui/textarea";
 import { Checkbox } from "../../components/ui/checkbox";
 import {
   Dialog,
@@ -22,6 +21,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
 import {
   Building,
   Mail,
@@ -40,23 +53,47 @@ import {
   User,
   Key,
   Send,
+  TrendingUp,
+  Calendar,
+  Activity,
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../../components/ui/dropdown-menu";
 import { toast } from "sonner";
 import ServerAddressAutocomplete, { AddressData } from "../../components/ServerAddressAutocomplete";
+import ViewToggle, { ViewMode } from "../../components/ViewToggle";
+import ClientDetailsDialog from "../../components/ClientDetailsDialog";
+
+interface Client {
+  id: string;
+  workspaceId: string;
+  name: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  companyName: string;
+  address: string;
+  billingAddress: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  firstName?: string;
+  lastName?: string;
+  companyPhone?: string;
+  companyAddress?: string;
+  companyCity?: string;
+  companyState?: string;
+  companyZip?: string;
+}
 
 const WorkspaceClients = () => {
   const location = useLocation();
-  const [clients, setClients] = useState<any[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
 
   // Client form state
   const [clientForm, setClientForm] = useState({
@@ -91,7 +128,6 @@ const WorkspaceClients = () => {
   // Handle address change from autocomplete
   const handleClientAddressChange = (newAddressData: AddressData) => {
     setClientAddressData(newAddressData);
-    // Update legacy client form fields for compatibility
     setClientForm(prev => ({
       ...prev,
       companyAddress: newAddressData.addressLine1 + (newAddressData.addressLine2 ? ' ' + newAddressData.addressLine2 : ''),
@@ -101,17 +137,11 @@ const WorkspaceClients = () => {
     }));
   };
 
-  // Load workspace clients
+  // Load clients
   const loadClients = async () => {
     setLoading(true);
     try {
-      const workspaceId = localStorage.getItem('workspaceId');
-      if (!workspaceId) {
-        toast.error('No workspace selected');
-        return;
-      }
-
-      const response = await fetch(`/api/clients?workspaceId=${workspaceId}`);
+      const response = await fetch('/api/clients?workspaceId=demo-workspace');
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
@@ -125,340 +155,207 @@ const WorkspaceClients = () => {
     } catch (error) {
       console.error('Failed to load clients:', error);
       toast.error('Failed to load clients');
-      setClients([]);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadClients();
-  }, []);
-
-  // Form validation
-  const validateClientForm = (): boolean => {
-    const newErrors: Record<string, string> = {};
-
-    // Required fields - only require the essentials
-    if (!clientForm.firstName.trim())
-      newErrors.firstName = "First name is required";
-    if (!clientForm.lastName.trim())
-      newErrors.lastName = "Last name is required";
-    if (!clientForm.email.trim())
-      newErrors.email = "Email is required";
-    if (!clientForm.companyName.trim())
-      newErrors.companyName = "Company name is required";
-
-    // Email format validation
-    if (
-      clientForm.email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientForm.email)
-    ) {
-      newErrors.email = "Please enter a valid email address";
-    }
-
-    // Phone format validation
-    if (clientForm.phone && !/^[\d\s\(\)\-\.\+]+$/.test(clientForm.phone)) {
-      newErrors.phone = "Please enter a valid phone number";
-    }
-
-    // Password validation if setting password
-    if (clientForm.setPassword) {
-      if (!clientForm.password.trim()) {
-        newErrors.password = "Password is required when setting password";
-      } else if (clientForm.password.length < 8) {
-        newErrors.password = "Password must be at least 8 characters";
-      }
-    }
-
-    setFormErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Handle client creation
+  // Create client
   const handleCreateClient = async () => {
-    if (!validateClientForm()) {
-      toast.error("Please correct the errors in the form");
+    setFormErrors({});
+    
+    // Validation
+    const errors: Record<string, string> = {};
+    if (!clientForm.firstName.trim()) errors.firstName = 'First name is required';
+    if (!clientForm.lastName.trim()) errors.lastName = 'Last name is required';
+    if (!clientForm.companyName.trim()) errors.companyName = 'Company name is required';
+    if (!clientForm.email.trim()) errors.email = 'Email is required';
+    if (!clientForm.phone.trim()) errors.phone = 'Phone is required';
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
       return;
     }
 
     setIsCreating(true);
-
     try {
-      const workspaceId = localStorage.getItem('workspaceId');
-      if (!workspaceId) {
-        throw new Error('No workspace selected');
-      }
-
-      // Create new client locally
       const newClient = {
-        id: `client_${Date.now()}`,
-        workspaceId: workspaceId,
-        name: clientForm.companyName.trim(),
-        contactName: `${clientForm.firstName.trim()} ${clientForm.lastName.trim()}`,
-        email: clientForm.email.trim().toLowerCase(),
-        phone: clientForm.phone.trim() || clientForm.companyPhone.trim(),
-        address: clientAddressData.addressLine1
-          ? `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`.trim()
-          : [
-              clientForm.companyAddress.trim(),
-              clientForm.companyCity.trim(),
-              clientForm.companyState.trim(),
-              clientForm.companyZip.trim()
-            ].filter(Boolean).join(', '),
+        workspaceId: 'demo-workspace',
+        name: clientForm.companyName,
+        contactName: `${clientForm.firstName} ${clientForm.lastName}`,
+        firstName: clientForm.firstName,
+        lastName: clientForm.lastName,
+        companyName: clientForm.companyName,
+        email: clientForm.email,
+        phone: clientForm.phone,
+        companyPhone: clientForm.companyPhone,
+        address: `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`,
+        billingAddress: `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`,
+        companyAddress: clientAddressData.addressLine1 + (clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''),
+        companyCity: clientAddressData.city,
+        companyState: clientAddressData.stateAbbr,
+        companyZip: clientAddressData.zipCode,
         status: 'active',
-        billingAddress: clientAddressData.addressLine1
-          ? `${clientAddressData.addressLine1}${clientAddressData.addressLine2 ? ' ' + clientAddressData.addressLine2 : ''}, ${clientAddressData.city}, ${clientAddressData.stateAbbr} ${clientAddressData.zipCode}`.trim()
-          : [
-              clientForm.companyAddress.trim(),
-              clientForm.companyCity.trim(),
-              clientForm.companyState.trim(),
-              clientForm.companyZip.trim()
-            ].filter(Boolean).join(', '),
-        paymentMethods: [],
-        firstName: clientForm.firstName.trim(),
-        lastName: clientForm.lastName.trim(),
-        companyPhone: clientForm.companyPhone.trim(),
-        companyAddress: clientAddressData.addressLine1 || clientForm.companyAddress.trim(),
-        companyCity: clientAddressData.city || clientForm.companyCity.trim(),
-        companyState: clientAddressData.stateAbbr || clientForm.companyState.trim(),
-        companyZip: clientAddressData.zipCode || clientForm.companyZip.trim(),
-        county: clientAddressData.county,
-        fullAddressData: clientAddressData
       };
 
-      console.log('Creating workspace client with data:', JSON.stringify(newClient, null, 2));
-
-      const response = await fetch("/api/clients/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newClient)
+      const response = await fetch('/api/clients/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newClient),
       });
 
       if (!response.ok) {
-        let errorMessage = "Failed to create client";
-        try {
-          const errorData = await response.json();
-          console.error('Client creation error response:', JSON.stringify(errorData, null, 2));
-          errorMessage = errorData.error || errorMessage;
-        } catch (parseError) {
-          console.error('Failed to parse error response:', parseError);
-          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        }
-        throw new Error(errorMessage);
+        throw new Error('Failed to create client');
       }
 
       const data = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || "Failed to create client");
+      if (data.success) {
+        setClients(prev => [data.client, ...prev]);
+        setShowAddDialog(false);
+        resetForm();
+        toast.success('Client created successfully');
+      } else {
+        throw new Error(data.error || 'Failed to create client');
       }
-
-      toast.success("Attorney client created successfully!");
-
-      // Reset form and close dialog
-      setClientForm({
-        firstName: "",
-        lastName: "",
-        companyName: "",
-        email: "",
-        phone: "",
-        companyAddress: "",
-        companyCity: "",
-        companyState: "",
-        companyZip: "",
-        companyPhone: "",
-        setPassword: false,
-        password: "",
-        sendCredentials: false,
-      });
-      setClientAddressData({
-        addressLine1: "",
-        addressLine2: "",
-        city: "",
-        state: "",
-        stateAbbr: "",
-        zipCode: "",
-        county: "",
-      });
-      setFormErrors({});
-      setShowAddDialog(false);
-
-      // Reload clients
-      await loadClients();
     } catch (error) {
-      console.error("Client creation failed:", error);
-      toast.error(`Client creation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Failed to create client:', error);
+      toast.error('Failed to create client');
     } finally {
       setIsCreating(false);
     }
   };
 
-  // Filter clients based on search term
-  const filteredClients = clients.filter((client) =>
+  // Reset form
+  const resetForm = () => {
+    setClientForm({
+      firstName: "",
+      lastName: "",
+      companyName: "",
+      email: "",
+      phone: "",
+      companyAddress: "",
+      companyCity: "",
+      companyState: "",
+      companyZip: "",
+      companyPhone: "",
+      setPassword: false,
+      password: "",
+      sendCredentials: false,
+    });
+    setClientAddressData({
+      addressLine1: "",
+      addressLine2: "",
+      city: "",
+      state: "",
+      stateAbbr: "",
+      zipCode: "",
+      county: "",
+    });
+    setFormErrors({});
+  };
+
+  // Filter clients based on search
+  const filteredClients = clients.filter(client =>
     client.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     client.contactName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    client.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    client.companyName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const isWorkspace = location.pathname.startsWith('/workspace');
-  const pageTitle = "Clients";
-  const pageDescription = "Manage your clients and their information";
+  // Calculate metrics
+  const totalClients = clients.length;
+  const activeClients = clients.filter(c => c.status === 'active').length;
+  const recentClients = clients.filter(c => {
+    const createdDate = new Date(c.createdAt);
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    return createdDate > thirtyDaysAgo;
+  }).length;
+
+  // Handle client click
+  const handleClientClick = (client: Client) => {
+    setSelectedClient(client);
+    setShowDetailsDialog(true);
+  };
+
+  // Handle client update
+  const handleClientUpdate = (updatedClient: Client) => {
+    setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
+  };
+
+  useEffect(() => {
+    loadClients();
+  }, [location]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
+        <span className="ml-2 text-muted-foreground">Loading clients...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">{pageTitle}</h2>
-          <p className="text-muted-foreground">{pageDescription}</p>
+          <h1 className="text-2xl font-bold text-slate-900">Clients</h1>
+          <p className="text-slate-600">Manage your client accounts and relationships</p>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={loadClients} variant="outline" disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Add Client
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Add New Attorney Client</DialogTitle>
-                <DialogDescription>
-                  Create a new attorney client account for your workspace.
-                </DialogDescription>
-              </DialogHeader>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name *</Label>
-                  <Input
-                    id="firstName"
-                    value={clientForm.firstName}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, firstName: e.target.value })
-                    }
-                    className={formErrors.firstName ? "border-red-500" : ""}
-                  />
-                  {formErrors.firstName && (
-                    <p className="text-sm text-red-500">{formErrors.firstName}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name *</Label>
-                  <Input
-                    id="lastName"
-                    value={clientForm.lastName}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, lastName: e.target.value })
-                    }
-                    className={formErrors.lastName ? "border-red-500" : ""}
-                  />
-                  {formErrors.lastName && (
-                    <p className="text-sm text-red-500">{formErrors.lastName}</p>
-                  )}
-                </div>
-
-                <div className="col-span-2 space-y-2">
-                  <Label htmlFor="companyName">Law Firm / Company Name *</Label>
-                  <Input
-                    id="companyName"
-                    value={clientForm.companyName}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, companyName: e.target.value })
-                    }
-                    className={formErrors.companyName ? "border-red-500" : ""}
-                  />
-                  {formErrors.companyName && (
-                    <p className="text-sm text-red-500">{formErrors.companyName}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={clientForm.email}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, email: e.target.value })
-                    }
-                    className={formErrors.email ? "border-red-500" : ""}
-                  />
-                  {formErrors.email && (
-                    <p className="text-sm text-red-500">{formErrors.email}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Contact Phone</Label>
-                  <Input
-                    id="phone"
-                    value={clientForm.phone}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, phone: e.target.value })
-                    }
-                    className={formErrors.phone ? "border-red-500" : ""}
-                  />
-                  {formErrors.phone && (
-                    <p className="text-sm text-red-500">{formErrors.phone}</p>
-                  )}
-                </div>
-
-                <div className="col-span-2">
-                  <ServerAddressAutocomplete
-                    onAddressChange={handleClientAddressChange}
-                    initialAddress={clientAddressData}
-                    label="Office Address"
-                    placeholder="Enter client office address..."
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="companyPhone">Office Phone</Label>
-                  <Input
-                    id="companyPhone"
-                    value={clientForm.companyPhone}
-                    onChange={(e) =>
-                      setClientForm({ ...clientForm, companyPhone: e.target.value })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAddDialog(false)}
-                  disabled={isCreating}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={handleCreateClient} disabled={isCreating}>
-                  {isCreating ? (
-                    <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                      Creating...
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Client
-                    </>
-                  )}
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+        <Button onClick={() => setShowAddDialog(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          Add Client
+        </Button>
       </div>
 
-      {/* Search */}
-      <div className="flex gap-4">
+      {/* Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalClients}</div>
+            <p className="text-xs text-muted-foreground">
+              Across all workspaces
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Clients</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{activeClients}</div>
+            <p className="text-xs text-muted-foreground">
+              Currently active accounts
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">New This Month</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{recentClients}</div>
+            <p className="text-xs text-muted-foreground">
+              Added in last 30 days
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search and View Toggle */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
@@ -468,180 +365,359 @@ const WorkspaceClients = () => {
             className="pl-10"
           />
         </div>
+        <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* Content based on view mode */}
+      {viewMode === 'table' ? (
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Clients</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{clients.length}</div>
-            <p className="text-xs text-muted-foreground">
-              Attorney clients in your workspace
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Clients</CardTitle>
-            <Building className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {clients.filter(c => c.status === 'active').length}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Currently active accounts
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Recent Clients</CardTitle>
-            <User className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {clients.filter(c => {
-                const created = new Date(c.createdAt || c.created_at);
-                const thirtyDaysAgo = new Date();
-                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-                return created > thirtyDaysAgo;
-              }).length}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Added in last 30 days
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Clients List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Attorney Clients</CardTitle>
-          <CardDescription>
-            {loading
-              ? "Loading clients..."
-              : filteredClients.length === 0 && clients.length === 0
-              ? "No attorney clients found. Add your first client to get started."
-              : filteredClients.length === 0
-              ? "No clients match your search criteria."
-              : `Showing ${filteredClients.length} of ${clients.length} clients`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <RefreshCw className="h-6 w-6 animate-spin" />
-              <span className="ml-2">Loading clients...</span>
-            </div>
-          ) : filteredClients.length === 0 ? (
-            <div className="text-center py-8">
-              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {clients.length === 0 ? "No attorney clients yet" : "No clients found"}
-              </h3>
-              <p className="text-gray-500 mb-4">
-                {clients.length === 0
-                  ? "Add your first attorney client to start managing their cases and documents."
-                  : "Try adjusting your search criteria to find the client you're looking for."}
-              </p>
-              {clients.length === 0 && (
-                <Button onClick={() => setShowAddDialog(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add First Client
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="grid gap-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Client</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="w-[70px]">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filteredClients.map((client) => (
-                <div
-                  key={client.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                <TableRow 
+                  key={client.id} 
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => handleClientClick(client)}
                 >
-                  <div className="flex items-center space-x-4">
-                    <Avatar>
-                      <AvatarFallback>
-                        {client.contactName
-                          ?.split(" ")
-                          .map((n: string) => n[0])
-                          .join("")
-                          .toUpperCase() || client.name?.[0]?.toUpperCase() || "C"}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <h3 className="font-medium">{client.name}</h3>
-                      <div className="text-sm text-gray-500 space-y-1">
-                        {client.contactName && (
-                          <div className="flex items-center">
-                            <User className="h-3 w-3 mr-1" />
-                            {client.contactName}
-                          </div>
-                        )}
-                        {client.email && (
-                          <div className="flex items-center">
-                            <Mail className="h-3 w-3 mr-1" />
-                            {client.email}
-                          </div>
-                        )}
-                        {client.phone && (
-                          <div className="flex items-center">
-                            <Phone className="h-3 w-3 mr-1" />
-                            {client.phone}
-                          </div>
-                        )}
-                        {client.address && (
-                          <div className="flex items-center">
-                            <MapPin className="h-3 w-3 mr-1" />
-                            {client.address}
-                          </div>
-                        )}
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="bg-blue-100 text-blue-700">
+                          {client.companyName?.charAt(0) || client.name?.charAt(0) || 'C'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="font-medium">{client.companyName || client.name}</div>
+                        <div className="text-sm text-muted-foreground">{client.contactName}</div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Badge
-                      variant={
-                        client.status === "active" ? "default" : "secondary"
-                      }
-                    >
-                      {client.status || "active"}
+                  </TableCell>
+                  <TableCell>{client.contactName}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      {client.email}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      {client.phone}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={client.status === 'active' ? 'default' : 'secondary'}>
+                      {client.status}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      {new Date(client.createdAt).toLocaleDateString()}
+                    </div>
+                  </TableCell>
+                  <TableCell>
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
+                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
-                          <Eye className="h-4 w-4 mr-2" />
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          handleClientClick(client);
+                        }}>
+                          <Eye className="mr-2 h-4 w-4" />
                           View Details
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Edit className="h-4 w-4 mr-2" />
-                          Edit Client
-                        </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Briefcase className="h-4 w-4 mr-2" />
-                          View Cases
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedClient(client);
+                          setShowDetailsDialog(true);
+                        }}>
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                  </div>
-                </div>
+                  </TableCell>
+                </TableRow>
               ))}
+            </TableBody>
+          </Table>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredClients.map((client) => (
+            <Card 
+              key={client.id} 
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={() => handleClientClick(client)}
+            >
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback className="bg-blue-100 text-blue-700">
+                        {client.companyName?.charAt(0) || client.name?.charAt(0) || 'C'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <CardTitle className="text-lg">{client.companyName || client.name}</CardTitle>
+                      <CardDescription>{client.contactName}</CardDescription>
+                    </div>
+                  </div>
+                  <Badge variant={client.status === 'active' ? 'default' : 'secondary'}>
+                    {client.status}
+                  </Badge>
+                </div>
+              </CardHeader>
+              
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2 text-sm">
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  <span className="truncate">{client.email}</span>
+                </div>
+                
+                <div className="flex items-center gap-2 text-sm">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
+                  <span>{client.phone}</span>
+                </div>
+                
+                {(client.companyAddress || client.address) && (
+                  <div className="flex items-start gap-2 text-sm">
+                    <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
+                    <span className="text-muted-foreground text-xs leading-relaxed">
+                      {client.companyAddress ? 
+                        `${client.companyAddress}, ${client.companyCity}, ${client.companyState} ${client.companyZip}` :
+                        client.address
+                      }
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 text-sm">
+                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-muted-foreground">
+                    Created {new Date(client.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {filteredClients.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-12">
+            <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-medium mb-2">No clients found</h3>
+            <p className="text-muted-foreground mb-4">
+              {searchTerm ? 'Try adjusting your search terms.' : 'Get started by adding your first client.'}
+            </p>
+            {!searchTerm && (
+              <Button onClick={() => setShowAddDialog(true)}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Client
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Add Client Dialog */}
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add New Client</DialogTitle>
+            <DialogDescription>
+              Create a new client account for your workspace.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Contact Information */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Contact Information</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="firstName">First Name *</Label>
+                  <Input
+                    id="firstName"
+                    value={clientForm.firstName}
+                    onChange={(e) => setClientForm(prev => ({ ...prev, firstName: e.target.value }))}
+                    className={formErrors.firstName ? "border-red-500" : ""}
+                  />
+                  {formErrors.firstName && (
+                    <p className="text-sm text-red-600">{formErrors.firstName}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Input
+                    id="lastName"
+                    value={clientForm.lastName}
+                    onChange={(e) => setClientForm(prev => ({ ...prev, lastName: e.target.value }))}
+                    className={formErrors.lastName ? "border-red-500" : ""}
+                  />
+                  {formErrors.lastName && (
+                    <p className="text-sm text-red-600">{formErrors.lastName}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email">Email *</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={clientForm.email}
+                  onChange={(e) => setClientForm(prev => ({ ...prev, email: e.target.value }))}
+                  className={formErrors.email ? "border-red-500" : ""}
+                />
+                {formErrors.email && (
+                  <p className="text-sm text-red-600">{formErrors.email}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone *</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={clientForm.phone}
+                  onChange={(e) => setClientForm(prev => ({ ...prev, phone: e.target.value }))}
+                  className={formErrors.phone ? "border-red-500" : ""}
+                />
+                {formErrors.phone && (
+                  <p className="text-sm text-red-600">{formErrors.phone}</p>
+                )}
+              </div>
             </div>
-          )}
-        </CardContent>
-      </Card>
+
+            {/* Company Information */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Company Information</h3>
+              <div className="space-y-2">
+                <Label htmlFor="companyName">Company Name *</Label>
+                <Input
+                  id="companyName"
+                  value={clientForm.companyName}
+                  onChange={(e) => setClientForm(prev => ({ ...prev, companyName: e.target.value }))}
+                  className={formErrors.companyName ? "border-red-500" : ""}
+                />
+                {formErrors.companyName && (
+                  <p className="text-sm text-red-600">{formErrors.companyName}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="companyPhone">Company Phone</Label>
+                <Input
+                  id="companyPhone"
+                  type="tel"
+                  value={clientForm.companyPhone}
+                  onChange={(e) => setClientForm(prev => ({ ...prev, companyPhone: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Company Address</Label>
+                <ServerAddressAutocomplete
+                  onAddressChange={handleClientAddressChange}
+                  initialAddress={clientAddressData}
+                  placeholder="Enter company address"
+                />
+              </div>
+            </div>
+
+            {/* Account Settings */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-medium">Account Settings</h3>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="setPassword"
+                  checked={clientForm.setPassword}
+                  onCheckedChange={(checked) => 
+                    setClientForm(prev => ({ ...prev, setPassword: !!checked }))
+                  }
+                />
+                <Label htmlFor="setPassword">Set custom password</Label>
+              </div>
+
+              {clientForm.setPassword && (
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={clientForm.password}
+                    onChange={(e) => setClientForm(prev => ({ ...prev, password: e.target.value }))}
+                  />
+                </div>
+              )}
+
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="sendCredentials"
+                  checked={clientForm.sendCredentials}
+                  onCheckedChange={(checked) => 
+                    setClientForm(prev => ({ ...prev, sendCredentials: !!checked }))
+                  }
+                />
+                <Label htmlFor="sendCredentials">Send login credentials via email</Label>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowAddDialog(false);
+                resetForm();
+              }}
+              disabled={isCreating}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleCreateClient} disabled={isCreating}>
+              {isCreating ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Client
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Client Details Dialog */}
+      <ClientDetailsDialog
+        client={selectedClient}
+        open={showDetailsDialog}
+        onOpenChange={setShowDetailsDialog}
+        onUpdate={handleClientUpdate}
+      />
     </div>
   );
 };
