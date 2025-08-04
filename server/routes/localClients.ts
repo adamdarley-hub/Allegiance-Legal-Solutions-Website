@@ -150,6 +150,13 @@ export const createLocalClient: RequestHandler = async (req, res) => {
     clients.push(newClient);
     await writeClients(clients);
 
+    // Audit successful client creation
+    await auditDataModification(req, '/api/clients', 'create_success', {
+      clientId: newClient.id,
+      clientName: newClient.name,
+      clientEmail: newClient.email
+    });
+
     res.json({
       success: true,
       client: newClient,
