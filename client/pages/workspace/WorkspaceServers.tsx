@@ -583,8 +583,9 @@ const WorkspaceServers = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight">
+                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight flex items-center gap-2">
                         {server.name}
+                        <span className="text-lg">{getStatusIcon(server.workStatus || 'neutral')}</span>
                       </CardTitle>
                       <CardDescription className="text-gray-600 font-medium">
                         {server.companyName || 'Independent'}
