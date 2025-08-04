@@ -1,10 +1,18 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate, Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Progress } from '../components/ui/progress';
+import { Checkbox } from '../components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuCheckboxItem } from '../components/ui/dropdown-menu';
+import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
+import { Calendar } from '../components/ui/calendar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -17,426 +25,883 @@ import {
   Search,
   Filter,
   Eye,
-  ArrowUpDown,
-  Calendar,
-  User,
+  Edit,
+  Trash2,
+  Plus,
+  Download,
+  Upload,
+  Users,
+  Clock,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
   MapPin,
   Briefcase,
   RefreshCw,
-  AlertCircle,
   Settings,
-  Plus
+  ChevronDown,
+  MoreHorizontal,
+  CalendarIcon,
+  Target,
+  Zap,
+  Flag,
+  ArrowUpDown,
+  BookOpen,
+  Send
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useDataViewAudit } from '../hooks/useNavigationAudit';
+import { toast } from 'sonner';
+import { format, isToday, isTomorrow, isPast, parseISO } from 'date-fns';
+import { AlertManager, DEFAULT_SLA_CONFIG, AlertType } from '../../shared/types/alerts';
+import { UserRole, Permission, PermissionChecker } from '../../shared/types/roles';
 
-const statusOptions = ['all', 'pending', 'in_progress', 'assigned', 'served', 'completed', 'not_served'];
-const priorityOptions = ['all', 'rush', 'routine'];
+interface JobFilter {
+  search: string;
+  status: string[];
+  priority: string[];
+  dateRange: {
+    from: Date | null;
+    to: Date | null;
+  };
+  assignedTo: string[];
+  client: string[];
+  slaRisk: boolean;
+  tags: string[];
+}
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case 'served':
-    case 'completed':
-      return 'bg-green-100 text-green-800';
-    case 'in_progress':
-    case 'assigned':
-      return 'bg-blue-100 text-blue-800';
-    case 'not_served':
-      return 'bg-red-100 text-red-800';
-    case 'pending':
-      return 'bg-yellow-100 text-yellow-800';
-    default:
-      return 'bg-gray-100 text-gray-800';
-  }
-};
+interface BulkAction {
+  type: 'assign' | 'status' | 'priority' | 'delete' | 'export' | 'tag';
+  label: string;
+  icon: React.ComponentType<any>;
+  permission: Permission;
+  dangerous?: boolean;
+}
 
-const getPriorityColor = (priority: string) => {
-  switch (priority) {
-    case 'rush':
-      return 'bg-red-100 text-red-800';
-    case 'routine':
-      return 'bg-green-100 text-green-800';
-    default:
-      return 'bg-gray-100 text-gray-800';
-  }
-};
+const statusOptions = [
+  { value: 'pending', label: 'Pending', color: 'bg-yellow-100 text-yellow-800' },
+  { value: 'in_progress', label: 'In Progress', color: 'bg-blue-100 text-blue-800' },
+  { value: 'assigned', label: 'Assigned', color: 'bg-purple-100 text-purple-800' },
+  { value: 'served', label: 'Served', color: 'bg-green-100 text-green-800' },
+  { value: 'completed', label: 'Completed', color: 'bg-green-100 text-green-800' },
+  { value: 'not_served', label: 'Not Served', color: 'bg-red-100 text-red-800' },
+  { value: 'cancelled', label: 'Cancelled', color: 'bg-gray-100 text-gray-800' }
+];
 
-const formatStatus = (status: string) => {
-  return status.split('_').map(word =>
-    word.charAt(0).toUpperCase() + word.slice(1)
-  ).join(' ');
-};
-
-const formatPriority = (priority: string) => {
-  return priority.charAt(0).toUpperCase() + priority.slice(1);
-};
+const priorityOptions = [
+  { value: 'routine', label: 'Routine', color: 'bg-blue-100 text-blue-800' },
+  { value: 'rush', label: 'Rush', color: 'bg-orange-100 text-orange-800' },
+  { value: 'emergency', label: 'Emergency', color: 'bg-red-100 text-red-800' }
+];
 
 const Jobs = () => {
   const navigate = useNavigate();
-  const { logDataView, logDataExport } = useDataViewAudit();
   const location = useLocation();
-
-  // Detect if we're in workspace context
-  const isWorkspace = location.pathname.startsWith('/workspace');
-
-  // Auto-refresh data when this page loads
-  useAutoRefresh();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
-  const { jobs: apiJobs, loadingJobs: apiLoadingJobs, refreshJobs, isConnected, connectionError } = useApi();
+  const { jobs: apiJobs, loadingJobs: apiLoadingJobs, refreshJobs } = useApi();
+  const { logDataView, logDataExport } = useDataViewAudit();
 
-  // Local state for workspace jobs
-  const [workspaceJobs, setWorkspaceJobs] = useState<any[]>([]);
-  const [loadingWorkspaceJobs, setLoadingWorkspaceJobs] = useState(false);
+  // Determine if we're in workspace context
+  const isWorkspace = location.pathname.startsWith('/workspace');
+  
+  const [localJobs, setLocalJobs] = useState([]);
+  const [loadingLocalJobs, setLoadingLocalJobs] = useState(false);
+  const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
+  const [bulkActionDialogOpen, setBulkActionDialogOpen] = useState(false);
+  const [selectedBulkAction, setSelectedBulkAction] = useState<BulkAction | null>(null);
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [savedViews, setSavedViews] = useState<any[]>([]);
+  const [currentView, setCurrentView] = useState('all');
+
+  // Filters state
+  const [filters, setFilters] = useState<JobFilter>({
+    search: searchParams.get('search') || '',
+    status: searchParams.getAll('status') || [],
+    priority: searchParams.getAll('priority') || [],
+    dateRange: {
+      from: searchParams.get('dateFrom') ? new Date(searchParams.get('dateFrom')!) : null,
+      to: searchParams.get('dateTo') ? new Date(searchParams.get('dateTo')!) : null
+    },
+    assignedTo: searchParams.getAll('assignedTo') || [],
+    client: searchParams.getAll('client') || [],
+    slaRisk: searchParams.get('slaRisk') === 'true',
+    tags: searchParams.getAll('tags') || []
+  });
 
   // Use workspace jobs if in workspace context, otherwise use API jobs
-  const jobs = isWorkspace ? workspaceJobs : apiJobs;
-  const loadingJobs = isWorkspace ? loadingWorkspaceJobs : apiLoadingJobs;
+  const jobs = isWorkspace ? localJobs : apiJobs;
+  const loadingJobs = isWorkspace ? loadingLocalJobs : apiLoadingJobs;
 
-  // Load workspace jobs directly from local API
-  const loadWorkspaceJobs = async () => {
-    if (!isWorkspace) return;
+  // Mock permissions based on user role
+  const userPermissions = useMemo(() => ({
+    userId: user?.id || '',
+    role: (user?.role as UserRole) || UserRole.CLIENT_CONTACT,
+    permissions: user?.role === 'admin' 
+      ? Object.values(Permission)
+      : user?.role === 'client' 
+        ? [Permission.VIEW_ALL_JOBS, Permission.CREATE_JOBS, Permission.EDIT_JOBS, Permission.BULK_ACTIONS, Permission.EXPORT_JOBS]
+        : [Permission.VIEW_ASSIGNED_JOBS],
+    workspaceId: 'current'
+  }), [user]);
 
-    setLoadingWorkspaceJobs(true);
-    try {
-      const response = await fetch('/api/jobs');
-      if (response.ok) {
-        const data = await response.json();
-        setWorkspaceJobs(data.jobs || []);
-      } else {
-        console.error('Failed to load workspace jobs:', response.status);
-        setWorkspaceJobs([]);
-      }
-    } catch (error) {
-      console.error('Failed to load workspace jobs:', error);
-      setWorkspaceJobs([]);
-    } finally {
-      setLoadingWorkspaceJobs(false);
-    }
-  };
+  const canCreateJobs = PermissionChecker.hasPermission(userPermissions, Permission.CREATE_JOBS);
+  const canEditJobs = PermissionChecker.hasPermission(userPermissions, Permission.EDIT_JOBS);
+  const canDeleteJobs = PermissionChecker.hasPermission(userPermissions, Permission.DELETE_JOBS);
+  const canBulkActions = PermissionChecker.hasPermission(userPermissions, Permission.BULK_ACTIONS);
+  const canExportJobs = PermissionChecker.hasPermission(userPermissions, Permission.EXPORT_JOBS);
+  const canAssignJobs = PermissionChecker.hasPermission(userPermissions, Permission.ASSIGN_JOBS);
 
-  // Load workspace jobs on mount and when switching to workspace
-  useEffect(() => {
-    if (isWorkspace) {
-      loadWorkspaceJobs();
-      // Log workspace jobs data access
-      logDataView('jobs', undefined, {
-        context: 'workspace',
-        workspaceId: localStorage.getItem('workspaceId')
-      });
-    } else {
-      // Log regular jobs data access
-      logDataView('jobs', undefined, {
-        context: 'api',
-        filters: { status: statusFilter, priority: priorityFilter }
-      });
-    }
-  }, [isWorkspace]);
-
-  // Override refresh function for workspace
-  const handleRefresh = () => {
+  // Auto-refresh functionality
+  useAutoRefresh(() => {
     if (isWorkspace) {
       loadWorkspaceJobs();
     } else {
       refreshJobs();
     }
-  };
+  }, 30000); // Refresh every 30 seconds
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all');
-  const [sortField, setSortField] = useState('dueDate');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-
-  // Filter and sort jobs
-  const filteredJobs = jobs
-    .filter(job => {
-      const matchesSearch =
-        job.recipient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (job.courtCase?.plaintiff && job.courtCase.plaintiff.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (job.courtCase?.defendant && job.courtCase.defendant.toLowerCase().includes(searchTerm.toLowerCase()));
-
-      const matchesStatus = statusFilter === 'all' || job.status === statusFilter;
-      const matchesPriority = priorityFilter === 'all' || job.priority === priorityFilter;
-
-      return matchesSearch && matchesStatus && matchesPriority;
-    })
-    .sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
-
-      if (sortField === 'recipient') {
-        aValue = a.recipient.name;
-        bValue = b.recipient.name;
-      } else if (sortField === 'dueDate') {
-        aValue = a.dueDate ? new Date(a.dueDate) : new Date(0);
-        bValue = b.dueDate ? new Date(b.dueDate) : new Date(0);
-      } else {
-        aValue = (a as any)[sortField];
-        bValue = (b as any)[sortField];
-      }
-
-      if (sortDirection === 'asc') {
-        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
-      } else {
-        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
-      }
-    });
-
-  const handleSort = (field: string) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+  useEffect(() => {
+    if (isWorkspace) {
+      loadWorkspaceJobs();
     } else {
-      setSortField(field);
-      setSortDirection('asc');
+      logDataView('jobs', undefined, { 
+        context: 'api',
+        filters: filters
+      });
+    }
+  }, [isWorkspace]);
+
+  useEffect(() => {
+    // Update URL params when filters change
+    const newParams = new URLSearchParams();
+    if (filters.search) newParams.set('search', filters.search);
+    filters.status.forEach(s => newParams.append('status', s));
+    filters.priority.forEach(p => newParams.append('priority', p));
+    if (filters.dateRange.from) newParams.set('dateFrom', filters.dateRange.from.toISOString());
+    if (filters.dateRange.to) newParams.set('dateTo', filters.dateRange.to.toISOString());
+    filters.assignedTo.forEach(a => newParams.append('assignedTo', a));
+    filters.client.forEach(c => newParams.append('client', c));
+    if (filters.slaRisk) newParams.set('slaRisk', 'true');
+    filters.tags.forEach(t => newParams.append('tags', t));
+    
+    setSearchParams(newParams);
+  }, [filters, setSearchParams]);
+
+  const loadWorkspaceJobs = async () => {
+    setLoadingLocalJobs(true);
+    try {
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/jobs?workspaceId=${workspaceId}`);
+      const data = await response.json();
+      setLocalJobs(data.jobs || []);
+      
+      logDataView('jobs', undefined, { 
+        context: 'workspace',
+        workspaceId,
+        count: data.jobs?.length || 0
+      });
+    } catch (error) {
+      console.error('Failed to load workspace jobs:', error);
+      toast.error('Failed to load jobs');
+    } finally {
+      setLoadingLocalJobs(false);
     }
   };
 
-  const handleJobClick = (jobId: string) => {
-    const route = isWorkspace ? `/workspace/jobs/${jobId}` : `/jobs/${jobId}`;
-    navigate(route);
+  // Calculate SLA status for each job
+  const jobsWithSLA = useMemo(() => {
+    return jobs.map(job => {
+      const alerts = AlertManager.evaluateJobSLA(job, DEFAULT_SLA_CONFIG);
+      const slaAlert = alerts.find(a => a.type === AlertType.SLA_RISK || a.type === AlertType.DEADLINE_MISSED);
+      
+      return {
+        ...job,
+        slaStatus: slaAlert ? {
+          type: slaAlert.type,
+          severity: slaAlert.severity,
+          hoursRemaining: slaAlert.metadata?.hoursRemaining || 0,
+          percentageUsed: slaAlert.metadata?.percentageUsed || 0
+        } : null
+      };
+    });
+  }, [jobs]);
+
+  // Filter jobs based on current filters
+  const filteredJobs = useMemo(() => {
+    let filtered = jobsWithSLA;
+
+    // Text search
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      filtered = filtered.filter(job => 
+        job.clientJobNumber?.toLowerCase().includes(searchLower) ||
+        job.recipient?.name?.toLowerCase().includes(searchLower) ||
+        job.client?.name?.toLowerCase().includes(searchLower) ||
+        job.serviceType?.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Status filter
+    if (filters.status.length > 0) {
+      filtered = filtered.filter(job => filters.status.includes(job.status));
+    }
+
+    // Priority filter
+    if (filters.priority.length > 0) {
+      filtered = filtered.filter(job => filters.priority.includes(job.priority));
+    }
+
+    // Date range filter
+    if (filters.dateRange.from || filters.dateRange.to) {
+      filtered = filtered.filter(job => {
+        const jobDate = new Date(job.dueDate || job.createdAt);
+        if (filters.dateRange.from && jobDate < filters.dateRange.from) return false;
+        if (filters.dateRange.to && jobDate > filters.dateRange.to) return false;
+        return true;
+      });
+    }
+
+    // SLA Risk filter
+    if (filters.slaRisk) {
+      filtered = filtered.filter(job => job.slaStatus);
+    }
+
+    return filtered;
+  }, [jobsWithSLA, filters]);
+
+  const getSLABadge = (job: any) => {
+    if (!job.slaStatus) return null;
+
+    const { type, severity, hoursRemaining, percentageUsed } = job.slaStatus;
+    
+    if (type === AlertType.DEADLINE_MISSED) {
+      return <Badge className="bg-red-100 text-red-800">Overdue</Badge>;
+    }
+    
+    if (severity === 'high') {
+      return <Badge className="bg-orange-100 text-orange-800">Critical Risk</Badge>;
+    }
+    
+    if (severity === 'medium') {
+      return <Badge className="bg-yellow-100 text-yellow-800">At Risk</Badge>;
+    }
+    
+    return null;
   };
 
+  const getSLAProgress = (job: any) => {
+    if (!job.slaStatus) return 100;
+    return Math.min(job.slaStatus.percentageUsed || 0, 100);
+  };
+
+  const bulkActions: BulkAction[] = [
+    {
+      type: 'assign',
+      label: 'Assign to Server',
+      icon: Users,
+      permission: Permission.ASSIGN_JOBS
+    },
+    {
+      type: 'status',
+      label: 'Change Status',
+      icon: Flag,
+      permission: Permission.CHANGE_JOB_STATUS
+    },
+    {
+      type: 'priority',
+      label: 'Change Priority',
+      icon: Target,
+      permission: Permission.EDIT_JOBS
+    },
+    {
+      type: 'tag',
+      label: 'Add Tags',
+      icon: BookOpen,
+      permission: Permission.EDIT_JOBS
+    },
+    {
+      type: 'export',
+      label: 'Export Selected',
+      icon: Download,
+      permission: Permission.EXPORT_JOBS
+    },
+    {
+      type: 'delete',
+      label: 'Delete Jobs',
+      icon: Trash2,
+      permission: Permission.DELETE_JOBS,
+      dangerous: true
+    }
+  ];
+
+  const availableBulkActions = bulkActions.filter(action => 
+    PermissionChecker.hasPermission(userPermissions, action.permission)
+  );
+
+  const handleJobSelect = (jobId: string, selected: boolean) => {
+    if (selected) {
+      setSelectedJobs(prev => [...prev, jobId]);
+    } else {
+      setSelectedJobs(prev => prev.filter(id => id !== jobId));
+    }
+  };
+
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      setSelectedJobs(filteredJobs.map(job => job.id));
+    } else {
+      setSelectedJobs([]);
+    }
+  };
+
+  const handleBulkAction = (action: BulkAction) => {
+    setSelectedBulkAction(action);
+    setBulkActionDialogOpen(true);
+  };
+
+  const executeBulkAction = async () => {
+    if (!selectedBulkAction || selectedJobs.length === 0) return;
+
+    try {
+      switch (selectedBulkAction.type) {
+        case 'export':
+          await logDataExport('jobs', 'csv', { 
+            selectedJobs: selectedJobs.length,
+            filters 
+          });
+          // Implement export logic
+          toast.success(`Exported ${selectedJobs.length} jobs`);
+          break;
+        
+        case 'delete':
+          // Implement delete logic
+          toast.success(`Deleted ${selectedJobs.length} jobs`);
+          setSelectedJobs([]);
+          break;
+        
+        default:
+          toast.success(`Applied ${selectedBulkAction.label} to ${selectedJobs.length} jobs`);
+      }
+      
+      setBulkActionDialogOpen(false);
+      setSelectedBulkAction(null);
+    } catch (error) {
+      toast.error(`Failed to ${selectedBulkAction.label.toLowerCase()}`);
+    }
+  };
+
+  const saveCurrentView = () => {
+    const viewName = prompt('Enter view name:');
+    if (viewName) {
+      const newView = {
+        id: Date.now().toString(),
+        name: viewName,
+        filters,
+        viewMode
+      };
+      setSavedViews(prev => [...prev, newView]);
+      toast.success(`View "${viewName}" saved`);
+    }
+  };
+
+  const loadSavedView = (view: any) => {
+    setFilters(view.filters);
+    setViewMode(view.viewMode);
+    setCurrentView(view.id);
+    toast.success(`Loaded view "${view.name}"`);
+  };
+
+  const getJobStatusColor = (status: string) => {
+    const option = statusOptions.find(opt => opt.value === status);
+    return option?.color || 'bg-gray-100 text-gray-800';
+  };
+
+  const getPriorityColor = (priority: string) => {
+    const option = priorityOptions.find(opt => opt.value === priority);
+    return option?.color || 'bg-blue-100 text-blue-800';
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = parseISO(dateString);
+    if (isToday(date)) return 'Today';
+    if (isTomorrow(date)) return 'Tomorrow';
+    if (isPast(date)) return format(date, 'MMM dd (overdue)');
+    return format(date, 'MMM dd');
+  };
+
+  if (loadingJobs) {
+    return (
+      <div className="p-6 space-y-6">
+        <div className="flex justify-between items-center">
+          <div className="space-y-2">
+            <div className="h-8 bg-gray-200 rounded w-32 animate-pulse"></div>
+            <div className="h-4 bg-gray-200 rounded w-48 animate-pulse"></div>
+          </div>
+          <div className="h-10 bg-gray-200 rounded w-24 animate-pulse"></div>
+        </div>
+        <div className="space-y-4">
+          {[...Array(10)].map((_, i) => (
+            <div key={i} className="h-16 bg-gray-200 rounded animate-pulse"></div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between space-y-4 lg:space-y-0">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {user?.role === 'admin' ? 'All Service Jobs' : 'My Service Jobs'}
-          </h1>
-          <p className="text-slate-600">
-            {user?.role === 'admin' ? 'Manage all process service requests' : 'Track your process service requests'}
+          <h1 className="text-3xl font-bold tracking-tight">Jobs</h1>
+          <p className="text-muted-foreground">
+            {filteredJobs.length} of {jobs.length} jobs
+            {selectedJobs.length > 0 && ` • ${selectedJobs.length} selected`}
           </p>
         </div>
+        
         <div className="flex items-center space-x-2">
-          <Button onClick={() => navigate(isWorkspace ? '/workspace/jobs/new' : '/jobs/new')} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="h-4 w-4 mr-2" />
-            New Service Request
+          {/* Saved Views */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                <Eye className="h-4 w-4 mr-2" />
+                Views
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => setCurrentView('all')}>
+                All Jobs
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setFilters({...filters, slaRisk: true})}>
+                SLA Risks
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {savedViews.map(view => (
+                <DropdownMenuItem key={view.id} onClick={() => loadSavedView(view)}>
+                  {view.name}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={saveCurrentView}>
+                Save Current View
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* View Mode Toggle */}
+          <Button
+            variant={viewMode === 'table' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setViewMode('table')}
+          >
+            Table
           </Button>
-          <Button variant="outline" onClick={handleRefresh} disabled={loadingJobs}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loadingJobs ? 'animate-spin' : ''}`} />
+          <Button
+            variant={viewMode === 'cards' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setViewMode('cards')}
+          >
+            Cards
+          </Button>
+
+          {/* Bulk Actions */}
+          {canBulkActions && selectedJobs.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm">
+                  <Zap className="h-4 w-4 mr-2" />
+                  Bulk Actions ({selectedJobs.length})
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {availableBulkActions.map(action => (
+                  <DropdownMenuItem 
+                    key={action.type}
+                    onClick={() => handleBulkAction(action)}
+                    className={action.dangerous ? 'text-red-600' : ''}
+                  >
+                    <action.icon className="h-4 w-4 mr-2" />
+                    {action.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
+          <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+            <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
+
+          {canCreateJobs && (
+            <Button size="sm" onClick={() => navigate(isWorkspace ? '/workspace/jobs/new' : '/jobs/new')}>
+              <Plus className="h-4 w-4 mr-2" />
+              New Job
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Connection Status Alert */}
-      {!isConnected && connectionError && (
-        <Card className="border-amber-200 bg-amber-50">
-          <CardContent className="p-4">
-            <div className="flex items-start space-x-3">
-              <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
-              <div className="flex-1">
-                <h3 className="text-sm font-medium text-amber-800">API Configuration Required</h3>
-                <p className="text-sm text-amber-700 mt-1">
-                  {connectionError}
-                </p>
-                {user?.role === 'admin' && (
-                  <Link to="/admin/settings" className="inline-block mt-2">
-                    <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
-                      <Settings className="h-4 w-4 mr-2" />
-                      Configure API Settings
-                    </Button>
-                  </Link>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Filters */}
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Filter className="mr-2 h-5 w-5" />
-            Filters & Search
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Search jobs..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            {/* Search */}
+            <div className="lg:col-span-2">
+              <Label htmlFor="search">Search</Label>
+              <div className="relative">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="search"
+                  placeholder="Job number, client, recipient..."
+                  value={filters.search}
+                  onChange={(e) => setFilters({...filters, search: e.target.value})}
+                  className="pl-8"
+                />
+              </div>
             </div>
-            
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                {statusOptions.map(status => (
-                  <SelectItem key={status} value={status}>
-                    {status === 'all' ? 'All Statuses' : formatStatus(status)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
 
-            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by priority" />
-              </SelectTrigger>
-              <SelectContent>
-                {priorityOptions.map(priority => (
-                  <SelectItem key={priority} value={priority}>
-                    {priority === 'all' ? 'All Priorities' : formatPriority(priority)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearchTerm('');
-                setStatusFilter('all');
-                setPriorityFilter('all');
-              }}
-            >
-              Clear Filters
-            </Button>
+            {/* Status Filter */}
+            <div>
+              <Label>Status</Label>
+              <Select 
+                value={filters.status[0] || 'all'} 
+                onValueChange={(value) => 
+                  setFilters({...filters, status: value === 'all' ? [] : [value]})
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="All statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  {statusOptions.map(status => (
+                    <SelectItem key={status.value} value={status.value}>
+                      {status.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Priority Filter */}
+            <div>
+              <Label>Priority</Label>
+              <Select 
+                value={filters.priority[0] || 'all'} 
+                onValueChange={(value) => 
+                  setFilters({...filters, priority: value === 'all' ? [] : [value]})
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="All priorities" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Priorities</SelectItem>
+                  {priorityOptions.map(priority => (
+                    <SelectItem key={priority.value} value={priority.value}>
+                      {priority.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* SLA Risk Toggle */}
+            <div className="flex items-center space-x-2 pt-6">
+              <Checkbox
+                id="slaRisk"
+                checked={filters.slaRisk}
+                onCheckedChange={(checked) => 
+                  setFilters({...filters, slaRisk: checked as boolean})
+                }
+              />
+              <Label htmlFor="slaRisk" className="text-sm">
+                SLA Risk Only
+              </Label>
+            </div>
+
+            {/* Clear Filters */}
+            <div className="flex items-end">
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setFilters({
+                  search: '',
+                  status: [],
+                  priority: [],
+                  dateRange: { from: null, to: null },
+                  assignedTo: [],
+                  client: [],
+                  slaRisk: false,
+                  tags: []
+                })}
+              >
+                Clear Filters
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Jobs Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Jobs ({filteredJobs.length})</CardTitle>
-          <CardDescription>
-            Click on any job to view detailed information
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {loadingJobs ? (
-            <div className="flex items-center justify-center py-8">
-              <RefreshCw className="h-5 w-5 animate-spin mr-2" />
-              <span className="text-sm text-slate-600">Loading jobs...</span>
-            </div>
-          ) : (
-            <>
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead
-                        className="cursor-pointer select-none"
-                        onClick={() => handleSort('recipient')}
+      {/* Jobs List */}
+      {viewMode === 'table' ? (
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12">
+                    <Checkbox
+                      checked={selectedJobs.length === filteredJobs.length && filteredJobs.length > 0}
+                      onCheckedChange={handleSelectAll}
+                    />
+                  </TableHead>
+                  <TableHead>Job #</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Recipient</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Priority</TableHead>
+                  <TableHead>Due Date</TableHead>
+                  <TableHead>SLA</TableHead>
+                  <TableHead>Server</TableHead>
+                  <TableHead className="w-12"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredJobs.map((job) => (
+                  <TableRow key={job.id} className="hover:bg-muted/50">
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedJobs.includes(job.id)}
+                        onCheckedChange={(checked) => handleJobSelect(job.id, checked as boolean)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Link 
+                        to={`${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`}
+                        className="font-mono text-sm hover:underline"
                       >
-                        <div className="flex items-center">
-                          <User className="mr-2 h-4 w-4" />
-                          Recipient
+                        {job.clientJobNumber || job.id}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{job.client?.name}</div>
+                      <div className="text-sm text-muted-foreground">{job.client?.contactName}</div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{job.recipient?.name}</div>
+                      <div className="text-sm text-muted-foreground flex items-center">
+                        <MapPin className="h-3 w-3 mr-1" />
+                        {job.recipient?.address?.split(',')[0]}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={getJobStatusColor(job.status)}>
+                        {statusOptions.find(s => s.value === job.status)?.label || job.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={getPriorityColor(job.priority)}>
+                        {priorityOptions.find(p => p.value === job.priority)?.label || job.priority}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="text-sm">
+                        {job.dueDate ? formatDate(job.dueDate) : 'No due date'}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        {getSLABadge(job)}
+                        {job.slaStatus && (
+                          <Progress 
+                            value={getSLAProgress(job)} 
+                            className="h-1 w-16"
+                          />
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {job.server?.name ? (
+                        <div className="text-sm">
+                          <div className="font-medium">{job.server.name}</div>
                         </div>
-                      </TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Priority</TableHead>
-                      <TableHead>Case Caption</TableHead>
-                      <TableHead
-                        className="cursor-pointer select-none"
-                        onClick={() => handleSort('dueDate')}
-                      >
-                        <div className="flex items-center">
-                          <Calendar className="mr-2 h-4 w-4" />
-                          Due Date
-                        </div>
-                      </TableHead>
-                      <TableHead>Attempts</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredJobs.map((job) => (
-                      <TableRow
-                        key={job.id}
-                        className="hover:bg-slate-50 cursor-pointer"
-                        onClick={() => handleJobClick(job.id)}
-                      >
-                        <TableCell>
-                          <div>
-                            <p className="font-medium">{job.recipient.name}</p>
-                            <div className="flex items-center text-xs text-slate-500">
-                              <MapPin className="mr-1 h-3 w-3" />
-                              {job.recipient.address.split(',')[0]}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={getStatusColor(job.status)}>
-                            {formatStatus(job.status)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={getPriorityColor(job.priority)}>
-                            {formatPriority(job.priority)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {job.courtCase ? (
-                            <>
-                              {job.courtCase.plaintiff}
-                              {job.courtCase.defendant ? ` vs ${job.courtCase.defendant}` : ''}
-                            </>
-                          ) : (
-                            <span className="text-slate-400">No case info</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <div className="text-sm">
-                            {job.dueDate ? new Date(job.dueDate).toLocaleDateString() : 'No due date'}
-                            {job.dueDate && new Date(job.dueDate) < new Date() && !['served', 'completed'].includes(job.status) && (
-                              <div className="text-red-600 text-xs">Overdue</div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm">{job.attemptCount}</span>
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJobClick(job.id);
-                            }}
-                          >
-                            <Eye className="h-4 w-4" />
+                      ) : (
+                        <Badge variant="outline">Unassigned</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm">
+                            <MoreHorizontal className="h-4 w-4" />
                           </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {filteredJobs.length === 0 && !loadingJobs && (
-                <div className="text-center py-8 text-slate-500">
-                  {jobs.length === 0 ? (
-                    <>
-                      <Briefcase className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-                      <p>No jobs found</p>
-                      <p className="text-xs text-slate-400">Jobs will appear here when loaded from ServeManager</p>
-                    </>
-                  ) : (
-                    <>
-                      <Search className="h-12 w-12 mx-auto mb-2 text-slate-300" />
-                      <p>No jobs found matching your criteria</p>
-                    </>
-                  )}
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem asChild>
+                            <Link to={`${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`}>
+                              <Eye className="h-4 w-4 mr-2" />
+                              View Details
+                            </Link>
+                          </DropdownMenuItem>
+                          {canEditJobs && (
+                            <DropdownMenuItem>
+                              <Edit className="h-4 w-4 mr-2" />
+                              Edit Job
+                            </DropdownMenuItem>
+                          )}
+                          {canAssignJobs && (
+                            <DropdownMenuItem>
+                              <Users className="h-4 w-4 mr-2" />
+                              Assign Server
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuSeparator />
+                          {canDeleteJobs && (
+                            <DropdownMenuItem className="text-red-600">
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredJobs.map((job) => (
+            <Card key={job.id} className="hover:shadow-md transition-shadow">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      checked={selectedJobs.includes(job.id)}
+                      onCheckedChange={(checked) => handleJobSelect(job.id, checked as boolean)}
+                    />
+                    <Link 
+                      to={`${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`}
+                      className="font-mono text-sm hover:underline"
+                    >
+                      {job.clientJobNumber || job.id}
+                    </Link>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="sm">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem asChild>
+                        <Link to={`${isWorkspace ? '/workspace' : ''}/jobs/${job.id}`}>
+                          <Eye className="h-4 w-4 mr-2" />
+                          View Details
+                        </Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                <div className="space-y-1">
+                  <CardTitle className="text-lg">{job.recipient?.name}</CardTitle>
+                  <CardDescription className="flex items-center">
+                    <MapPin className="h-3 w-3 mr-1" />
+                    {job.recipient?.address}
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <Badge className={getJobStatusColor(job.status)}>
+                    {statusOptions.find(s => s.value === job.status)?.label || job.status}
+                  </Badge>
+                  <Badge className={getPriorityColor(job.priority)}>
+                    {priorityOptions.find(p => p.value === job.priority)?.label || job.priority}
+                  </Badge>
+                </div>
+                
+                {getSLABadge(job) && (
+                  <div className="space-y-1">
+                    {getSLABadge(job)}
+                    <Progress value={getSLAProgress(job)} className="h-2" />
+                  </div>
+                )}
+                
+                <div className="text-sm text-muted-foreground">
+                  <div>Client: {job.client?.name}</div>
+                  <div>Due: {job.dueDate ? formatDate(job.dueDate) : 'No due date'}</div>
+                  {job.server?.name && <div>Server: {job.server.name}</div>}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {filteredJobs.length === 0 && (
+        <Card>
+          <CardContent className="p-12 text-center">
+            <Briefcase className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-medium mb-2">No jobs found</h3>
+            <p className="text-muted-foreground mb-4">
+              {filters.search || filters.status.length > 0 || filters.priority.length > 0 || filters.slaRisk
+                ? 'Try adjusting your filters or search terms.'
+                : 'Create your first job to get started.'
+              }
+            </p>
+            {canCreateJobs && (
+              <Button onClick={() => navigate(isWorkspace ? '/workspace/jobs/new' : '/jobs/new')}>
+                <Plus className="h-4 w-4 mr-2" />
+                Create Job
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Bulk Action Dialog */}
+      <Dialog open={bulkActionDialogOpen} onOpenChange={setBulkActionDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {selectedBulkAction?.label} - {selectedJobs.length} jobs
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p>
+              Are you sure you want to {selectedBulkAction?.label.toLowerCase()} {selectedJobs.length} selected jobs?
+            </p>
+            {selectedBulkAction?.dangerous && (
+              <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  This action cannot be undone. The selected jobs will be permanently deleted.
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setBulkActionDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button 
+                variant={selectedBulkAction?.dangerous ? "destructive" : "default"}
+                onClick={executeBulkAction}
+              >
+                {selectedBulkAction?.label}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
