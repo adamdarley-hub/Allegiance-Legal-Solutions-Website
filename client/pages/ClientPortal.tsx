@@ -29,103 +29,23 @@ const ClientPortal = () => {
     }
   }, [isTestMode, navigate]);
 
-  // Auth state
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [loginEmail, setLoginEmail] = useState(isTestMode ? 'client@test.com' : '');
-  const [loginPassword, setLoginPassword] = useState(isTestMode ? 'password' : '');
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Client branding state
-  const [clientBranding, setClientBranding] = useState({
-    logoUrl: '',
-    backgroundColor: '#ffffff',
-    textColor: '#1f2937',
-    logoBackgroundColor: '#ffffff',
-    fontFamily: 'Inter',
-    loginBackgroundColor: '#f8fafc',
-    firmName: 'Law Firm'
-  });
-
-  // Mock client data
-  const [clientData] = useState({
-    name: 'John Smith',
-    email: 'client@test.com',
-    cases: [
-      { id: 1, title: 'Personal Injury Case #2024-001', status: 'Active', lastUpdate: '2024-01-15' },
-      { id: 2, title: 'Contract Dispute #2024-002', status: 'Under Review', lastUpdate: '2024-01-10' },
-      { id: 3, title: 'Family Law Matter #2024-003', status: 'Completed', lastUpdate: '2024-01-05' }
-    ],
-    documents: [
-      { id: 1, name: 'Contract Agreement.pdf', type: 'Contract', date: '2024-01-15' },
-      { id: 2, name: 'Medical Records.pdf', type: 'Medical', date: '2024-01-12' },
-      { id: 3, name: 'Witness Statement.pdf', type: 'Legal', date: '2024-01-08' }
-    ],
-    appointments: [
-      { id: 1, title: 'Case Review Meeting', date: '2024-01-20', time: '10:00 AM' },
-      { id: 2, title: 'Court Hearing', date: '2024-01-25', time: '2:00 PM' }
-    ]
-  });
-
-  // Load client branding on component mount
-  useEffect(() => {
-    const loadClientBranding = async () => {
-      if (!workspaceId) return;
-
-      try {
-        const response = await fetch(`/api/workspaces/${workspaceId}`);
-        if (response.ok) {
-          const result = await response.json();
-          if (result.success && result.workspace) {
-            const workspace = result.workspace;
-            setClientBranding({
-              logoUrl: workspace.clientLogoUrl || workspace.logoUrl || '',
-              backgroundColor: workspace.clientBackgroundColor || '#ffffff',
-              textColor: workspace.clientTextColor || '#1f2937',
-              logoBackgroundColor: workspace.clientLogoBackgroundColor || '#ffffff',
-              fontFamily: workspace.clientFontFamily || 'Inter',
-              loginBackgroundColor: workspace.clientLoginBackgroundColor || '#f8fafc',
-              firmName: workspace.firmName || 'Law Firm'
-            });
-          }
-        }
-      } catch (error) {
-        console.error('Failed to load client branding:', error);
-      }
-    };
-
-    loadClientBranding();
-  }, [workspaceId]);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    // Simulate login delay
-    setTimeout(() => {
-      if ((loginEmail === 'client@test.com' && loginPassword === 'password') || isTestMode) {
-        setIsLoggedIn(true);
-        toast.success('Welcome to your client portal!');
-      } else {
-        toast.error('Invalid credentials. Use client@test.com / password');
-      }
-      setIsLoading(false);
-    }, 1000);
-  };
-
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    setLoginEmail(isTestMode ? 'client@test.com' : '');
-    setLoginPassword(isTestMode ? 'password' : '');
-    toast.info('Logged out successfully');
-  };
-
-  // Apply branding styles
-  const portalStyle = {
-    backgroundColor: clientBranding.loginBackgroundColor,
-    fontFamily: clientBranding.fontFamily,
-    color: clientBranding.textColor,
-    minHeight: '100vh'
-  };
+  // If not test mode, show simple login that redirects to main interface
+  if (!isTestMode) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Client Portal</h1>
+          <p className="text-gray-600 mb-4">Please use the main login to access your client portal</p>
+          <button
+            onClick={() => navigate('/login')}
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          >
+            Go to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!isLoggedIn) {
     return (
