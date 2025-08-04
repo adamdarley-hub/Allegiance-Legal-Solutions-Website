@@ -6,6 +6,10 @@ import { Home, ArrowLeft } from 'lucide-react';
 const NotFound = () => {
   const location = useLocation();
 
+  // Detect if we're in workspace mode
+  const isWorkspace = location.pathname.startsWith('/workspace');
+  const dashboardRoute = isWorkspace ? '/workspace/dashboard' : '/dashboard';
+
   useEffect(() => {
     console.error(
       "404 Error: User attempted to access non-existent route:",
