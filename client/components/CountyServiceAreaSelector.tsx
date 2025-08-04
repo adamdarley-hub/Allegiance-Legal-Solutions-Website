@@ -268,19 +268,40 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
     setSelectedZipCodes(new Set());
   };
 
-  const handleAddCountyArea = () => {
-    if (!manualCountyName.trim() || selectedZipCodes.size === 0) {
-      alert('Please enter a county name and select ZIP codes');
-      return;
+  const handleAddCountyArea = async () => {
+    setIsSubmitting(true);
+    const errors: typeof formErrors = {};
+
+    // Validate county name
+    if (!manualCountyName.trim()) {
+      errors.county = 'County name is required';
     }
 
+    // Validate ZIP codes selection
+    if (selectedZipCodes.size === 0) {
+      errors.zipCodes = 'Please select at least one ZIP code';
+    }
+
+    // Validate prices
     const routinePriceNum = Number(routinePrice);
     const rushPriceNum = Number(rushPrice);
 
-    if (routinePriceNum <= 0 || rushPriceNum <= 0) {
-      alert('Please enter valid prices greater than 0');
+    if (isNaN(routinePriceNum) || routinePriceNum <= 0) {
+      errors.routinePrice = 'Please enter a valid routine price greater than 0';
+    }
+
+    if (isNaN(rushPriceNum) || rushPriceNum <= 0) {
+      errors.rushPrice = 'Please enter a valid rush price greater than 0';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      setIsSubmitting(false);
       return;
     }
+
+    // Clear any previous errors
+    setFormErrors({});
 
     // Check if county already exists
     const existingAreaIndex = countyServiceAreas.findIndex(
