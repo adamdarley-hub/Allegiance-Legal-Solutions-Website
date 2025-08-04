@@ -266,143 +266,325 @@ const WorkspaceCases = () => {
                 Add Case
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add New Court Case</DialogTitle>
                 <DialogDescription>
-                  Add a new court case to track legal proceedings.
+                  Create a comprehensive court case record with parties, dates, and case details.
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="caseNumber">Case Number *</Label>
-                  <Input
-                    id="caseNumber"
-                    value={caseForm.caseNumber}
-                    onChange={(e) =>
-                      setCaseForm({ ...caseForm, caseNumber: e.target.value })
-                    }
-                    className={formErrors.caseNumber ? "border-red-500" : ""}
-                    placeholder="2024-CV-001234"
-                  />
-                  {formErrors.caseNumber && (
-                    <p className="text-sm text-red-500">{formErrors.caseNumber}</p>
-                  )}
-                </div>
+              <Tabs defaultValue="basic" className="w-full">
+                <TabsList className="grid w-full grid-cols-5">
+                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                  <TabsTrigger value="parties">Parties</TabsTrigger>
+                  <TabsTrigger value="dates">Dates & Timeline</TabsTrigger>
+                  <TabsTrigger value="details">Case Details</TabsTrigger>
+                  <TabsTrigger value="notes">Notes & Priority</TabsTrigger>
+                </TabsList>
 
-                <div>
-                  <Label htmlFor="court">Court</Label>
-                  <Select
-                    value={caseForm.courtId}
-                    onValueChange={(value) => setCaseForm({ ...caseForm, courtId: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select court" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {courts.map(court => (
-                        <SelectItem key={court.id} value={court.id}>
-                          {court.courtName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <TabsContent value="basic" className="space-y-4 mt-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="caseNumber">Case Number *</Label>
+                      <Input
+                        id="caseNumber"
+                        value={caseForm.caseNumber}
+                        onChange={(e) =>
+                          setCaseForm({ ...caseForm, caseNumber: e.target.value })
+                        }
+                        className={formErrors.caseNumber ? "border-red-500" : ""}
+                        placeholder="2024-CV-001234"
+                      />
+                      {formErrors.caseNumber && (
+                        <p className="text-sm text-red-500">{formErrors.caseNumber}</p>
+                      )}
+                    </div>
 
-                <div className="col-span-2">
-                  <Label htmlFor="caseName">Case Name *</Label>
-                  <Input
-                    id="caseName"
-                    value={caseForm.caseName}
-                    onChange={(e) =>
-                      setCaseForm({ ...caseForm, caseName: e.target.value })
-                    }
-                    className={formErrors.caseName ? "border-red-500" : ""}
-                    placeholder="Smith v. Jones"
-                  />
-                  {formErrors.caseName && (
-                    <p className="text-sm text-red-500">{formErrors.caseName}</p>
-                  )}
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="court">Court *</Label>
+                      <Select
+                        value={caseForm.courtId}
+                        onValueChange={(value) => setCaseForm({ ...caseForm, courtId: value })}
+                      >
+                        <SelectTrigger className={formErrors.courtId ? "border-red-500" : ""}>
+                          <SelectValue placeholder="Select court" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {courts.map(court => (
+                            <SelectItem key={court.id} value={court.id}>
+                              {court.courtName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {formErrors.courtId && (
+                        <p className="text-sm text-red-500">{formErrors.courtId}</p>
+                      )}
+                    </div>
 
-                <div>
-                  <Label htmlFor="plaintiff">Plaintiff *</Label>
-                  <Input
-                    id="plaintiff"
-                    value={caseForm.plaintiff}
-                    onChange={(e) =>
-                      setCaseForm({ ...caseForm, plaintiff: e.target.value })
-                    }
-                    className={formErrors.plaintiff ? "border-red-500" : ""}
-                    placeholder="John Smith"
-                  />
-                  {formErrors.plaintiff && (
-                    <p className="text-sm text-red-500">{formErrors.plaintiff}</p>
-                  )}
-                </div>
+                    <div className="col-span-2 space-y-2">
+                      <Label htmlFor="caseName">Case Name *</Label>
+                      <Input
+                        id="caseName"
+                        value={caseForm.caseName}
+                        onChange={(e) =>
+                          setCaseForm({ ...caseForm, caseName: e.target.value })
+                        }
+                        className={formErrors.caseName ? "border-red-500" : ""}
+                        placeholder="Smith v. Jones"
+                      />
+                      {formErrors.caseName && (
+                        <p className="text-sm text-red-500">{formErrors.caseName}</p>
+                      )}
+                    </div>
 
-                <div>
-                  <Label htmlFor="defendant">Defendant *</Label>
-                  <Input
-                    id="defendant"
-                    value={caseForm.defendant}
-                    onChange={(e) =>
-                      setCaseForm({ ...caseForm, defendant: e.target.value })
-                    }
-                    className={formErrors.defendant ? "border-red-500" : ""}
-                    placeholder="Jane Jones"
-                  />
-                  {formErrors.defendant && (
-                    <p className="text-sm text-red-500">{formErrors.defendant}</p>
-                  )}
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="caseType">Case Type</Label>
+                      <Select
+                        value={caseForm.caseType}
+                        onValueChange={(value) => setCaseForm({ ...caseForm, caseType: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select case type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="civil">Civil</SelectItem>
+                          <SelectItem value="criminal">Criminal</SelectItem>
+                          <SelectItem value="family">Family</SelectItem>
+                          <SelectItem value="probate">Probate</SelectItem>
+                          <SelectItem value="bankruptcy">Bankruptcy</SelectItem>
+                          <SelectItem value="contract">Contract Dispute</SelectItem>
+                          <SelectItem value="personal-injury">Personal Injury</SelectItem>
+                          <SelectItem value="employment">Employment</SelectItem>
+                          <SelectItem value="real-estate">Real Estate</SelectItem>
+                          <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div>
-                  <Label htmlFor="caseType">Case Type</Label>
-                  <Select
-                    value={caseForm.caseType}
-                    onValueChange={(value) => setCaseForm({ ...caseForm, caseType: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select case type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="civil">Civil</SelectItem>
-                      <SelectItem value="criminal">Criminal</SelectItem>
-                      <SelectItem value="family">Family</SelectItem>
-                      <SelectItem value="probate">Probate</SelectItem>
-                      <SelectItem value="bankruptcy">Bankruptcy</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="caseCategory">Case Category</Label>
+                      <Select
+                        value={caseForm.caseCategory}
+                        onValueChange={(value) => setCaseForm({ ...caseForm, caseCategory: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="limited">Limited Civil</SelectItem>
+                          <SelectItem value="unlimited">Unlimited Civil</SelectItem>
+                          <SelectItem value="small-claims">Small Claims</SelectItem>
+                          <SelectItem value="felony">Felony</SelectItem>
+                          <SelectItem value="misdemeanor">Misdemeanor</SelectItem>
+                          <SelectItem value="infraction">Infraction</SelectItem>
+                          <SelectItem value="dissolution">Dissolution</SelectItem>
+                          <SelectItem value="custody">Child Custody</SelectItem>
+                          <SelectItem value="support">Support</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div>
-                  <Label htmlFor="filingDate">Filing Date</Label>
-                  <Input
-                    id="filingDate"
-                    type="date"
-                    value={caseForm.filingDate}
-                    onChange={(e) =>
-                      setCaseForm({ ...caseForm, filingDate: e.target.value })
-                    }
-                  />
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="status">Status</Label>
+                      <Select
+                        value={caseForm.status}
+                        onValueChange={(value) => setCaseForm({ ...caseForm, status: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="active">Active</SelectItem>
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="closed">Closed</SelectItem>
+                          <SelectItem value="settled">Settled</SelectItem>
+                          <SelectItem value="dismissed">Dismissed</SelectItem>
+                          <SelectItem value="on-hold">On Hold</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="col-span-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={caseForm.description}
-                    onChange={(e) =>
-                      setCaseForm({ ...caseForm, description: e.target.value })
-                    }
-                    placeholder="Brief description of the case..."
-                    rows={3}
-                  />
-                </div>
-              </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="isConfidential"
+                        checked={caseForm.isConfidential}
+                        onCheckedChange={(checked) => setCaseForm({ ...caseForm, isConfidential: checked })}
+                      />
+                      <Label htmlFor="isConfidential">Confidential Case</Label>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="parties" className="space-y-4 mt-6">
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <h4 className="text-sm font-medium text-gray-900">Plaintiff Information</h4>
+                      <div className="space-y-2">
+                        <Label htmlFor="plaintiff">Plaintiff Name *</Label>
+                        <Input
+                          id="plaintiff"
+                          value={caseForm.plaintiff}
+                          onChange={(e) =>
+                            setCaseForm({ ...caseForm, plaintiff: e.target.value })
+                          }
+                          className={formErrors.plaintiff ? "border-red-500" : ""}
+                          placeholder="John Smith"
+                        />
+                        {formErrors.plaintiff && (
+                          <p className="text-sm text-red-500">{formErrors.plaintiff}</p>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="plaintiffAttorney">Plaintiff Attorney</Label>
+                        <Input
+                          id="plaintiffAttorney"
+                          value={caseForm.plaintiffAttorney}
+                          onChange={(e) =>
+                            setCaseForm({ ...caseForm, plaintiffAttorney: e.target.value })
+                          }
+                          placeholder="Attorney Name, Law Firm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      <h4 className="text-sm font-medium text-gray-900">Defendant Information</h4>
+                      <div className="space-y-2">
+                        <Label htmlFor="defendant">Defendant Name *</Label>
+                        <Input
+                          id="defendant"
+                          value={caseForm.defendant}
+                          onChange={(e) =>
+                            setCaseForm({ ...caseForm, defendant: e.target.value })
+                          }
+                          className={formErrors.defendant ? "border-red-500" : ""}
+                          placeholder="Jane Jones"
+                        />
+                        {formErrors.defendant && (
+                          <p className="text-sm text-red-500">{formErrors.defendant}</p>
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="defendantAttorney">Defendant Attorney</Label>
+                        <Input
+                          id="defendantAttorney"
+                          value={caseForm.defendantAttorney}
+                          onChange={(e) =>
+                            setCaseForm({ ...caseForm, defendantAttorney: e.target.value })
+                          }
+                          placeholder="Attorney Name, Law Firm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="dates" className="space-y-4 mt-6">
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="filingDate">Filing Date</Label>
+                      <Input
+                        id="filingDate"
+                        type="date"
+                        value={caseForm.filingDate}
+                        onChange={(e) =>
+                          setCaseForm({ ...caseForm, filingDate: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="trialDate">Trial Date</Label>
+                      <Input
+                        id="trialDate"
+                        type="date"
+                        value={caseForm.trialDate}
+                        onChange={(e) =>
+                          setCaseForm({ ...caseForm, trialDate: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="nextHearingDate">Next Hearing Date</Label>
+                      <Input
+                        id="nextHearingDate"
+                        type="date"
+                        value={caseForm.nextHearingDate}
+                        onChange={(e) =>
+                          setCaseForm({ ...caseForm, nextHearingDate: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="details" className="space-y-4 mt-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="estimatedValue">Estimated Case Value ($)</Label>
+                      <Input
+                        id="estimatedValue"
+                        type="number"
+                        step="0.01"
+                        value={caseForm.estimatedValue}
+                        onChange={(e) =>
+                          setCaseForm({ ...caseForm, estimatedValue: e.target.value })
+                        }
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="priority">Priority Level</Label>
+                      <Select
+                        value={caseForm.priority}
+                        onValueChange={(value) => setCaseForm({ ...caseForm, priority: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="normal">Normal</SelectItem>
+                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Case Description</Label>
+                    <Textarea
+                      id="description"
+                      value={caseForm.description}
+                      onChange={(e) =>
+                        setCaseForm({ ...caseForm, description: e.target.value })
+                      }
+                      placeholder="Brief description of the case, key facts, and legal issues..."
+                      rows={4}
+                    />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="notes" className="space-y-4 mt-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="notes">Internal Notes</Label>
+                    <Textarea
+                      id="notes"
+                      value={caseForm.notes}
+                      onChange={(e) =>
+                        setCaseForm({ ...caseForm, notes: e.target.value })
+                      }
+                      placeholder="Internal notes, strategy, deadlines, reminders, etc."
+                      rows={6}
+                    />
+                  </div>
+                </TabsContent>
+              </Tabs>
 
               <div className="flex justify-end gap-2 pt-4">
                 <Button
