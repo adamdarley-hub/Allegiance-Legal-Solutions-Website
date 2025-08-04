@@ -71,24 +71,27 @@ const Profile = () => {
   const [isRequestInProgress, setIsRequestInProgress] = useState(false);
 
   const createFallbackCompanyData = (): CompanyData => {
+    const firstName = user?.name?.split(' ')[0] || 'User';
+    const lastName = user?.name?.split(' ').slice(1).join(' ') || '';
+
     return {
       id: user?.id || 'user-profile',
-      name: user?.company || user?.name || 'Your Company',
+      name: user?.company || `${firstName} ${lastName}`.trim() || 'Your Profile',
       website: '',
-      company_type: 'Law Firm',
-      private_note: '',
+      company_type: user?.role === 'client' ? 'Client Profile' : 'Law Firm',
+      private_note: 'Profile data from local user information',
       phone_numbers: [],
       email_addresses: [{
         id: 1,
-        label: 'Primary',
+        label: 'Primary Email',
         email: user?.email || ''
       }],
       addresses: [],
       contacts: [{
         id: 1,
-        first_name: user?.name?.split(' ')[0] || '',
-        last_name: user?.name?.split(' ').slice(1).join(' ') || '',
-        title: 'Client',
+        first_name: firstName,
+        last_name: lastName,
+        title: user?.role === 'client' ? 'Client' : 'User',
         email: user?.email || '',
         phone: '',
         primary: true
