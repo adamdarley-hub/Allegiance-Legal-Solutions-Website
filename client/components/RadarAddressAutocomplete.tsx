@@ -515,11 +515,11 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
       {selectedAddress && (
         <div className="space-y-2">
           <div className="flex items-center space-x-2">
-            <Badge variant={validationStatus === 'valid' ? 'default' : 'secondary'}>
+            <Badge key="status" variant={validationStatus === 'valid' ? 'default' : 'secondary'}>
               {validationStatus === 'valid' ? 'Verified Address' : 'Manual Entry'}
             </Badge>
             {selectedAddress.county && (
-              <Badge variant="outline">
+              <Badge key="county" variant="outline">
                 {selectedAddress.county} County
               </Badge>
             )}
