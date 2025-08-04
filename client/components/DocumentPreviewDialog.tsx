@@ -121,6 +121,7 @@ const DocumentPreviewDialog: React.FC<DocumentPreviewDialogProps> = ({
                   href={getProxyDownloadUrl(document.downloadUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleDownload}
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Download
