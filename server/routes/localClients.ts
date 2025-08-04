@@ -42,6 +42,12 @@ const writeClients = async (clients: any[]) => {
 // Get all clients (filtered by workspace if applicable)
 export const getLocalClients: RequestHandler = async (req, res) => {
   try {
+    // Audit data access
+    await auditDataAccess(req, '/api/clients', 'list', {
+      workspaceId: req.query.workspaceId,
+      filterApplied: !!req.query.workspaceId
+    });
+
     const { workspaceId } = req.query;
     let clients = await readClients();
 
