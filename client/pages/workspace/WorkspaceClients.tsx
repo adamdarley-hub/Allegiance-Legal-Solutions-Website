@@ -830,20 +830,27 @@ const WorkspaceClients = () => {
                       <p className="text-xs font-medium text-gray-900">
                         {client.lastContact ? new Date(client.lastContact).toLocaleDateString() : 'Never'}
                       </p>
-                      <p className="text-xs text-gray-500">Last Contact</p>
+                      <p className="text-xs text-gray-500">
+                        {client.lastContact
+                          ? `${Math.floor((new Date().getTime() - new Date(client.lastContact).getTime()) / (1000 * 60 * 60 * 24))} days ago`
+                          : 'No contact'
+                        }
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-purple-600" />
+                    <Calendar className={`h-4 w-4 ${isOverdue(client.nextFollowUp) ? 'text-red-600' : 'text-purple-600'}`} />
                     <div>
                       <p className={`text-xs font-medium ${
-                        client.nextFollowUp && new Date(client.nextFollowUp) < new Date()
-                          ? 'text-red-600'
+                        isOverdue(client.nextFollowUp)
+                          ? 'text-red-600 bg-red-100 px-1 rounded'
                           : 'text-gray-900'
                       }`}>
                         {client.nextFollowUp ? new Date(client.nextFollowUp).toLocaleDateString() : 'None'}
                       </p>
-                      <p className="text-xs text-gray-500">Next Follow-up</p>
+                      <p className={`text-xs ${isOverdue(client.nextFollowUp) ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
+                        {isOverdue(client.nextFollowUp) ? 'OVERDUE!' : 'Next Follow-up'}
+                      </p>
                     </div>
                   </div>
                 </div>
