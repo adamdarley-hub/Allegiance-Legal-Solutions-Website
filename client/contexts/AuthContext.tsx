@@ -268,6 +268,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     localStorage.removeItem('workspaceId');
     localStorage.removeItem('clientEmail');
     localStorage.removeItem('loginTime');
+
+    // Clear SOC2 session
+    sessionStorage.removeItem('soc2_session');
+    sessionStorage.removeItem('soc2_cache');
+
     setUser(null);
   };
 
