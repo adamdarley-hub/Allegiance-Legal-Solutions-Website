@@ -36,6 +36,8 @@ import { toast } from 'sonner';
 import ServerAddressAutocomplete, { AddressData } from './ServerAddressAutocomplete';
 
 
+type ServerWorkStatus = 'preferred' | 'neutral' | 'blacklisted';
+
 interface Server {
   id: string;
   workspaceId: string;
@@ -50,6 +52,8 @@ interface Server {
   state: string;
   zipCode: string;
   status: string;
+  workStatus: ServerWorkStatus;
+  workStatusReason?: string;
   rating: number;
   completedJobs: number;
   totalEarnings: number;
@@ -104,6 +108,8 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
     certifications: '',
     defaultRoutinePrice: '',
     defaultRushPrice: '',
+    workStatus: 'neutral' as ServerWorkStatus,
+    workStatusReason: '',
   });
 
   const [addressData, setAddressData] = useState<AddressData>({
@@ -157,6 +163,8 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
         certifications: server.certifications || '',
         defaultRoutinePrice: server.defaultRoutinePrice?.toString() || '',
         defaultRushPrice: server.defaultRushPrice?.toString() || '',
+        workStatus: server.workStatus || 'neutral',
+        workStatusReason: server.workStatusReason || '',
       });
 
       setAddressData({
@@ -187,6 +195,8 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
         zipCode: addressData.zipCode,
         defaultRoutinePrice: parseFloat(editForm.defaultRoutinePrice) || 0,
         defaultRushPrice: parseFloat(editForm.defaultRushPrice) || 0,
+        workStatus: editForm.workStatus,
+        workStatusReason: editForm.workStatusReason,
         updatedAt: new Date().toISOString(),
       };
 
