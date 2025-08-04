@@ -6,7 +6,7 @@ interface User {
   email: string;
   name: string;
   company: string;
-  role: 'admin' | 'client';
+  role: 'admin' | 'client' | 'workspace_owner';
   permissions: string[];
 }
 
