@@ -789,9 +789,12 @@ const WorkspaceSettings = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Logo Upload */}
+              {/* Admin Interface Logo Upload */}
               <div>
-                <Label>Company Logo</Label>
+                <Label>Admin Interface Logo</Label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Logo displayed in your workspace admin interface (sidebar)
+                </p>
                 <div className="flex items-center space-x-4 mt-2">
                   {branding.logoUrl ? (
                     <div className="relative inline-block">
