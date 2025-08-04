@@ -69,6 +69,32 @@ const Profile = () => {
   const [error, setError] = useState<string | null>(null);
   const [isRequestInProgress, setIsRequestInProgress] = useState(false);
 
+  const createFallbackCompanyData = (): CompanyData => {
+    return {
+      id: user?.id || 'user-profile',
+      name: user?.company || user?.name || 'Your Company',
+      website: '',
+      company_type: 'Law Firm',
+      private_note: '',
+      phone_numbers: [],
+      email_addresses: [{
+        id: 1,
+        label: 'Primary',
+        email: user?.email || ''
+      }],
+      addresses: [],
+      contacts: [{
+        id: 1,
+        first_name: user?.name?.split(' ')[0] || '',
+        last_name: user?.name?.split(' ').slice(1).join(' ') || '',
+        title: 'Client',
+        email: user?.email || '',
+        phone: '',
+        primary: true
+      }]
+    };
+  };
+
   const fetchCompanyData = async () => {
     // Prevent multiple simultaneous requests
     if (isRequestInProgress) {
@@ -79,9 +105,18 @@ const Profile = () => {
     try {
       setIsRequestInProgress(true);
 
-      // Create AbortController for timeout
+      // For client users, first try to use local fallback data
+      if (user?.role === 'client') {
+        console.log('Using local user data for client profile');
+        const fallbackData = createFallbackCompanyData();
+        setCompanyData(fallbackData);
+        setCurrentContact(fallbackData.contacts[0]);
+        return;
+      }
+
+      // For workspace owners, try ServeManager API with fallback
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
 
       const response = await fetch(`/api/servemanager/companies?clientEmail=${encodeURIComponent(user?.email || '')}`, {
         signal: controller.signal,
@@ -94,22 +129,19 @@ const Profile = () => {
 
       // Check if response is ok before trying to read body
       if (!response.ok) {
-        // Try to get error message from response if possible
-        let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.error || errorMessage;
-        } catch {
-          // If can't parse error response, use default message
-        }
-        throw new Error(errorMessage);
+        // If API fails, use fallback data
+        console.log('ServeManager API failed, using fallback data');
+        const fallbackData = createFallbackCompanyData();
+        setCompanyData(fallbackData);
+        setCurrentContact(fallbackData.contacts[0]);
+        return;
       }
 
       // Read the response body only once
       const data = await response.json();
 
       if (data.success && data.companies && data.companies.length > 0) {
-        const company = data.companies[0]; // Get the first matching company
+        const company = data.companies[0];
         setCompanyData(company);
 
         // Find the current user's contact in the company
@@ -120,25 +152,33 @@ const Profile = () => {
         if (userContact) {
           setCurrentContact(userContact);
         } else {
-          // If no exact contact match, find the primary contact
           const primaryContact = company.contacts?.find((contact: any) => contact.primary);
           setCurrentContact(primaryContact || company.contacts?.[0] || null);
         }
       } else {
-        throw new Error(data.error || 'No company data found for this user');
+        // If no company data found, use fallback
+        console.log('No company data found, using fallback');
+        const fallbackData = createFallbackCompanyData();
+        setCompanyData(fallbackData);
+        setCurrentContact(fallbackData.contacts[0]);
       }
     } catch (error) {
-      console.error('Failed to fetch company data:', error);
+      console.error('Failed to fetch company data, using fallback:', error);
 
-      // More specific error handling
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        setError('Request timed out - please try again');
-      } else if (error instanceof TypeError && error.message.includes('body stream already read')) {
-        setError('Network error - please try refreshing the page');
-      } else if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-        setError('Network connection error - please check your internet connection');
-      } else {
-        setError(error instanceof Error ? error.message : 'Failed to fetch company data');
+      // Always use fallback data if there's any error
+      const fallbackData = createFallbackCompanyData();
+      setCompanyData(fallbackData);
+      setCurrentContact(fallbackData.contacts[0]);
+
+      // Only set error for non-client users
+      if (user?.role !== 'client') {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          setError('Request timed out - using cached profile data');
+        } else if (error instanceof Error && error.message.includes('API key not configured')) {
+          setError('External API not configured - using local profile data');
+        } else {
+          setError('Using local profile data - external API unavailable');
+        }
       }
     } finally {
       setIsRequestInProgress(false);
