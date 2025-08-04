@@ -240,10 +240,56 @@ export const createWorkspace: RequestHandler = async (req, res) => {
 };
 
 // Update workspace
+// Helper function to write workspaces to local file
+const writeWorkspacesToFile = async (workspaces: any[]) => {
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(WORKSPACES_FILE, JSON.stringify(workspaces, null, 2));
+  } catch (error) {
+    console.error('Failed to write workspaces file:', error);
+    throw error;
+  }
+};
+
 export const updateWorkspace: RequestHandler = async (req, res) => {
   try {
     const { workspaceId } = req.params;
     const updates = req.body;
+
+    // Check if Supabase is configured
+    if (!isSupabaseConfigured()) {
+      console.log('Supabase not configured, using local file storage for workspace update');
+
+      // Read existing workspaces
+      const workspaces = await readWorkspacesFromFile();
+      const workspaceIndex = workspaces.findIndex((w: any) => w.id === workspaceId);
+
+      if (workspaceIndex === -1) {
+        return res.status(404).json({
+          success: false,
+          error: 'Workspace not found'
+        });
+      }
+
+      // Update the workspace with new data
+      const updatedWorkspace = {
+        ...workspaces[workspaceIndex],
+        ...updates,
+        updatedAt: new Date().toISOString()
+      };
+
+      workspaces[workspaceIndex] = updatedWorkspace;
+
+      // Write back to file
+      await writeWorkspacesToFile(workspaces);
+
+      return res.json({
+        success: true,
+        message: 'Workspace updated successfully',
+        workspace: updatedWorkspace,
+        source: 'local_file'
+      });
+    }
 
     // Convert camelCase to snake_case for database
     const dbUpdates: any = {};
