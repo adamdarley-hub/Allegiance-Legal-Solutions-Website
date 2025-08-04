@@ -254,15 +254,29 @@ const Profile = () => {
         </Button>
       </div>
 
-      {/* Error Alert */}
+      {/* Status Messages */}
       {error && (
-        <Card className="border-red-200 bg-red-50">
+        <Card className="border-blue-200 bg-blue-50">
           <CardContent className="p-4">
             <div className="flex items-start space-x-3">
-              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+              <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
               <div>
-                <h3 className="text-sm font-medium text-red-800">Failed to load profile data</h3>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
+                <h3 className="text-sm font-medium text-blue-800">Profile Information</h3>
+                <p className="text-sm text-blue-700 mt-1">{error}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {user?.role === 'client' && !error && (
+        <Card className="border-green-200 bg-green-50">
+          <CardContent className="p-4">
+            <div className="flex items-start space-x-3">
+              <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+              <div>
+                <h3 className="text-sm font-medium text-green-800">Profile Ready</h3>
+                <p className="text-sm text-green-700 mt-1">Your profile information is displayed below.</p>
               </div>
             </div>
           </CardContent>
