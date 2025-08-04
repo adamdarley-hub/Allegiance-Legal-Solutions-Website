@@ -1323,12 +1323,8 @@ const WorkspaceSettings = () => {
                     size="lg"
                     onClick={() => {
                       const workspaceId = localStorage.getItem('workspaceId');
-                      const url = `/client-portal?workspace=${workspaceId}&test=true&bypass=true`;
-                      // Open in a new window to avoid auth conflicts
-                      const newWindow = window.open(url, '_blank', 'width=1200,height=800,toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes');
-                      if (newWindow) {
-                        newWindow.focus();
-                      }
+                      const url = `/client-portal?workspace=${workspaceId}&test=true`;
+                      window.location.href = url;
                     }}
                   >
                     <Globe className="h-4 w-4 mr-2" />
