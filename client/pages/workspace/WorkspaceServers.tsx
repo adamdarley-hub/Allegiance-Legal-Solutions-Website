@@ -569,9 +569,9 @@ const WorkspaceServers = () => {
             >
               <CardHeader className={`pb-4 border-b ${
                 server.workStatus === 'blacklisted'
-                  ? 'bg-gradient-to-r from-gray-100 to-gray-200'
+                  ? 'bg-gradient-to-r from-red-100 to-red-200 border-b-red-300'
                   : server.workStatus === 'preferred'
-                  ? 'bg-gradient-to-r from-green-100 to-emerald-100'
+                  ? 'bg-gradient-to-r from-green-100 to-green-200 border-b-green-300'
                   : 'bg-gradient-to-r from-green-50 to-emerald-50'
               }`}>
                 <div className="flex items-start justify-between">
