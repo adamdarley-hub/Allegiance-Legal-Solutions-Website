@@ -311,26 +311,63 @@ const generateRequestId = (): string => {
 // Clear old audit logs (cleanup function)
 export const cleanupAuditLogs = async (req: Request, res: Response) => {
   try {
-    const { daysToKeep = '90' } = req.query;
-    const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - parseInt(daysToKeep as string));
-    
-    const originalCount = auditLogs.length;
-    auditLogs = auditLogs.filter(log => 
-      new Date(log.timestamp) > cutoffDate
-    );
-    
-    const removedCount = originalCount - auditLogs.length;
-    
+    const { daysToKeep, manual, fromDate, toDate } = req.query;
+
+    let result;
+
+    if (manual === 'true' && fromDate && toDate) {
+      // Manual cleanup with date range
+      result = await auditRetentionService.cleanupByDateRange(
+        new Date(fromDate as string),
+        new Date(toDate as string)
+      );
+    } else {
+      // Automatic cleanup using retention policy
+      result = await auditRetentionService.performCleanup();
+    }
+
     res.json({
       success: true,
-      removedCount,
-      remainingCount: auditLogs.length,
-      cutoffDate: cutoffDate.toISOString()
+      removedCount: result.removed,
+      remainingCount: result.remaining,
+      summary: result.summary || {}
     });
-    
+
   } catch (error) {
     console.error('Failed to cleanup audit logs:', error);
     res.status(500).json({ error: 'Failed to cleanup audit logs' });
+  }
+};
+
+// Get retention statistics
+export const getRetentionStats = async (req: Request, res: Response) => {
+  try {
+    const stats = await auditRetentionService.getRetentionStats();
+    res.json(stats);
+  } catch (error) {
+    console.error('Failed to get retention stats:', error);
+    res.status(500).json({ error: 'Failed to get retention statistics' });
+  }
+};
+
+// Archive old logs
+export const archiveAuditLogs = async (req: Request, res: Response) => {
+  try {
+    const { archivePath = '/archive/audit-logs', daysToArchive = '365' } = req.query;
+
+    const result = await auditRetentionService.archiveLogs(
+      archivePath as string,
+      parseInt(daysToArchive as string)
+    );
+
+    res.json({
+      success: true,
+      archivedCount: result.archived,
+      remainingCount: result.remaining
+    });
+
+  } catch (error) {
+    console.error('Failed to archive audit logs:', error);
+    res.status(500).json({ error: 'Failed to archive audit logs' });
   }
 };
