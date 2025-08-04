@@ -365,6 +365,8 @@ const WorkspaceTemplates = () => {
 
   useEffect(() => {
     loadTemplates();
+    loadCategories();
+    loadJobTypes();
   }, [location]);
 
   if (loading) {
