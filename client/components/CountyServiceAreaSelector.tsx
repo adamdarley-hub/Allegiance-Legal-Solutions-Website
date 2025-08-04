@@ -81,6 +81,7 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
       console.log(`🔍 Looking up county for ZIP code ${zipCodeInput} in local database...`);
 
       // Use local database for instant ZIP to county lookup
+      console.log(`🔍 Looking up ZIP ${zipCodeInput} in local database...`);
       const localResult = localCountyService.getCountyForZipCode(zipCodeInput);
 
       if (localResult) {
