@@ -120,14 +120,14 @@ const WorkspaceLayout = () => {
     loadWorkspaceInfo();
   }, []);
 
-  // Theme settings - use workspace branding with fast defaults
-  const themeSettings = {
+  // Memoize theme settings to prevent unnecessary re-renders
+  const themeSettings = useMemo(() => ({
     sidebarColor: workspaceInfo?.sidebarColor || "#0f172a",
     sidebarTextColor: "#ffffff",
     primaryColor: workspaceInfo?.primaryColor || "#3b82f6",
     accentColor: workspaceInfo?.secondaryColor || "#60a5fa",
     fontFamily: workspaceInfo?.fontFamily || "Inter",
-  };
+  }), [workspaceInfo?.sidebarColor, workspaceInfo?.primaryColor, workspaceInfo?.secondaryColor, workspaceInfo?.fontFamily]);
 
   // Apply theme variables for workspace branding
   useEffect(() => {
