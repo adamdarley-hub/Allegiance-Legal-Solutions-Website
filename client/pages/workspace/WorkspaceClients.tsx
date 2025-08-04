@@ -306,13 +306,47 @@ const WorkspaceClients = () => {
     setFormErrors({});
   };
 
-  // Filter clients based on search
-  const filteredClients = clients.filter(client =>
-    client.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.contactName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.companyName?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Enhanced CRM filtering and sorting
+  const filteredClients = clients
+    .filter(client => {
+      // Search filter
+      const matchesSearch =
+        client.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        client.contactName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        client.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        client.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        client.industry?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      // Status filter
+      const matchesFilter = (() => {
+        switch (filterBy) {
+          case 'prospect':
+            return client.dealStage === 'prospect' || client.dealStage === 'qualified';
+          case 'active':
+            return client.status === 'active';
+          case 'priority':
+            return client.clientPriority === 'high' || client.clientPriority === 'critical';
+          case 'overdue':
+            return client.nextFollowUp && new Date(client.nextFollowUp) < new Date();
+          default:
+            return true;
+        }
+      })();
+
+      return matchesSearch && matchesFilter;
+    })
+    .sort((a, b) => {
+      switch (sortBy) {
+        case 'revenue':
+          return (b.totalRevenue || 0) - (a.totalRevenue || 0);
+        case 'lastContact':
+          return new Date(b.lastContact || 0).getTime() - new Date(a.lastContact || 0).getTime();
+        case 'created':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        default:
+          return (a.name || '').localeCompare(b.name || '');
+      }
+    });
 
   // Enhanced CRM metrics calculation
   const totalClients = clients.length;
