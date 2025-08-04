@@ -460,6 +460,89 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
                       <p className="text-sm">{server.certifications || 'None listed'}</p>
                     )}
                   </div>
+
+                  {/* Work Status Section */}
+                  <div className="space-y-4 pt-4 border-t">
+                    <Label className="text-base font-semibold">Work Status</Label>
+
+                    <div className="space-y-2">
+                      <Label>Status</Label>
+                      {isEditing ? (
+                        <Select
+                          value={editForm.workStatus}
+                          onValueChange={(value: ServerWorkStatus) => setEditForm(prev => ({ ...prev, workStatus: value }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="preferred">✅ Preferred</SelectItem>
+                            <SelectItem value="neutral">⚪ Neutral</SelectItem>
+                            <SelectItem value="blacklisted">🚫 Blacklisted</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">
+                            {server.workStatus === 'preferred' ? '✅' : server.workStatus === 'blacklisted' ? '🚫' : '⚪'}
+                          </span>
+                          <span className="text-sm font-medium">
+                            {server.workStatus === 'preferred' ? 'Preferred' : server.workStatus === 'blacklisted' ? 'Blacklisted' : 'Neutral'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {(editForm.workStatus !== 'neutral' || server.workStatusReason) && (
+                      <div className="space-y-2">
+                        <Label>Reason/Notes</Label>
+                        {isEditing ? (
+                          <Textarea
+                            value={editForm.workStatusReason}
+                            onChange={(e) => setEditForm(prev => ({ ...prev, workStatusReason: e.target.value }))}
+                            placeholder={
+                              editForm.workStatus === 'preferred'
+                                ? "Why is this server preferred? (e.g., excellent track record, reliable, fast service)"
+                                : editForm.workStatus === 'blacklisted'
+                                ? "Reason for blacklisting (e.g., missed deadlines, poor service, customer complaints)"
+                                : "Additional notes"
+                            }
+                            rows={3}
+                          />
+                        ) : (
+                          <p className="text-sm">{server.workStatusReason || 'No notes'}</p>
+                        )}
+                      </div>
+                    )}
+
+                    {server.workStatus === 'blacklisted' && !isEditing && (
+                      <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                        <div className="flex items-start gap-2">
+                          <span className="text-red-500 mt-0.5">⚠️</span>
+                          <div>
+                            <p className="text-sm font-medium text-red-800">Blacklisted Server</p>
+                            <p className="text-xs text-red-600 mt-1">
+                              This server is blacklisted and cannot be assigned to new jobs.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {server.workStatus === 'preferred' && !isEditing && (
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <div className="flex items-start gap-2">
+                          <span className="text-green-500 mt-0.5">⭐</span>
+                          <div>
+                            <p className="text-sm font-medium text-green-800">Preferred Server</p>
+                            <p className="text-xs text-green-600 mt-1">
+                              This server is preferred and will be prioritized for job assignments.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             </div>
