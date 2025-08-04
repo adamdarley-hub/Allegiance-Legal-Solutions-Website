@@ -497,10 +497,10 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
 
       {/* Status indicators */}
       {!apiAvailable && (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            Radar API is not available. You can still enter addresses manually.
+        <Alert className="border-blue-200 bg-blue-50">
+          <AlertCircle className="h-4 w-4 text-blue-600" />
+          <AlertDescription className="text-blue-800">
+            Address suggestions temporarily unavailable. Manual entry enabled.
           </AlertDescription>
         </Alert>
       )}
