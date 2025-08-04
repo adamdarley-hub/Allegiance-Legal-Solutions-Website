@@ -95,14 +95,24 @@ const JobCreate = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [currentSection, setCurrentSection] = useState(0);
 
   // Detect if we're in workspace mode
   const isWorkspace = location.pathname.startsWith('/workspace');
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Check if current user is a client (not workspace owner)
+  // Role-based UI determination
   const isClientUser = user?.role === 'client';
+  const isWorkspaceOwnerOrAdmin = ['admin', 'manager', 'owner'].includes(user?.role || '') ||
+                                   user?.userType === 'workspace_owner' ||
+                                   user?.isWorkspaceOwner;
+
+  // If user is workspace owner/admin, show expanded admin interface
+  if (isWorkspaceOwnerOrAdmin && isWorkspace) {
+    return <AdminJobCreate mode="create" />;
+  }
+
+  // Otherwise, show step-by-step wizard for clients
+  const [currentSection, setCurrentSection] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Data for autocomplete
   const [clients, setClients] = useState<Client[]>([]);
