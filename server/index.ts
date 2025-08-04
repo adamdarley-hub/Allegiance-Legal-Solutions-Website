@@ -442,6 +442,37 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.get("/api/audit/retention-stats", getRetentionStats);
   app.post("/api/audit/archive", archiveAuditLogs);
 
+  // Local products management routes
+  app.get("/api/products", getLocalProducts);
+  app.post("/api/products/create", createLocalProduct);
+  app.put("/api/products/:productId", updateLocalProduct);
+  app.delete("/api/products/:productId", deleteLocalProduct);
+
+  // Local API keys management routes
+  app.get("/api/api-keys", getLocalApiKeys);
+  app.post("/api/api-keys/create", createLocalApiKey);
+  app.patch("/api/api-keys/:keyId/toggle", toggleApiKey);
+  app.delete("/api/api-keys/:keyId", deleteLocalApiKey);
+
+  // Local webhooks management routes
+  app.get("/api/webhooks", getLocalWebhooks);
+  app.post("/api/webhooks/create", createLocalWebhook);
+  app.patch("/api/webhooks/:webhookId/toggle", toggleWebhook);
+  app.post("/api/webhooks/:webhookId/test", testWebhook);
+  app.delete("/api/webhooks/:webhookId", deleteLocalWebhook);
+
+  // Local templates management routes
+  app.get("/api/templates", getLocalTemplates);
+  app.post("/api/templates/create", createLocalTemplate);
+  app.put("/api/templates/:templateId", updateLocalTemplate);
+  app.delete("/api/templates/:templateId", deleteLocalTemplate);
+
+  // Local payables management routes
+  app.get("/api/payables", getLocalPayables);
+  app.post("/api/payables/create", createLocalPayable);
+  app.put("/api/payables/:payableId", updateLocalPayable);
+  app.delete("/api/payables/:payableId", deleteLocalPayable);
+
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
   app.get(
