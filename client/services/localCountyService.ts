@@ -94,14 +94,23 @@ class LocalCountyService {
 
   // Get all ZIP codes for a county
   getZipCodesForCounty(county: string, stateCode: string): RadarCountyData[] {
-    if (!this.data?.countyToZips) return [];
+    if (!this.data?.countyToZips) {
+      console.log('❌ No countyToZips data available');
+      return [];
+    }
 
     const countyKey = `${county}, ${stateCode}`;
+    console.log(`🔍 Looking up county: "${countyKey}"`);
+    console.log('📋 Available counties:', Object.keys(this.data.countyToZips));
+
     const zipCodes = this.data.countyToZips[countyKey];
 
     if (!zipCodes) {
+      console.log(`❌ No ZIP codes found for county: "${countyKey}"`);
       return [];
     }
+
+    console.log(`✅ Found ${zipCodes.length} ZIP codes for ${countyKey}:`, zipCodes);
 
     return zipCodes.map(zipCode => {
       const zipData = this.data.zipToCounty[zipCode];
