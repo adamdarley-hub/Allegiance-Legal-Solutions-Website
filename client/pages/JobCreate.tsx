@@ -1687,39 +1687,12 @@ const JobCreate = () => {
               />
             </div>
             <div className="col-span-2">
-              <Label htmlFor="clientAddress">Office Address</Label>
-              <Input
-                id="clientAddress"
-                value={clientModalData.address}
-                onChange={(e) => setClientModalData(prev => ({...prev, address: e.target.value}))}
-                placeholder="123 Main St"
-              />
-            </div>
-            <div>
-              <Label htmlFor="clientCity">City</Label>
-              <Input
-                id="clientCity"
-                value={clientModalData.city}
-                onChange={(e) => setClientModalData(prev => ({...prev, city: e.target.value}))}
-                placeholder="Austin"
-              />
-            </div>
-            <div>
-              <Label htmlFor="clientState">State</Label>
-              <Input
-                id="clientState"
-                value={clientModalData.state}
-                onChange={(e) => setClientModalData(prev => ({...prev, state: e.target.value}))}
-                placeholder="TX"
-              />
-            </div>
-            <div>
-              <Label htmlFor="clientZipCode">ZIP Code</Label>
-              <Input
-                id="clientZipCode"
-                value={clientModalData.zipCode}
-                onChange={(e) => setClientModalData(prev => ({...prev, zipCode: e.target.value}))}
-                placeholder="78701"
+              <AddressAutocomplete
+                label="Office Address"
+                placeholder="Start typing office address..."
+                onAddressChange={handleClientAddressChange}
+                initialAddress={clientAddressData}
+                required
               />
             </div>
           </div>
