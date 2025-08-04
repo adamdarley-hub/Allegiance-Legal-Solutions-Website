@@ -151,7 +151,8 @@ const WorkspaceServers = () => {
   const loadServers = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/servers?workspaceId=demo-workspace');
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/servers?workspaceId=${workspaceId}`);
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
