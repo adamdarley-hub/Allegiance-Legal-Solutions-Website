@@ -114,19 +114,39 @@ const Layout = () => {
           {/* Navigation */}
           <nav className="flex-1 px-4 py-6 space-y-2">
             {navigation.map((item) => {
-              const isActive = location.pathname === item.href || 
+              const isActive = location.pathname === item.href ||
                 (item.href === '/jobs' && location.pathname.startsWith('/jobs/'));
-              
+
+              const isLightSidebar = sidebarColor === '#ffffff' || sidebarColor === '#fff' || !sidebarColor;
+
               return (
                 <Link
                   key={item.name}
                   to={item.href}
                   className={cn(
                     'flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                    isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    isActive ? 'font-semibold' : ''
                   )}
+                  style={{
+                    backgroundColor: isActive ? `${primaryColor}15` : 'transparent',
+                    color: isActive
+                      ? primaryColor
+                      : isLightSidebar
+                        ? '#64748b'
+                        : '#e2e8f0'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = isLightSidebar ? '#f1f5f9' : `${primaryColor}10`;
+                      e.currentTarget.style.color = isLightSidebar ? '#1e293b' : '#ffffff';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                      e.currentTarget.style.color = isLightSidebar ? '#64748b' : '#e2e8f0';
+                    }
+                  }}
                 >
                   <item.icon className="mr-3 h-5 w-5" />
                   {item.name}
