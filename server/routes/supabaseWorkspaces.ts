@@ -367,9 +367,14 @@ export const updateWorkspace: RequestHandler = async (req, res) => {
 
   } catch (error) {
     console.error('Failed to update workspace:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace',
+      name: error instanceof Error ? error.name : 'Unknown error type'
+    });
     res.status(500).json({
       success: false,
-      error: 'Failed to update workspace'
+      error: error instanceof Error ? error.message : 'Failed to update workspace'
     });
   }
 };
