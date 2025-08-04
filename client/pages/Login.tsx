@@ -106,12 +106,8 @@ const Login = () => {
       redirectPath = '/admin/dashboard'; // Platform admin
     } else if (user.role === 'client') {
       redirectPath = '/dashboard'; // Client portal
-    } else {
-      // Check if user has workspace management permissions (workspace owner/admin)
-      const workspaceId = localStorage.getItem('workspaceId');
-      if (workspaceId && user.permissions.includes('manage_workspace_settings')) {
-        redirectPath = '/workspace/dashboard'; // Workspace management interface
-      }
+    } else if (user.role === 'workspace_owner') {
+      redirectPath = '/workspace/dashboard'; // Workspace management interface
     }
 
     return <Navigate to={redirectPath} replace />;
