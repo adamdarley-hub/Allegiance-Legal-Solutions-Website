@@ -219,6 +219,8 @@ export const ServerDetailsDialog: React.FC<ServerDetailsDialogProps> = ({
         zipCode: addressData.zipCode,
         defaultRoutinePrice: parseFloat(editForm.defaultRoutinePrice) || 0,
         defaultRushPrice: parseFloat(editForm.defaultRushPrice) || 0,
+        workStatus: editForm.workStatus,
+        workStatusReason: editForm.workStatusReason,
         updatedAt: new Date().toISOString(),
       };
 
