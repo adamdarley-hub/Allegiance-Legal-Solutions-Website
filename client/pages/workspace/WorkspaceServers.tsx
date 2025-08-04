@@ -494,71 +494,109 @@ const WorkspaceServers = () => {
           </Table>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredServers.map((server) => (
-            <Card 
-              key={server.id} 
-              className="cursor-pointer hover:shadow-md transition-shadow"
+            <Card
+              key={server.id}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 border-2 hover:border-green-200 bg-white"
               onClick={() => handleServerClick(server)}
             >
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
+              <CardHeader className="pb-4 bg-gradient-to-r from-green-50 to-emerald-50 border-b">
+                <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarFallback className="bg-green-100 text-green-700">
+                    <Avatar className="h-12 w-12 border-2 border-white shadow-sm">
+                      <AvatarFallback className="bg-green-600 text-white font-semibold text-lg">
                         {server.firstName?.charAt(0)}{server.lastName?.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <CardTitle className="text-lg">{server.name}</CardTitle>
-                      <CardDescription>{server.companyName || 'Independent'}</CardDescription>
+                      <CardTitle className="text-lg font-bold text-gray-900 leading-tight">
+                        {server.name}
+                      </CardTitle>
+                      <CardDescription className="text-gray-600 font-medium">
+                        {server.companyName || 'Independent'}
+                      </CardDescription>
                     </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1">
-                    <Badge variant={server.status === 'active' ? 'default' : 'secondary'}>
+                  <div className="flex flex-col items-end gap-2">
+                    <Badge
+                      variant={server.status === 'active' ? 'default' : 'secondary'}
+                      className="font-medium px-3 py-1"
+                    >
                       {server.status}
                     </Badge>
                     {server.rating > 0 && (
-                      <div className="flex items-center gap-1">
-                        <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                        <span className="text-xs font-medium">{server.rating}</span>
+                      <div className="flex items-center gap-1 bg-yellow-100 px-2 py-1 rounded-full">
+                        <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                        <span className="text-xs font-bold text-yellow-700">{server.rating}</span>
                       </div>
                     )}
                   </div>
                 </div>
               </CardHeader>
-              
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span className="truncate">{server.email}</span>
-                </div>
-                
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-                  <span>{server.phone}</span>
-                </div>
-                
-                <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span>{server.city}, {server.state}</span>
+
+              <CardContent className="pt-4 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-blue-100 rounded-full">
+                    <Mail className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">{server.email}</p>
+                    <p className="text-xs text-gray-500">Email Address</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-sm">
-                  <Briefcase className="h-4 w-4 text-muted-foreground" />
-                  <span>{server.completedJobs || 0} jobs completed</span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full">
+                    <Phone className="h-4 w-4 text-green-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{server.phone}</p>
+                    <p className="text-xs text-gray-500">Phone Number</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-sm">
-                  <Target className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">{getCoverageAreaSummary(server)}</span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-purple-100 rounded-full">
+                    <MapPin className="h-4 w-4 text-purple-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{server.city}, {server.state}</p>
+                    <p className="text-xs text-gray-500">Location</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">
-                    Added {new Date(server.createdAt).toLocaleDateString()}
-                  </span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-orange-100 rounded-full">
+                    <Briefcase className="h-4 w-4 text-orange-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{server.completedJobs || 0} completed</p>
+                    <p className="text-xs text-gray-500">Total Jobs</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-center w-8 h-8 bg-indigo-100 rounded-full">
+                    <Target className="h-4 w-4 text-indigo-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-gray-900">{getCoverageAreaSummary(server)}</p>
+                    <p className="text-xs text-gray-500">Service Coverage</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-gray-400" />
+                    <span className="text-xs text-gray-500">
+                      Added {new Date(server.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="text-xs text-green-600 font-medium">Available</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
