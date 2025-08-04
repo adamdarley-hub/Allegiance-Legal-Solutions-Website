@@ -143,10 +143,10 @@ const AdminMigration: React.FC = () => {
       ]);
 
       const stats: MigrationStats = {
-        jobs: jobsRes.jobs?.length || 0,
-        clients: clientsRes.clients?.length || 0,
-        servers: serversRes.servers?.length || 0,
-        invoices: invoicesRes.invoices?.length || 0,
+        jobs: (jobsRes.status === 'fulfilled' ? jobsRes.value.jobs?.length : 0) || 0,
+        clients: (clientsRes.status === 'fulfilled' ? clientsRes.value.clients?.length : 0) || 0,
+        servers: (serversRes.status === 'fulfilled' ? serversRes.value.servers?.length : 0) || 0,
+        invoices: (invoicesRes.status === 'fulfilled' ? invoicesRes.value.invoices?.length : 0) || 0,
         documents: 0, // Will be calculated during migration
         attempts: 0   // Will be calculated during migration
       };
