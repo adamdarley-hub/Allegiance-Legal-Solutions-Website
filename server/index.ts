@@ -179,6 +179,8 @@ import {
   getAuditStats,
   exportAuditLogs,
   cleanupAuditLogs,
+  getRetentionStats,
+  archiveAuditLogs,
 } from "./routes/auditLogs";
 
 export function createServer() {
