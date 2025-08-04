@@ -208,19 +208,31 @@ class CourtService {
    * Convert Radar.io result to court info
    */
   private convertRadarResultToCourt(radarResult: any, caseInfo: CaseNumberInfo): CourtInfo {
+    // Extract city, state, zipCode from address_components
+    const getComponent = (types: string[]) => {
+      return radarResult.address_components?.find((comp: any) =>
+        types.some(type => comp.types.includes(type))
+      );
+    };
+
+    const cityComp = getComponent(['locality', 'administrative_area_level_3']);
+    const stateComp = getComponent(['administrative_area_level_1']);
+    const zipComp = getComponent(['postal_code']);
+    const countyComp = getComponent(['administrative_area_level_2']);
+
     return {
-      courtName: radarResult.name,
-      address: radarResult.formattedAddress,
-      city: radarResult.city || '',
-      state: radarResult.state || '',
-      zipCode: radarResult.postalCode || '',
-      county: radarResult.county || '',
-      coordinates: radarResult.location ? {
-        lat: radarResult.location.coordinates[1],
-        lng: radarResult.location.coordinates[0]
+      courtName: radarResult.name || 'Court',
+      address: radarResult.formatted_address,
+      city: cityComp?.long_name || '',
+      state: stateComp?.short_name || '',
+      zipCode: zipComp?.long_name || '',
+      county: countyComp?.long_name || '',
+      coordinates: radarResult.geometry?.location ? {
+        lat: radarResult.geometry.location.lat,
+        lng: radarResult.geometry.location.lng
       } : undefined,
       jurisdiction: caseInfo.jurisdiction || 'local',
-      courtType: this.inferCourtType(radarResult.name)
+      courtType: this.inferCourtType(radarResult.name || 'Court')
     };
   }
 
