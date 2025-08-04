@@ -247,5 +247,42 @@
     "totalEarnings": 0,
     "createdAt": "2025-08-03T23:04:25.213Z",
     "updatedAt": "2025-08-03T23:04:25.213Z"
+  },
+  {
+    "id": "server_1754267918049",
+    "workspaceId": "demo-workspace",
+    "name": "ada ddd",
+    "firstName": "ada",
+    "lastName": "ddd",
+    "companyName": "",
+    "email": "ada@se.vv",
+    "phone": "5126590421",
+    "address": "123 Transfer Station Rd, Canaan, NH 03741",
+    "city": "Canaan",
+    "state": "NH",
+    "zipCode": "03741",
+    "hourlyRate": 0,
+    "zipServiceAreas": [
+      {
+        "zipCode": "03741",
+        "city": "Canaan",
+        "county": "",
+        "state": "NH",
+        "routinePrice": 50,
+        "rushPrice": 4
+      }
+    ],
+    "defaultRoutinePrice": 50,
+    "defaultRushPrice": 40,
+    "serviceAreas": "03741 (Canaan, )",
+    "serviceAreasText": "03741 (Canaan, )",
+    "specializations": "",
+    "certifications": "",
+    "status": "active",
+    "rating": 0,
+    "completedJobs": 0,
+    "totalEarnings": 0,
+    "createdAt": "2025-08-04T00:38:37.646Z",
+    "updatedAt": "2025-08-04T00:38:37.646Z"
   }
 ]
