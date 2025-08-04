@@ -648,30 +648,23 @@ const WorkspaceClients = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        client.dealStage === 'won' ? 'default' :
-                        client.dealStage === 'negotiation' ? 'secondary' :
-                        client.dealStage === 'lost' ? 'destructive' : 'outline'
-                      }
-                    >
+                    <Badge variant={getDealStageColor(client.dealStage)}>
                       {client.dealStage?.charAt(0).toUpperCase() + client.dealStage?.slice(1) || 'Prospect'}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
                       <DollarSign className="h-4 w-4 text-green-600" />
-                      <span className="font-medium">{(client.totalRevenue || 0).toLocaleString()}</span>
+                      <span className="font-medium text-green-700">
+                        ${(client.totalRevenue || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {client.totalJobs || 0} jobs
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        client.clientPriority === 'critical' ? 'destructive' :
-                        client.clientPriority === 'high' ? 'secondary' :
-                        'outline'
-                      }
-                    >
+                    <Badge variant={getPriorityColor(client.clientPriority)}>
                       {client.clientPriority?.charAt(0).toUpperCase() + client.clientPriority?.slice(1) || 'Normal'}
                     </Badge>
                   </TableCell>
@@ -679,15 +672,23 @@ const WorkspaceClients = () => {
                     <div className="text-sm">
                       {client.lastContact ? new Date(client.lastContact).toLocaleDateString() : 'Never'}
                     </div>
+                    {client.lastContact && (
+                      <div className="text-xs text-muted-foreground">
+                        {Math.floor((new Date().getTime() - new Date(client.lastContact).getTime()) / (1000 * 60 * 60 * 24))} days ago
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell>
-                    <div className={`text-sm ${
-                      client.nextFollowUp && new Date(client.nextFollowUp) < new Date()
-                        ? 'text-red-600 font-medium'
+                    <div className={`text-sm font-medium ${
+                      isOverdue(client.nextFollowUp)
+                        ? 'text-red-600 bg-red-50 px-2 py-1 rounded'
                         : 'text-muted-foreground'
                     }`}>
                       {client.nextFollowUp ? new Date(client.nextFollowUp).toLocaleDateString() : 'None'}
                     </div>
+                    {isOverdue(client.nextFollowUp) && (
+                      <div className="text-xs text-red-600 font-medium">OVERDUE</div>
+                    )}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
