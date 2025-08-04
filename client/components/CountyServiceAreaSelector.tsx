@@ -185,6 +185,11 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
         setSelectedZipCodes(new Set(allZips));
 
         console.log(`✅ Successfully found ${zipCodes.length} ZIP codes in ${localResult.county}, ${localResult.stateCode}`);
+
+        // Update the manual form fields so the Add County button works
+        setManualCountyName(localResult.county);
+        setManualStateCode(localResult.stateCode);
+
         setIsDiscovering(false);
         return;
       } else {
