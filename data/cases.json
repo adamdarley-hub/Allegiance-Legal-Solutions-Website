@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "case_1754270637149",
+    "caseNumber": "2222",
+    "caseName": "bvj",
+    "plaintiff": "Bob",
+    "defendant": "Jones",
+    "courtId": "court_1754199456124",
+    "caseType": "civil",
+    "filingDate": "2025-08-05",
+    "description": "",
+    "status": "active",
+    "createdAt": "2025-08-04T01:23:57.149Z",
+    "updatedAt": "2025-08-04T01:23:57.149Z"
+  }
+]
