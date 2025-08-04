@@ -31,6 +31,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import ServerAddressAutocomplete, { AddressData } from './ServerAddressAutocomplete';
+import { AuditInfo } from './AuditInfo';
+import { AuditableClient } from '../../shared/types/audit';
 
 interface Client {
   id: string;
