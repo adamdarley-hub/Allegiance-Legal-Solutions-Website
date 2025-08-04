@@ -160,9 +160,10 @@ class RadarCountyService {
         return zipCodes;
       }
 
-      // If not found in local database, try API fallbacks
-      console.log(`⚠️ ${county}, ${state} not found in local database. Trying API fallback...`);
-      return await this.discoverZipCodesInCountyFallback(county, state);
+      // If not found in local database, return empty array (no API fallback)
+      console.log(`⚠️ ${county}, ${state} not found in local database. Skipping API fallback.`);
+      console.log(`💡 Available counties in database:`, localCountyService.getStats().availableStates);
+      return [];
 
     } catch (error) {
       console.error('Failed to discover ZIP codes for county:', error);
@@ -211,7 +212,7 @@ class RadarCountyService {
       const zipCodes = await this.discoverZipCodesInCounty(county, state);
 
       if (zipCodes.length > 0) {
-        console.log(`⚡ Local database discovery complete: found ${zipCodes.length} ZIP codes instantly!`);
+        console.log(`�� Local database discovery complete: found ${zipCodes.length} ZIP codes instantly!`);
         return zipCodes;
       }
 
