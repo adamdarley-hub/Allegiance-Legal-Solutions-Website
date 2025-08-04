@@ -173,6 +173,13 @@ import {
   getCustomDomainStatus,
   removeCustomDomain,
 } from "./routes/customDomains";
+import {
+  storeAuditLog,
+  getAuditLogs,
+  getAuditStats,
+  exportAuditLogs,
+  cleanupAuditLogs,
+} from "./routes/auditLogs";
 
 export function createServer() {
   const app = express();
@@ -380,6 +387,13 @@ app.post("/api/hud/clear-cache", hudClearCache);
   app.post("/api/workspaces/:workspaceId/verify-domain", verifyCustomDomain);
   app.get("/api/workspaces/:workspaceId/domain-status", getCustomDomainStatus);
   app.delete("/api/workspaces/:workspaceId/custom-domain", removeCustomDomain);
+
+  // Audit logging routes (SOC 2 compliance)
+  app.post("/api/audit/log", storeAuditLog);
+  app.get("/api/audit/logs", getAuditLogs);
+  app.get("/api/audit/stats", getAuditStats);
+  app.get("/api/audit/export", exportAuditLogs);
+  app.post("/api/audit/cleanup", cleanupAuditLogs);
 
   // Payment routes
   app.post("/api/payments/customer", getCustomer);
