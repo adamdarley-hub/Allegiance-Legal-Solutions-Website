@@ -73,7 +73,7 @@ const WorkspaceLayout = () => {
 
   // Theme settings - use workspace branding if available
   const themeSettings = {
-    sidebarColor: "#0f172a", // Always dark sidebar - looks more professional
+    sidebarColor: workspaceInfo?.sidebarColor || "#0f172a",
     sidebarTextColor: "#ffffff",
     primaryColor: workspaceInfo?.primaryColor || "#3b82f6",
     accentColor: workspaceInfo?.secondaryColor || "#60a5fa",
