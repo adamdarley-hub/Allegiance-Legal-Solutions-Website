@@ -1013,6 +1013,109 @@ const WorkspaceSettings = () => {
                 <p className="text-xs text-slate-500 mt-1">Background color for the navigation sidebar</p>
               </div>
 
+              <Separator />
+
+              {/* Client Portal Theming */}
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-base font-medium">Client Portal Theming</Label>
+                  <p className="text-xs text-slate-500 mt-1">Customize how your client-facing login portal and dashboard appear</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Client Background Color</Label>
+                    <div className="flex items-center space-x-2 mt-2">
+                      <input
+                        type="color"
+                        value={clientBranding.backgroundColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, backgroundColor: e.target.value }))}
+                        className="w-12 h-10 border rounded cursor-pointer"
+                      />
+                      <Input
+                        value={clientBranding.backgroundColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, backgroundColor: e.target.value }))}
+                        placeholder="#ffffff"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Main background color for client portal</p>
+                  </div>
+
+                  <div>
+                    <Label>Client Text Color</Label>
+                    <div className="flex items-center space-x-2 mt-2">
+                      <input
+                        type="color"
+                        value={clientBranding.textColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, textColor: e.target.value }))}
+                        className="w-12 h-10 border rounded cursor-pointer"
+                      />
+                      <Input
+                        value={clientBranding.textColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, textColor: e.target.value }))}
+                        placeholder="#1f2937"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Primary text color for client portal</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Login Background Color</Label>
+                    <div className="flex items-center space-x-2 mt-2">
+                      <input
+                        type="color"
+                        value={clientBranding.loginBackgroundColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, loginBackgroundColor: e.target.value }))}
+                        className="w-12 h-10 border rounded cursor-pointer"
+                      />
+                      <Input
+                        value={clientBranding.loginBackgroundColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, loginBackgroundColor: e.target.value }))}
+                        placeholder="#f8fafc"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Background color for client login page</p>
+                  </div>
+
+                  <div>
+                    <Label>Logo Background Color</Label>
+                    <div className="flex items-center space-x-2 mt-2">
+                      <input
+                        type="color"
+                        value={clientBranding.logoBackgroundColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, logoBackgroundColor: e.target.value }))}
+                        className="w-12 h-10 border rounded cursor-pointer"
+                      />
+                      <Input
+                        value={clientBranding.logoBackgroundColor}
+                        onChange={(e) => setClientBranding(prev => ({ ...prev, logoBackgroundColor: e.target.value }))}
+                        placeholder="#ffffff"
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">Background color around client logo</p>
+                  </div>
+                </div>
+
+                <div>
+                  <Label>Client Portal Font Family</Label>
+                  <Select value={clientBranding.fontFamily} onValueChange={(value) => setClientBranding(prev => ({ ...prev, fontFamily: value }))}>
+                    <SelectTrigger className="mt-2">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {fontOptions.map(font => (
+                        <SelectItem key={font.value} value={font.value}>
+                          <span style={{ fontFamily: font.value }}>{font.label}</span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-slate-500 mt-1">Font family for client-facing interfaces</p>
+                </div>
+              </div>
+
               {/* Preview */}
               <div>
                 <Label>Preview</Label>
