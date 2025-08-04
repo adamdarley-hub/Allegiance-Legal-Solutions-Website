@@ -582,10 +582,11 @@ const WorkspaceClients = () => {
               <TableRow>
                 <TableHead>Client</TableHead>
                 <TableHead>Contact</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>Deal Stage</TableHead>
+                <TableHead>Revenue</TableHead>
+                <TableHead>Priority</TableHead>
+                <TableHead>Last Contact</TableHead>
+                <TableHead>Next Follow-up</TableHead>
                 <TableHead className="w-[70px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
