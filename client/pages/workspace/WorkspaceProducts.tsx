@@ -261,6 +261,8 @@ const WorkspaceProducts = () => {
 
   useEffect(() => {
     loadProducts();
+    loadCategories();
+    loadJobTypes();
   }, [location]);
 
   if (loading) {
