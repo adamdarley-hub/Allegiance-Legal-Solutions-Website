@@ -69,6 +69,8 @@ import ServerDetailsDialog from "../../components/ServerDetailsDialog";
 import CountyServiceAreaSelector from "../../components/CountyServiceAreaSelector";
 import { CountyServiceArea } from "../../../shared/types/server";
 
+type ServerWorkStatus = 'preferred' | 'neutral' | 'blacklisted';
+
 interface Server {
   id: string;
   workspaceId: string;
@@ -83,6 +85,8 @@ interface Server {
   state: string;
   zipCode: string;
   status: string; // active/inactive
+  workStatus: ServerWorkStatus; // preferred/neutral/blacklisted
+  workStatusReason?: string;
   rating: number;
   completedJobs: number;
   totalEarnings: number;
@@ -202,6 +206,7 @@ const WorkspaceServers = () => {
         defaultRoutinePrice: parseFloat(defaultRoutinePrice.toString()) || 50,
         defaultRushPrice: parseFloat(defaultRushPrice.toString()) || 75,
         status: 'active',
+        workStatus: 'neutral' as ServerWorkStatus,
         rating: 0,
         completedJobs: 0,
         totalEarnings: 0,
@@ -491,6 +496,30 @@ const WorkspaceServers = () => {
                         }}>
                           <Edit className="mr-2 h-4 w-4" />
                           Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          // Toggle between preferred and neutral
+                          const newStatus = server.workStatus === 'preferred' ? 'neutral' : 'preferred';
+                          // In real app, make API call here
+                          toast.success(`Server marked as ${newStatus}`);
+                        }}>
+                          {server.workStatus === 'preferred' ? '⚪' : '✅'}
+                          <span className="ml-2">
+                            {server.workStatus === 'preferred' ? 'Remove Preference' : 'Mark Preferred'}
+                          </span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => {
+                          e.stopPropagation();
+                          // Toggle blacklist status
+                          const newStatus = server.workStatus === 'blacklisted' ? 'neutral' : 'blacklisted';
+                          // In real app, make API call here
+                          toast.success(`Server ${newStatus === 'blacklisted' ? 'blacklisted' : 'removed from blacklist'}`);
+                        }}>
+                          {server.workStatus === 'blacklisted' ? '⚪' : '🚫'}
+                          <span className="ml-2">
+                            {server.workStatus === 'blacklisted' ? 'Remove from Blacklist' : 'Blacklist'}
+                          </span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
