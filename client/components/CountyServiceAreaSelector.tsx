@@ -651,14 +651,28 @@ export const CountyServiceAreaSelector: React.FC<CountyServiceAreaSelectorProps>
                       )}
                     </div>
 
-                    <div className="flex justify-between items-center text-sm">
-                      <span className="text-muted-foreground">
-                        {selectedZipCodes.size} of {discoveredZipCodes.filter(zip => zip.zipCode !== '00000').length} ZIP codes selected
-                      </span>
-                      {selectedZipCodes.size > 0 && (
-                        <span className="text-green-600 font-medium">
-                          ✓ Ready to add county coverage
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground">
+                          {selectedZipCodes.size} of {discoveredZipCodes.filter(zip => zip.zipCode !== '00000').length} ZIP codes selected
                         </span>
+                        {selectedZipCodes.size > 0 && !formErrors.zipCodes && (
+                          <span className="text-green-600 font-medium">
+                            ✓ Ready to add county coverage
+                          </span>
+                        )}
+                      </div>
+                      {formErrors.zipCodes && (
+                        <div className="flex items-center text-sm text-red-600">
+                          <AlertCircle className="h-4 w-4 mr-1" />
+                          {formErrors.zipCodes}
+                        </div>
+                      )}
+                      {formErrors.county && (
+                        <div className="flex items-center text-sm text-red-600">
+                          <AlertCircle className="h-4 w-4 mr-1" />
+                          {formErrors.county}
+                        </div>
                       )}
                     </div>
                   </div>
