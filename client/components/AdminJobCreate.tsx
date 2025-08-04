@@ -644,10 +644,13 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                         onChange={(court) => updateFormData('court', court)}
                         caseNumber={formData.caseNumber}
                         onCaseNumberChange={(caseNumber) => updateFormData('caseNumber', caseNumber)}
-                        clientLocation={{
-                          city: clients.find(c => c.id === formData.clientId)?.city,
-                          state: clients.find(c => c.id === formData.clientId)?.state
-                        }}
+                        clientLocation={(() => {
+                          const client = clients.find(c => c.id === formData.clientId);
+                          return client ? {
+                            city: client.city || client.businessCity,
+                            state: client.state || client.businessState
+                          } : undefined;
+                        })()}
                       />
 
                       <div className="grid grid-cols-2 gap-4">
