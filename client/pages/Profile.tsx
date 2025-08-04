@@ -67,6 +67,7 @@ const Profile = () => {
   const [currentContact, setCurrentContact] = useState<CompanyData['contacts'][0] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isRequestInProgress, setIsRequestInProgress] = useState(false);
 
   const fetchCompanyData = async () => {
     try {
