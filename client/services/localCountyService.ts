@@ -147,12 +147,18 @@ class LocalCountyService {
 
   // Check if a county exists in our database
   hasCounty(county: string, stateCode: string): boolean {
+    if (!this.data?.countyToZips) return false;
+
     const countyKey = `${county}, ${stateCode}`;
     return countyKey in this.data.countyToZips;
   }
 
   // Get statistics about the database
   getStats() {
+    if (!this.data?.zipToCounty || !this.data?.countyToZips) {
+      return { totalZipCodes: 0, totalCounties: 0, totalStates: 0, availableStates: [] };
+    }
+
     const totalZipCodes = Object.keys(this.data.zipToCounty).length;
     const totalCounties = Object.keys(this.data.countyToZips).length;
     const states = new Set(Object.values(this.data.zipToCounty).map(z => z.stateCode));
