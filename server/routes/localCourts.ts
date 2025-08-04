@@ -38,11 +38,17 @@ const writeCourts = async (courts: any[]) => {
   }
 };
 
-// Get all courts
+// Get all courts (filtered by workspace if applicable)
 export const getLocalCourts: RequestHandler = async (req, res) => {
   try {
-    const courts = await readCourts();
-    
+    const { workspaceId } = req.query;
+    let courts = await readCourts();
+
+    // Filter by workspace if specified
+    if (workspaceId && workspaceId !== 'null') {
+      courts = courts.filter((court: any) => court.workspaceId === workspaceId);
+    }
+
     res.json({
       success: true,
       courts,
