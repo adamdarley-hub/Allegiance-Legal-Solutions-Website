@@ -76,6 +76,7 @@ export const getLocalClients: RequestHandler = async (req, res) => {
 export const createLocalClient: RequestHandler = async (req, res) => {
   try {
     const clientData = req.body;
+    const user = extractUserFromRequest(req);
     console.log('Client creation request data:', JSON.stringify(clientData, null, 2));
 
     // Audit client creation attempt
