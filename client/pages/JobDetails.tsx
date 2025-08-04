@@ -67,6 +67,8 @@ import VirtualizedDocuments from "../components/VirtualizedDocuments";
 import { JobDetailsSkeleton, AttemptListSkeleton, LoadingOverlay } from "../components/LoadingStates";
 import { useJobCache } from "../hooks/useJobCache";
 import { usePagination } from "../hooks/usePagination";
+import { AuditInfo, AuditSummary } from "../components/AuditInfo";
+import { AuditableJob } from "../../shared/types/audit";
 
 const JobDetails = memo(() => {
   const { jobId } = useParams<{ jobId: string }>();
