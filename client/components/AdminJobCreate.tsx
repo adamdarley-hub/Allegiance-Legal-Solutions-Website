@@ -668,8 +668,14 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
+          // Add new client to local state
           setClients(prev => [...prev, data.client]);
+
+          // Set the new client as selected in the form
           setFormData(prev => ({ ...prev, clientId: data.client.id }));
+          setClientSearch(data.client.name);
+
+          // Close modal and reset form
           setShowClientModal(false);
           setClientModalData({
             firstName: '',
@@ -682,7 +688,11 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             state: '',
             zipCode: ''
           });
-          toast.success('New client created successfully!');
+
+          // Refresh clients list to ensure consistency
+          loadClients();
+
+          toast.success(`New client "${data.client.name}" created successfully!`);
         } else {
           throw new Error(data.error || 'Failed to create client');
         }
