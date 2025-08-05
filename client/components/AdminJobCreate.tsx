@@ -97,7 +97,6 @@ interface JobFormData {
   caseNumber: string;
   plaintiff: string; // Replaced caseName
   defendant: string; // Replaced caseName
-  judge: string;
   hearingDate?: string;
   filingDeadline?: string;
 
@@ -165,7 +164,6 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     caseNumber: '',
     plaintiff: '',
     defendant: '',
-    judge: '',
     recipient: {
       partyToServe: '',
       businessName: '',
@@ -952,15 +950,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="judge">Judge</Label>
-                  <Input
-                    id="judge"
-                    value={formData.judge}
-                    onChange={(e) => updateFormData('judge', e.target.value)}
-                    placeholder="Presiding judge"
-                  />
-                </div>
+
 
                 {formData.serviceType === 'court_filing\' && (\' && ( ( && (filing\' && (ng' && (
                   <div className="grid grid-cols-2 gap-4">
