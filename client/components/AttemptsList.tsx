@@ -836,6 +836,9 @@ const AttemptsList: React.FC<AttemptsListProps> = ({
       {/* Attempt Logger Dialog */}
       <Dialog open={showLogger} onOpenChange={setShowLogger}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Log New Attempt</DialogTitle>
+          </DialogHeader>
           <AttemptLogger
             jobId={jobId}
             jobNumber={jobNumber}
@@ -854,6 +857,9 @@ const AttemptsList: React.FC<AttemptsListProps> = ({
       {/* Edit Attempt Dialog */}
       <Dialog open={!!editingAttempt} onOpenChange={() => setEditingAttempt(null)}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Edit Attempt</DialogTitle>
+          </DialogHeader>
           <AttemptLogger
             jobId={jobId}
             jobNumber={jobNumber}
