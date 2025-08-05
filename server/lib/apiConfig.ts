@@ -79,12 +79,13 @@ export const getServeManagerBaseUrl = (): string => apiConfig.serveManagerBaseUr
 export const getStripeSecretKey = (): string => apiConfig.stripeSecretKey;
 export const getStripePublishableKey = (): string => apiConfig.stripePublishableKey;
 export const getRadarSecretKey = (): string => {
-  // Fallback to environment variable if not set in config
-  return apiConfig.radarSecretKey || process.env.RADAR_SECRET_KEY || '';
+  // Priority: 1) Environment variable 2) Persistent file 3) Empty string
+  return process.env.RADAR_SECRET_KEY || apiConfig.radarSecretKey || '';
 };
+
 export const getRadarPublishableKey = (): string => {
-  // Fallback to environment variable if not set in config
-  return apiConfig.radarPublishableKey || process.env.RADAR_PUBLISHABLE_KEY || '';
+  // Priority: 1) Environment variable 2) Persistent file 3) Empty string
+  return process.env.RADAR_PUBLISHABLE_KEY || apiConfig.radarPublishableKey || '';
 };
 
 // Setter functions
