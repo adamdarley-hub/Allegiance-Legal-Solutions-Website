@@ -122,11 +122,67 @@ export const generateFullName = (firstName: string, lastName: string): string =>
   return `${firstName.trim()} ${lastName.trim()}`.trim();
 };
 
+// Default permissions for each role
+export const getDefaultPermissions = (role: Employee['role']): EmployeePermissions => {
+  const basePermissions: EmployeePermissions = {
+    manageJobs: false,
+    viewAllJobs: false,
+    viewActivity: false,
+    createAttempts: false,
+    deleteAttempts: false,
+    manageInvoices: false,
+    manageAffidavits: false,
+    manageEmployees: false,
+    manageServerPay: false,
+  };
+
+  switch (role) {
+    case 'Owner':
+      return Object.keys(basePermissions).reduce((perms, key) => {
+        perms[key] = true;
+        return perms;
+      }, {} as EmployeePermissions);
+
+    case 'Admin':
+      return {
+        ...basePermissions,
+        manageJobs: true,
+        viewAllJobs: true,
+        viewActivity: true,
+        createAttempts: true,
+        deleteAttempts: true,
+        manageInvoices: true,
+        manageAffidavits: true,
+        manageEmployees: true,
+      };
+
+    case 'Limited':
+      return {
+        ...basePermissions,
+        viewAllJobs: true,
+        viewActivity: true,
+        createAttempts: true,
+        manageAffidavits: true,
+      };
+
+    case 'Contact':
+      return {
+        ...basePermissions,
+        viewActivity: true,
+      };
+
+    case 'Custom':
+    default:
+      return basePermissions;
+  }
+};
+
 // Helper function to create new employee
 export const createEmployee = (data: CreateEmployeeData, createdBy: string): Employee => {
   const id = `emp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   const now = new Date().toISOString();
-  
+  const role = data.role || 'Limited';
+
   return {
     id,
     firstName: data.firstName,
@@ -135,14 +191,21 @@ export const createEmployee = (data: CreateEmployeeData, createdBy: string): Emp
     email: data.email,
     phone: data.phone,
     title: data.title,
+    dateOfBirth: data.dateOfBirth,
+    timezone: data.timezone,
+    isDefaultServer: data.isDefaultServer || false,
     active: true, // Default to active
+    role,
+    permissions: data.permissions || getDefaultPermissions(role),
+    address: data.address,
+    serverPayables: data.serverPayables || [],
+    processServerLicense: data.processServerLicense,
+    driversLicense: data.driversLicense,
+    vehicleInsurance: data.vehicleInsurance,
+    backgroundCheck: data.backgroundCheck,
+    w9Form: data.w9Form,
     createdDate: now,
     createdBy,
-    permissions: data.permissions || [],
-    credentials: data.credentials || [],
-    driversLicense: data.driversLicense,
-    backgroundCheckDate: data.backgroundCheckDate,
-    licenseExpiration: data.licenseExpiration,
     updatedAt: now,
     workspaceId: data.workspaceId
   };
