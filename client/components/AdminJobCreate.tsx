@@ -45,6 +45,7 @@ import { toast } from 'sonner';
 import SmartCourtInput from './SmartCourtInput';
 import { type CourtInfo } from '../services/courtService';
 import RadarAddressAutocomplete from './RadarAddressAutocomplete';
+import EnhancedServerAssignment from './EnhancedServerAssignment';
 
 interface Recipient {
   // Core Information
