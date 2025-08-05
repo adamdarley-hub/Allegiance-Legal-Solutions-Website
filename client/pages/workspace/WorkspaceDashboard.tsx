@@ -246,31 +246,7 @@ const WorkspaceDashboard = () => {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600">Storage Used</p>
-                <p className="text-3xl font-bold text-orange-600">{metrics.storageGB.toFixed(1)} GB</p>
-                <p className="text-sm text-slate-600 mt-1">
-                  of {metrics.storageQuotaGB} GB
-                </p>
-              </div>
-              <Database className="h-12 w-12 text-orange-400" />
-            </div>
-            <div className="mt-3">
-              <div className="w-full bg-slate-200 rounded-full h-2">
-                <div 
-                  className={`h-2 rounded-full ${
-                    metrics.storageUsagePercent > 90 ? 'bg-red-500' : 
-                    metrics.storageUsagePercent > 70 ? 'bg-yellow-500' : 'bg-green-500'
-                  }`}
-                  style={{ width: `${Math.min(metrics.storageUsagePercent, 100)}%` }}
-                ></div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
       </div>
 
       {/* Recent Activity & Quick Actions */}
