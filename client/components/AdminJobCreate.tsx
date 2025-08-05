@@ -488,8 +488,32 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     }
   };
 
-  // Client modal functions
-  const openClientModal = () => {
+  // Client selection and modal functions
+  const selectClient = (client: any) => {
+    setFormData(prev => ({ ...prev, clientId: client.id }));
+    setClientSearch(client.name);
+    setShowClientDropdown(false);
+  };
+
+  const handleClientSearchChange = (value: string) => {
+    setClientSearch(value);
+    setShowClientDropdown(true);
+    // Clear selected client if search doesn't match
+    if (formData.clientId && !clients.find(c => c.id === formData.clientId && c.name.toLowerCase().includes(value.toLowerCase()))) {
+      setFormData(prev => ({ ...prev, clientId: '' }));
+    }
+  };
+
+  const openClientModal = (prefillName?: string) => {
+    if (prefillName) {
+      const nameParts = prefillName.split(' ');
+      setClientModalData(prev => ({
+        ...prev,
+        firstName: nameParts[0] || '',
+        lastName: nameParts.slice(1).join(' ') || '',
+        companyName: prefillName
+      }));
+    }
     setShowClientModal(true);
   };
 
