@@ -378,24 +378,28 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     }
   };
 
-  // Click outside to close suggestions
+  // Click outside to close suggestions - much less aggressive
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      // Only close if clicking completely outside the component
+      const target = event.target as Element;
+
+      // Only close if clicking on something that's definitely outside the component
+      // and not on form elements or other inputs
       if (
         suggestionsRef.current &&
-        !suggestionsRef.current.contains(event.target as Node) &&
-        !inputRef.current?.contains(event.target as Node)
+        !suggestionsRef.current.contains(target) &&
+        !inputRef.current?.contains(target) &&
+        !target.closest('input') &&
+        !target.closest('button') &&
+        !target.closest('.client-search-container') // Don't interfere with other form elements
       ) {
-        // Small delay to allow for click events to process first
-        setTimeout(() => {
-          setShowSuggestions(false);
-        }, 150);
+        setShowSuggestions(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    // Use a much less aggressive event listener
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
   const getValidationIcon = () => {
