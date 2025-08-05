@@ -384,6 +384,9 @@ export function createServer() {
   app.put("/api/servers/:serverId", updateLocalServer);
   app.delete("/api/servers/:serverId", deleteLocalServer);
 
+  // Server assignment routes
+  app.use("/api", serverAssignmentRoutes);
+
   // Local court management routes
   app.get("/api/courts", getLocalCourts);
   app.post("/api/courts/create", createLocalCourt);
