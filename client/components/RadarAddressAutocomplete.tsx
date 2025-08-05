@@ -174,6 +174,39 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     }
   };
 
+  // Smart address parser for fallback when API fails
+  const parseAddressString = (addressString: string): AddressData => {
+    // Parse common address formats: "10512 Cooper Hill Dr, Austin, TX 78758 US"
+    const addressRegex = /^(.+?),\s*([^,]+),?\s*([A-Z]{2})\s*(\d{5}(?:-\d{4})?)?/i;
+    const match = addressString.match(addressRegex);
+
+    if (match) {
+      const [, street, city, state, zipCode] = match;
+      return {
+        streetNumber: street.split(' ')[0] || '',
+        streetName: street.split(' ').slice(1).join(' ') || '',
+        city: city.trim(),
+        state: state.trim().toUpperCase(),
+        zipCode: zipCode?.trim() || '',
+        country: 'US',
+        formattedAddress: addressString,
+        // Try to get county from zip if available
+        county: ''
+      };
+    }
+
+    // Fallback to basic parsing
+    return {
+      formattedAddress: addressString,
+      streetNumber: '',
+      streetName: addressString,
+      city: '',
+      state: '',
+      zipCode: '',
+      country: 'US'
+    };
+  };
+
   // Handle suggestion selection
   const handleSuggestionSelect = async (suggestion: any) => {
     console.log('handleSuggestionSelect called with:', suggestion);
