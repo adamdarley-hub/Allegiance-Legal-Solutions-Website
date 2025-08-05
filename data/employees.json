@@ -198,15 +198,46 @@
     "email": "mike.wilson@example.com",
     "phone": "(555) 111-2222",
     "title": "Process Server",
+    "timezone": "America/Chicago",
+    "isDefaultServer": false,
     "active": false,
+    "role": "Contact",
+    "permissions": {
+      "manageJobs": false,
+      "viewAllJobs": false,
+      "viewActivity": true,
+      "createAttempts": false,
+      "deleteAttempts": false,
+      "manageInvoices": false,
+      "manageAffidavits": false,
+      "manageEmployees": false,
+      "manageServerPay": false
+    },
+    "address": {
+      "address": "321 Elm Dr",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "78704",
+      "county": "Travis"
+    },
+    "serverPayables": [],
+    "processServerLicense": {
+      "type": "Basic",
+      "state": "TX",
+      "licenseNumber": "PSL-999888",
+      "expirationDate": "2025-05-31T00:00:00.000Z"
+    },
+    "driversLicense": {
+      "state": "TX",
+      "dlNumber": "TX-99887766",
+      "expirationDate": "2025-12-31T00:00:00.000Z"
+    },
+    "backgroundCheck": {
+      "stateProvidedCheck": true,
+      "dateConducted": "2024-05-15T00:00:00.000Z"
+    },
     "createdDate": "2024-06-01T00:00:00.000Z",
     "createdBy": "emp_1735999800000_admin001",
-    "permissions": ["view_jobs"],
-    "credentials": ["Process Server License"],
-    "driversLicense": "TX-99887766",
-    "backgroundCheck": "completed",
-    "backgroundCheckDate": "2024-05-15T00:00:00.000Z",
-    "licenseExpiration": "2025-05-31T00:00:00.000Z",
     "updatedAt": "2024-12-01T00:00:00.000Z",
     "workspaceId": "demo-workspace"
   }
