@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Badge } from '../../components/ui/badge';
 import { Separator } from '../../components/ui/separator';
+import { Progress } from '../../components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
 import {
   Building,
@@ -29,14 +30,16 @@ import {
   Save,
   RefreshCw,
   Clock,
-  Scale
+  Scale,
+  CreditCard,
+  Calendar,
+  AlertCircle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import WorkspacePricing from '../../components/WorkspacePricing';
 import WorkspaceProducts from '../../components/WorkspaceProducts';
 import WorkspaceCategories from '../../components/WorkspaceCategories';
 import WorkspaceJobTypes from '../../components/WorkspaceJobTypes';
-import FormBuilder from '../../components/FormBuilder';
 import VisualFormBuilder from '../../components/VisualFormBuilder';
 
 const WorkspaceSettings = () => {
@@ -438,18 +441,16 @@ const WorkspaceSettings = () => {
 
       {/* Settings Tabs */}
       <Tabs defaultValue="basic" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-12">
+        <TabsList className="grid w-full grid-cols-10">
           <TabsTrigger value="basic">Basic Info</TabsTrigger>
           <TabsTrigger value="branding">Branding</TabsTrigger>
           <TabsTrigger value="features">Features</TabsTrigger>
           <TabsTrigger value="service">Service</TabsTrigger>
           <TabsTrigger value="jobnumbers">Job Numbers</TabsTrigger>
           <TabsTrigger value="pricing">Pricing</TabsTrigger>
-
           <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="jobtypes">Job Types</TabsTrigger>
           <TabsTrigger value="forms">Visual Forms</TabsTrigger>
-          <TabsTrigger value="forms-legacy">Forms</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
         </TabsList>
@@ -1689,8 +1690,6 @@ const WorkspaceSettings = () => {
           <WorkspacePricing />
         </TabsContent>
 
-
-
         {/* Categories */}
         <TabsContent value="categories" className="space-y-6">
           <WorkspaceCategories />
@@ -1704,11 +1703,6 @@ const WorkspaceSettings = () => {
         {/* Visual Form Builder */}
         <TabsContent value="forms" className="h-[calc(100vh-200px)]">
           <VisualFormBuilder />
-        </TabsContent>
-
-        {/* Legacy Form Builder */}
-        <TabsContent value="forms-legacy" className="space-y-6">
-          <FormBuilder />
         </TabsContent>
 
         {/* Notifications */}
@@ -1782,94 +1776,214 @@ const WorkspaceSettings = () => {
 
         {/* Billing */}
         <TabsContent value="billing" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <DollarSign className="h-5 w-5 mr-2" />
-                Subscription & Billing
-              </CardTitle>
-              <CardDescription>
-                Manage your subscription plan and billing information
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {workspaceInfo && (
-                <>
-                  <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Subscription Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Crown className="h-5 w-5 mr-2" />
+                  Subscription
+                </CardTitle>
+                <CardDescription>
+                  Your current plan and usage
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {workspaceInfo && (
+                  <>
                     <div>
-                      <Label>Current Plan</Label>
-                      <div className="mt-2 p-4 border rounded-lg">
+                      <Label className="text-sm font-medium">Plan Name</Label>
+                      <div className="mt-1 p-3 bg-slate-50 rounded-lg border">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium capitalize">{workspaceInfo.subscriptionPlanId}</span>
-                          <Badge>{workspaceInfo.subscriptionStatus}</Badge>
+                          <span className="font-medium text-lg">
+                            {workspaceInfo.subscriptionPlanId === 'trial' ? 'Free Trial' : '75 Jobs Monthly'}
+                          </span>
+                          <Badge variant={workspaceInfo.subscriptionStatus === 'active' ? 'default' : 'secondary'}>
+                            {workspaceInfo.subscriptionStatus}
+                          </Badge>
                         </div>
-                        {workspaceInfo.subscriptionStatus === 'trial' && (
-                          <p className="text-sm text-slate-600 mt-2">
-                            Trial expires: {new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}
-                          </p>
-                        )}
                       </div>
                     </div>
 
                     <div>
-                      <Label>Storage Usage</Label>
-                      <div className="mt-2 p-4 border rounded-lg">
+                      <Label className="text-sm font-medium">Job Usage</Label>
+                      <div className="mt-1 p-3 bg-slate-50 rounded-lg border">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm">
-                            {((workspaceInfo.storageUsedBytes || 0) / (1024 * 1024 * 1024)).toFixed(2)} GB
-                          </span>
-                          <span className="text-sm text-slate-500">
-                            of {((workspaceInfo.storageQuotaBytes || 0) / (1024 * 1024 * 1024)).toFixed(0)} GB
-                          </span>
+                          <span className="text-sm text-slate-600">Used 23 of 75 jobs this month</span>
+                          <span className="text-sm font-medium">31%</span>
                         </div>
-                        <div className="w-full bg-slate-200 rounded-full h-2">
-                          <div 
-                            className="bg-blue-500 h-2 rounded-full"
-                            style={{ 
-                              width: `${Math.min(((workspaceInfo.storageUsedBytes || 0) / (workspaceInfo.storageQuotaBytes || 1)) * 100, 100)}%` 
-                            }}
-                          ></div>
+                        <Progress value={31} className="h-2" />
+                      </div>
+                    </div>
+
+                    <div className="pt-2">
+                      <Button className="w-full" variant="outline">
+                        <Crown className="h-4 w-4 mr-2" />
+                        Change Plan
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Payment Info Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <DollarSign className="h-5 w-5 mr-2" />
+                  Payment Information
+                </CardTitle>
+                <CardDescription>
+                  Billing details and status
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {workspaceInfo && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-xs text-slate-500">Product Name</Label>
+                        <p className="font-medium">Process Server Pro</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500">Billing Status</Label>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="text-sm font-medium text-green-700">Active</span>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <Separator />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label className="text-xs text-slate-500">Balance Due</Label>
+                        <p className="font-medium">$0.00</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-slate-500">Next Billing Date</Label>
+                        <p className="text-sm">
+                          {workspaceInfo.subscriptionEndDate 
+                            ? new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()
+                            : 'Not scheduled'
+                          }
+                        </p>
+                      </div>
+                    </div>
 
+                    <div>
+                      <Label className="text-xs text-slate-500">Billing Email</Label>
+                      <p className="text-sm">{basicInfo.ownerEmail || 'Not set'}</p>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Card on File Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <CreditCard className="h-5 w-5 mr-2" />
+                  Card on File
+                </CardTitle>
+                <CardDescription>
+                  Payment method information
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <h4 className="font-medium mb-4">S3 Bucket Information</h4>
-                    <div className="space-y-3">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-slate-600">Bucket Name:</span>
-                        <code className="text-sm bg-slate-100 px-2 py-1 rounded">{workspaceInfo.s3BucketName}</code>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-slate-600">Region:</span>
-                        <span className="text-sm">{workspaceInfo.s3BucketRegion}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-slate-600">Encryption:</span>
-                        <span className="text-sm">AES-256</span>
-                      </div>
+                    <Label className="text-xs text-slate-500">Name on Card</Label>
+                    <p className="font-medium">{basicInfo.ownerName || 'Not available'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">Card Number</Label>
+                    <p className="text-sm font-mono">Master XXXX-XXXX-XXXX-3775</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-xs text-slate-500">Expiration Date</Label>
+                    <p className="text-sm">12/25</p>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-500">Billing ZIP</Label>
+                    <p className="text-sm">78701</p>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button className="w-full" variant="outline">
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    Update Card
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Jobs Created History */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Calendar className="h-5 w-5 mr-2" />
+                  Jobs Created History
+                </CardTitle>
+                <CardDescription>
+                  Monthly breakdown of job creation
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {[
+                    { month: '2024-01', jobs: 23 },
+                    { month: '2023-12', jobs: 41 },
+                    { month: '2023-11', jobs: 35 },
+                    { month: '2023-10', jobs: 28 },
+                    { month: '2023-09', jobs: 32 },
+                    { month: '2023-08', jobs: 19 }
+                  ].map(({ month, jobs }) => (
+                    <div key={month} className="flex items-center justify-between py-2 border-b border-slate-100">
+                      <span className="text-sm font-medium">{month}</span>
+                      <span className="text-sm text-slate-600">{jobs} Jobs</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Trial Upgrade Notice */}
+          {workspaceInfo?.subscriptionStatus === 'trial' && (
+            <Card className="border-blue-200 bg-blue-50">
+              <CardContent className="p-6">
+                <div className="flex items-start space-x-4">
+                  <div className="flex-shrink-0">
+                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                      <AlertCircle className="h-5 w-5 text-blue-600" />
                     </div>
                   </div>
-
-                  {workspaceInfo.subscriptionStatus === 'trial' && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                      <h4 className="font-medium text-blue-900 mb-2">Upgrade Your Plan</h4>
-                      <p className="text-sm text-blue-700 mb-4">
-                        Get access to unlimited jobs, advanced features, and priority support.
-                      </p>
+                  <div className="flex-1">
+                    <h3 className="font-medium text-blue-900 mb-2">Trial Period Active</h3>
+                    <p className="text-sm text-blue-700 mb-4">
+                      Your free trial expires on {new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}. 
+                      Upgrade now to continue using all features and avoid service interruption.
+                    </p>
+                    <div className="flex space-x-3">
                       <Button className="bg-blue-600 hover:bg-blue-700">
                         <Crown className="h-4 w-4 mr-2" />
                         Upgrade Now
                       </Button>
+                      <Button variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-100">
+                        View Plans
+                      </Button>
                     </div>
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
       </Tabs>
     </div>
