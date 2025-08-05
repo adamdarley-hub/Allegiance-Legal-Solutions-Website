@@ -1224,14 +1224,7 @@ EHpDCkRk
             <CardContent className="space-y-4">
 
 
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="requiresReturn"
-                  checked={formData.requiresReturn}
-                  onCheckedChange={(checked) => updateFormData('requiresReturn', !!checked)}
-                />
-                <Label htmlFor="requiresReturn">Return Documents Required</Label>
-              </div>
+
 
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
                 <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
