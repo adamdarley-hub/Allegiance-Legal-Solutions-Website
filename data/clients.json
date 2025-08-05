@@ -121,7 +121,7 @@
     "status": "active",
     "billingAddress": ",",
     "paymentMethods": [],
-    "firstName": "fuck",
+    "firstName": "ssss",
     "lastName": "this",
     "companyPhone": "",
     "companyAddress": "",
@@ -145,6 +145,9 @@
       "updatedAt": "2025-08-05T07:54:49.449Z",
       "version": 1,
       "auditTrailId": "audit_1754380489449_noaxnofqo"
-    }
+    },
+    "notes": "",
+    "companyName": "fucksssss",
+    "updatedAt": "2025-08-05T15:53:58.567Z"
   }
 ]
