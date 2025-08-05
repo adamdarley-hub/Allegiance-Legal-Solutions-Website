@@ -1448,17 +1448,23 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
               <div>
                 <p className="font-medium">Recipient</p>
                 <p className="text-muted-foreground">
-                  {formData.recipient.name || 'Not specified'}
+                  {formData.recipient.fullName || 'Not specified'}
+                  {formData.recipient.businessName && (
+                    <span className="block text-xs">at {formData.recipient.businessName}</span>
+                  )}
                 </p>
               </div>
 
               <div>
                 <p className="font-medium">Service Address</p>
                 <p className="text-muted-foreground">
-                  {formData.recipient.address ? 
-                    `${formData.recipient.address}, ${formData.recipient.city}, ${formData.recipient.state}` : 
+                  {formData.recipient.address ?
+                    `${formData.recipient.address}, ${formData.recipient.city}, ${formData.recipient.state}` :
                     'Not specified'
                   }
+                  {formData.recipient.isBusinessAddress && (
+                    <span className="block text-xs text-blue-600">Business Address</span>
+                  )}
                 </p>
               </div>
 
