@@ -11,6 +11,7 @@ import { Checkbox } from './ui/checkbox';
 import { Switch } from './ui/switch';
 import { Badge } from './ui/badge';
 import { Separator } from './ui/separator';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { Alert, AlertDescription } from './ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 import JobStatusManager from './JobStatusManager';
@@ -27,6 +28,7 @@ import {
   Shield,
   AlertTriangle,
   Info,
+  ChevronDown,
   Save,
   Send,
   RefreshCw,
@@ -203,7 +205,18 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     ...initialData
   });
 
-  // UI State
+  // UI State - Restore original collapsible sections
+  const [expandedSections, setExpandedSections] = useState({
+    basic: true,
+    client: true,
+    court: false,
+    recipient: false,
+    service: false,
+    documents: false,
+    financial: false,
+    administrative: false
+  });
+  
   const [isSaving, setIsSaving] = useState(false);
   const [autoSave, setAutoSave] = useState(true);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -339,6 +352,13 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     setHasUnsavedChanges(true);
   };
 
+  const toggleSection = (section: string) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
+
   const handleAutoSave = async () => {
     if (mode === 'edit' && jobId) {
       await handleSave(true);
@@ -354,18 +374,18 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     try {
       const endpoint = mode === 'create' ? '/api/jobs/create' : `/api/jobs/${jobId}`;
       const method = mode === 'create' ? 'POST' : 'PUT';
-
+      
       // Format data for server compatibility
       const serverData = {
         ...formData,
         // Ensure recipient has a properly formatted address
         recipient: {
           ...formData.recipient,
-          address: formData.recipient.address ||
+          address: formData.recipient.address || 
             `${formData.recipient.city || ''}, ${formData.recipient.state || ''} ${formData.recipient.zipCode || ''}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
         }
       };
-
+      
       // Final validation - ensure we have required data
       console.log('Sending job data:', {
         ...serverData,
@@ -374,7 +394,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
           address: serverData.recipient.address
         }
       });
-
+      
       const response = await fetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -384,7 +404,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         setHasUnsavedChanges(false);
-
+        
         if (isAutoSave) {
           setShowSaveIndicator(true);
           setTimeout(() => setShowSaveIndicator(false), 2000);
@@ -539,11 +559,31 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     updateRecipient('zipCode', addressData.zipCode || '');
   };
 
+  // Restore original SectionHeader component
+  const SectionHeader: React.FC<{ 
+    title: string; 
+    icon: React.ComponentType<{ className?: string }>; 
+    isExpanded: boolean; 
+    onToggle: () => void;
+    required?: boolean;
+  }> = ({ title, icon: Icon, isExpanded, onToggle, required }) => (
+    <CollapsibleTrigger onClick={onToggle} className="w-full">
+      <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+        <div className="flex items-center space-x-3">
+          <Icon className="h-5 w-5" />
+          <span className="font-medium">{title}</span>
+          {required && <Badge variant="secondary" className="text-xs">Required</Badge>}
+        </div>
+        <ChevronDown className={`h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+      </div>
+    </CollapsibleTrigger>
+  );
+
   return (
-    <div className="container mx-auto py-6 max-w-7xl">
+    <div className="container mx-auto py-6 max-w-6xl">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Main Form */}
-        <div className="lg:col-span-3 space-y-8">
+        <div className="lg:col-span-3 space-y-6">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -608,700 +648,749 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             />
           )}
 
-          {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <FileText className="h-5 w-5 mr-2" />
-                Basic Information
-                <Badge variant="secondary" className="ml-2 text-xs">Required</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="jobNumber">Job Number</Label>
-                  <div className="flex space-x-2">
-                    <Input
-                      id="jobNumber"
-                      value={formData.jobNumber}
-                      onChange={(e) => updateFormData('jobNumber', e.target.value)}
-                      placeholder="Auto-generated"
-                    />
-                    {mode === 'create' && (
-                      <Button variant="outline" size="sm" onClick={generateJobNumber}>
-                        <RefreshCw className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                
-                <div>
-                  <Label htmlFor="serviceType">Service Type *</Label>
-                  <Select 
-                    value={formData.serviceType} 
-                    onValueChange={(value) => updateFormData('serviceType', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="process_service">Process Service</SelectItem>
-                      <SelectItem value="court_filing">Court Filing</SelectItem>
-                      <SelectItem value="document_retrieval">Document Retrieval</SelectItem>
-                      <SelectItem value="skip_trace">Skip Trace</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div>
-                  <Label htmlFor="priority">Priority</Label>
-                  <Select 
-                    value={formData.priority} 
-                    onValueChange={(value) => updateFormData('priority', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="standard">Standard</SelectItem>
-                      <SelectItem value="rush">Rush</SelectItem>
-                      <SelectItem value="urgent">Urgent</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="jobType">Job Type *</Label>
-                  <Select 
-                    value={formData.jobType} 
-                    onValueChange={(value) => updateFormData('jobType', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select job type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {jobTypes.map(type => (
-                        <SelectItem key={type} value={type}>{type}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div>
-                  <Label htmlFor="deadline">Deadline</Label>
-                  <Input
-                    id="deadline"
-                    type="date"
-                    value={formData.deadline}
-                    onChange={(e) => updateFormData('deadline', e.target.value)}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Client Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <User className="h-5 w-5 mr-2" />
-                Client Information
-                <Badge variant="secondary" className="ml-2 text-xs">Required</Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="clientId">Client *</Label>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={openClientModal}
-                    className="text-xs"
-                  >
-                    <Plus className="h-3 w-3 mr-1" />
-                    Add New Client
-                  </Button>
-                </div>
-                <Select 
-                  value={formData.clientId} 
-                  onValueChange={(value) => updateFormData('clientId', value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select client" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map(client => (
-                      <SelectItem key={client.id} value={client.id}>
-                        {client.firstName} {client.lastName} - {client.email}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="clientJobNumber">Client Job Number</Label>
-                  <Input
-                    id="clientJobNumber"
-                    value={formData.clientJobNumber}
-                    onChange={(e) => updateFormData('clientJobNumber', e.target.value)}
-                    placeholder="Client's reference number"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="clientContactMethod">Preferred Contact Method</Label>
-                  <Select 
-                    value={formData.clientContactMethod} 
-                    onValueChange={(value) => updateFormData('clientContactMethod', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="email">Email</SelectItem>
-                      <SelectItem value="phone">Phone</SelectItem>
-                      <SelectItem value="portal">Client Portal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Court & Case Information */}
-          {(['process_service', 'court_filing'].includes(formData.serviceType)) && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Building className="h-5 w-5 mr-2" />
-                  Court & Case Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <SmartCourtInput
-                  value={formData.court}
-                  onChange={(court) => updateFormData('court', court)}
-                  caseNumber={formData.caseNumber}
-                  onCaseNumberChange={(caseNumber) => updateFormData('caseNumber', caseNumber)}
-                  clientLocation={(() => {
-                    const client = clients.find(c => c.id === formData.clientId);
-                    return client ? {
-                      city: client.city || client.businessCity,
-                      state: client.state || client.businessState
-                    } : undefined;
-                  })()}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="caseName">Case Name</Label>
-                    <Input
-                      id="caseName"
-                      value={formData.caseName}
-                      onChange={(e) => updateFormData('caseName', e.target.value)}
-                      placeholder="Case title or name"
-                    />
+          {/* Basic Information Section */}
+          <Collapsible open={expandedSections.basic}>
+            <SectionHeader
+              title="Basic Information"
+              icon={FileText}
+              isExpanded={expandedSections.basic}
+              onToggle={() => toggleSection('basic')}
+              required
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardContent className="pt-6 space-y-4">
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="jobNumber">Job Number</Label>
+                      <div className="flex space-x-2">
+                        <Input
+                          id="jobNumber"
+                          value={formData.jobNumber}
+                          onChange={(e) => updateFormData('jobNumber', e.target.value)}
+                          placeholder="Auto-generated"
+                        />
+                        {mode === 'create' && (
+                          <Button variant="outline" size="sm" onClick={generateJobNumber}>
+                            <RefreshCw className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="serviceType">Service Type *</Label>
+                      <Select 
+                        value={formData.serviceType} 
+                        onValueChange={(value) => updateFormData('serviceType', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="process_service">Process Service</SelectItem>
+                          <SelectItem value="court_filing">Court Filing</SelectItem>
+                          <SelectItem value="document_retrieval">Document Retrieval</SelectItem>
+                          <SelectItem value="skip_trace">Skip Trace</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="priority">Priority</Label>
+                      <Select 
+                        value={formData.priority} 
+                        onValueChange={(value) => updateFormData('priority', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="standard">Standard</SelectItem>
+                          <SelectItem value="rush">Rush</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="judge">Judge</Label>
-                    <Input
-                      id="judge"
-                      value={formData.judge}
-                      onChange={(e) => updateFormData('judge', e.target.value)}
-                      placeholder="Presiding judge"
-                    />
-                  </div>
-                </div>
-
-                {formData.serviceType === 'court_filing' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="hearingDate">Hearing Date</Label>
+                      <Label htmlFor="jobType">Job Type *</Label>
+                      <Select 
+                        value={formData.jobType} 
+                        onValueChange={(value) => updateFormData('jobType', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select job type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {jobTypes.map(type => (
+                            <SelectItem key={type} value={type}>{type}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="deadline">Deadline</Label>
                       <Input
-                        id="hearingDate"
+                        id="deadline"
                         type="date"
-                        value={formData.hearingDate || ''}
-                        onChange={(e) => updateFormData('hearingDate', e.target.value)}
+                        value={formData.deadline}
+                        onChange={(e) => updateFormData('deadline', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Client Information Section */}
+          <Collapsible open={expandedSections.client}>
+            <SectionHeader
+              title="Client Information"
+              icon={User}
+              isExpanded={expandedSections.client}
+              onToggle={() => toggleSection('client')}
+              required
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardContent className="pt-6 space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <Label htmlFor="clientId">Client *</Label>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={openClientModal}
+                        className="text-xs"
+                      >
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add New Client
+                      </Button>
+                    </div>
+                    <Select 
+                      value={formData.clientId} 
+                      onValueChange={(value) => updateFormData('clientId', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select client" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients.map(client => (
+                          <SelectItem key={client.id} value={client.id}>
+                            {client.firstName} {client.lastName} - {client.email}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="clientJobNumber">Client Job Number</Label>
+                      <Input
+                        id="clientJobNumber"
+                        value={formData.clientJobNumber}
+                        onChange={(e) => updateFormData('clientJobNumber', e.target.value)}
+                        placeholder="Client's reference number"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="clientContactMethod">Preferred Contact Method</Label>
+                      <Select 
+                        value={formData.clientContactMethod} 
+                        onValueChange={(value) => updateFormData('clientContactMethod', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="email">Email</SelectItem>
+                          <SelectItem value="phone">Phone</SelectItem>
+                          <SelectItem value="portal">Client Portal</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Court & Case Section */}
+          {(['process_service', 'court_filing'].includes(formData.serviceType)) && (
+            <Collapsible open={expandedSections.court}>
+              <SectionHeader
+                title="Court & Case Information"
+                icon={Building}
+                isExpanded={expandedSections.court}
+                onToggle={() => toggleSection('court')}
+              />
+              <CollapsibleContent>
+                <Card>
+                  <CardContent className="pt-6 space-y-4">
+                    <SmartCourtInput
+                      value={formData.court}
+                      onChange={(court) => updateFormData('court', court)}
+                      caseNumber={formData.caseNumber}
+                      onCaseNumberChange={(caseNumber) => updateFormData('caseNumber', caseNumber)}
+                      clientLocation={(() => {
+                        const client = clients.find(c => c.id === formData.clientId);
+                        return client ? {
+                          city: client.city || client.businessCity,
+                          state: client.state || client.businessState
+                        } : undefined;
+                      })()}
+                    />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="caseName">Case Name</Label>
+                        <Input
+                          id="caseName"
+                          value={formData.caseName}
+                          onChange={(e) => updateFormData('caseName', e.target.value)}
+                          placeholder="Case title or name"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="judge">Judge</Label>
+                        <Input
+                          id="judge"
+                          value={formData.judge}
+                          onChange={(e) => updateFormData('judge', e.target.value)}
+                          placeholder="Presiding judge"
+                        />
+                      </div>
+                    </div>
+
+                    {formData.serviceType === 'court_filing' && (
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="hearingDate">Hearing Date</Label>
+                          <Input
+                            id="hearingDate"
+                            type="date"
+                            value={formData.hearingDate || ''}
+                            onChange={(e) => updateFormData('hearingDate', e.target.value)}
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="filingDeadline">Filing Deadline</Label>
+                          <Input
+                            id="filingDeadline"
+                            type="date"
+                            value={formData.filingDeadline || ''}
+                            onChange={(e) => updateFormData('filingDeadline', e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+
+          {/* Recipient Section */}
+          <Collapsible open={expandedSections.recipient}>
+            <SectionHeader
+              title="Recipient Information"
+              icon={Users}
+              isExpanded={expandedSections.recipient}
+              onToggle={() => toggleSection('recipient')}
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardHeader>
+                  <CardDescription>
+                    Person or entity to be served
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="recipientName">Full Name *</Label>
+                      <Input
+                        id="recipientName"
+                        value={formData.recipient.name}
+                        onChange={(e) => updateRecipient('name', e.target.value)}
+                        placeholder="Individual or business name"
+                      />
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="recipientAlias">Alias (if any)</Label>
+                      <Input
+                        id="recipientAlias"
+                        value={formData.recipient.alias || ''}
+                        onChange={(e) => updateRecipient('alias', e.target.value)}
+                        placeholder="Also known as"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label>Address *</Label>
+                    <RadarAddressAutocomplete
+                      placeholder="Start typing street address..."
+                      onAddressSelect={handleRecipientAddressSelect}
+                      defaultValue={formData.recipient.address || ''}
+                      required
+                      allowManualEntry={true}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="recipientCity">City *</Label>
+                      <Input
+                        id="recipientCity"
+                        value={formData.recipient.city}
+                        onChange={(e) => updateRecipient('city', e.target.value)}
+                        placeholder="City"
                       />
                     </div>
 
                     <div>
-                      <Label htmlFor="filingDeadline">Filing Deadline</Label>
+                      <Label htmlFor="recipientState">State *</Label>
                       <Input
-                        id="filingDeadline"
-                        type="date"
-                        value={formData.filingDeadline || ''}
-                        onChange={(e) => updateFormData('filingDeadline', e.target.value)}
+                        id="recipientState"
+                        value={formData.recipient.state}
+                        onChange={(e) => updateRecipient('state', e.target.value)}
+                        placeholder="State"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="recipientZip">ZIP Code</Label>
+                      <Input
+                        id="recipientZip"
+                        value={formData.recipient.zipCode}
+                        onChange={(e) => updateRecipient('zipCode', e.target.value)}
+                        placeholder="ZIP"
                       />
                     </div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
 
-          {/* Recipient Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Users className="h-5 w-5 mr-2" />
-                Recipient Information
-              </CardTitle>
-              <CardDescription>
-                Person or entity to be served
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="recipientName">Full Name *</Label>
-                  <Input
-                    id="recipientName"
-                    value={formData.recipient.name}
-                    onChange={(e) => updateRecipient('name', e.target.value)}
-                    placeholder="Individual or business name"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="recipientAlias">Alias (if any)</Label>
-                  <Input
-                    id="recipientAlias"
-                    value={formData.recipient.alias || ''}
-                    onChange={(e) => updateRecipient('alias', e.target.value)}
-                    placeholder="Also known as"
-                  />
-                </div>
-              </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="recipientPhone">Phone Number</Label>
+                      <Input
+                        id="recipientPhone"
+                        value={formData.recipient.phone || ''}
+                        onChange={(e) => updateRecipient('phone', e.target.value)}
+                        placeholder="(555) 123-4567"
+                      />
+                    </div>
 
-              <div>
-                <Label>Address *</Label>
-                <RadarAddressAutocomplete
-                  placeholder="Start typing street address..."
-                  onAddressSelect={handleRecipientAddressSelect}
-                  defaultValue={formData.recipient.address || ''}
-                  required
-                  allowManualEntry={true}
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="recipientCity">City *</Label>
-                  <Input
-                    id="recipientCity"
-                    value={formData.recipient.city}
-                    onChange={(e) => updateRecipient('city', e.target.value)}
-                    placeholder="City"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="recipientState">State *</Label>
-                  <Input
-                    id="recipientState"
-                    value={formData.recipient.state}
-                    onChange={(e) => updateRecipient('state', e.target.value)}
-                    placeholder="State"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="recipientZip">ZIP Code</Label>
-                  <Input
-                    id="recipientZip"
-                    value={formData.recipient.zipCode}
-                    onChange={(e) => updateRecipient('zipCode', e.target.value)}
-                    placeholder="ZIP"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="recipientPhone">Phone Number</Label>
-                  <Input
-                    id="recipientPhone"
-                    value={formData.recipient.phone || ''}
-                    onChange={(e) => updateRecipient('phone', e.target.value)}
-                    placeholder="(555) 123-4567"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="recipientBusiness">Business Name (optional)</Label>
-                  <Input
-                    id="recipientBusiness"
-                    value={formData.recipient.businessName || ''}
-                    onChange={(e) => updateRecipient('businessName', e.target.value)}
-                    placeholder="If serving at business"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="recipientApartment">Apartment / Suite (optional)</Label>
-                  <Input
-                    id="recipientApartment"
-                    value={formData.recipient.apartment || ''}
-                    onChange={(e) => updateRecipient('apartment', e.target.value)}
-                    placeholder="Apt, Suite, Unit"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="recipientGateCode">Gate Code or Access Notes</Label>
-                  <Input
-                    id="recipientGateCode"
-                    value={formData.recipient.gateCode || ''}
-                    onChange={(e) => updateRecipient('gateCode', e.target.value)}
-                    placeholder="Gate codes, door instructions"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="recipientDescription">Description or Identifiers</Label>
-                <Textarea
-                  id="recipientDescription"
-                  value={formData.recipient.description || ''}
-                  onChange={(e) => updateRecipient('description', e.target.value)}
-                  placeholder="Physical description, vehicle, or other identifying information"
-                  rows={2}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="riskLevel">Risk Level</Label>
-                  <Select
-                    value={formData.recipient.riskLevel}
-                    onValueChange={(value) => updateRecipient('riskLevel', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="standard">Standard</SelectItem>
-                      <SelectItem value="caution">Caution</SelectItem>
-                      <SelectItem value="avoid">Avoid</SelectItem>
-                      <SelectItem value="high_security">High Security</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="serviceMethod">Service Method Requested</Label>
-                  <Select
-                    value={formData.recipient.serviceMethod}
-                    onValueChange={(value) => updateRecipient('serviceMethod', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="personal">Personal Service</SelectItem>
-                      <SelectItem value="substitute">Substitute Service</SelectItem>
-                      <SelectItem value="posted">Posted Service</SelectItem>
-                      <SelectItem value="certified_mail">Certified Mail</SelectItem>
-                      <SelectItem value="publication">Publication</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="serviceNotes">Service Notes</Label>
-                <Textarea
-                  id="serviceNotes"
-                  value={formData.recipient.serviceNotes || ''}
-                  onChange={(e) => updateRecipient('serviceNotes', e.target.value)}
-                  placeholder="Special instructions, best times to serve, location-specific notes"
-                  rows={3}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Service Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <UserCog className="h-5 w-5 mr-2" />
-                Service Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="serverId">Assigned Server</Label>
-                  <Select 
-                    value={formData.serverId} 
-                    onValueChange={(value) => updateFormData('serverId', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select server" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="auto">Auto-Assign Best Available</SelectItem>
-                      {servers.map(server => (
-                        <SelectItem key={server.id} value={server.id}>
-                          {server.firstName} {server.lastName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <Label htmlFor="attemptLimits">Attempt Limits</Label>
-                  <Select 
-                    value={formData.attemptLimits.toString()} 
-                    onValueChange={(value) => updateFormData('attemptLimits', parseInt(value))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1 Attempt</SelectItem>
-                      <SelectItem value="2">2 Attempts</SelectItem>
-                      <SelectItem value="3">3 Attempts</SelectItem>
-                      <SelectItem value="5">5 Attempts</SelectItem>
-                      <SelectItem value="10">10 Attempts</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="serviceInstructions">Service Instructions</Label>
-                <Textarea
-                  id="serviceInstructions"
-                  value={formData.serviceInstructions}
-                  onChange={(e) => updateFormData('serviceInstructions', e.target.value)}
-                  placeholder="Specific instructions for the process server"
-                  rows={3}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="specialInstructions">Special Instructions</Label>
-                <Textarea
-                  id="specialInstructions"
-                  value={formData.specialInstructions}
-                  onChange={(e) => updateFormData('specialInstructions', e.target.value)}
-                  placeholder="Any special handling requirements"
-                  rows={2}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="timeRestrictions">Time Restrictions</Label>
-                <Input
-                  id="timeRestrictions"
-                  value={formData.timeRestrictions}
-                  onChange={(e) => updateFormData('timeRestrictions', e.target.value)}
-                  placeholder="e.g., Business hours only, no weekends"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Documents & Uploads */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Paperclip className="h-5 w-5 mr-2" />
-                Documents & Uploads
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="requiresAffidavit"
-                  checked={formData.requiresAffidavit}
-                  onCheckedChange={(checked) => updateFormData('requiresAffidavit', !!checked)}
-                />
-                <Label htmlFor="requiresAffidavit">Requires Affidavit of Service</Label>
-              </div>
-
-              {formData.requiresAffidavit && (
-                <div>
-                  <Label htmlFor="affidavitType">Affidavit Type</Label>
-                  <Select 
-                    value={formData.affidavitType || ''} 
-                    onValueChange={(value) => updateFormData('affidavitType', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select affidavit type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="standard">Standard Affidavit</SelectItem>
-                      <SelectItem value="certified">Certified Affidavit</SelectItem>
-                      <SelectItem value="notarized">Notarized Affidavit</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="requiresReturn"
-                  checked={formData.requiresReturn}
-                  onCheckedChange={(checked) => updateFormData('requiresReturn', !!checked)}
-                />
-                <Label htmlFor="requiresReturn">Return Documents Required</Label>
-              </div>
-
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-                <p className="text-sm text-gray-600">
-                  Drag and drop files here, or click to browse
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  PDF, DOC, DOCX, JPG, PNG up to 10MB each
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Financial Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <DollarSign className="h-5 w-5 mr-2" />
-                Financial Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="estimatedCost">Estimated Cost</Label>
-                  <Input
-                    id="estimatedCost"
-                    type="number"
-                    step="0.01"
-                    value={formData.estimatedCost}
-                    onChange={(e) => updateFormData('estimatedCost', parseFloat(e.target.value) || 0)}
-                    placeholder="0.00"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="rushFee">Rush Fee</Label>
-                  <Input
-                    id="rushFee"
-                    type="number"
-                    step="0.01"
-                    value={formData.rushFee}
-                    onChange={(e) => updateFormData('rushFee', parseFloat(e.target.value) || 0)}
-                    placeholder="0.00"
-                  />
-                </div>
-
-                <div className="flex items-end">
-                  <div className="text-lg font-semibold">
-                    Total: ${(formData.estimatedCost + formData.rushFee).toFixed(2)}
+                    <div>
+                      <Label htmlFor="recipientBusiness">Business Name (optional)</Label>
+                      <Input
+                        id="recipientBusiness"
+                        value={formData.recipient.businessName || ''}
+                        onChange={(e) => updateRecipient('businessName', e.target.value)}
+                        placeholder="If serving at business"
+                      />
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div>
-                <Label htmlFor="billingNotes">Billing Notes</Label>
-                <Textarea
-                  id="billingNotes"
-                  value={formData.billingNotes}
-                  onChange={(e) => updateFormData('billingNotes', e.target.value)}
-                  placeholder="Special billing instructions or notes"
-                  rows={2}
-                />
-              </div>
-            </CardContent>
-          </Card>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="recipientApartment">Apartment / Suite (optional)</Label>
+                      <Input
+                        id="recipientApartment"
+                        value={formData.recipient.apartment || ''}
+                        onChange={(e) => updateRecipient('apartment', e.target.value)}
+                        placeholder="Apt, Suite, Unit"
+                      />
+                    </div>
 
-          {/* Administrative */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Shield className="h-5 w-5 mr-2" />
-                Administrative
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="assignedTo">Assigned To</Label>
-                  <Select 
-                    value={formData.assignedTo} 
-                    onValueChange={(value) => updateFormData('assignedTo', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select assignee" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {servers.map(server => (
-                        <SelectItem key={server.id} value={server.id}>
-                          {server.firstName} {server.lastName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div className="flex items-center space-x-2 mt-8">
-                  <Checkbox 
-                    id="reviewRequired"
-                    checked={formData.reviewRequired}
-                    onCheckedChange={(checked) => updateFormData('reviewRequired', !!checked)}
-                  />
-                  <Label htmlFor="reviewRequired">Requires Review</Label>
-                </div>
-              </div>
-              
-              <div>
-                <Label htmlFor="internalNotes">Internal Notes</Label>
-                <Textarea
-                  id="internalNotes"
-                  value={formData.internalNotes}
-                  onChange={(e) => updateFormData('internalNotes', e.target.value)}
-                  placeholder="Internal notes (not visible to client)"
-                  rows={3}
-                />
-              </div>
-            </CardContent>
-          </Card>
+                    <div>
+                      <Label htmlFor="recipientGateCode">Gate Code or Access Notes</Label>
+                      <Input
+                        id="recipientGateCode"
+                        value={formData.recipient.gateCode || ''}
+                        onChange={(e) => updateRecipient('gateCode', e.target.value)}
+                        placeholder="Gate codes, door instructions"
+                      />
+                    </div>
+                  </div>
 
-          {/* Submit Section */}
-          <div className="flex justify-end space-x-4 pt-6 border-t">
-            <Button variant="outline" onClick={() => navigate('/workspace/jobs')}>
-              Cancel
-            </Button>
-            <Button onClick={() => handleSave()} disabled={isSaving}>
-              {isSaving ? (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  {mode === 'create' ? 'Creating...' : 'Saving...'}
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4 mr-2" />
-                  {mode === 'create' ? 'Submit Job' : 'Save Changes'}
-                </>
-              )}
-            </Button>
-          </div>
+                  <div>
+                    <Label htmlFor="recipientDescription">Description or Identifiers</Label>
+                    <Textarea
+                      id="recipientDescription"
+                      value={formData.recipient.description || ''}
+                      onChange={(e) => updateRecipient('description', e.target.value)}
+                      placeholder="Physical description, vehicle, or other identifying information"
+                      rows={2}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="riskLevel">Risk Level</Label>
+                      <Select
+                        value={formData.recipient.riskLevel}
+                        onValueChange={(value) => updateRecipient('riskLevel', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="standard">Standard</SelectItem>
+                          <SelectItem value="caution">Caution</SelectItem>
+                          <SelectItem value="avoid">Avoid</SelectItem>
+                          <SelectItem value="high_security">High Security</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="serviceMethod">Service Method Requested</Label>
+                      <Select
+                        value={formData.recipient.serviceMethod}
+                        onValueChange={(value) => updateRecipient('serviceMethod', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="personal">Personal Service</SelectItem>
+                          <SelectItem value="substitute">Substitute Service</SelectItem>
+                          <SelectItem value="posted">Posted Service</SelectItem>
+                          <SelectItem value="certified_mail">Certified Mail</SelectItem>
+                          <SelectItem value="publication">Publication</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="serviceNotes">Service Notes</Label>
+                    <Textarea
+                      id="serviceNotes"
+                      value={formData.recipient.serviceNotes || ''}
+                      onChange={(e) => updateRecipient('serviceNotes', e.target.value)}
+                      placeholder="Special instructions, best times to serve, location-specific notes"
+                      rows={3}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Service Details Section */}
+          <Collapsible open={expandedSections.service}>
+            <SectionHeader
+              title="Service Details"
+              icon={UserCog}
+              isExpanded={expandedSections.service}
+              onToggle={() => toggleSection('service')}
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardContent className="pt-6 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="serverId">Assigned Server</Label>
+                      <Select 
+                        value={formData.serverId} 
+                        onValueChange={(value) => updateFormData('serverId', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select server" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="auto">Auto-Assign Best Available</SelectItem>
+                          {servers.map(server => (
+                            <SelectItem key={server.id} value={server.id}>
+                              {server.firstName} {server.lastName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="attemptLimits">Attempt Limits</Label>
+                      <Select 
+                        value={formData.attemptLimits.toString()} 
+                        onValueChange={(value) => updateFormData('attemptLimits', parseInt(value))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 Attempt</SelectItem>
+                          <SelectItem value="2">2 Attempts</SelectItem>
+                          <SelectItem value="3">3 Attempts</SelectItem>
+                          <SelectItem value="5">5 Attempts</SelectItem>
+                          <SelectItem value="10">10 Attempts</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="serviceInstructions">Service Instructions</Label>
+                    <Textarea
+                      id="serviceInstructions"
+                      value={formData.serviceInstructions}
+                      onChange={(e) => updateFormData('serviceInstructions', e.target.value)}
+                      placeholder="Specific instructions for the process server"
+                      rows={3}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="specialInstructions">Special Instructions</Label>
+                    <Textarea
+                      id="specialInstructions"
+                      value={formData.specialInstructions}
+                      onChange={(e) => updateFormData('specialInstructions', e.target.value)}
+                      placeholder="Any special handling requirements"
+                      rows={2}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="timeRestrictions">Time Restrictions</Label>
+                    <Input
+                      id="timeRestrictions"
+                      value={formData.timeRestrictions}
+                      onChange={(e) => updateFormData('timeRestrictions', e.target.value)}
+                      placeholder="e.g., Business hours only, no weekends"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Documents & Uploads Section */}
+          <Collapsible open={expandedSections.documents}>
+            <SectionHeader
+              title="Documents & Uploads"
+              icon={Paperclip}
+              isExpanded={expandedSections.documents}
+              onToggle={() => toggleSection('documents')}
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardContent className="pt-6 space-y-4">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="requiresAffidavit"
+                      checked={formData.requiresAffidavit}
+                      onCheckedChange={(checked) => updateFormData('requiresAffidavit', !!checked)}
+                    />
+                    <Label htmlFor="requiresAffidavit">Requires Affidavit of Service</Label>
+                  </div>
+
+                  {formData.requiresAffidavit && (
+                    <div>
+                      <Label htmlFor="affidavitType">Affidavit Type</Label>
+                      <Select 
+                        value={formData.affidavitType || ''} 
+                        onValueChange={(value) => updateFormData('affidavitType', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select affidavit type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="standard">Standard Affidavit</SelectItem>
+                          <SelectItem value="certified">Certified Affidavit</SelectItem>
+                          <SelectItem value="notarized">Notarized Affidavit</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  <div className="flex items-center space-x-2">
+                    <Checkbox 
+                      id="requiresReturn"
+                      checked={formData.requiresReturn}
+                      onCheckedChange={(checked) => updateFormData('requiresReturn', !!checked)}
+                    />
+                    <Label htmlFor="requiresReturn">Return Documents Required</Label>
+                  </div>
+
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+                    <p className="text-sm text-gray-600">
+                      Drag and drop files here, or click to browse
+                    </p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      PDF, DOC, DOCX, JPG, PNG up to 10MB each
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Financial Information Section */}
+          <Collapsible open={expandedSections.financial}>
+            <SectionHeader
+              title="Financial Information"
+              icon={DollarSign}
+              isExpanded={expandedSections.financial}
+              onToggle={() => toggleSection('financial')}
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardContent className="pt-6 space-y-4">
+                  <div className="grid grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="estimatedCost">Estimated Cost</Label>
+                      <Input
+                        id="estimatedCost"
+                        type="number"
+                        step="0.01"
+                        value={formData.estimatedCost}
+                        onChange={(e) => updateFormData('estimatedCost', parseFloat(e.target.value) || 0)}
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="rushFee">Rush Fee</Label>
+                      <Input
+                        id="rushFee"
+                        type="number"
+                        step="0.01"
+                        value={formData.rushFee}
+                        onChange={(e) => updateFormData('rushFee', parseFloat(e.target.value) || 0)}
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <div className="flex items-end">
+                      <div className="text-lg font-semibold">
+                        Total: ${(formData.estimatedCost + formData.rushFee).toFixed(2)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="billingNotes">Billing Notes</Label>
+                    <Textarea
+                      id="billingNotes"
+                      value={formData.billingNotes}
+                      onChange={(e) => updateFormData('billingNotes', e.target.value)}
+                      placeholder="Special billing instructions or notes"
+                      rows={2}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Administrative Section */}
+          <Collapsible open={expandedSections.administrative}>
+            <SectionHeader
+              title="Administrative"
+              icon={Shield}
+              isExpanded={expandedSections.administrative}
+              onToggle={() => toggleSection('administrative')}
+            />
+            <CollapsibleContent>
+              <Card>
+                <CardContent className="pt-6 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="assignedTo">Assigned To</Label>
+                      <Select 
+                        value={formData.assignedTo} 
+                        onValueChange={(value) => updateFormData('assignedTo', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select assignee" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {servers.map(server => (
+                            <SelectItem key={server.id} value={server.id}>
+                              {server.firstName} {server.lastName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2 mt-8">
+                      <Checkbox 
+                        id="reviewRequired"
+                        checked={formData.reviewRequired}
+                        onCheckedChange={(checked) => updateFormData('reviewRequired', !!checked)}
+                      />
+                      <Label htmlFor="reviewRequired">Requires Review</Label>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="internalNotes">Internal Notes</Label>
+                    <Textarea
+                      id="internalNotes"
+                      value={formData.internalNotes}
+                      onChange={(e) => updateFormData('internalNotes', e.target.value)}
+                      placeholder="Internal notes (not visible to client)"
+                      rows={3}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
 
         {/* Summary Sidebar */}
         <div className="space-y-6">
+          {/* Workflow Tips */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center">
+                <Lightbulb className="h-4 w-4 mr-2" />
+                Workflow Tips
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm space-y-3">
+              <div className="flex items-start space-x-2">
+                <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />
+                <div>
+                  <p className="font-medium">Start with client selection</p>
+                  <p className="text-muted-foreground">Choose client first to auto-populate contact preferences</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-2">
+                <Info className="h-4 w-4 text-blue-600 mt-0.5" />
+                <div>
+                  <p className="font-medium">Upload documents early</p>
+                  <p className="text-muted-foreground">Documents help auto-extract case details</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-2">
+                <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+                <div>
+                  <p className="font-medium">Review special handling</p>
+                  <p className="text-muted-foreground">Check recipients for special requirements</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Job Summary */}
           <Card>
             <CardHeader>
