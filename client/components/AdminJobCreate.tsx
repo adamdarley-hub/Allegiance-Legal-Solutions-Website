@@ -238,6 +238,11 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
   const [servers, setServers] = useState<any[]>([]);
   const [jobTypes, setJobTypes] = useState<string[]>([]);
 
+  // Client search and selection
+  const [clientSearch, setClientSearch] = useState('');
+  const [showClientDropdown, setShowClientDropdown] = useState(false);
+  const [filteredClients, setFilteredClients] = useState<any[]>([]);
+
   useEffect(() => {
     loadFormData();
     if (mode === 'create') {
