@@ -71,13 +71,22 @@ interface AssignmentHistory {
   notificationSent: boolean;
 }
 
-const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({ 
-  job, 
-  onUpdate, 
-  mode = 'full' 
+const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
+  job,
+  onUpdate,
+  mode = 'full'
 }) => {
   const { user } = useAuth();
-  
+
+  // Detect FullStory interference once at component mount
+  const [isFullStoryDetected] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !!(window.FS ||
+             document.querySelector('script[src*="fullstory"]') ||
+             window.location.href.includes('fullstory.com') ||
+             window.location.href.includes('edge.fullstory.com'));
+  });
+
   // State management
   const [servers, setServers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
