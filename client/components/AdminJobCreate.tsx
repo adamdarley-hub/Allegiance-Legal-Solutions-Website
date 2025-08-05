@@ -219,6 +219,10 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
   const [courts, setCourts] = useState<any[]>([]);
   const [servers, setServers] = useState<any[]>([]);
   const [jobTypes, setJobTypes] = useState<string[]>([]);
+  const [serviceTypes, setServiceTypes] = useState<string[]>(['Process Service', 'Court Filing', 'Document Retrieval', 'Skip Trace']);
+  const [priorities, setPriorities] = useState<string[]>(['Routine', 'Rush', 'Same-Day Rush']);
+  const [caseManagers, setCaseManagers] = useState<any[]>([]);
+  const [userSettings, setUserSettings] = useState({ defaultServiceDays: 7 });
 
   // Client search and selection
   const [clientSearch, setClientSearch] = useState('');
