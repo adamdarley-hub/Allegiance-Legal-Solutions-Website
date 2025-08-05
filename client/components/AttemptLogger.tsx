@@ -38,7 +38,7 @@ import {
   Download,
   Copy,
   MapIcon,
-  GPS,
+  Navigation,
   Target
 } from 'lucide-react';
 import { toast } from 'sonner';
