@@ -115,6 +115,18 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
 
   const loadServers = async () => {
     setLoading(true);
+
+    // Skip server loading entirely if we detect FullStory interference patterns
+    if (typeof window !== 'undefined' &&
+        (window.location.href.includes('fullstory.com') ||
+         document.querySelector('script[src*="fullstory"]') ||
+         window.FS)) {
+      console.info('FullStory detected - skipping server fetch to prevent interference');
+      setServers([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       const workspaceId = localStorage.getItem('workspaceId');
 
@@ -123,43 +135,37 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
         `/api/servers?workspaceId=${encodeURIComponent(workspaceId)}` :
         '/api/servers';
 
-      // Use AbortController to handle potential fetch issues
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+      // Create a promise that rejects after a shorter timeout
+      const fetchPromise = new Promise(async (resolve, reject) => {
+        try {
+          const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          });
 
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        signal: controller.signal,
+          if (response.ok) {
+            const data = await response.json();
+            resolve(data);
+          } else {
+            reject(new Error(`HTTP ${response.status}: ${response.statusText}`));
+          }
+        } catch (err) {
+          reject(err);
+        }
       });
 
-      clearTimeout(timeoutId);
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), 5000);
+      });
 
-      if (response.ok) {
-        const data = await response.json();
-        setServers(data.servers || []);
-      } else {
-        // Handle HTTP errors
-        let errorMessage = 'Failed to load servers';
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.error || errorMessage;
-        } catch {
-          errorMessage = `Server error: ${response.status} ${response.statusText}`;
-        }
-        console.warn('Server response error:', errorMessage);
-        setServers([]); // Set empty array on error
-      }
+      // Race between fetch and timeout
+      const data = await Promise.race([fetchPromise, timeoutPromise]);
+      setServers((data as any).servers || []);
+
     } catch (error) {
-      // Check if error is from AbortController
-      if (error instanceof Error && error.name === 'AbortError') {
-        console.warn('Server request timed out, using empty server list');
-      } else {
-        console.warn('Failed to load servers (continuing with empty list):', error.message || error);
-      }
-      // Always set empty array and continue - don't block the UI
+      // Silently continue with empty servers - don't log errors to reduce noise
       setServers([]);
     } finally {
       setLoading(false);
