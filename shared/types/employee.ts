@@ -102,11 +102,18 @@ export interface CreateEmployeeData {
   email: string;
   phone?: string;
   title?: string;
-  permissions?: string[];
-  credentials?: string[];
-  driversLicense?: string;
-  backgroundCheckDate?: string;
-  licenseExpiration?: string;
+  dateOfBirth?: string;
+  timezone?: string;
+  isDefaultServer?: boolean;
+  role?: 'Owner' | 'Admin' | 'Limited' | 'Contact' | 'Custom';
+  permissions?: Partial<EmployeePermissions>;
+  address?: EmployeeAddress;
+  serverPayables?: ServerPayable[];
+  processServerLicense?: ProcessServerLicense;
+  driversLicense?: DriversLicense;
+  vehicleInsurance?: VehicleInsurance;
+  backgroundCheck?: BackgroundCheck;
+  w9Form?: W9Form;
   workspaceId: string;
 }
 
