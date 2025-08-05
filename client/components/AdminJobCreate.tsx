@@ -49,14 +49,16 @@ import EnhancedServerAssignment from './EnhancedServerAssignment';
 
 interface Recipient {
   // Core Information
-  fullName: string;
+  partyToServe: string;
   businessName?: string;
+  agentForService?: string; // Only shown when isBusinessAddress is true
 
   // Address Information (Radar.io enabled)
   address: string;
   city: string;
   state: string;
   zipCode: string;
+  county?: string; // Added for Radar integration
   apartment?: string;
 
   // Service Details
@@ -67,62 +69,52 @@ interface Recipient {
   // Contact & Access
   contactNumber?: string;
   gateCode?: string;
+}
 
-  // Service Preferences
-  riskLevel: 'standard' | 'avoid' | 'caution' | 'high_security';
-  serviceMethod: 'personal' | 'substitute' | 'posted' | 'certified_mail' | 'publication';
+interface Document {
+  id?: string;
+  title: string;
+  file?: File;
+  receivedDate: string;
+  receivedTime: string;
 }
 
 interface JobFormData {
   // Basic Information
   jobNumber: string;
   jobType: string;
-  serviceType: 'process_service' | 'court_filing' | 'document_retrieval' | 'skip_trace';
-  priority: 'standard' | 'rush' | 'urgent';
+  serviceType: string; // Now customizable per user
+  priority: string; // Now customizable per user
   deadline: string;
   status: JobStatus;
-  
+
   // Client Information
   clientId: string;
-  clientJobNumber: string;
-  clientContactMethod: 'email' | 'phone' | 'portal';
-  
+  referenceNumber: string; // Renamed from clientJobNumber
+
   // Court & Case Information
   court: CourtInfo | null;
   caseNumber: string;
-  caseName: string;
+  plaintiff: string; // Replaced caseName
+  defendant: string; // Replaced caseName
   judge: string;
   hearingDate?: string;
   filingDeadline?: string;
-  
+
   // Single Recipient
   recipient: Recipient;
-  requiresAffidavit: boolean;
-  affidavitType?: string;
-  
+
   // Service Details
-  serverId: string;
   serviceInstructions: string;
   specialInstructions: string;
-  locationRestrictions: string[];
-  timeRestrictions: string;
-  attemptLimits: number;
-  
-  // Documents
-  documents: File[];
-  documentTypes: string[];
-  requiresReturn: boolean;
-  
-  // Financial
-  estimatedCost: number;
-  rushFee: number;
-  billingNotes: string;
-  
-  // Administrative
+
+  // Documents & Uploads
+  documents: Document[];
+
+  // Case Manager (renamed from Administrative)
+  caseManager: string; // Defaults to logged-in user
   internalNotes: string;
-  assignedTo: string;
-  reviewRequired: boolean;
-  
+
   // Metadata
   createdBy: string;
   createdAt: string;
