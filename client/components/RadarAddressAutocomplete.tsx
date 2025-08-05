@@ -142,7 +142,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     if (!isManualMode && apiAvailable) {
       debounceRef.current = setTimeout(() => {
         debouncedSearch(value);
-      }, 800); // Increased debounce time to allow for natural typing pauses
+      }, 300); // Responsive for slow typers while preventing excessive API calls
     }
   };
 

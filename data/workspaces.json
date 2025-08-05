@@ -135,7 +135,7 @@
     "status": "active",
     "isVerified": true,
     "createdAt": "2025-08-04T00:00:00.000Z",
-    "updatedAt": "2025-08-05T08:02:31.873Z",
+    "updatedAt": "2025-08-05T08:05:18.408Z",
     "lastActiveAt": "2025-08-04T00:00:00.000Z",
     "registrationSource": "demo",
     "bucketConfig": {
@@ -150,7 +150,7 @@
     },
     "jobNumberPrefix": "DEMO",
     "jobNumberStarting": 1000,
-    "jobNumberCurrent": 1269,
+    "jobNumberCurrent": 1270,
     "jobNumberLength": 6,
     "jobNumberFormat": "prefix-number",
     "jobNumberSeparator": "-",
