@@ -1507,14 +1507,44 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="caseManager">Case Manager</Label>
-                  <Input
-                    id="caseManager"
-                    value={user?.name || user?.email || 'Current User'}
-                    readOnly
-                    className="bg-gray-50"
-                  />
-                  <input type="hidden" value={formData.caseManager} />
+                  <Label htmlFor="caseManager">Case Manager *</Label>
+                  <Select
+                    value={formData.caseManager?.id || ''}
+                    onValueChange={(value) => {
+                      const selectedEmployee = employees.find(emp => emp.id === value);
+                      if (selectedEmployee) {
+                        setFormData(prev => ({ ...prev, caseManager: selectedEmployee }));
+                        setHasUnsavedChanges(true);
+                      }
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select case manager">
+                        {formData.caseManager ?
+                          `${formData.caseManager.fullName} ${formData.caseManager.title ? `(${formData.caseManager.title})` : ''}` :
+                          'Select case manager'
+                        }
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {employees.map((employee) => (
+                        <SelectItem key={employee.id} value={employee.id}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{employee.fullName}</span>
+                            {employee.title && (
+                              <span className="text-xs text-gray-500">{employee.title}</span>
+                            )}
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {formData.caseManager && (
+                    <div className="mt-1 flex items-center text-xs text-gray-500">
+                      <User className="h-3 w-3 mr-1" />
+                      {formData.caseManager.email}
+                    </div>
+                  )}
                 </div>
               </div>
               
