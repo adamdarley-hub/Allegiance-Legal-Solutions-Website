@@ -489,7 +489,15 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
                     "px-4 py-3 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-b-0",
                     selectedIndex === index && "bg-blue-50"
                   )}
-                  onClick={() => handleSuggestionSelect(suggestion)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleSuggestionSelect(suggestion);
+                  }}
+                  onMouseDown={(e) => {
+                    // Prevent the input from losing focus when clicking suggestion
+                    e.preventDefault();
+                  }}
                 >
                   <div className="flex items-start space-x-3">
                     <MapPin className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
