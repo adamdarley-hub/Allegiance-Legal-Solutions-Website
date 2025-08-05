@@ -347,6 +347,32 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     }
   };
 
+  const loadServiceTypes = async () => {
+    try {
+      const response = await fetch('/api/job-types');
+      if (response.ok) {
+        const data = await response.json();
+        // Extract unique service types from job types
+        const types = data.jobTypes?.map((jt: any) => jt.category) || [];
+        const uniqueTypes = [...new Set(types)];
+        setServiceTypes(uniqueTypes.length > 0 ? uniqueTypes : ['Process Service', 'Court Filing', 'Document Retrieval', 'Skip Trace']);
+      } else {
+        console.error('Failed to load service types:', response.status, response.statusText);
+      }
+    } catch (error) {
+      console.error('Failed to load service types:', error);
+    }
+  };
+
+  const loadPriorities = async () => {
+    try {
+      // For now, we'll use static priorities, but this could be made dynamic
+      setPriorities(['Routine', 'Rush', 'Same-Day Rush']);
+    } catch (error) {
+      console.error('Failed to load priorities:', error);
+    }
+  };
+
   const generateJobNumber = async () => {
     try {
       const { getNextJobNumber } = await import('../utils/jobNumbering');
