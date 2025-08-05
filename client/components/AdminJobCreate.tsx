@@ -1274,16 +1274,6 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                   rows={2}
                 />
               </div>
-
-              <div>
-                <Label htmlFor="timeRestrictions">Time Restrictions</Label>
-                <Input
-                  id="timeRestrictions"
-                  value={formData.timeRestrictions}
-                  onChange={(e) => updateFormData('timeRestrictions', e.target.value)}
-                  placeholder="e.g., Business hours only, no weekends"
-                />
-              </div>
             </CardContent>
           </Card>
 
