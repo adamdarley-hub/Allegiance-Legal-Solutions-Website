@@ -507,7 +507,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
         recipient: {
           ...formData.recipient,
           // Legacy field mapping for server compatibility
-          name: formData.recipient.fullName,
+          name: formData.recipient.partyToServe,
+          fullName: formData.recipient.partyToServe,
           address: formData.recipient.address ||
             `${formData.recipient.city || ''}, ${formData.recipient.state || ''} ${formData.recipient.zipCode || ''}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
         }
