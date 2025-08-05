@@ -485,7 +485,6 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
                 validationStatus === 'valid' && "border-green-500",
                 validationStatus === 'invalid' && "border-yellow-500"
               )}
-              disabled={isLoading}
               autoComplete="off"
             />
             
