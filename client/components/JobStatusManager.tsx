@@ -1,129 +1,162 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { Badge } from './ui/badge';
-import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Textarea } from './ui/textarea';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { Alert, AlertDescription } from './ui/alert';
-import { 
-  Clock, 
-  CheckCircle, 
-  AlertTriangle, 
-  XCircle, 
-  Play, 
-  Pause, 
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Textarea } from "./ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
+import { Alert, AlertDescription } from "./ui/alert";
+import {
+  Clock,
+  CheckCircle,
+  AlertTriangle,
+  XCircle,
+  Play,
+  Pause,
   RotateCcw,
   Lock,
   Unlock,
   MessageSquare,
   User,
-  Calendar
-} from 'lucide-react';
-import { toast } from 'sonner';
+  Calendar,
+} from "lucide-react";
+import { toast } from "sonner";
 
 // Job status types and their allowed transitions
 const JOB_STATUSES = {
   draft: {
-    label: 'Draft',
-    color: 'bg-gray-100 text-gray-800',
+    label: "Draft",
+    color: "bg-gray-100 text-gray-800",
     icon: Clock,
-    description: 'Job is being prepared',
-    allowedTransitions: ['pending_review', 'approved', 'cancelled'],
+    description: "Job is being prepared",
+    allowedTransitions: ["pending_review", "approved", "cancelled"],
     canEdit: true,
-    fieldsLocked: []
+    fieldsLocked: [],
   },
   pending_review: {
-    label: 'Pending Review',
-    color: 'bg-yellow-100 text-yellow-800',
+    label: "Pending Review",
+    color: "bg-yellow-100 text-yellow-800",
     icon: AlertTriangle,
-    description: 'Awaiting supervisor approval',
-    allowedTransitions: ['approved', 'needs_revision', 'cancelled'],
+    description: "Awaiting supervisor approval",
+    allowedTransitions: ["approved", "needs_revision", "cancelled"],
     canEdit: false,
-    fieldsLocked: ['client', 'documents', 'court', 'caseNumber']
+    fieldsLocked: ["client", "documents", "court", "caseNumber"],
   },
   needs_revision: {
-    label: 'Needs Revision',
-    color: 'bg-orange-100 text-orange-800',
+    label: "Needs Revision",
+    color: "bg-orange-100 text-orange-800",
     icon: RotateCcw,
-    description: 'Requires changes before approval',
-    allowedTransitions: ['pending_review', 'cancelled'],
+    description: "Requires changes before approval",
+    allowedTransitions: ["pending_review", "cancelled"],
     canEdit: true,
-    fieldsLocked: ['client']
+    fieldsLocked: ["client"],
   },
   approved: {
-    label: 'Approved',
-    color: 'bg-blue-100 text-blue-800',
+    label: "Approved",
+    color: "bg-blue-100 text-blue-800",
     icon: CheckCircle,
-    description: 'Ready for assignment',
-    allowedTransitions: ['assigned', 'on_hold', 'cancelled'],
+    description: "Ready for assignment",
+    allowedTransitions: ["assigned", "on_hold", "cancelled"],
     canEdit: false,
-    fieldsLocked: ['client', 'documents', 'court', 'caseNumber', 'recipients']
+    fieldsLocked: ["client", "documents", "court", "caseNumber", "recipients"],
   },
   assigned: {
-    label: 'Assigned',
-    color: 'bg-purple-100 text-purple-800',
+    label: "Assigned",
+    color: "bg-purple-100 text-purple-800",
     icon: User,
-    description: 'Assigned to process server',
-    allowedTransitions: ['in_progress', 'unassigned', 'on_hold'],
+    description: "Assigned to process server",
+    allowedTransitions: ["in_progress", "unassigned", "on_hold"],
     canEdit: false,
-    fieldsLocked: ['client', 'documents', 'court', 'caseNumber', 'recipients', 'serverId']
+    fieldsLocked: [
+      "client",
+      "documents",
+      "court",
+      "caseNumber",
+      "recipients",
+      "serverId",
+    ],
   },
   in_progress: {
-    label: 'In Progress',
-    color: 'bg-indigo-100 text-indigo-800',
+    label: "In Progress",
+    color: "bg-indigo-100 text-indigo-800",
     icon: Play,
-    description: 'Service attempts underway',
-    allowedTransitions: ['completed', 'unable_to_serve', 'on_hold'],
+    description: "Service attempts underway",
+    allowedTransitions: ["completed", "unable_to_serve", "on_hold"],
     canEdit: false,
-    fieldsLocked: ['client', 'documents', 'court', 'caseNumber', 'recipients', 'serverId']
+    fieldsLocked: [
+      "client",
+      "documents",
+      "court",
+      "caseNumber",
+      "recipients",
+      "serverId",
+    ],
   },
   on_hold: {
-    label: 'On Hold',
-    color: 'bg-gray-100 text-gray-800',
+    label: "On Hold",
+    color: "bg-gray-100 text-gray-800",
     icon: Pause,
-    description: 'Temporarily paused',
-    allowedTransitions: ['assigned', 'in_progress', 'cancelled'],
+    description: "Temporarily paused",
+    allowedTransitions: ["assigned", "in_progress", "cancelled"],
     canEdit: false,
-    fieldsLocked: ['client', 'documents', 'court', 'caseNumber', 'recipients']
+    fieldsLocked: ["client", "documents", "court", "caseNumber", "recipients"],
   },
   completed: {
-    label: 'Completed',
-    color: 'bg-green-100 text-green-800',
+    label: "Completed",
+    color: "bg-green-100 text-green-800",
     icon: CheckCircle,
-    description: 'Successfully served',
-    allowedTransitions: ['invoiced'],
+    description: "Successfully served",
+    allowedTransitions: ["invoiced"],
     canEdit: false,
-    fieldsLocked: ['*'] // All fields locked
+    fieldsLocked: ["*"], // All fields locked
   },
   unable_to_serve: {
-    label: 'Unable to Serve',
-    color: 'bg-red-100 text-red-800',
+    label: "Unable to Serve",
+    color: "bg-red-100 text-red-800",
     icon: XCircle,
-    description: 'Service could not be completed',
-    allowedTransitions: ['assigned', 'cancelled'],
+    description: "Service could not be completed",
+    allowedTransitions: ["assigned", "cancelled"],
     canEdit: false,
-    fieldsLocked: ['client', 'documents', 'court', 'caseNumber', 'recipients']
+    fieldsLocked: ["client", "documents", "court", "caseNumber", "recipients"],
   },
   invoiced: {
-    label: 'Invoiced',
-    color: 'bg-emerald-100 text-emerald-800',
+    label: "Invoiced",
+    color: "bg-emerald-100 text-emerald-800",
     icon: Calendar,
-    description: 'Invoice generated',
+    description: "Invoice generated",
     allowedTransitions: [],
     canEdit: false,
-    fieldsLocked: ['*']
+    fieldsLocked: ["*"],
   },
   cancelled: {
-    label: 'Cancelled',
-    color: 'bg-slate-100 text-slate-800',
+    label: "Cancelled",
+    color: "bg-slate-100 text-slate-800",
     icon: XCircle,
-    description: 'Job cancelled',
+    description: "Job cancelled",
     allowedTransitions: [],
     canEdit: false,
-    fieldsLocked: ['*']
-  }
+    fieldsLocked: ["*"],
+  },
 } as const;
 
 type JobStatus = keyof typeof JOB_STATUSES;
@@ -141,7 +174,11 @@ interface JobStatusChange {
 interface JobStatusManagerProps {
   jobId: string;
   currentStatus: JobStatus;
-  onStatusChange: (newStatus: JobStatus, reason: string, notes?: string) => void;
+  onStatusChange: (
+    newStatus: JobStatus,
+    reason: string,
+    notes?: string,
+  ) => void;
   userRole: string;
   canChangeStatus?: boolean;
   statusHistory?: JobStatusChange[];
@@ -153,59 +190,74 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
   onStatusChange,
   userRole,
   canChangeStatus = true,
-  statusHistory = []
+  statusHistory = [],
 }) => {
   const { user } = useAuth();
   const [showStatusDialog, setShowStatusDialog] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState<JobStatus | ''>('');
-  const [statusReason, setStatusReason] = useState('');
-  const [statusNotes, setStatusNotes] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState<JobStatus | "">("");
+  const [statusReason, setStatusReason] = useState("");
+  const [statusNotes, setStatusNotes] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   const currentStatusConfig = JOB_STATUSES[currentStatus];
   const StatusIcon = currentStatusConfig.icon;
 
   // Role-based status change permissions
-  const canUserChangeStatus = (fromStatus: JobStatus, toStatus: JobStatus): boolean => {
+  const canUserChangeStatus = (
+    fromStatus: JobStatus,
+    toStatus: JobStatus,
+  ): boolean => {
     const rolePermissions = {
-      admin: ['*'], // Can change any status
-      manager: ['draft', 'pending_review', 'needs_revision', 'approved', 'assigned', 'on_hold'],
-      coordinator: ['draft', 'pending_review', 'assigned'],
-      server: ['assigned', 'in_progress', 'completed', 'unable_to_serve'],
-      client: [] // Clients cannot change status
+      admin: ["*"], // Can change any status
+      manager: [
+        "draft",
+        "pending_review",
+        "needs_revision",
+        "approved",
+        "assigned",
+        "on_hold",
+      ],
+      coordinator: ["draft", "pending_review", "assigned"],
+      server: ["assigned", "in_progress", "completed", "unable_to_serve"],
+      client: [], // Clients cannot change status
     };
 
-    const userPermissions = rolePermissions[userRole as keyof typeof rolePermissions] || [];
-    
-    if (userPermissions.includes('*')) return true;
+    const userPermissions =
+      rolePermissions[userRole as keyof typeof rolePermissions] || [];
+
+    if (userPermissions.includes("*")) return true;
     if (!userPermissions.includes(fromStatus)) return false;
-    
+
     return currentStatusConfig.allowedTransitions.includes(toStatus);
   };
 
   const getAvailableTransitions = (): JobStatus[] => {
-    return currentStatusConfig.allowedTransitions.filter(status => 
-      canUserChangeStatus(currentStatus, status)
+    return currentStatusConfig.allowedTransitions.filter((status) =>
+      canUserChangeStatus(currentStatus, status),
     );
   };
 
   const handleStatusChange = async () => {
     if (!selectedStatus || !statusReason.trim()) {
-      toast.error('Please provide a status and reason');
+      toast.error("Please provide a status and reason");
       return;
     }
 
     setIsUpdating(true);
     try {
-      await onStatusChange(selectedStatus as JobStatus, statusReason, statusNotes);
+      await onStatusChange(
+        selectedStatus as JobStatus,
+        statusReason,
+        statusNotes,
+      );
       setShowStatusDialog(false);
-      setSelectedStatus('');
-      setStatusReason('');
-      setStatusNotes('');
-      toast.success('Job status updated successfully');
+      setSelectedStatus("");
+      setStatusReason("");
+      setStatusNotes("");
+      toast.success("Job status updated successfully");
     } catch (error) {
-      console.error('Failed to update status:', error);
-      toast.error('Failed to update job status');
+      console.error("Failed to update status:", error);
+      toast.error("Failed to update job status");
     } finally {
       setIsUpdating(false);
     }
@@ -232,13 +284,20 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
                 <StatusIcon className="h-4 w-4" />
               </div>
               <div>
-                <CardTitle className="text-lg">{currentStatusConfig.label}</CardTitle>
-                <CardDescription>{currentStatusConfig.description}</CardDescription>
+                <CardTitle className="text-lg">
+                  {currentStatusConfig.label}
+                </CardTitle>
+                <CardDescription>
+                  {currentStatusConfig.description}
+                </CardDescription>
               </div>
             </div>
-            
+
             {canChangeStatus && availableTransitions.length > 0 && (
-              <Dialog open={showStatusDialog} onOpenChange={setShowStatusDialog}>
+              <Dialog
+                open={showStatusDialog}
+                onOpenChange={setShowStatusDialog}
+              >
                 <DialogTrigger asChild>
                   <Button variant="outline" size="sm">
                     Change Status
@@ -251,16 +310,19 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
                       Update the status of Job #{jobId}
                     </DialogDescription>
                   </DialogHeader>
-                  
+
                   <div className="space-y-4">
                     <div>
                       <label className="text-sm font-medium">New Status</label>
-                      <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                      <Select
+                        value={selectedStatus}
+                        onValueChange={setSelectedStatus}
+                      >
                         <SelectTrigger>
                           <SelectValue placeholder="Select new status" />
                         </SelectTrigger>
                         <SelectContent>
-                          {availableTransitions.map(status => {
+                          {availableTransitions.map((status) => {
                             const statusConfig = JOB_STATUSES[status];
                             return (
                               <SelectItem key={status} value={status}>
@@ -276,26 +338,47 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium">Reason (Required)</label>
-                      <Select value={statusReason} onValueChange={setStatusReason}>
+                      <label className="text-sm font-medium">
+                        Reason (Required)
+                      </label>
+                      <Select
+                        value={statusReason}
+                        onValueChange={setStatusReason}
+                      >
                         <SelectTrigger>
                           <SelectValue placeholder="Select reason" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="client_request">Client Request</SelectItem>
-                          <SelectItem value="supervisor_decision">Supervisor Decision</SelectItem>
-                          <SelectItem value="server_assignment">Server Assignment</SelectItem>
-                          <SelectItem value="service_completed">Service Completed</SelectItem>
-                          <SelectItem value="unable_to_locate">Unable to Locate</SelectItem>
-                          <SelectItem value="client_cancelled">Client Cancelled</SelectItem>
-                          <SelectItem value="documents_incomplete">Documents Incomplete</SelectItem>
+                          <SelectItem value="client_request">
+                            Client Request
+                          </SelectItem>
+                          <SelectItem value="supervisor_decision">
+                            Supervisor Decision
+                          </SelectItem>
+                          <SelectItem value="server_assignment">
+                            Server Assignment
+                          </SelectItem>
+                          <SelectItem value="service_completed">
+                            Service Completed
+                          </SelectItem>
+                          <SelectItem value="unable_to_locate">
+                            Unable to Locate
+                          </SelectItem>
+                          <SelectItem value="client_cancelled">
+                            Client Cancelled
+                          </SelectItem>
+                          <SelectItem value="documents_incomplete">
+                            Documents Incomplete
+                          </SelectItem>
                           <SelectItem value="other">Other</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium">Additional Notes</label>
+                      <label className="text-sm font-medium">
+                        Additional Notes
+                      </label>
                       <Textarea
                         value={statusNotes}
                         onChange={(e) => setStatusNotes(e.target.value)}
@@ -305,18 +388,20 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
                     </div>
 
                     <div className="flex justify-end space-x-2">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         onClick={() => setShowStatusDialog(false)}
                         disabled={isUpdating}
                       >
                         Cancel
                       </Button>
-                      <Button 
-                        onClick={handleStatusChange} 
-                        disabled={!selectedStatus || !statusReason || isUpdating}
+                      <Button
+                        onClick={handleStatusChange}
+                        disabled={
+                          !selectedStatus || !statusReason || isUpdating
+                        }
                       >
-                        {isUpdating ? 'Updating...' : 'Update Status'}
+                        {isUpdating ? "Updating..." : "Update Status"}
                       </Button>
                     </div>
                   </div>
@@ -332,10 +417,9 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
             <Alert>
               <Lock className="h-4 w-4" />
               <AlertDescription>
-                {currentStatusConfig.fieldsLocked.includes('*') 
-                  ? 'All fields are locked for editing in this status.'
-                  : `Locked fields: ${currentStatusConfig.fieldsLocked.join(', ')}`
-                }
+                {currentStatusConfig.fieldsLocked.includes("*")
+                  ? "All fields are locked for editing in this status."
+                  : `Locked fields: ${currentStatusConfig.fieldsLocked.join(", ")}`}
               </AlertDescription>
             </Alert>
           </CardContent>
@@ -354,7 +438,10 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
           <CardContent>
             <div className="space-y-3">
               {statusHistory.map((change, index) => (
-                <div key={change.id} className="flex items-start space-x-3 p-3 border rounded-lg">
+                <div
+                  key={change.id}
+                  className="flex items-start space-x-3 p-3 border rounded-lg"
+                >
                   <div className="flex-shrink-0">
                     <Badge className={getStatusBadgeColor(change.toStatus)}>
                       {JOB_STATUSES[change.toStatus].label}
@@ -365,7 +452,9 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
                       <User className="h-3 w-3" />
                       <span className="font-medium">{change.changedBy}</span>
                       <span className="text-muted-foreground">•</span>
-                      <span className="text-muted-foreground">{formatDate(change.changedAt)}</span>
+                      <span className="text-muted-foreground">
+                        {formatDate(change.changedAt)}
+                      </span>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
                       Reason: {change.reason}
@@ -395,7 +484,7 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
-              {availableTransitions.map(status => {
+              {availableTransitions.map((status) => {
                 const statusConfig = JOB_STATUSES[status];
                 return (
                   <Button
@@ -425,32 +514,33 @@ const JobStatusManager: React.FC<JobStatusManagerProps> = ({
 export const useFieldPermissions = (jobStatus: JobStatus, userRole: string) => {
   const isFieldLocked = (fieldName: string): boolean => {
     const statusConfig = JOB_STATUSES[jobStatus];
-    
+
     // If all fields are locked
-    if (statusConfig.fieldsLocked.includes('*')) {
+    if (statusConfig.fieldsLocked.includes("*")) {
       return true;
     }
-    
+
     // If specific field is locked
     if (statusConfig.fieldsLocked.includes(fieldName)) {
       return true;
     }
-    
+
     // Role-based permissions
-    if (userRole === 'client' && jobStatus !== 'draft') {
+    if (userRole === "client" && jobStatus !== "draft") {
       return true; // Clients can only edit drafts
     }
-    
+
     return false;
   };
 
   const canEditJob = (): boolean => {
     const statusConfig = JOB_STATUSES[jobStatus];
-    
-    if (userRole === 'admin') return true;
-    if (userRole === 'client' && jobStatus === 'draft') return true;
-    if (['manager', 'coordinator'].includes(userRole) && statusConfig.canEdit) return true;
-    
+
+    if (userRole === "admin") return true;
+    if (userRole === "client" && jobStatus === "draft") return true;
+    if (["manager", "coordinator"].includes(userRole) && statusConfig.canEdit)
+      return true;
+
     return false;
   };
 

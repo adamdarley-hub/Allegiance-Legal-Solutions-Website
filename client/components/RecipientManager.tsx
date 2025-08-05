@@ -1,19 +1,45 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Textarea } from './ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Checkbox } from './ui/checkbox';
-import { Badge } from './ui/badge';
-import { Separator } from './ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { Alert, AlertDescription } from './ui/alert';
-import AddressAutocomplete from './AddressAutocomplete';
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Textarea } from "./ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Checkbox } from "./ui/checkbox";
+import { Badge } from "./ui/badge";
+import { Separator } from "./ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
+import { Alert, AlertDescription } from "./ui/alert";
+import AddressAutocomplete from "./AddressAutocomplete";
 import {
   User,
   Users,
@@ -32,14 +58,14 @@ import {
   Home,
   Briefcase,
   Save,
-  X
-} from 'lucide-react';
-import { toast } from 'sonner';
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
 
 // Enhanced Recipient interface
 interface RecipientAddress {
   id: string;
-  type: 'primary' | 'secondary' | 'work' | 'alternate';
+  type: "primary" | "secondary" | "work" | "alternate";
   label: string;
   street: string;
   city: string;
@@ -62,7 +88,7 @@ interface RecipientAddress {
 
 interface RecipientContact {
   id: string;
-  type: 'email' | 'phone' | 'fax';
+  type: "email" | "phone" | "fax";
   value: string;
   label: string;
   isPrimary: boolean;
@@ -72,8 +98,8 @@ interface RecipientContact {
 
 interface Recipient {
   id: string;
-  type: 'individual' | 'organization' | 'entity' | 'government';
-  
+  type: "individual" | "organization" | "entity" | "government";
+
   // Individual fields
   firstName?: string;
   lastName?: string;
@@ -82,26 +108,37 @@ interface Recipient {
   preferredName?: string;
   dateOfBirth?: string;
   socialSecurityNumber?: string; // Encrypted/hashed in real implementation
-  gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say';
-  
+  gender?: "male" | "female" | "other" | "prefer_not_to_say";
+
   // Organization fields
   organizationName?: string;
-  organizationType?: 'corporation' | 'llc' | 'partnership' | 'nonprofit' | 'government' | 'other';
+  organizationType?:
+    | "corporation"
+    | "llc"
+    | "partnership"
+    | "nonprofit"
+    | "government"
+    | "other";
   registeredAgent?: string;
   ein?: string; // Employer Identification Number
   businessLicense?: string;
-  
+
   // Common fields
   displayName: string; // Computed field for easy display
   aliases: string[]; // Known as, DBA, etc.
   description?: string;
-  
+
   // Contact information
   contacts: RecipientContact[];
   addresses: RecipientAddress[];
-  
+
   // Service preferences
-  servicePreference: 'personal' | 'substitute' | 'posted' | 'certified_mail' | 'any';
+  servicePreference:
+    | "personal"
+    | "substitute"
+    | "posted"
+    | "certified_mail"
+    | "any";
   serviceRestrictions: string[];
   timeRestrictions: {
     preferredDays: string[];
@@ -115,9 +152,15 @@ interface Recipient {
     avoidPublic: boolean;
     specialInstructions: string;
   };
-  
+
   // Legal and service metadata
-  relationship: 'defendant' | 'plaintiff' | 'witness' | 'registered_agent' | 'guardian' | 'other';
+  relationship:
+    | "defendant"
+    | "plaintiff"
+    | "witness"
+    | "registered_agent"
+    | "guardian"
+    | "other";
   relationshipDetails?: string;
   isMinor: boolean;
   requiresGuardian: boolean;
@@ -126,14 +169,14 @@ interface Recipient {
     relationship: string;
     contact: string;
   };
-  
+
   // Special handling
   requiresSpecialHandling: boolean;
   specialHandlingNotes?: string;
   isHighRisk: boolean;
   riskFactors: string[];
   securityConcerns?: string;
-  
+
   // Historical data
   previousAttempts: number;
   lastServiceDate?: string;
@@ -144,25 +187,25 @@ interface Recipient {
     outcome: string;
     notes: string;
   }>;
-  
+
   // Tags and categorization
   tags: string[];
   category: string;
-  priority: 'low' | 'normal' | 'high' | 'urgent';
-  
+  priority: "low" | "normal" | "high" | "urgent";
+
   // Status and metadata
   isActive: boolean;
   isVerified: boolean;
   verificationDate?: string;
   verificationMethod?: string;
-  
+
   // Audit fields
   createdAt: string;
   createdBy: string;
   updatedAt: string;
   updatedBy: string;
   lastAccessedAt?: string;
-  
+
   // Privacy and compliance
   consentToContact: boolean;
   consentDate?: string;
@@ -172,7 +215,7 @@ interface Recipient {
 }
 
 interface RecipientManagerProps {
-  mode?: 'standalone' | 'selection' | 'embedded';
+  mode?: "standalone" | "selection" | "embedded";
   onRecipientSelect?: (recipient: Recipient) => void;
   selectedRecipients?: string[];
   allowMultiSelect?: boolean;
@@ -180,34 +223,36 @@ interface RecipientManagerProps {
 }
 
 const RecipientManager: React.FC<RecipientManagerProps> = ({
-  mode = 'standalone',
+  mode = "standalone",
   onRecipientSelect,
   selectedRecipients = [],
   allowMultiSelect = false,
-  jobId
+  jobId,
 }) => {
   const { user } = useAuth();
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [editingRecipient, setEditingRecipient] = useState<Recipient | null>(null);
-  const [activeTab, setActiveTab] = useState('list');
-  
+  const [editingRecipient, setEditingRecipient] = useState<Recipient | null>(
+    null,
+  );
+  const [activeTab, setActiveTab] = useState("list");
+
   // Filters
   const [filters, setFilters] = useState({
-    type: 'all',
-    relationship: 'all',
+    type: "all",
+    relationship: "all",
     isActive: true,
     requiresSpecialHandling: false,
-    isHighRisk: false
+    isHighRisk: false,
   });
 
   // New recipient form state
   const [newRecipient, setNewRecipient] = useState<Partial<Recipient>>({
-    type: 'individual',
-    servicePreference: 'personal',
-    relationship: 'defendant',
+    type: "individual",
+    servicePreference: "personal",
+    relationship: "defendant",
     isMinor: false,
     requiresGuardian: false,
     requiresSpecialHandling: false,
@@ -222,21 +267,21 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
     serviceRestrictions: [],
     timeRestrictions: {
       preferredDays: [],
-      preferredTimes: '',
+      preferredTimes: "",
       avoidDays: [],
-      avoidTimes: ''
+      avoidTimes: "",
     },
     locationPreferences: {
       preferHome: true,
       preferWork: false,
       avoidPublic: false,
-      specialInstructions: ''
+      specialInstructions: "",
     },
     riskFactors: [],
     tags: [],
-    priority: 'normal',
+    priority: "normal",
     serviceHistory: [],
-    privacyFlags: []
+    privacyFlags: [],
   });
 
   useEffect(() => {
@@ -246,98 +291,109 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
   const loadRecipients = async () => {
     setLoading(true);
     try {
-      const workspaceId = localStorage.getItem('workspaceId');
-      const response = await fetch(`/api/recipients?workspaceId=${workspaceId}`);
+      const workspaceId = localStorage.getItem("workspaceId");
+      const response = await fetch(
+        `/api/recipients?workspaceId=${workspaceId}`,
+      );
       if (response.ok) {
         const data = await response.json();
         setRecipients(data.recipients || []);
       }
     } catch (error) {
-      console.error('Failed to load recipients:', error);
-      toast.error('Failed to load recipients');
+      console.error("Failed to load recipients:", error);
+      toast.error("Failed to load recipients");
     } finally {
       setLoading(false);
     }
   };
 
   const generateDisplayName = (recipient: Partial<Recipient>): string => {
-    if (recipient.type === 'individual') {
+    if (recipient.type === "individual") {
       const parts = [recipient.firstName, recipient.lastName].filter(Boolean);
-      return parts.join(' ') || 'Unnamed Individual';
+      return parts.join(" ") || "Unnamed Individual";
     } else {
-      return recipient.organizationName || 'Unnamed Organization';
+      return recipient.organizationName || "Unnamed Organization";
     }
   };
 
   const addAddress = () => {
     const newAddress: RecipientAddress = {
       id: `addr_${Date.now()}`,
-      type: 'primary',
-      label: 'Primary Address',
-      street: '',
-      city: '',
-      state: '',
-      zipCode: '',
-      county: '',
-      country: 'US',
+      type: "primary",
+      label: "Primary Address",
+      street: "",
+      city: "",
+      state: "",
+      zipCode: "",
+      county: "",
+      country: "US",
       isValidated: false,
       isPrimary: true,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
-    setNewRecipient(prev => ({
+    setNewRecipient((prev) => ({
       ...prev,
-      addresses: [...(prev.addresses || []), newAddress]
+      addresses: [...(prev.addresses || []), newAddress],
     }));
   };
 
-  const addContact = (type: 'email' | 'phone' | 'fax') => {
+  const addContact = (type: "email" | "phone" | "fax") => {
     const newContact: RecipientContact = {
       id: `contact_${Date.now()}`,
       type,
-      value: '',
-      label: type === 'email' ? 'Primary Email' : type === 'phone' ? 'Primary Phone' : 'Fax',
+      value: "",
+      label:
+        type === "email"
+          ? "Primary Email"
+          : type === "phone"
+            ? "Primary Phone"
+            : "Fax",
       isPrimary: (newRecipient.contacts?.length || 0) === 0,
       isVerified: false,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
-    setNewRecipient(prev => ({
+    setNewRecipient((prev) => ({
       ...prev,
-      contacts: [...(prev.contacts || []), newContact]
+      contacts: [...(prev.contacts || []), newContact],
     }));
   };
 
   const updateContact = (contactId: string, field: string, value: any) => {
-    setNewRecipient(prev => ({
+    setNewRecipient((prev) => ({
       ...prev,
-      contacts: prev.contacts?.map(contact =>
-        contact.id === contactId ? { ...contact, [field]: value } : contact
-      ) || []
+      contacts:
+        prev.contacts?.map((contact) =>
+          contact.id === contactId ? { ...contact, [field]: value } : contact,
+        ) || [],
     }));
   };
 
   const updateAddress = (addressId: string, field: string, value: any) => {
-    setNewRecipient(prev => ({
+    setNewRecipient((prev) => ({
       ...prev,
-      addresses: prev.addresses?.map(address =>
-        address.id === addressId ? { ...address, [field]: value } : address
-      ) || []
+      addresses:
+        prev.addresses?.map((address) =>
+          address.id === addressId ? { ...address, [field]: value } : address,
+        ) || [],
     }));
   };
 
   const removeContact = (contactId: string) => {
-    setNewRecipient(prev => ({
+    setNewRecipient((prev) => ({
       ...prev,
-      contacts: prev.contacts?.filter(contact => contact.id !== contactId) || []
+      contacts:
+        prev.contacts?.filter((contact) => contact.id !== contactId) || [],
     }));
   };
 
   const removeAddress = (addressId: string) => {
-    setNewRecipient(prev => ({
+    setNewRecipient((prev) => ({
       ...prev,
-      addresses: prev.addresses?.filter(address => address.id !== addressId) || []
+      addresses:
+        prev.addresses?.filter((address) => address.id !== addressId) || [],
     }));
   };
 
@@ -348,37 +404,37 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
         ...newRecipient,
         displayName,
         createdAt: new Date().toISOString(),
-        createdBy: user?.id || '',
+        createdBy: user?.id || "",
         updatedAt: new Date().toISOString(),
-        updatedBy: user?.id || ''
+        updatedBy: user?.id || "",
       };
 
-      const response = await fetch('/api/recipients/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(recipientData)
+      const response = await fetch("/api/recipients/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(recipientData),
       });
 
       if (response.ok) {
         const data = await response.json();
-        setRecipients(prev => [data.recipient, ...prev]);
+        setRecipients((prev) => [data.recipient, ...prev]);
         setShowAddDialog(false);
         resetForm();
-        toast.success('Recipient created successfully');
+        toast.success("Recipient created successfully");
       } else {
-        throw new Error('Failed to create recipient');
+        throw new Error("Failed to create recipient");
       }
     } catch (error) {
-      console.error('Failed to save recipient:', error);
-      toast.error('Failed to save recipient');
+      console.error("Failed to save recipient:", error);
+      toast.error("Failed to save recipient");
     }
   };
 
   const resetForm = () => {
     setNewRecipient({
-      type: 'individual',
-      servicePreference: 'personal',
-      relationship: 'defendant',
+      type: "individual",
+      servicePreference: "personal",
+      relationship: "defendant",
       isMinor: false,
       requiresGuardian: false,
       requiresSpecialHandling: false,
@@ -393,47 +449,54 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
       serviceRestrictions: [],
       timeRestrictions: {
         preferredDays: [],
-        preferredTimes: '',
+        preferredTimes: "",
         avoidDays: [],
-        avoidTimes: ''
+        avoidTimes: "",
       },
       locationPreferences: {
         preferHome: true,
         preferWork: false,
         avoidPublic: false,
-        specialInstructions: ''
+        specialInstructions: "",
       },
       riskFactors: [],
       tags: [],
-      priority: 'normal',
+      priority: "normal",
       serviceHistory: [],
-      privacyFlags: []
+      privacyFlags: [],
     });
   };
 
-  const filteredRecipients = recipients.filter(recipient => {
+  const filteredRecipients = recipients.filter((recipient) => {
     // Search filter
     if (searchTerm) {
       const searchLower = searchTerm.toLowerCase();
-      const matchesSearch = 
+      const matchesSearch =
         recipient.displayName.toLowerCase().includes(searchLower) ||
         recipient.firstName?.toLowerCase().includes(searchLower) ||
         recipient.lastName?.toLowerCase().includes(searchLower) ||
         recipient.organizationName?.toLowerCase().includes(searchLower) ||
-        recipient.aliases.some(alias => alias.toLowerCase().includes(searchLower));
-      
+        recipient.aliases.some((alias) =>
+          alias.toLowerCase().includes(searchLower),
+        );
+
       if (!matchesSearch) return false;
     }
 
     // Type filter
-    if (filters.type !== 'all' && recipient.type !== filters.type) return false;
-    
+    if (filters.type !== "all" && recipient.type !== filters.type) return false;
+
     // Relationship filter
-    if (filters.relationship !== 'all' && recipient.relationship !== filters.relationship) return false;
-    
+    if (
+      filters.relationship !== "all" &&
+      recipient.relationship !== filters.relationship
+    )
+      return false;
+
     // Status filters
     if (filters.isActive && !recipient.isActive) return false;
-    if (filters.requiresSpecialHandling && !recipient.requiresSpecialHandling) return false;
+    if (filters.requiresSpecialHandling && !recipient.requiresSpecialHandling)
+      return false;
     if (filters.isHighRisk && !recipient.isHighRisk) return false;
 
     return true;
@@ -443,9 +506,11 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
     <div className="space-y-4">
       <div>
         <Label>Recipient Type</Label>
-        <Select 
-          value={newRecipient.type} 
-          onValueChange={(value) => setNewRecipient(prev => ({ ...prev, type: value as any }))}
+        <Select
+          value={newRecipient.type}
+          onValueChange={(value) =>
+            setNewRecipient((prev) => ({ ...prev, type: value as any }))
+          }
         >
           <SelectTrigger>
             <SelectValue />
@@ -459,37 +524,54 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
         </Select>
       </div>
 
-      {newRecipient.type === 'individual' ? (
+      {newRecipient.type === "individual" ? (
         <div className="grid grid-cols-2 gap-4">
           <div>
             <Label>First Name</Label>
             <Input
-              value={newRecipient.firstName || ''}
-              onChange={(e) => setNewRecipient(prev => ({ ...prev, firstName: e.target.value }))}
+              value={newRecipient.firstName || ""}
+              onChange={(e) =>
+                setNewRecipient((prev) => ({
+                  ...prev,
+                  firstName: e.target.value,
+                }))
+              }
               placeholder="First name"
             />
           </div>
           <div>
             <Label>Last Name</Label>
             <Input
-              value={newRecipient.lastName || ''}
-              onChange={(e) => setNewRecipient(prev => ({ ...prev, lastName: e.target.value }))}
+              value={newRecipient.lastName || ""}
+              onChange={(e) =>
+                setNewRecipient((prev) => ({
+                  ...prev,
+                  lastName: e.target.value,
+                }))
+              }
               placeholder="Last name"
             />
           </div>
           <div>
             <Label>Middle Name</Label>
             <Input
-              value={newRecipient.middleName || ''}
-              onChange={(e) => setNewRecipient(prev => ({ ...prev, middleName: e.target.value }))}
+              value={newRecipient.middleName || ""}
+              onChange={(e) =>
+                setNewRecipient((prev) => ({
+                  ...prev,
+                  middleName: e.target.value,
+                }))
+              }
               placeholder="Middle name"
             />
           </div>
           <div>
             <Label>Suffix</Label>
             <Input
-              value={newRecipient.suffix || ''}
-              onChange={(e) => setNewRecipient(prev => ({ ...prev, suffix: e.target.value }))}
+              value={newRecipient.suffix || ""}
+              onChange={(e) =>
+                setNewRecipient((prev) => ({ ...prev, suffix: e.target.value }))
+              }
               placeholder="Jr., Sr., III, etc."
             />
           </div>
@@ -499,16 +581,26 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
           <div>
             <Label>Organization Name</Label>
             <Input
-              value={newRecipient.organizationName || ''}
-              onChange={(e) => setNewRecipient(prev => ({ ...prev, organizationName: e.target.value }))}
+              value={newRecipient.organizationName || ""}
+              onChange={(e) =>
+                setNewRecipient((prev) => ({
+                  ...prev,
+                  organizationName: e.target.value,
+                }))
+              }
               placeholder="Organization or entity name"
             />
           </div>
           <div>
             <Label>Organization Type</Label>
-            <Select 
-              value={newRecipient.organizationType} 
-              onValueChange={(value) => setNewRecipient(prev => ({ ...prev, organizationType: value as any }))}
+            <Select
+              value={newRecipient.organizationType}
+              onValueChange={(value) =>
+                setNewRecipient((prev) => ({
+                  ...prev,
+                  organizationType: value as any,
+                }))
+              }
             >
               <SelectTrigger>
                 <SelectValue />
@@ -529,9 +621,14 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label>Relationship</Label>
-          <Select 
-            value={newRecipient.relationship} 
-            onValueChange={(value) => setNewRecipient(prev => ({ ...prev, relationship: value as any }))}
+          <Select
+            value={newRecipient.relationship}
+            onValueChange={(value) =>
+              setNewRecipient((prev) => ({
+                ...prev,
+                relationship: value as any,
+              }))
+            }
           >
             <SelectTrigger>
               <SelectValue />
@@ -549,9 +646,11 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
 
         <div>
           <Label>Priority</Label>
-          <Select 
-            value={newRecipient.priority} 
-            onValueChange={(value) => setNewRecipient(prev => ({ ...prev, priority: value as any }))}
+          <Select
+            value={newRecipient.priority}
+            onValueChange={(value) =>
+              setNewRecipient((prev) => ({ ...prev, priority: value as any }))
+            }
           >
             <SelectTrigger>
               <SelectValue />
@@ -568,28 +667,39 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
 
       <div className="flex items-center space-x-6">
         <div className="flex items-center space-x-2">
-          <Checkbox 
+          <Checkbox
             id="isMinor"
             checked={newRecipient.isMinor}
-            onCheckedChange={(checked) => setNewRecipient(prev => ({ ...prev, isMinor: !!checked }))}
+            onCheckedChange={(checked) =>
+              setNewRecipient((prev) => ({ ...prev, isMinor: !!checked }))
+            }
           />
           <Label htmlFor="isMinor">Is Minor</Label>
         </div>
 
         <div className="flex items-center space-x-2">
-          <Checkbox 
+          <Checkbox
             id="requiresSpecialHandling"
             checked={newRecipient.requiresSpecialHandling}
-            onCheckedChange={(checked) => setNewRecipient(prev => ({ ...prev, requiresSpecialHandling: !!checked }))}
+            onCheckedChange={(checked) =>
+              setNewRecipient((prev) => ({
+                ...prev,
+                requiresSpecialHandling: !!checked,
+              }))
+            }
           />
-          <Label htmlFor="requiresSpecialHandling">Special Handling Required</Label>
+          <Label htmlFor="requiresSpecialHandling">
+            Special Handling Required
+          </Label>
         </div>
 
         <div className="flex items-center space-x-2">
-          <Checkbox 
+          <Checkbox
             id="isHighRisk"
             checked={newRecipient.isHighRisk}
-            onCheckedChange={(checked) => setNewRecipient(prev => ({ ...prev, isHighRisk: !!checked }))}
+            onCheckedChange={(checked) =>
+              setNewRecipient((prev) => ({ ...prev, isHighRisk: !!checked }))
+            }
           />
           <Label htmlFor="isHighRisk">High Risk</Label>
         </div>
@@ -602,15 +712,23 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
       <div className="flex items-center justify-between">
         <h4 className="font-medium">Contact Information</h4>
         <div className="flex space-x-2">
-          <Button variant="outline" size="sm" onClick={() => addContact('email')}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => addContact("email")}
+          >
             <Mail className="h-4 w-4 mr-1" />
             Email
           </Button>
-          <Button variant="outline" size="sm" onClick={() => addContact('phone')}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => addContact("phone")}
+          >
             <Phone className="h-4 w-4 mr-1" />
             Phone
           </Button>
-          <Button variant="outline" size="sm" onClick={() => addContact('fax')}>
+          <Button variant="outline" size="sm" onClick={() => addContact("fax")}>
             <Briefcase className="h-4 w-4 mr-1" />
             Fax
           </Button>
@@ -622,9 +740,9 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
           <CardContent className="pt-4">
             <div className="flex items-center justify-between mb-3">
               <Badge variant="outline">{contact.type}</Badge>
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => removeContact(contact.id)}
               >
                 <X className="h-4 w-4" />
@@ -635,7 +753,9 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
                 <Label>Label</Label>
                 <Input
                   value={contact.label}
-                  onChange={(e) => updateContact(contact.id, 'label', e.target.value)}
+                  onChange={(e) =>
+                    updateContact(contact.id, "label", e.target.value)
+                  }
                   placeholder="e.g., Primary Email"
                 />
               </div>
@@ -643,18 +763,28 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
                 <Label>Value</Label>
                 <Input
                   value={contact.value}
-                  onChange={(e) => updateContact(contact.id, 'value', e.target.value)}
-                  placeholder={contact.type === 'email' ? 'email@example.com' : '(555) 123-4567'}
+                  onChange={(e) =>
+                    updateContact(contact.id, "value", e.target.value)
+                  }
+                  placeholder={
+                    contact.type === "email"
+                      ? "email@example.com"
+                      : "(555) 123-4567"
+                  }
                 />
               </div>
             </div>
             <div className="mt-3 flex items-center space-x-2">
-              <Checkbox 
+              <Checkbox
                 id={`primary-${contact.id}`}
                 checked={contact.isPrimary}
-                onCheckedChange={(checked) => updateContact(contact.id, 'isPrimary', !!checked)}
+                onCheckedChange={(checked) =>
+                  updateContact(contact.id, "isPrimary", !!checked)
+                }
               />
-              <Label htmlFor={`primary-${contact.id}`}>Primary {contact.type}</Label>
+              <Label htmlFor={`primary-${contact.id}`}>
+                Primary {contact.type}
+              </Label>
             </div>
           </CardContent>
         </Card>
@@ -672,7 +802,7 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
 
   return (
     <div className="space-y-6">
-      {mode === 'standalone' && (
+      {mode === "standalone" && (
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold">Recipients</h2>
@@ -721,7 +851,10 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
               </Tabs>
 
               <div className="flex justify-end space-x-2 pt-4">
-                <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAddDialog(false)}
+                >
                   Cancel
                 </Button>
                 <Button onClick={handleSaveRecipient}>
@@ -764,7 +897,9 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
               <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium mb-2">No recipients found</h3>
               <p className="text-muted-foreground">
-                {searchTerm ? 'Try adjusting your search terms.' : 'Add your first recipient to get started.'}
+                {searchTerm
+                  ? "Try adjusting your search terms."
+                  : "Add your first recipient to get started."}
               </p>
             </div>
           ) : (
@@ -784,20 +919,26 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
                   <TableRow key={recipient.id}>
                     <TableCell>
                       <div className="flex items-center space-x-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                          recipient.type === 'individual' ? 'bg-blue-100' : 'bg-green-100'
-                        }`}>
-                          {recipient.type === 'individual' ? (
+                        <div
+                          className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                            recipient.type === "individual"
+                              ? "bg-blue-100"
+                              : "bg-green-100"
+                          }`}
+                        >
+                          {recipient.type === "individual" ? (
                             <User className="h-4 w-4" />
                           ) : (
                             <Building className="h-4 w-4" />
                           )}
                         </div>
                         <div>
-                          <div className="font-medium">{recipient.displayName}</div>
+                          <div className="font-medium">
+                            {recipient.displayName}
+                          </div>
                           {recipient.aliases.length > 0 && (
                             <div className="text-xs text-muted-foreground">
-                              AKA: {recipient.aliases.join(', ')}
+                              AKA: {recipient.aliases.join(", ")}
                             </div>
                           )}
                         </div>
@@ -807,16 +948,21 @@ const RecipientManager: React.FC<RecipientManagerProps> = ({
                       <Badge variant="outline">{recipient.type}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{recipient.relationship}</Badge>
+                      <Badge variant="secondary">
+                        {recipient.relationship}
+                      </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {recipient.contacts.find(c => c.isPrimary)?.value || 'No contact'}
+                        {recipient.contacts.find((c) => c.isPrimary)?.value ||
+                          "No contact"}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-1">
-                        <Badge variant={recipient.isActive ? "default" : "secondary"}>
+                        <Badge
+                          variant={recipient.isActive ? "default" : "secondary"}
+                        >
                           {recipient.isActive ? "Active" : "Inactive"}
                         </Badge>
                         {recipient.isHighRisk && (

@@ -1,17 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Textarea } from './ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Checkbox } from './ui/checkbox';
-import { Badge } from './ui/badge';
-import { Separator } from './ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { Alert, AlertDescription } from './ui/alert';
-import JobStatusManager, { useFieldPermissions, type JobStatus } from './JobStatusManager';
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Textarea } from "./ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Checkbox } from "./ui/checkbox";
+import { Badge } from "./ui/badge";
+import { Separator } from "./ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Alert, AlertDescription } from "./ui/alert";
+import JobStatusManager, {
+  useFieldPermissions,
+  type JobStatus,
+} from "./JobStatusManager";
 import {
   Lock,
   Unlock,
@@ -26,9 +41,9 @@ import {
   MapPin,
   Calendar,
   DollarSign,
-  MessageSquare
-} from 'lucide-react';
-import { toast } from 'sonner';
+  MessageSquare,
+} from "lucide-react";
+import { toast } from "sonner";
 
 interface JobData {
   id: string;
@@ -36,9 +51,9 @@ interface JobData {
   status: JobStatus;
   serviceType: string;
   jobType: string;
-  priority: 'standard' | 'rush' | 'urgent';
+  priority: "standard" | "rush" | "urgent";
   deadline: string;
-  
+
   // Client info
   client: {
     id: string;
@@ -47,7 +62,7 @@ interface JobData {
     phone: string;
   };
   clientJobNumber: string;
-  
+
   // Court & Case
   court?: {
     id: string;
@@ -60,12 +75,12 @@ interface JobData {
   caseNumber: string;
   caseName: string;
   judge: string;
-  
+
   // Recipients
   recipients: Array<{
     id: string;
     name: string;
-    type: 'individual' | 'organization';
+    type: "individual" | "organization";
     address: string;
     city: string;
     state: string;
@@ -74,14 +89,14 @@ interface JobData {
     servicePreference: string;
     notes: string;
   }>;
-  
+
   // Service details
   serverId?: string;
   serverName?: string;
   serviceInstructions: string;
   specialInstructions: string;
   attemptLimits: number;
-  
+
   // Documents
   documents: Array<{
     id: string;
@@ -89,16 +104,16 @@ interface JobData {
     type: string;
     uploadedAt: string;
   }>;
-  
+
   // Financial
   estimatedCost: number;
   actualCost?: number;
   rushFee: number;
-  
+
   // Notes and comments
   internalNotes: string;
   clientNotes: string;
-  
+
   // Audit info
   createdAt: string;
   createdBy: string;
@@ -117,21 +132,25 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
   jobId,
   initialData,
   onSave,
-  onCancel
+  onCancel,
 }) => {
   const { user } = useAuth();
   const [jobData, setJobData] = useState<JobData>(initialData);
   const [originalData] = useState<JobData>(initialData);
-  const [activeTab, setActiveTab] = useState('basic');
+  const [activeTab, setActiveTab] = useState("basic");
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
-  const userRole = user?.role || 'client';
-  const { isFieldLocked, canEditJob } = useFieldPermissions(jobData.status, userRole);
+  const userRole = user?.role || "client";
+  const { isFieldLocked, canEditJob } = useFieldPermissions(
+    jobData.status,
+    userRole,
+  );
 
   // Track changes
   useEffect(() => {
-    const hasDataChanged = JSON.stringify(jobData) !== JSON.stringify(originalData);
+    const hasDataChanged =
+      JSON.stringify(jobData) !== JSON.stringify(originalData);
     setHasChanges(hasDataChanged);
   }, [jobData, originalData]);
 
@@ -141,11 +160,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
       return;
     }
 
-    setJobData(prev => ({
+    setJobData((prev) => ({
       ...prev,
       [field]: value,
       updatedAt: new Date().toISOString(),
-      updatedBy: user?.id || ''
+      updatedBy: user?.id || "",
     }));
   };
 
@@ -155,63 +174,67 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
       return;
     }
 
-    setJobData(prev => ({
+    setJobData((prev) => ({
       ...prev,
       [section]: {
         ...prev[section as keyof JobData],
-        [field]: value
+        [field]: value,
       },
       updatedAt: new Date().toISOString(),
-      updatedBy: user?.id || ''
+      updatedBy: user?.id || "",
     }));
   };
 
   const handleSave = async () => {
     if (!canEditJob()) {
-      toast.error('You do not have permission to edit this job');
+      toast.error("You do not have permission to edit this job");
       return;
     }
 
     setIsSaving(true);
     try {
       await onSave(jobData);
-      toast.success('Job saved successfully');
+      toast.success("Job saved successfully");
     } catch (error) {
-      console.error('Failed to save job:', error);
-      toast.error('Failed to save job');
+      console.error("Failed to save job:", error);
+      toast.error("Failed to save job");
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleStatusChange = async (newStatus: JobStatus, reason: string, notes?: string) => {
+  const handleStatusChange = async (
+    newStatus: JobStatus,
+    reason: string,
+    notes?: string,
+  ) => {
     try {
       // API call to update status
       const response = await fetch(`/api/jobs/${jobId}/status`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus, reason, notes })
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus, reason, notes }),
       });
 
       if (response.ok) {
-        setJobData(prev => ({ ...prev, status: newStatus }));
+        setJobData((prev) => ({ ...prev, status: newStatus }));
       } else {
-        throw new Error('Failed to update status');
+        throw new Error("Failed to update status");
       }
     } catch (error) {
-      console.error('Failed to update status:', error);
+      console.error("Failed to update status:", error);
       throw error;
     }
   };
 
-  const FieldWrapper: React.FC<{ 
-    fieldName: string; 
-    children: React.ReactNode; 
+  const FieldWrapper: React.FC<{
+    fieldName: string;
+    children: React.ReactNode;
     label?: string;
     showLockIcon?: boolean;
   }> = ({ fieldName, children, label, showLockIcon = true }) => {
     const locked = isFieldLocked(fieldName);
-    
+
     return (
       <div className="relative">
         {label && (
@@ -222,7 +245,7 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
             )}
           </Label>
         )}
-        <div className={locked ? 'pointer-events-none opacity-50' : ''}>
+        <div className={locked ? "pointer-events-none opacity-50" : ""}>
           {children}
         </div>
         {locked && (
@@ -238,9 +261,9 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
         <FieldWrapper fieldName="jobType" label="Job Type">
-          <Select 
-            value={jobData.jobType} 
-            onValueChange={(value) => updateJobData('jobType', value)}
+          <Select
+            value={jobData.jobType}
+            onValueChange={(value) => updateJobData("jobType", value)}
           >
             <SelectTrigger>
               <SelectValue />
@@ -255,9 +278,9 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
         </FieldWrapper>
 
         <FieldWrapper fieldName="priority" label="Priority">
-          <Select 
-            value={jobData.priority} 
-            onValueChange={(value) => updateJobData('priority', value)}
+          <Select
+            value={jobData.priority}
+            onValueChange={(value) => updateJobData("priority", value)}
           >
             <SelectTrigger>
               <SelectValue />
@@ -276,23 +299,26 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Input
             type="date"
             value={jobData.deadline}
-            onChange={(e) => updateJobData('deadline', e.target.value)}
+            onChange={(e) => updateJobData("deadline", e.target.value)}
           />
         </FieldWrapper>
 
         <FieldWrapper fieldName="clientJobNumber" label="Client Job Number">
           <Input
             value={jobData.clientJobNumber}
-            onChange={(e) => updateJobData('clientJobNumber', e.target.value)}
+            onChange={(e) => updateJobData("clientJobNumber", e.target.value)}
             placeholder="Client's reference number"
           />
         </FieldWrapper>
       </div>
 
-      <FieldWrapper fieldName="serviceInstructions" label="Service Instructions">
+      <FieldWrapper
+        fieldName="serviceInstructions"
+        label="Service Instructions"
+      >
         <Textarea
           value={jobData.serviceInstructions}
-          onChange={(e) => updateJobData('serviceInstructions', e.target.value)}
+          onChange={(e) => updateJobData("serviceInstructions", e.target.value)}
           placeholder="Special instructions for service"
           rows={3}
         />
@@ -305,7 +331,8 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
       <Alert>
         <User className="h-4 w-4" />
         <AlertDescription>
-          Client information is locked after job creation. Contact an administrator to make changes.
+          Client information is locked after job creation. Contact an
+          administrator to make changes.
         </AlertDescription>
       </Alert>
 
@@ -338,7 +365,7 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
             <FieldWrapper fieldName="caseNumber" label="Case Number">
               <Input
                 value={jobData.caseNumber}
-                onChange={(e) => updateJobData('caseNumber', e.target.value)}
+                onChange={(e) => updateJobData("caseNumber", e.target.value)}
                 placeholder="Case number"
               />
             </FieldWrapper>
@@ -346,7 +373,7 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
             <FieldWrapper fieldName="caseName" label="Case Name">
               <Input
                 value={jobData.caseName}
-                onChange={(e) => updateJobData('caseName', e.target.value)}
+                onChange={(e) => updateJobData("caseName", e.target.value)}
                 placeholder="Case name"
               />
             </FieldWrapper>
@@ -355,7 +382,7 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <FieldWrapper fieldName="judge" label="Judge">
             <Input
               value={jobData.judge}
-              onChange={(e) => updateJobData('judge', e.target.value)}
+              onChange={(e) => updateJobData("judge", e.target.value)}
               placeholder="Presiding judge"
             />
           </FieldWrapper>
@@ -377,7 +404,9 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
         <Card key={recipient.id}>
           <CardHeader>
             <CardTitle className="text-sm flex items-center justify-between">
-              <span>Recipient {index + 1}: {recipient.name}</span>
+              <span>
+                Recipient {index + 1}: {recipient.name}
+              </span>
               <Badge variant="outline">{recipient.relationship}</Badge>
             </CardTitle>
           </CardHeader>
@@ -387,8 +416,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
                 value={recipient.name}
                 onChange={(e) => {
                   const updatedRecipients = [...jobData.recipients];
-                  updatedRecipients[index] = { ...recipient, name: e.target.value };
-                  updateJobData('recipients', updatedRecipients);
+                  updatedRecipients[index] = {
+                    ...recipient,
+                    name: e.target.value,
+                  };
+                  updateJobData("recipients", updatedRecipients);
                 }}
                 placeholder="Recipient name"
               />
@@ -396,16 +428,21 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
 
             <div className="text-sm text-muted-foreground">
               <div>{recipient.address}</div>
-              <div>{recipient.city}, {recipient.state} {recipient.zipCode}</div>
+              <div>
+                {recipient.city}, {recipient.state} {recipient.zipCode}
+              </div>
             </div>
 
             <FieldWrapper fieldName="recipients" label="Service Preference">
-              <Select 
-                value={recipient.servicePreference} 
+              <Select
+                value={recipient.servicePreference}
                 onValueChange={(value) => {
                   const updatedRecipients = [...jobData.recipients];
-                  updatedRecipients[index] = { ...recipient, servicePreference: value };
-                  updateJobData('recipients', updatedRecipients);
+                  updatedRecipients[index] = {
+                    ...recipient,
+                    servicePreference: value,
+                  };
+                  updateJobData("recipients", updatedRecipients);
                 }}
               >
                 <SelectTrigger>
@@ -433,7 +470,9 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
             type="number"
             step="0.01"
             value={jobData.estimatedCost}
-            onChange={(e) => updateJobData('estimatedCost', parseFloat(e.target.value) || 0)}
+            onChange={(e) =>
+              updateJobData("estimatedCost", parseFloat(e.target.value) || 0)
+            }
           />
         </FieldWrapper>
 
@@ -442,7 +481,9 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
             type="number"
             step="0.01"
             value={jobData.rushFee}
-            onChange={(e) => updateJobData('rushFee', parseFloat(e.target.value) || 0)}
+            onChange={(e) =>
+              updateJobData("rushFee", parseFloat(e.target.value) || 0)
+            }
           />
         </FieldWrapper>
 
@@ -461,19 +502,27 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
 
   const renderNotes = () => (
     <div className="space-y-4">
-      <FieldWrapper fieldName="internalNotes" label="Internal Notes" showLockIcon={false}>
+      <FieldWrapper
+        fieldName="internalNotes"
+        label="Internal Notes"
+        showLockIcon={false}
+      >
         <Textarea
           value={jobData.internalNotes}
-          onChange={(e) => updateJobData('internalNotes', e.target.value)}
+          onChange={(e) => updateJobData("internalNotes", e.target.value)}
           placeholder="Internal notes (not visible to client)"
           rows={4}
         />
       </FieldWrapper>
 
-      <FieldWrapper fieldName="clientNotes" label="Client Notes" showLockIcon={false}>
+      <FieldWrapper
+        fieldName="clientNotes"
+        label="Client Notes"
+        showLockIcon={false}
+      >
         <Textarea
           value={jobData.clientNotes}
-          onChange={(e) => updateJobData('clientNotes', e.target.value)}
+          onChange={(e) => updateJobData("clientNotes", e.target.value)}
           placeholder="Notes visible to client"
           rows={4}
         />
@@ -487,7 +536,8 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
         <Eye className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
         <h3 className="text-lg font-medium mb-2">View Only Mode</h3>
         <p className="text-muted-foreground">
-          You can view this job but cannot make changes due to its current status or your role permissions.
+          You can view this job but cannot make changes due to its current
+          status or your role permissions.
         </p>
       </div>
     );
@@ -503,17 +553,14 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
             Last updated {new Date(jobData.updatedAt).toLocaleString()}
           </p>
         </div>
-        
+
         <div className="flex items-center space-x-2">
           <Button variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleSave} 
-            disabled={!hasChanges || isSaving}
-          >
+          <Button onClick={handleSave} disabled={!hasChanges || isSaving}>
             <Save className="h-4 w-4 mr-2" />
-            {isSaving ? 'Saving...' : 'Save Changes'}
+            {isSaving ? "Saving..." : "Save Changes"}
           </Button>
         </div>
       </div>
@@ -559,11 +606,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Card>
             <CardHeader>
               <CardTitle>Basic Information</CardTitle>
-              <CardDescription>Job type, priority, and service details</CardDescription>
+              <CardDescription>
+                Job type, priority, and service details
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              {renderBasicInfo()}
-            </CardContent>
+            <CardContent>{renderBasicInfo()}</CardContent>
           </Card>
         </TabsContent>
 
@@ -571,11 +618,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Card>
             <CardHeader>
               <CardTitle>Client Information</CardTitle>
-              <CardDescription>Client contact and reference details</CardDescription>
+              <CardDescription>
+                Client contact and reference details
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              {renderClientInfo()}
-            </CardContent>
+            <CardContent>{renderClientInfo()}</CardContent>
           </Card>
         </TabsContent>
 
@@ -583,11 +630,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Card>
             <CardHeader>
               <CardTitle>Court & Case Information</CardTitle>
-              <CardDescription>Court details and case information</CardDescription>
+              <CardDescription>
+                Court details and case information
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              {renderCourtInfo()}
-            </CardContent>
+            <CardContent>{renderCourtInfo()}</CardContent>
           </Card>
         </TabsContent>
 
@@ -595,11 +642,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Card>
             <CardHeader>
               <CardTitle>Recipients</CardTitle>
-              <CardDescription>People and entities to be served</CardDescription>
+              <CardDescription>
+                People and entities to be served
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              {renderRecipients()}
-            </CardContent>
+            <CardContent>{renderRecipients()}</CardContent>
           </Card>
         </TabsContent>
 
@@ -607,11 +654,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Card>
             <CardHeader>
               <CardTitle>Financial Information</CardTitle>
-              <CardDescription>Cost estimates and billing details</CardDescription>
+              <CardDescription>
+                Cost estimates and billing details
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              {renderFinancial()}
-            </CardContent>
+            <CardContent>{renderFinancial()}</CardContent>
           </Card>
         </TabsContent>
 
@@ -619,11 +666,11 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
           <Card>
             <CardHeader>
               <CardTitle>Notes & Comments</CardTitle>
-              <CardDescription>Internal and client-facing notes</CardDescription>
+              <CardDescription>
+                Internal and client-facing notes
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              {renderNotes()}
-            </CardContent>
+            <CardContent>{renderNotes()}</CardContent>
           </Card>
         </TabsContent>
       </Tabs>
@@ -633,7 +680,8 @@ const EnhancedJobEdit: React.FC<EnhancedJobEditProps> = ({
         <Alert>
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            You have unsaved changes. Make sure to save before leaving this page.
+            You have unsaved changes. Make sure to save before leaving this
+            page.
           </AlertDescription>
         </Alert>
       )}

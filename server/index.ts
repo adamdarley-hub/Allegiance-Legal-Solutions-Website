@@ -87,17 +87,17 @@ import {
   radarCountyLookup,
   radarCountyZipDiscovery,
   nominatimCountyZipDiscovery,
-  nominatimZipToCounty
+  nominatimZipToCounty,
 } from "./routes/radar";
 import {
   hudCountyZipLookup,
   hudZipToCounty,
-  hudClearCache
+  hudClearCache,
 } from "./routes/hudZipData";
 import {
   getBillingData,
   updateBillingAlerts,
-  getApiCostBreakdown
+  getApiCostBreakdown,
 } from "./routes/apiBilling";
 import {
   getLocalCourts,
@@ -112,14 +112,8 @@ import {
   deleteLocalCase,
   getLocalCase,
 } from "./routes/localCases";
-import {
-  createSampleData,
-  getSampleDataStatus,
-} from "./routes/sampleData";
-import {
-  clearAllData,
-  checkEmails,
-} from "./routes/cleanup";
+import { createSampleData, getSampleDataStatus } from "./routes/sampleData";
+import { clearAllData, checkEmails } from "./routes/cleanup";
 import {
   getWorkspaces,
   createWorkspace,
@@ -156,17 +150,9 @@ import {
   deleteUser,
   getUser,
 } from "./routes/users";
-import {
-  initializeSystem,
-  getSystemStatus,
-} from "./routes/initialization";
-import {
-  registerWorkspace,
-  checkAvailability,
-} from "./routes/registration";
-import {
-  initializeWorkspace,
-} from "./routes/workspaceInit";
+import { initializeSystem, getSystemStatus } from "./routes/initialization";
+import { registerWorkspace, checkAvailability } from "./routes/registration";
+import { initializeWorkspace } from "./routes/workspaceInit";
 import {
   checkDomainAvailability,
   setupCustomDomain,
@@ -254,8 +240,8 @@ export function createServer() {
 
   // Middleware
   app.use(cors());
-  app.use(express.json({ limit: '10mb' })); // Increased limit for workspace settings
-  app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+  app.use(express.json({ limit: "10mb" })); // Increased limit for workspace settings
+  app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
   // Serve static files from uploads directory
   app.use("/uploads", express.static("public/uploads"));
@@ -273,11 +259,12 @@ export function createServer() {
 
   // Client IP endpoint for audit logging
   app.get("/api/client-ip", (req, res) => {
-    const clientIP = req.ip ||
+    const clientIP =
+      req.ip ||
       req.connection.remoteAddress ||
       req.socket.remoteAddress ||
-      (req.headers['x-forwarded-for'] as string)?.split(',')[0] ||
-      'unknown';
+      (req.headers["x-forwarded-for"] as string)?.split(",")[0] ||
+      "unknown";
     res.json({ ip: clientIP });
   });
 
@@ -340,7 +327,11 @@ export function createServer() {
   app.get("/api/local/documents/:documentId", serveLocalDocument);
 
   // Document management routes - Simple upload that actually works
-  app.post("/api/documents/upload", simpleUpload.single('document'), handleSimpleUpload);
+  app.post(
+    "/api/documents/upload",
+    simpleUpload.single("document"),
+    handleSimpleUpload,
+  );
   app.get("/api/documents", listDocuments);
   app.get("/api/documents/:documentId", getDocument);
   app.get("/api/documents/:documentId/download", serveDocument);
@@ -367,23 +358,23 @@ export function createServer() {
   app.get("/api/servers/:serverId", getLocalServer);
 
   // Radar.io API proxy routes
-app.get("/api/radar/search/autocomplete", radarAutocomplete);
-app.get("/api/radar/geocode/forward", radarGeocode);
-app.get("/api/radar/geocode/reverse", radarReverseGeocode);
-app.get("/api/radar/route/matrix", radarRoute);
-app.post("/api/radar/geofences", radarCreateGeofence);
-app.post("/api/radar/track", radarTrack);
-app.get("/api/radar/trips", radarTrips);
-app.get("/api/radar/county-lookup", radarCountyLookup);
-app.get("/api/radar/county-zip-discovery", radarCountyZipDiscovery);
-app.get("/api/nominatim/county-zip-discovery", nominatimCountyZipDiscovery);
-app.get("/api/nominatim/zip-to-county", nominatimZipToCounty);
-app.get("/api/radar/status", radarStatus);
+  app.get("/api/radar/search/autocomplete", radarAutocomplete);
+  app.get("/api/radar/geocode/forward", radarGeocode);
+  app.get("/api/radar/geocode/reverse", radarReverseGeocode);
+  app.get("/api/radar/route/matrix", radarRoute);
+  app.post("/api/radar/geofences", radarCreateGeofence);
+  app.post("/api/radar/track", radarTrack);
+  app.get("/api/radar/trips", radarTrips);
+  app.get("/api/radar/county-lookup", radarCountyLookup);
+  app.get("/api/radar/county-zip-discovery", radarCountyZipDiscovery);
+  app.get("/api/nominatim/county-zip-discovery", nominatimCountyZipDiscovery);
+  app.get("/api/nominatim/zip-to-county", nominatimZipToCounty);
+  app.get("/api/radar/status", radarStatus);
 
-// HUD USPS ZIP Code Crosswalk routes (official government data)
-app.get("/api/hud/county-zip-lookup", hudCountyZipLookup);
-app.get("/api/hud/zip-to-county", hudZipToCounty);
-app.post("/api/hud/clear-cache", hudClearCache);
+  // HUD USPS ZIP Code Crosswalk routes (official government data)
+  app.get("/api/hud/county-zip-lookup", hudCountyZipLookup);
+  app.get("/api/hud/zip-to-county", hudZipToCounty);
+  app.post("/api/hud/clear-cache", hudClearCache);
 
   // API Billing and Usage Tracking routes
   app.get("/api/billing/data", getBillingData);

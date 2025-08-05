@@ -1,13 +1,32 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { Checkbox } from './ui/checkbox';
-import { Badge } from './ui/badge';
-import { Separator } from './ui/separator';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import React, { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { Checkbox } from "./ui/checkbox";
+import { Badge } from "./ui/badge";
+import { Separator } from "./ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import {
   Phone,
   Mail,
@@ -23,13 +42,20 @@ import {
   Check,
   X,
   Shield,
-  AlertTriangle
-} from 'lucide-react';
-import { toast } from 'sonner';
+  AlertTriangle,
+} from "lucide-react";
+import { toast } from "sonner";
 
 interface ContactMethod {
   id: string;
-  type: 'email' | 'phone' | 'fax' | 'mobile' | 'website' | 'social' | 'messaging';
+  type:
+    | "email"
+    | "phone"
+    | "fax"
+    | "mobile"
+    | "website"
+    | "social"
+    | "messaging";
   subtype?: string; // For phone: 'office', 'mobile', 'home'; For social: 'linkedin', 'facebook', etc.
   value: string;
   label: string;
@@ -48,9 +74,9 @@ interface ContactMethod {
 interface StandardContactInfoProps {
   contacts: ContactMethod[];
   onChange: (contacts: ContactMethod[]) => void;
-  entityType: 'client' | 'recipient' | 'server' | 'court' | 'vendor';
+  entityType: "client" | "recipient" | "server" | "court" | "vendor";
   entityName?: string;
-  allowedTypes?: ContactMethod['type'][];
+  allowedTypes?: ContactMethod["type"][];
   readOnly?: boolean;
   showVerification?: boolean;
   showPrivacyControls?: boolean;
@@ -63,100 +89,114 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
   onChange,
   entityType,
   entityName,
-  allowedTypes = ['email', 'phone', 'fax', 'mobile', 'website'],
+  allowedTypes = ["email", "phone", "fax", "mobile", "website"],
   readOnly = false,
   showVerification = false,
   showPrivacyControls = false,
   maxContacts = 10,
-  className = ''
+  className = "",
 }) => {
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [editingContact, setEditingContact] = useState<ContactMethod | null>(null);
+  const [editingContact, setEditingContact] = useState<ContactMethod | null>(
+    null,
+  );
   const [newContact, setNewContact] = useState<Partial<ContactMethod>>({
-    type: 'email',
-    subtype: '',
-    value: '',
-    label: '',
+    type: "email",
+    subtype: "",
+    value: "",
+    label: "",
     isPrimary: false,
     isVerified: false,
     isActive: true,
     allowMarketing: false,
     doNotContact: false,
-    notes: ''
+    notes: "",
   });
 
   const contactTypeConfig = {
     email: {
       icon: Mail,
-      label: 'Email',
-      placeholder: 'email@example.com',
+      label: "Email",
+      placeholder: "email@example.com",
       validation: (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
-      subtypes: ['primary', 'work', 'personal', 'billing', 'support']
+      subtypes: ["primary", "work", "personal", "billing", "support"],
     },
     phone: {
       icon: Phone,
-      label: 'Phone',
-      placeholder: '(555) 123-4567',
-      validation: (value: string) => /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/[\s\-\(\)]/g, '')),
-      subtypes: ['office', 'direct', 'reception', 'after_hours']
+      label: "Phone",
+      placeholder: "(555) 123-4567",
+      validation: (value: string) =>
+        /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/[\s\-\(\)]/g, "")),
+      subtypes: ["office", "direct", "reception", "after_hours"],
     },
     mobile: {
       icon: Phone,
-      label: 'Mobile',
-      placeholder: '(555) 123-4567',
-      validation: (value: string) => /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/[\s\-\(\)]/g, '')),
-      subtypes: ['personal', 'work', 'emergency']
+      label: "Mobile",
+      placeholder: "(555) 123-4567",
+      validation: (value: string) =>
+        /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/[\s\-\(\)]/g, "")),
+      subtypes: ["personal", "work", "emergency"],
     },
     fax: {
       icon: MessageSquare,
-      label: 'Fax',
-      placeholder: '(555) 123-4567',
-      validation: (value: string) => /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/[\s\-\(\)]/g, '')),
-      subtypes: ['primary', 'secondary']
+      label: "Fax",
+      placeholder: "(555) 123-4567",
+      validation: (value: string) =>
+        /^[\+]?[1-9][\d]{0,15}$/.test(value.replace(/[\s\-\(\)]/g, "")),
+      subtypes: ["primary", "secondary"],
     },
     website: {
       icon: Globe,
-      label: 'Website',
-      placeholder: 'https://example.com',
-      validation: (value: string) => /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(value),
-      subtypes: ['website', 'portal', 'dashboard', 'support']
+      label: "Website",
+      placeholder: "https://example.com",
+      validation: (value: string) =>
+        /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(value),
+      subtypes: ["website", "portal", "dashboard", "support"],
     },
     social: {
       icon: Linkedin,
-      label: 'Social Media',
-      placeholder: 'Profile URL or handle',
+      label: "Social Media",
+      placeholder: "Profile URL or handle",
       validation: () => true,
-      subtypes: ['linkedin', 'facebook', 'twitter', 'instagram', 'other']
+      subtypes: ["linkedin", "facebook", "twitter", "instagram", "other"],
     },
     messaging: {
       icon: MessageSquare,
-      label: 'Messaging',
-      placeholder: 'Username or handle',
+      label: "Messaging",
+      placeholder: "Username or handle",
       validation: () => true,
-      subtypes: ['slack', 'teams', 'whatsapp', 'telegram', 'signal']
-    }
+      subtypes: ["slack", "teams", "whatsapp", "telegram", "signal"],
+    },
   };
 
   const getContactIcon = (type: string, subtype?: string) => {
-    if (type === 'social' && subtype) {
+    if (type === "social" && subtype) {
       switch (subtype) {
-        case 'linkedin': return Linkedin;
-        case 'facebook': return Facebook;
-        case 'twitter': return Twitter;
-        case 'instagram': return Instagram;
-        default: return Globe;
+        case "linkedin":
+          return Linkedin;
+        case "facebook":
+          return Facebook;
+        case "twitter":
+          return Twitter;
+        case "instagram":
+          return Instagram;
+        default:
+          return Globe;
       }
     }
-    return contactTypeConfig[type as keyof typeof contactTypeConfig]?.icon || Mail;
+    return (
+      contactTypeConfig[type as keyof typeof contactTypeConfig]?.icon || Mail
+    );
   };
 
   const addContact = () => {
     if (!newContact.type || !newContact.value) {
-      toast.error('Please fill in required fields');
+      toast.error("Please fill in required fields");
       return;
     }
 
-    const config = contactTypeConfig[newContact.type as keyof typeof contactTypeConfig];
+    const config =
+      contactTypeConfig[newContact.type as keyof typeof contactTypeConfig];
     if (config && !config.validation(newContact.value)) {
       toast.error(`Invalid ${config.label.toLowerCase()} format`);
       return;
@@ -169,14 +209,16 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
 
     const contact: ContactMethod = {
       id: `contact_${Date.now()}`,
-      ...newContact as ContactMethod,
+      ...(newContact as ContactMethod),
       label: newContact.label || `${newContact.type} ${contacts.length + 1}`,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     // If this is the first contact of this type, make it primary
-    const hasExistingPrimary = contacts.some(c => c.type === contact.type && c.isPrimary);
+    const hasExistingPrimary = contacts.some(
+      (c) => c.type === contact.type && c.isPrimary,
+    );
     if (!hasExistingPrimary) {
       contact.isPrimary = true;
     }
@@ -184,43 +226,48 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
     onChange([...contacts, contact]);
     resetForm();
     setShowAddDialog(false);
-    toast.success('Contact added successfully');
+    toast.success("Contact added successfully");
   };
 
-  const updateContact = (contactId: string, updates: Partial<ContactMethod>) => {
-    const updatedContacts = contacts.map(contact =>
+  const updateContact = (
+    contactId: string,
+    updates: Partial<ContactMethod>,
+  ) => {
+    const updatedContacts = contacts.map((contact) =>
       contact.id === contactId
         ? { ...contact, ...updates, updatedAt: new Date().toISOString() }
-        : contact
+        : contact,
     );
     onChange(updatedContacts);
   };
 
   const deleteContact = (contactId: string) => {
-    const contact = contacts.find(c => c.id === contactId);
+    const contact = contacts.find((c) => c.id === contactId);
     if (contact?.isPrimary) {
-      const otherContactsOfType = contacts.filter(c => c.type === contact.type && c.id !== contactId);
+      const otherContactsOfType = contacts.filter(
+        (c) => c.type === contact.type && c.id !== contactId,
+      );
       if (otherContactsOfType.length > 0) {
         // Make the next contact primary
         otherContactsOfType[0].isPrimary = true;
       }
     }
-    
-    onChange(contacts.filter(c => c.id !== contactId));
-    toast.success('Contact removed');
+
+    onChange(contacts.filter((c) => c.id !== contactId));
+    toast.success("Contact removed");
   };
 
   const setPrimary = (contactId: string) => {
-    const contact = contacts.find(c => c.id === contactId);
+    const contact = contacts.find((c) => c.id === contactId);
     if (!contact) return;
 
-    const updatedContacts = contacts.map(c => ({
+    const updatedContacts = contacts.map((c) => ({
       ...c,
-      isPrimary: c.type === contact.type ? c.id === contactId : c.isPrimary
+      isPrimary: c.type === contact.type ? c.id === contactId : c.isPrimary,
     }));
-    
+
     onChange(updatedContacts);
-    toast.success('Primary contact updated');
+    toast.success("Primary contact updated");
   };
 
   const verifyContact = async (contactId: string) => {
@@ -228,41 +275,46 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
     updateContact(contactId, {
       isVerified: true,
       verifiedAt: new Date().toISOString(),
-      verificationMethod: 'manual'
+      verificationMethod: "manual",
     });
-    toast.success('Contact verified');
+    toast.success("Contact verified");
   };
 
   const resetForm = () => {
     setNewContact({
-      type: 'email',
-      subtype: '',
-      value: '',
-      label: '',
+      type: "email",
+      subtype: "",
+      value: "",
+      label: "",
       isPrimary: false,
       isVerified: false,
       isActive: true,
       allowMarketing: false,
       doNotContact: false,
-      notes: ''
+      notes: "",
     });
   };
 
   const getContactsByType = () => {
-    const grouped = contacts.reduce((acc, contact) => {
-      if (!acc[contact.type]) {
-        acc[contact.type] = [];
-      }
-      acc[contact.type].push(contact);
-      return acc;
-    }, {} as Record<string, ContactMethod[]>);
+    const grouped = contacts.reduce(
+      (acc, contact) => {
+        if (!acc[contact.type]) {
+          acc[contact.type] = [];
+        }
+        acc[contact.type].push(contact);
+        return acc;
+      },
+      {} as Record<string, ContactMethod[]>,
+    );
 
     // Sort each group by primary first, then by creation date
-    Object.keys(grouped).forEach(type => {
+    Object.keys(grouped).forEach((type) => {
       grouped[type].sort((a, b) => {
         if (a.isPrimary && !b.isPrimary) return -1;
         if (!a.isPrimary && b.isPrimary) return 1;
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        return (
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
       });
     });
 
@@ -282,11 +334,15 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
             </p>
           )}
         </div>
-        
+
         {!readOnly && (
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
             <DialogTrigger asChild>
-              <Button variant="outline" size="sm" disabled={contacts.length >= maxContacts}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={contacts.length >= maxContacts}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Add Contact
               </Button>
@@ -303,15 +359,21 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="type">Contact Type</Label>
-                    <Select 
-                      value={newContact.type} 
-                      onValueChange={(value) => setNewContact(prev => ({ ...prev, type: value as any, subtype: '' }))}
+                    <Select
+                      value={newContact.type}
+                      onValueChange={(value) =>
+                        setNewContact((prev) => ({
+                          ...prev,
+                          type: value as any,
+                          subtype: "",
+                        }))
+                      }
                     >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {allowedTypes.map(type => {
+                        {allowedTypes.map((type) => {
                           const config = contactTypeConfig[type];
                           const Icon = config.icon;
                           return (
@@ -327,37 +389,58 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                     </Select>
                   </div>
 
-                  {newContact.type && contactTypeConfig[newContact.type as keyof typeof contactTypeConfig].subtypes.length > 0 && (
-                    <div>
-                      <Label htmlFor="subtype">Subtype</Label>
-                      <Select 
-                        value={newContact.subtype} 
-                        onValueChange={(value) => setNewContact(prev => ({ ...prev, subtype: value }))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select subtype" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {contactTypeConfig[newContact.type as keyof typeof contactTypeConfig].subtypes.map(subtype => (
-                            <SelectItem key={subtype} value={subtype}>
-                              {subtype.replace('_', ' ')}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
+                  {newContact.type &&
+                    contactTypeConfig[
+                      newContact.type as keyof typeof contactTypeConfig
+                    ].subtypes.length > 0 && (
+                      <div>
+                        <Label htmlFor="subtype">Subtype</Label>
+                        <Select
+                          value={newContact.subtype}
+                          onValueChange={(value) =>
+                            setNewContact((prev) => ({
+                              ...prev,
+                              subtype: value,
+                            }))
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select subtype" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {contactTypeConfig[
+                              newContact.type as keyof typeof contactTypeConfig
+                            ].subtypes.map((subtype) => (
+                              <SelectItem key={subtype} value={subtype}>
+                                {subtype.replace("_", " ")}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                 </div>
 
                 <div>
                   <Label htmlFor="value">
-                    {contactTypeConfig[newContact.type as keyof typeof contactTypeConfig]?.label || 'Value'}
+                    {contactTypeConfig[
+                      newContact.type as keyof typeof contactTypeConfig
+                    ]?.label || "Value"}
                   </Label>
                   <Input
                     id="value"
                     value={newContact.value}
-                    onChange={(e) => setNewContact(prev => ({ ...prev, value: e.target.value }))}
-                    placeholder={contactTypeConfig[newContact.type as keyof typeof contactTypeConfig]?.placeholder}
+                    onChange={(e) =>
+                      setNewContact((prev) => ({
+                        ...prev,
+                        value: e.target.value,
+                      }))
+                    }
+                    placeholder={
+                      contactTypeConfig[
+                        newContact.type as keyof typeof contactTypeConfig
+                      ]?.placeholder
+                    }
                   />
                 </div>
 
@@ -366,17 +449,27 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                   <Input
                     id="label"
                     value={newContact.label}
-                    onChange={(e) => setNewContact(prev => ({ ...prev, label: e.target.value }))}
+                    onChange={(e) =>
+                      setNewContact((prev) => ({
+                        ...prev,
+                        label: e.target.value,
+                      }))
+                    }
                     placeholder="e.g., Primary Email, Office Phone"
                   />
                 </div>
 
                 <div className="flex items-center space-x-6">
                   <div className="flex items-center space-x-2">
-                    <Checkbox 
+                    <Checkbox
                       id="isPrimary"
                       checked={newContact.isPrimary}
-                      onCheckedChange={(checked) => setNewContact(prev => ({ ...prev, isPrimary: !!checked }))}
+                      onCheckedChange={(checked) =>
+                        setNewContact((prev) => ({
+                          ...prev,
+                          isPrimary: !!checked,
+                        }))
+                      }
                     />
                     <Label htmlFor="isPrimary">Primary contact</Label>
                   </div>
@@ -384,19 +477,29 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                   {showPrivacyControls && (
                     <>
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
+                        <Checkbox
                           id="allowMarketing"
                           checked={newContact.allowMarketing}
-                          onCheckedChange={(checked) => setNewContact(prev => ({ ...prev, allowMarketing: !!checked }))}
+                          onCheckedChange={(checked) =>
+                            setNewContact((prev) => ({
+                              ...prev,
+                              allowMarketing: !!checked,
+                            }))
+                          }
                         />
                         <Label htmlFor="allowMarketing">Allow marketing</Label>
                       </div>
 
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
+                        <Checkbox
                           id="doNotContact"
                           checked={newContact.doNotContact}
-                          onCheckedChange={(checked) => setNewContact(prev => ({ ...prev, doNotContact: !!checked }))}
+                          onCheckedChange={(checked) =>
+                            setNewContact((prev) => ({
+                              ...prev,
+                              doNotContact: !!checked,
+                            }))
+                          }
                         />
                         <Label htmlFor="doNotContact">Do not contact</Label>
                       </div>
@@ -405,12 +508,13 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                 </div>
 
                 <div className="flex justify-end space-x-2">
-                  <Button variant="outline" onClick={() => setShowAddDialog(false)}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowAddDialog(false)}
+                  >
                     Cancel
                   </Button>
-                  <Button onClick={addContact}>
-                    Add Contact
-                  </Button>
+                  <Button onClick={addContact}>Add Contact</Button>
                 </div>
               </div>
             </DialogContent>
@@ -424,19 +528,19 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
             <Mail className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-medium mb-2">No contact information</h3>
             <p className="text-muted-foreground">
-              {readOnly 
-                ? 'No contact methods have been added yet.'
-                : 'Add contact methods to reach this ' + entityType + '.'
-              }
+              {readOnly
+                ? "No contact methods have been added yet."
+                : "Add contact methods to reach this " + entityType + "."}
             </p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
           {Object.entries(contactsByType).map(([type, typeContacts]) => {
-            const config = contactTypeConfig[type as keyof typeof contactTypeConfig];
+            const config =
+              contactTypeConfig[type as keyof typeof contactTypeConfig];
             const Icon = config.icon;
-            
+
             return (
               <Card key={type}>
                 <CardHeader className="pb-3">
@@ -450,18 +554,28 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {typeContacts.map((contact) => {
-                    const ContactIcon = getContactIcon(contact.type, contact.subtype);
-                    
+                    const ContactIcon = getContactIcon(
+                      contact.type,
+                      contact.subtype,
+                    );
+
                     return (
-                      <div key={contact.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div
+                        key={contact.id}
+                        className="flex items-center justify-between p-3 border rounded-lg"
+                      >
                         <div className="flex items-center space-x-3">
                           <ContactIcon className="h-4 w-4 text-muted-foreground" />
-                          
+
                           <div className="flex-1">
                             <div className="flex items-center space-x-2">
-                              <span className="font-medium">{contact.value}</span>
+                              <span className="font-medium">
+                                {contact.value}
+                              </span>
                               {contact.isPrimary && (
-                                <Badge variant="default" className="text-xs">Primary</Badge>
+                                <Badge variant="default" className="text-xs">
+                                  Primary
+                                </Badge>
                               )}
                               {contact.isVerified && showVerification && (
                                 <Badge variant="secondary" className="text-xs">
@@ -470,18 +584,22 @@ const StandardContactInfo: React.FC<StandardContactInfoProps> = ({
                                 </Badge>
                               )}
                               {contact.doNotContact && (
-                                <Badge variant="destructive" className="text-xs">
+                                <Badge
+                                  variant="destructive"
+                                  className="text-xs"
+                                >
                                   <X className="h-3 w-3 mr-1" />
                                   Do Not Contact
                                 </Badge>
                               )}
                             </div>
-                            
+
                             <div className="text-sm text-muted-foreground">
                               {contact.label}
-                              {contact.subtype && ` • ${contact.subtype.replace('_', ' ')}`}
+                              {contact.subtype &&
+                                ` • ${contact.subtype.replace("_", " ")}`}
                             </div>
-                            
+
                             {contact.notes && (
                               <div className="text-xs text-muted-foreground mt-1">
                                 {contact.notes}

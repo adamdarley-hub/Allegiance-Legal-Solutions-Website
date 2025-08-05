@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Card, CardContent } from './ui/card';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Badge } from './ui/badge';
-import { Separator } from './ui/separator';
-import { Alert, AlertDescription } from './ui/alert';
+import React, { useState, useEffect, useCallback } from "react";
+import { Card, CardContent } from "./ui/card";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Badge } from "./ui/badge";
+import { Separator } from "./ui/separator";
+import { Alert, AlertDescription } from "./ui/alert";
 import {
   Command,
   CommandEmpty,
@@ -13,12 +13,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from './ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from './ui/popover';
+} from "./ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   Building,
   Search,
@@ -28,13 +24,16 @@ import {
   CheckCircle,
   AlertTriangle,
   Loader2,
-  RefreshCw
-} from 'lucide-react';
-import { courtService, type CourtInfo } from '../services/courtService';
-import { toast } from 'sonner';
+  RefreshCw,
+} from "lucide-react";
+import { courtService, type CourtInfo } from "../services/courtService";
+import { toast } from "sonner";
 
 // Simple debounce utility
-function debounce<T extends (...args: any[]) => void>(func: T, wait: number): T {
+function debounce<T extends (...args: any[]) => void>(
+  func: T,
+  wait: number,
+): T {
   let timeout: NodeJS.Timeout | null = null;
   return ((...args: any[]) => {
     if (timeout) clearTimeout(timeout);
@@ -65,19 +64,19 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
   clientLocation,
   disabled = false,
   required = false,
-  className = ''
+  className = "",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<CourtInfo[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [autoFillLoading, setAutoFillLoading] = useState(false);
-  const [caseNumberInput, setCaseNumberInput] = useState(caseNumber || '');
+  const [caseNumberInput, setCaseNumberInput] = useState(caseNumber || "");
   const [caseNumberInfo, setCaseNumberInfo] = useState<any>(null);
 
   // Update local case number when prop changes
   useEffect(() => {
-    setCaseNumberInput(caseNumber || '');
+    setCaseNumberInput(caseNumber || "");
   }, [caseNumber]);
 
   // Debounced search function
@@ -90,16 +89,19 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
 
       setIsSearching(true);
       try {
-        const results = await courtService.autoCompleteCourt(query, clientLocation);
+        const results = await courtService.autoCompleteCourt(
+          query,
+          clientLocation,
+        );
         setSearchResults(results);
       } catch (error) {
-        console.error('Search error:', error);
-        toast.error('Failed to search courts');
+        console.error("Search error:", error);
+        toast.error("Failed to search courts");
       } finally {
         setIsSearching(false);
       }
     }, 300),
-    [clientLocation]
+    [clientLocation],
   );
 
   // Handle search query changes
@@ -120,20 +122,25 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
         setCaseNumberInfo(info);
 
         // Try to find court based on case number and location
-        const court = await courtService.getCourtFromCaseNumber(newCaseNumber, clientLocation);
-        
+        const court = await courtService.getCourtFromCaseNumber(
+          newCaseNumber,
+          clientLocation,
+        );
+
         if (court) {
           onChange(court);
-          toast.success('Court information auto-filled from case number');
+          toast.success("Court information auto-filled from case number");
         } else {
           // If no exact match, show case info but don't change court
-          if (info.caseType !== 'unknown') {
-            toast.info(`Case type detected: ${info.caseType}${info.filingYear ? ` (${info.filingYear})` : ''}`);
+          if (info.caseType !== "unknown") {
+            toast.info(
+              `Case type detected: ${info.caseType}${info.filingYear ? ` (${info.filingYear})` : ""}`,
+            );
           }
         }
       } catch (error) {
-        console.error('Auto-fill error:', error);
-        toast.error('Failed to auto-fill court information');
+        console.error("Auto-fill error:", error);
+        toast.error("Failed to auto-fill court information");
       } finally {
         setAutoFillLoading(false);
       }
@@ -146,13 +153,13 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
   const handleCourtSelect = (court: CourtInfo) => {
     onChange(court);
     setIsOpen(false);
-    setSearchQuery('');
+    setSearchQuery("");
   };
 
   // Clear court selection
   const handleClear = () => {
     onChange(null);
-    setSearchQuery('');
+    setSearchQuery("");
   };
 
   // Validate current court address
@@ -161,20 +168,22 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
 
     setAutoFillLoading(true);
     try {
-      const validatedCourt = await courtService.validateCourtAddress(value.address);
+      const validatedCourt = await courtService.validateCourtAddress(
+        value.address,
+      );
       if (validatedCourt) {
         onChange({
           ...value,
           ...validatedCourt,
-          courtName: value.courtName // Keep original court name
+          courtName: value.courtName, // Keep original court name
         });
-        toast.success('Address validated and coordinates updated');
+        toast.success("Address validated and coordinates updated");
       } else {
-        toast.warning('Could not validate address');
+        toast.warning("Could not validate address");
       }
     } catch (error) {
-      console.error('Validation error:', error);
-      toast.error('Failed to validate address');
+      console.error("Validation error:", error);
+      toast.error("Failed to validate address");
     } finally {
       setAutoFillLoading(false);
     }
@@ -186,7 +195,9 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
       <div>
         <Label htmlFor="caseNumber">
           Case Number
-          {autoFillLoading && <Loader2 className="inline h-3 w-3 ml-2 animate-spin" />}
+          {autoFillLoading && (
+            <Loader2 className="inline h-3 w-3 ml-2 animate-spin" />
+          )}
         </Label>
         <Input
           id="caseNumber"
@@ -196,11 +207,11 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
           disabled={disabled}
           className="mt-1"
         />
-        
+
         {caseNumberInfo && (
           <div className="mt-2 flex items-center space-x-2">
             <Badge variant="outline" className="text-xs">
-              {caseNumberInfo.caseType?.replace('_', ' ')}
+              {caseNumberInfo.caseType?.replace("_", " ")}
             </Badge>
             {caseNumberInfo.filingYear && (
               <Badge variant="secondary" className="text-xs">
@@ -221,7 +232,7 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
         <Label htmlFor="court">
           Court {required && <span className="text-red-500">*</span>}
         </Label>
-        
+
         {value ? (
           // Selected Court Display
           <Card className="mt-1">
@@ -235,7 +246,7 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
                       {value.courtType}
                     </Badge>
                   </div>
-                  
+
                   <div className="space-y-1 text-sm text-muted-foreground">
                     <div className="flex items-center space-x-2">
                       <MapPin className="h-3 w-3" />
@@ -245,24 +256,22 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
                       {value.city}, {value.state} {value.zipCode}
                     </div>
                     {value.county && (
-                      <div className="ml-5">
-                        {value.county} County
-                      </div>
+                      <div className="ml-5">{value.county} County</div>
                     )}
-                    
+
                     {value.phone && (
                       <div className="flex items-center space-x-2">
                         <Phone className="h-3 w-3" />
                         <span>{value.phone}</span>
                       </div>
                     )}
-                    
+
                     {value.website && (
                       <div className="flex items-center space-x-2">
                         <Globe className="h-3 w-3" />
-                        <a 
-                          href={value.website} 
-                          target="_blank" 
+                        <a
+                          href={value.website}
+                          target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"
                         >
@@ -271,15 +280,17 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
                       </div>
                     )}
                   </div>
-                  
+
                   {value.coordinates && (
                     <div className="mt-2 flex items-center space-x-2">
                       <CheckCircle className="h-3 w-3 text-green-600" />
-                      <span className="text-xs text-green-600">Address verified</span>
+                      <span className="text-xs text-green-600">
+                        Address verified
+                      </span>
                     </div>
                   )}
                 </div>
-                
+
                 <div className="flex flex-col space-y-2">
                   <Button
                     variant="outline"
@@ -290,7 +301,7 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
                     <RefreshCw className="h-3 w-3 mr-1" />
                     Validate
                   </Button>
-                  
+
                   <Button
                     variant="outline"
                     size="sm"
@@ -331,7 +342,9 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
                     </div>
                   ) : searchResults.length === 0 ? (
                     <CommandEmpty>
-                      {searchQuery.length >= 2 ? 'No courts found.' : 'Enter at least 2 characters to search.'}
+                      {searchQuery.length >= 2
+                        ? "No courts found."
+                        : "Enter at least 2 characters to search."}
                     </CommandEmpty>
                   ) : (
                     <CommandGroup>
@@ -375,8 +388,8 @@ const SmartCourtInput: React.FC<SmartCourtInputProps> = ({
         <Alert>
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            Enter a case number above to automatically detect and fill court information, 
-            or search for a court manually.
+            Enter a case number above to automatically detect and fill court
+            information, or search for a court manually.
           </AlertDescription>
         </Alert>
       )}
