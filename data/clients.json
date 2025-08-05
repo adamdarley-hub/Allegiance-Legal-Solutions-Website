@@ -35,5 +35,42 @@
       "version": 1,
       "auditTrailId": "audit_1754350278812_14ok2yy6q"
     }
+  },
+  {
+    "id": "client_1754377048654",
+    "workspaceId": "demo-workspace",
+    "name": "Dumb and Dumber",
+    "contactName": "Adam Darley",
+    "email": "adam@actioncivilprocess.com",
+    "phone": "5126590421",
+    "address": ",",
+    "status": "active",
+    "billingAddress": ",",
+    "paymentMethods": [],
+    "firstName": "Adam",
+    "lastName": "Darley",
+    "companyPhone": "",
+    "companyAddress": "",
+    "companyCity": "",
+    "companyState": "",
+    "companyZip": "",
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2025-08-05T06:57:28.083Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2025-08-05T06:57:28.083Z",
+      "version": 1,
+      "auditTrailId": "audit_1754377048083_01py92sih"
+    }
   }
 ]

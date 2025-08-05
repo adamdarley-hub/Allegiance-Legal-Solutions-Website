@@ -5,10 +5,11 @@
     "description": "Regular process service of legal documents",
     "icon": "📄",
     "color": "#3b82f6",
-    "estimatedDays": 5,
+    "estimatedDays": 10,
     "isRushEligible": true,
     "isActive": true,
-    "category": "standard"
+    "category": "standard",
+    "updatedAt": "2025-08-05T06:56:20.471Z"
   },
   {
     "id": "rush-service",
@@ -16,10 +17,11 @@
     "description": "Expedited service within 1-2 business days",
     "icon": "⚡",
     "color": "#f59e0b",
-    "estimatedDays": 2,
-    "isRushEligible": false,
+    "estimatedDays": 10,
+    "isRushEligible": true,
     "isActive": true,
-    "category": "urgent"
+    "category": "urgent",
+    "updatedAt": "2025-08-05T06:56:35.099Z"
   },
   {
     "id": "personal-service",
@@ -38,10 +40,11 @@
     "description": "Alternative service when personal service unavailable",
     "icon": "🏠",
     "color": "#7c3aed",
-    "estimatedDays": 7,
+    "estimatedDays": 2,
     "isRushEligible": true,
     "isActive": true,
-    "category": "standard"
+    "category": "standard",
+    "updatedAt": "2025-08-05T06:56:45.887Z"
   },
   {
     "id": "publication-service",
@@ -66,25 +69,15 @@
     "category": "special"
   },
   {
-    "id": "document-filing",
-    "name": "Document Filing",
-    "description": "Court document filing and retrieval",
-    "icon": "📁",
-    "color": "#10b981",
-    "estimatedDays": 3,
-    "isRushEligible": true,
-    "isActive": true,
-    "category": "court"
-  },
-  {
     "id": "subpoena",
-    "name": "Subpoena Service",
+    "name": "Posting",
     "description": "Service of subpoenas for court appearances",
     "icon": "⚖️",
     "color": "#8b5cf6",
     "estimatedDays": 3,
     "isRushEligible": true,
     "isActive": true,
-    "category": "court"
+    "category": "court",
+    "updatedAt": "2025-08-05T06:58:06.185Z"
   }
 ]
