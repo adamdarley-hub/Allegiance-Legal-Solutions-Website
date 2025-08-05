@@ -1237,12 +1237,6 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                     rows={2}
                   />
                 </div>
-
-HpDCkRk
-Rk
-EHpDCkRk
-
-
               </div>
             </CardContent>
           </Card>
