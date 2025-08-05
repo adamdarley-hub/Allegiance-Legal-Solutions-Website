@@ -43,6 +43,8 @@ import WorkspaceRedirect from "./components/WorkspaceRedirect";
 import WorkspaceDashboard from "./pages/workspace/WorkspaceDashboard";
 import WorkspaceSettings from "./pages/workspace/WorkspaceSettings";
 import WorkspaceClients from "./pages/workspace/WorkspaceClients";
+import WorkspaceEmployees from "./pages/workspace/WorkspaceEmployees";
+import WorkspaceEmployeeForm from "./pages/workspace/WorkspaceEmployeeForm";
 import WorkspaceServers from "./pages/workspace/WorkspaceServers";
 import WorkspaceCourtsContainer from "./pages/workspace/WorkspaceCourtsContainer";
 import WorkspaceProducts from "./pages/workspace/WorkspaceProducts";
