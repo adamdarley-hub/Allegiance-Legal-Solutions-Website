@@ -98,6 +98,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     if (!query.trim() || query.length < 2) {
       setSuggestions([]);
       setShowSuggestions(false);
+      setIsLoading(false);
       return;
     }
 
@@ -109,20 +110,21 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
         limit: 5,
       });
 
+      // Immediately show results without delay
       setSuggestions(results);
       setShowSuggestions(results.length > 0);
       setSelectedIndex(-1);
+      setIsLoading(false);
     } catch (error) {
       console.error('Autocomplete failed:', error);
       setSuggestions([]);
       setShowSuggestions(false);
-      
+      setIsLoading(false);
+
       // Fallback to manual mode if API fails
       if (allowManualEntry && !isManualMode) {
         setIsManualMode(true);
       }
-    } finally {
-      setIsLoading(false);
     }
   };
 
