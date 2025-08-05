@@ -714,6 +714,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     updateRecipient('city', addressData.city || '');
     updateRecipient('state', addressData.state || '');
     updateRecipient('zipCode', addressData.zipCode || '');
+    updateRecipient('county', addressData.county || '');
   };
 
   return (
