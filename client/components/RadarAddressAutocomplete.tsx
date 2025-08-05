@@ -519,19 +519,10 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
               onChange={handleInputChange}
               onFocus={handleInputFocus}
               onBlur={(e) => {
-                // Only blur if user explicitly clicks far outside the component
                 const relatedTarget = e.relatedTarget as Element;
 
-                // Keep input focused in most cases - only blur for very specific scenarios
-                if (
-                  !relatedTarget ||
-                  suggestionsRef.current?.contains(relatedTarget) ||
-                  relatedTarget.closest('.radar-address-container') ||
-                  relatedTarget.closest('input') ||
-                  relatedTarget.closest('button') ||
-                  relatedTarget.closest('.client-search-container')
-                ) {
-                  // Prevent blur and keep field active
+                // Only prevent blur if clicking on the suggestions dropdown
+                if (suggestionsRef.current?.contains(relatedTarget)) {
                   e.preventDefault();
                   if (inputRef.current) {
                     inputRef.current.focus();
@@ -539,7 +530,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
                   return;
                 }
 
-                // Only close suggestions if truly clicking outside
+                // Normal blur behavior - close suggestions
                 setShowSuggestions(false);
               }}
               onKeyDown={handleKeyDown}
