@@ -380,12 +380,16 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
   // Click outside to close suggestions
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
+      // Only close if clicking completely outside the component
       if (
         suggestionsRef.current &&
         !suggestionsRef.current.contains(event.target as Node) &&
         !inputRef.current?.contains(event.target as Node)
       ) {
-        setShowSuggestions(false);
+        // Small delay to allow for click events to process first
+        setTimeout(() => {
+          setShowSuggestions(false);
+        }, 150);
       }
     };
 
