@@ -203,5 +203,78 @@
     "assignmentStatus": "pending",
     "serverAccepted": null,
     "lastModifiedBy": "client-ownerprocessservicescom"
+  },
+  {
+    "id": "job_1754374529893",
+    "clientJobNumber": "JOB-1754374529893",
+    "status": "attempted",
+    "priority": "standard",
+    "serviceType": "process_service",
+    "workspaceId": "demo-workspace",
+    "recipient": {
+      "name": "Adam Darley",
+      "address": "Liberty Hill, TX 78642",
+      "phone": "",
+      "email": "",
+      "description": ""
+    },
+    "client": {
+      "id": "client_1754350278983",
+      "name": "Unknown Client",
+      "email": "",
+      "contactName": "Unknown Contact"
+    },
+    "server": null,
+    "documents": [],
+    "attempts": [],
+    "invoices": [],
+    "courtCase": {
+      "caseNumber": "",
+      "plaintiff": "",
+      "defendant": "",
+      "dateFiled": "",
+      "courtDate": ""
+    },
+    "courtLocation": {
+      "courtName": "",
+      "address": "",
+      "cityStateZip": "",
+      "county": ""
+    },
+    "serviceAddresses": [
+      {
+        "locationLabel": "",
+        "address": "Liberty Hill, TX 78642",
+        "cityStateZip": "",
+        "county": "",
+        "isPrimary": true
+      }
+    ],
+    "createdAt": "2025-08-05T06:15:29.893Z",
+    "updatedAt": "2025-08-05T06:16:23.406Z",
+    "dueDate": "2025-08-12T06:15:29.893Z",
+    "instructions": "",
+    "amount": 95,
+    "attemptCount": 1,
+    "isArchived": false,
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2025-08-05T06:15:29.893Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2025-08-05T06:15:29.893Z",
+      "version": 1,
+      "auditTrailId": "audit_1754374529893_77t4u59fc"
+    },
+    "lastAttemptAt": "2025-08-05T06:16:23.405Z"
   }
 ]
