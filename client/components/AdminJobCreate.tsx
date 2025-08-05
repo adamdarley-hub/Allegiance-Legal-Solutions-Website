@@ -1141,44 +1141,11 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="riskLevel">Risk Level</Label>
-                    <Select
-                      value={formData.recipient.riskLevel}
-                      onValueChange={(value) => updateRecipient('riskLevel', value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="standard">Standard</SelectItem>
-                        <SelectItem value="caution">Caution</SelectItem>
-                        <SelectItem value="avoid">Avoid</SelectItem>
-                        <SelectItem value="high_security">High Security</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+HpDCkRk
+Rk
+EHpDCkRk
 
-                  <div>
-                    <Label htmlFor="serviceMethod">Service Method Requested</Label>
-                    <Select
-                      value={formData.recipient.serviceMethod}
-                      onValueChange={(value) => updateRecipient('serviceMethod', value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="personal">Personal Service</SelectItem>
-                        <SelectItem value="substitute">Substitute Service</SelectItem>
-                        <SelectItem value="posted">Posted Service</SelectItem>
-                        <SelectItem value="certified_mail">Certified Mail</SelectItem>
-                        <SelectItem value="publication">Publication</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+
               </div>
             </CardContent>
           </Card>
