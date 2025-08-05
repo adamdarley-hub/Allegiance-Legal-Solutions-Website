@@ -84,11 +84,23 @@ export const createLocalJob: RequestHandler = async (req, res) => {
     const jobData = req.body;
     const user = extractUserFromRequest(req);
 
+    // Debug logging
+    console.log('Job creation request body:', JSON.stringify(jobData, null, 2));
+    console.log('Recipient data:', jobData.recipient);
+
     // Validate required fields - support both simple and complex job data
     const recipientName = jobData.recipient?.name || jobData.partyToServe;
     const recipientAddress = jobData.recipient?.address || jobData.address;
 
+    console.log('Validation check:', {
+      recipientName,
+      recipientAddress,
+      hasRecipientName: !!recipientName,
+      hasRecipientAddress: !!recipientAddress
+    });
+
     if (!recipientName || !recipientAddress) {
+      console.log('Validation failed - missing required fields');
       return res.status(400).json({
         success: false,
         error: 'Missing required fields: recipient name and address are required'
