@@ -583,6 +583,13 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       const serverData = {
         ...formData,
         workspaceId,
+        // Serialize case manager as ID and full data
+        caseManager: formData.caseManager ? {
+          id: formData.caseManager.id,
+          fullName: formData.caseManager.fullName,
+          email: formData.caseManager.email,
+          title: formData.caseManager.title
+        } : null,
         // Ensure recipient has a properly formatted address
         recipient: {
           ...formData.recipient,
