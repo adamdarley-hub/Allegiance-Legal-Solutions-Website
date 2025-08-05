@@ -5,6 +5,7 @@
     "status": "draft",
     "priority": "standard",
     "serviceType": "process_service",
+    "workspaceId": "workspace_1754325510034",
     "recipient": {
       "name": "Adam Darley",
       "address": "Liberty Hill, TX 78642",
