@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { useParams, Link, useLocation } from "react-router-dom";
-import SmartServerAssignment from "../components/SmartServerAssignment";
+import EnhancedServerAssignment from "../components/EnhancedServerAssignment";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
