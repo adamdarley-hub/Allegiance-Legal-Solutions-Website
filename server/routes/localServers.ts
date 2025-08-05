@@ -44,7 +44,7 @@ export const getLocalServers: RequestHandler = async (req, res) => {
     console.log('getLocalServers called with query:', req.query);
     const { workspaceId } = req.query;
     let servers = await readServers();
-    console.log('Read servers from file:\', servers.length, \'servers\');ervers\');s.length, \'servers\');s.length, \'servers');
+    console.log('Read servers from file:', servers.length, 'servers');
 
     // Filter by workspace if specified
     if (workspaceId && workspaceId !== 'null') {
