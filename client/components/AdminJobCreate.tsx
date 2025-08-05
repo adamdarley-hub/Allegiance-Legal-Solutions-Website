@@ -185,7 +185,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     serviceInstructions: '',
     specialInstructions: '',
     documents: [],
-    caseManager: user?.id || '',
+    caseManager: null, // Will be set when employees are loaded
     internalNotes: '',
     createdBy: user?.id || '',
     createdAt: new Date().toISOString(),
