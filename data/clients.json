@@ -72,5 +72,42 @@
       "version": 1,
       "auditTrailId": "audit_1754377048083_01py92sih"
     }
+  },
+  {
+    "id": "client_1754378270345",
+    "workspaceId": "demo-workspace",
+    "name": "test",
+    "contactName": "test test",
+    "email": "test@test",
+    "phone": "1231231234",
+    "address": ",",
+    "status": "active",
+    "billingAddress": ",",
+    "paymentMethods": [],
+    "firstName": "test",
+    "lastName": "test",
+    "companyPhone": "",
+    "companyAddress": "",
+    "companyCity": "",
+    "companyState": "",
+    "companyZip": "",
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2025-08-05T07:17:49.754Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2025-08-05T07:17:49.754Z",
+      "version": 1,
+      "auditTrailId": "audit_1754378269754_f0y6x5e8w"
+    }
   }
 ]
