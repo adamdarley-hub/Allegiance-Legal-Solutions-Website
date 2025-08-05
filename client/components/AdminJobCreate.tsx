@@ -375,7 +375,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         setHasUnsavedChanges(false);
-        
+
         if (isAutoSave) {
           setShowSaveIndicator(true);
           setTimeout(() => setShowSaveIndicator(false), 2000);
@@ -386,7 +386,18 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
           }
         }
       } else {
-        throw new Error(`Failed to ${mode} job`);
+        // Get detailed error message from server
+        let errorMessage = `Failed to ${mode} job`;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorData.message || errorMessage;
+          console.error('Server error details:', errorData);
+        } catch (parseError) {
+          console.error('Could not parse error response:', parseError);
+          const text = await response.text();
+          console.error('Raw error response:', text);
+        }
+        throw new Error(errorMessage);
       }
     } catch (error) {
       console.error(`Failed to ${mode} job:`, error);
