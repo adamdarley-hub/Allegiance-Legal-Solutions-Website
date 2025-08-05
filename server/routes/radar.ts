@@ -98,7 +98,7 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
       });
     }
 
-    const apiKey = getApiKey(false); // Use publishable key for autocomplete
+    const apiKey = getApiKey(true); // Use secret key for autocomplete
     if (!apiKey) {
       return res.status(503).json({
         success: false,
