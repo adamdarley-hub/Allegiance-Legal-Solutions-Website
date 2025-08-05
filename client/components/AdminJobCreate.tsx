@@ -113,7 +113,7 @@ interface JobFormData {
   documents: Document[];
 
   // Case Manager (renamed from Administrative)
-  caseManager: string; // Defaults to logged-in user
+  caseManager: Employee | null; // Employee object reference, defaults to logged-in user
   internalNotes: string;
 
   // Metadata
