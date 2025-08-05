@@ -450,6 +450,10 @@ const JobDetails = memo(() => {
           setJob(data.job);
           setJobDetails(data.job); // For local jobs, the job data is the details
           setEditData(data.job); // Initialize edit data
+
+          // Load serve attempts for this job
+          loadServeAttempts(id);
+
           setLoading(false);
           return;
         } else {
