@@ -5,7 +5,6 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Progress } from '../components/ui/progress';
 import { Checkbox } from '../components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
@@ -47,7 +46,8 @@ import {
   Flag,
   ArrowUpDown,
   BookOpen,
-  Send
+  Send,
+  Activity
 } from 'lucide-react';
 import { useApi } from '../contexts/ApiContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -55,7 +55,6 @@ import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useDataViewAudit } from '../hooks/useNavigationAudit';
 import { toast } from 'sonner';
 import { format, isToday, isTomorrow, isPast, parseISO } from 'date-fns';
-import { AlertManager, DEFAULT_SLA_CONFIG, AlertType } from '../../shared/types/alerts';
 import { UserRole, Permission, PermissionChecker } from '../../shared/types/roles';
 
 interface JobFilter {
@@ -68,7 +67,6 @@ interface JobFilter {
   };
   assignedTo: string[];
   client: string[];
-  slaRisk: boolean;
   tags: string[];
 }
 
@@ -108,6 +106,7 @@ const Jobs = () => {
   const isWorkspace = location.pathname.startsWith('/workspace');
   
   const [localJobs, setLocalJobs] = useState([]);
+  const [jobAttempts, setJobAttempts] = useState<Record<string, number>>({});
   const [loadingLocalJobs, setLoadingLocalJobs] = useState(false);
   const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
   const [bulkActionDialogOpen, setBulkActionDialogOpen] = useState(false);
@@ -127,7 +126,6 @@ const Jobs = () => {
     },
     assignedTo: searchParams.getAll('assignedTo') || [],
     client: searchParams.getAll('client') || [],
-    slaRisk: searchParams.get('slaRisk') === 'true',
     tags: searchParams.getAll('tags') || []
   });
 
@@ -184,7 +182,6 @@ const Jobs = () => {
     if (filters.dateRange.to) newParams.set('dateTo', filters.dateRange.to.toISOString());
     filters.assignedTo.forEach(a => newParams.append('assignedTo', a));
     filters.client.forEach(c => newParams.append('client', c));
-    if (filters.slaRisk) newParams.set('slaRisk', 'true');
     filters.tags.forEach(t => newParams.append('tags', t));
     
     setSearchParams(newParams);
@@ -197,6 +194,9 @@ const Jobs = () => {
       const response = await fetch(`/api/jobs?workspaceId=${workspaceId}`);
       const data = await response.json();
       setLocalJobs(data.jobs || []);
+      
+      // Load attempt counts for each job
+      await loadJobAttempts(data.jobs || []);
       
       logDataView('jobs', undefined, { 
         context: 'workspace',
@@ -211,8 +211,34 @@ const Jobs = () => {
     }
   };
 
-  // Calculate SLA status for each job and filter for client users
-  const jobsWithSLA = useMemo(() => {
+  const loadJobAttempts = async (jobsList: any[]) => {
+    try {
+      const attemptsData: Record<string, number> = {};
+      
+      // Load attempts for each job
+      for (const job of jobsList) {
+        try {
+          const response = await fetch(`/api/jobs/${job.id}/attempts`);
+          if (response.ok) {
+            const data = await response.json();
+            attemptsData[job.id] = data.attempts?.length || 0;
+          } else {
+            attemptsData[job.id] = 0;
+          }
+        } catch (error) {
+          console.warn(`Failed to load attempts for job ${job.id}:`, error);
+          attemptsData[job.id] = 0;
+        }
+      }
+      
+      setJobAttempts(attemptsData);
+    } catch (error) {
+      console.error('Failed to load job attempts:', error);
+    }
+  };
+
+  // Filter jobs for client users
+  const jobsWithMetadata = useMemo(() => {
     // Filter jobs for client users - they should only see their own jobs
     let filteredJobs = jobs;
     if (user?.role === 'client') {
@@ -223,25 +249,15 @@ const Jobs = () => {
       );
     }
 
-    return filteredJobs.map(job => {
-      const alerts = AlertManager.evaluateJobSLA(job, DEFAULT_SLA_CONFIG);
-      const slaAlert = alerts.find(a => a.type === AlertType.SLA_RISK || a.type === AlertType.DEADLINE_MISSED);
-
-      return {
-        ...job,
-        slaStatus: slaAlert ? {
-          type: slaAlert.type,
-          severity: slaAlert.severity,
-          hoursRemaining: slaAlert.metadata?.hoursRemaining || 0,
-          percentageUsed: slaAlert.metadata?.percentageUsed || 0
-        } : null
-      };
-    });
-  }, [jobs, user]);
+    return filteredJobs.map(job => ({
+      ...job,
+      attemptCount: jobAttempts[job.id] || 0
+    }));
+  }, [jobs, user, jobAttempts]);
 
   // Filter jobs based on current filters
   const filteredJobs = useMemo(() => {
-    let filtered = jobsWithSLA;
+    let filtered = jobsWithMetadata;
 
     // Text search
     if (filters.search) {
@@ -274,38 +290,8 @@ const Jobs = () => {
       });
     }
 
-    // SLA Risk filter
-    if (filters.slaRisk) {
-      filtered = filtered.filter(job => job.slaStatus);
-    }
-
     return filtered;
-  }, [jobsWithSLA, filters]);
-
-  const getSLABadge = (job: any) => {
-    if (!job.slaStatus) return null;
-
-    const { type, severity, hoursRemaining, percentageUsed } = job.slaStatus;
-    
-    if (type === AlertType.DEADLINE_MISSED) {
-      return <Badge className="bg-red-100 text-red-800">Overdue</Badge>;
-    }
-    
-    if (severity === 'high') {
-      return <Badge className="bg-orange-100 text-orange-800">Critical Risk</Badge>;
-    }
-    
-    if (severity === 'medium') {
-      return <Badge className="bg-yellow-100 text-yellow-800">At Risk</Badge>;
-    }
-    
-    return null;
-  };
-
-  const getSLAProgress = (job: any) => {
-    if (!job.slaStatus) return 100;
-    return Math.min(job.slaStatus.percentageUsed || 0, 100);
-  };
+  }, [jobsWithMetadata, filters]);
 
   const bulkActions: BulkAction[] = [
     {
@@ -462,7 +448,7 @@ const Jobs = () => {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 relative">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between space-y-4 lg:space-y-0">
         <div>
@@ -485,9 +471,6 @@ const Jobs = () => {
             <DropdownMenuContent>
               <DropdownMenuItem onClick={() => setCurrentView('all')}>
                 All Jobs
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setFilters({...filters, slaRisk: true})}>
-                SLA Risks
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               {savedViews.map(view => (
@@ -546,13 +529,6 @@ const Jobs = () => {
             <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-
-          {canCreateJobs && (
-            <Button size="sm" onClick={() => navigate(isWorkspace ? '/workspace/jobs/new' : '/jobs/new')}>
-              <Plus className="h-4 w-4 mr-2" />
-              New Job
-            </Button>
-          )}
         </div>
       </div>
 
@@ -621,20 +597,6 @@ const Jobs = () => {
               </Select>
             </div>
 
-            {/* SLA Risk Toggle */}
-            <div className="flex items-center space-x-2 pt-6">
-              <Checkbox
-                id="slaRisk"
-                checked={filters.slaRisk}
-                onCheckedChange={(checked) => 
-                  setFilters({...filters, slaRisk: checked as boolean})
-                }
-              />
-              <Label htmlFor="slaRisk" className="text-sm">
-                SLA Risk Only
-              </Label>
-            </div>
-
             {/* Clear Filters */}
             <div className="flex items-end">
               <Button 
@@ -647,7 +609,6 @@ const Jobs = () => {
                   dateRange: { from: null, to: null },
                   assignedTo: [],
                   client: [],
-                  slaRisk: false,
                   tags: []
                 })}
               >
@@ -677,7 +638,7 @@ const Jobs = () => {
                   <TableHead>Status</TableHead>
                   <TableHead>Priority</TableHead>
                   <TableHead>Due Date</TableHead>
-                  <TableHead>SLA</TableHead>
+                  <TableHead>Attempts</TableHead>
                   <TableHead>Server</TableHead>
                   <TableHead className="w-12"></TableHead>
                 </TableRow>
@@ -733,14 +694,11 @@ const Jobs = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="space-y-1">
-                        {getSLABadge(job)}
-                        {job.slaStatus && (
-                          <Progress 
-                            value={getSLAProgress(job)} 
-                            className="h-1 w-16"
-                          />
-                        )}
+                      <div className="flex items-center space-x-1">
+                        <Activity className="h-3 w-3 text-muted-foreground" />
+                        <span className="text-sm font-medium">
+                          {job.attemptCount || 0} Attempt{job.attemptCount !== 1 ? 's' : ''}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -846,16 +804,13 @@ const Jobs = () => {
                   </Badge>
                 </div>
                 
-                {getSLABadge(job) && (
-                  <div className="space-y-1">
-                    {getSLABadge(job)}
-                    <Progress value={getSLAProgress(job)} className="h-2" />
-                  </div>
-                )}
-                
                 <div className="text-sm text-muted-foreground">
                   <div>Client: {job.client?.name}</div>
                   <div>Due: {job.dueDate ? formatDate(job.dueDate) : 'No due date'}</div>
+                  <div className="flex items-center space-x-1">
+                    <Activity className="h-3 w-3" />
+                    <span>{job.attemptCount || 0} Attempt{job.attemptCount !== 1 ? 's' : ''}</span>
+                  </div>
                   {job.server?.name && <div>Server: {job.server.name}</div>}
                 </div>
               </CardContent>
@@ -870,7 +825,7 @@ const Jobs = () => {
             <Briefcase className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-medium mb-2">No jobs found</h3>
             <p className="text-muted-foreground mb-4">
-              {filters.search || filters.status.length > 0 || filters.priority.length > 0 || filters.slaRisk
+              {filters.search || filters.status.length > 0 || filters.priority.length > 0
                 ? 'Try adjusting your filters or search terms.'
                 : 'Create your first job to get started.'
               }
@@ -883,6 +838,19 @@ const Jobs = () => {
             )}
           </CardContent>
         </Card>
+      )}
+
+      {/* Floating Action Button */}
+      {canCreateJobs && (
+        <div className="fixed bottom-6 right-6 z-50">
+          <Button
+            size="lg"
+            className="rounded-full h-14 w-14 shadow-lg hover:shadow-xl transition-shadow"
+            onClick={() => navigate(isWorkspace ? '/workspace/jobs/new' : '/jobs/new')}
+          >
+            <Plus className="h-6 w-6" />
+          </Button>
+        </div>
       )}
 
       {/* Bulk Action Dialog */}
