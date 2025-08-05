@@ -904,22 +904,22 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="caseName">Case Name</Label>
+                    <Label htmlFor="plaintiff">Plaintiff</Label>
                     <Input
-                      id="caseName"
-                      value={formData.caseName}
-                      onChange={(e) => updateFormData('caseName', e.target.value)}
-                      placeholder="Case title or name"
+                      id="plaintiff"
+                      value={formData.plaintiff}
+                      onChange={(e) => updateFormData('plaintiff', e.target.value)}
+                      placeholder="Plaintiff name"
                     />
                   </div>
 
                   <div>
-                    <Label htmlFor="judge">Judge</Label>
+                    <Label htmlFor="defendant">Defendant</Label>
                     <Input
-                      id="judge"
-                      value={formData.judge}
-                      onChange={(e) => updateFormData('judge', e.target.value)}
-                      placeholder="Presiding judge"
+                      id="defendant"
+                      value={formData.defendant}
+                      onChange={(e) => updateFormData('defendant', e.target.value)}
+                      placeholder="Defendant name"
                     />
                   </div>
                 </div>
