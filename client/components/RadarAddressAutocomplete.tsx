@@ -155,6 +155,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
 
   // Handle suggestion selection
   const handleSuggestionSelect = async (suggestion: any) => {
+    console.log('handleSuggestionSelect called with:', suggestion);
     setInputValue(suggestion.description);
     setShowSuggestions(false);
     setIsLoading(true);
