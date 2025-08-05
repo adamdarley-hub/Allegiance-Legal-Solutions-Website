@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { employeeService, type Employee, type CreateEmployeeData } from '../../services/employeeService';
-import { getDefaultPermissions, type EmployeePermissions, type EmployeeAddress, type ServerPayable } from '../../shared/types/employee';
+import { getDefaultPermissions, type EmployeePermissions, type EmployeeAddress, type ServerPayable } from '../../../shared/types/employee';
 import { useAuth } from '../../contexts/AuthContext';
 import RadarAddressAutocomplete from '../../components/RadarAddressAutocomplete';
 
