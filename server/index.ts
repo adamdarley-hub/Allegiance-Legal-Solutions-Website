@@ -388,6 +388,9 @@ export function createServer() {
   // Server assignment routes
   app.use("/api", serverAssignmentRoutes);
 
+  // Serve attempts routes
+  app.use("/api", attemptsRoutes);
+
   // Local court management routes
   app.get("/api/courts", getLocalCourts);
   app.post("/api/courts/create", createLocalCourt);
