@@ -215,7 +215,7 @@ export const radarGeocode: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
       }
@@ -308,7 +308,7 @@ export const radarReverseGeocode: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
       }
@@ -378,7 +378,7 @@ export const radarRoute: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
       }
@@ -442,7 +442,7 @@ export const radarCreateGeofence: RequestHandler = async (req, res) => {
       {
         method: 'POST',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -512,7 +512,7 @@ export const radarTrack: RequestHandler = async (req, res) => {
       {
         method: 'POST',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'X-Radar-User-Id': userId,
         },
@@ -583,7 +583,7 @@ export const radarTrips: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
       }
@@ -967,7 +967,7 @@ export const radarCountyZipDiscovery: RequestHandler = async (req, res) => {
         {
           method: 'GET',
           headers: {
-            'Authorization': apiKey,
+            'Authorization': `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
           },
         }
@@ -1013,7 +1013,7 @@ export const radarCountyZipDiscovery: RequestHandler = async (req, res) => {
               {
                 method: 'GET',
                 headers: {
-                  'Authorization': apiKey,
+                  'Authorization': `Bearer ${apiKey}`,
                   'Content-Type': 'application/json',
                 },
               }
@@ -1061,7 +1061,7 @@ export const radarCountyZipDiscovery: RequestHandler = async (req, res) => {
             {
               method: 'GET',
               headers: {
-                'Authorization': apiKey,
+                'Authorization': `Bearer ${apiKey}`,
                 'Content-Type': 'application/json',
               },
             }
@@ -1164,7 +1164,7 @@ export const radarCountyLookup: RequestHandler = async (req, res) => {
           {
             method: 'GET',
             headers: {
-              'Authorization': apiKey,
+              'Authorization': `Bearer ${apiKey}`,
               'Content-Type': 'application/json',
             },
           }
