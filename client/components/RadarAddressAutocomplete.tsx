@@ -127,11 +127,21 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
       setIsLoading(false);
     }).catch(error => {
       clearTimeout(timeoutId);
-      console.warn('Radar API failed - input remains functional:', error);
-      // Never block UI - just silently continue without suggestions
+      console.warn('Radar API failed - creating fallback suggestion:', error);
+
+      // Create a fallback suggestion that users can still select
+      const fallbackSuggestion = {
+        description: query.trim(),
+        place_id: `fallback_${Date.now()}`,
+        structured_formatting: {
+          main_text: query.trim(),
+          secondary_text: 'Enter manually (API unavailable)'
+        }
+      };
+
+      setSuggestions([fallbackSuggestion]);
+      setShowSuggestions(true);
       setIsLoading(false);
-      setSuggestions([]);
-      setShowSuggestions(false);
 
       // Auto-enable manual mode for better UX
       if (allowManualEntry && !isManualMode) {
