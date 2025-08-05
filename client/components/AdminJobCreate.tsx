@@ -805,7 +805,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                   className="w-full"
                 />
 
-                {showClientDropdown && (
+                {showClientDropdown && clientSearch.length >= 3 && (
                   <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
                     {filteredClients.length > 0 ? (
                       filteredClients.map(client => (
@@ -818,7 +818,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                           <div className="text-sm text-gray-500">{client.email}</div>
                         </button>
                       ))
-                    ) : clientSearch.length > 0 ? (
+                    ) : (
                       <div className="px-3 py-2">
                         <p className="text-sm text-gray-500 mb-2">No clients found for "{clientSearch}"</p>
                         <Button
@@ -831,11 +831,15 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                           Create "{clientSearch}" as new client
                         </Button>
                       </div>
-                    ) : (
-                      <div className="px-3 py-2 text-sm text-gray-500">
-                        Start typing to search clients...
-                      </div>
                     )}
+                  </div>
+                )}
+
+                {showClientDropdown && clientSearch.length > 0 && clientSearch.length < 3 && (
+                  <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg px-3 py-2">
+                    <div className="text-sm text-gray-500">
+                      Type at least 3 characters to search clients...
+                    </div>
                   </div>
                 )}
 
@@ -862,33 +866,14 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                 )}
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="clientJobNumber">Client Job Number</Label>
-                  <Input
-                    id="clientJobNumber"
-                    value={formData.clientJobNumber}
-                    onChange={(e) => updateFormData('clientJobNumber', e.target.value)}
-                    placeholder="Client's reference number"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="clientContactMethod">Preferred Contact Method</Label>
-                  <Select 
-                    value={formData.clientContactMethod} 
-                    onValueChange={(value) => updateFormData('clientContactMethod', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="email">Email</SelectItem>
-                      <SelectItem value="phone">Phone</SelectItem>
-                      <SelectItem value="portal">Client Portal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div>
+                <Label htmlFor="referenceNumber">Reference Number</Label>
+                <Input
+                  id="referenceNumber"
+                  value={formData.referenceNumber}
+                  onChange={(e) => updateFormData('referenceNumber', e.target.value)}
+                  placeholder="Client's reference number"
+                />
               </div>
             </CardContent>
           </Card>
