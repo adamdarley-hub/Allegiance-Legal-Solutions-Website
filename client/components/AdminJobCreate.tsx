@@ -47,21 +47,27 @@ import { type CourtInfo } from '../services/courtService';
 import RadarAddressAutocomplete from './RadarAddressAutocomplete';
 
 interface Recipient {
-  name: string;
-  alias?: string;
+  // Core Information
+  fullName: string;
+  businessName?: string;
+
+  // Address Information (Radar.io enabled)
   address: string;
   city: string;
   state: string;
   zipCode: string;
-  businessOrResidential: 'business' | 'residential';
-  gender?: 'male' | 'female' | 'other' | '';
-  dateOfBirth?: string;
-  race?: string;
-  contactNumber?: string;
-  serviceInstructions?: string;
-  gateCode?: string;
   apartment?: string;
-  description?: string;
+
+  // Service Details
+  serviceInstructions?: string;
+  specialNeedsAccessNotes?: string;
+  isBusinessAddress: boolean;
+
+  // Contact & Access
+  contactNumber?: string;
+  gateCode?: string;
+
+  // Service Preferences
   riskLevel: 'standard' | 'avoid' | 'caution' | 'high_security';
   serviceMethod: 'personal' | 'substitute' | 'posted' | 'certified_mail' | 'publication';
 }
