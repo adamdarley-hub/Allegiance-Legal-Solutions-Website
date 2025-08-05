@@ -109,5 +109,42 @@
       "version": 1,
       "auditTrailId": "audit_1754378269754_f0y6x5e8w"
     }
+  },
+  {
+    "id": "client_1754380490071",
+    "workspaceId": "demo-workspace",
+    "name": "fuck",
+    "contactName": "fuck this",
+    "email": "shit@fuck.com",
+    "phone": "5126590421",
+    "address": ",",
+    "status": "active",
+    "billingAddress": ",",
+    "paymentMethods": [],
+    "firstName": "fuck",
+    "lastName": "this",
+    "companyPhone": "",
+    "companyAddress": "",
+    "companyCity": "",
+    "companyState": "",
+    "companyZip": "",
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2025-08-05T07:54:49.449Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2025-08-05T07:54:49.449Z",
+      "version": 1,
+      "auditTrailId": "audit_1754380489449_noaxnofqo"
+    }
   }
 ]
