@@ -227,6 +227,9 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
   const [showClientDropdown, setShowClientDropdown] = useState(false);
   const [filteredClients, setFilteredClients] = useState<any[]>([]);
 
+  // Document upload state
+  const [uploading, setUploading] = useState(false);
+
   useEffect(() => {
     loadFormData();
     if (mode === 'create') {
