@@ -779,7 +779,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="relative">
+              <div className="relative client-search-container">
                 <div className="flex items-center justify-between mb-2">
                   <Label htmlFor="clientSearch">Client *</Label>
                   <Button
