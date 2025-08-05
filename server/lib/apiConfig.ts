@@ -88,9 +88,10 @@ export const getRadarPublishableKey = (): string => {
   return process.env.RADAR_PUBLISHABLE_KEY || apiConfig.radarPublishableKey || '';
 };
 
-// Setter functions
+// Setter functions - now with persistence
 export const updateApiConfig = (updates: Partial<ApiConfig>): void => {
   Object.assign(apiConfig, updates);
+  saveApiConfig(apiConfig);
 };
 
 export const setServeManagerApiKey = (key: string): void => {
