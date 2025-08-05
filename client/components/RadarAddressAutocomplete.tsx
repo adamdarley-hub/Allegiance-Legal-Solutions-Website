@@ -102,30 +102,38 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
       return;
     }
 
-    // Start loading indicator but don't block input
+    // Show loading but never block input
     setIsLoading(true);
 
-    // Run API call completely asynchronously without blocking anything
+    // Create a timeout to prevent hanging on slow/failed API calls
+    const timeoutId = setTimeout(() => {
+      setIsLoading(false);
+      console.warn('Radar API timeout - continuing without suggestions');
+    }, 3000);
+
+    // Run API call completely asynchronously
     radarService.autocomplete(query, {
       country: 'US',
       layers: ['address'],
       limit: 5,
     }).then(results => {
-      // Only update state if this is still the current search
+      clearTimeout(timeoutId);
+      // Only update if this search is still relevant
       if (inputValue.includes(query) || query.includes(inputValue)) {
-        setSuggestions(results);
-        setShowSuggestions(results.length > 0);
+        setSuggestions(results || []);
+        setShowSuggestions((results || []).length > 0);
         setSelectedIndex(-1);
       }
       setIsLoading(false);
     }).catch(error => {
-      console.warn('Autocomplete failed (continuing silently):', error);
-      // Don't block UI for API failures - just continue without suggestions
+      clearTimeout(timeoutId);
+      console.warn('Radar API failed - input remains functional:', error);
+      // Never block UI - just silently continue without suggestions
       setIsLoading(false);
       setSuggestions([]);
       setShowSuggestions(false);
 
-      // Fallback to manual mode if API consistently fails
+      // Auto-enable manual mode for better UX
       if (allowManualEntry && !isManualMode) {
         setIsManualMode(true);
       }
