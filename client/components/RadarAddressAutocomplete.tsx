@@ -470,7 +470,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
             <CardContent className="p-0">
               {suggestions.map((suggestion, index) => (
                 <div
-                  key={suggestion.place_id}
+                  key={suggestion.place_id || `suggestion-${index}`}
                   className={cn(
                     "px-4 py-3 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-b-0",
                     selectedIndex === index && "bg-blue-50"
