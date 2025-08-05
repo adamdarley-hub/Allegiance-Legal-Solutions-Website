@@ -186,14 +186,32 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
   };
 
   const loadAssignmentHistory = async () => {
+    // Skip if FullStory is detected
+    if (typeof window !== 'undefined' &&
+        (window.location.href.includes('fullstory.com') ||
+         document.querySelector('script[src*="fullstory"]') ||
+         window.FS)) {
+      setAssignmentHistory([]);
+      return;
+    }
+
     try {
-      const response = await fetch(`/api/jobs/${job.id}/assignment-history`);
+      const fetchPromise = fetch(`/api/jobs/${job.id}/assignment-history`);
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Timeout')), 5000);
+      });
+
+      const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+
       if (response.ok) {
         const data = await response.json();
         setAssignmentHistory(data.history || []);
+      } else {
+        setAssignmentHistory([]);
       }
     } catch (error) {
-      console.error('Failed to load assignment history:', error);
+      // Silently continue with empty history
+      setAssignmentHistory([]);
     }
   };
 
