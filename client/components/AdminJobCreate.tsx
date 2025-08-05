@@ -656,7 +656,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
         updatedAt: new Date().toISOString()
       };
 
-      const response = await fetch('/api/clients/create', {
+      const workspaceId = localStorage.getItem('workspaceId');
+      const response = await fetch(`/api/clients/create?workspaceId=${workspaceId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newClient)
