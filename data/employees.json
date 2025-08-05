@@ -153,15 +153,40 @@
     "email": "sarah.johnson@example.com",
     "phone": "(555) 456-7890",
     "title": "Senior Case Manager",
+    "timezone": "America/Chicago",
+    "isDefaultServer": false,
     "active": true,
+    "role": "Admin",
+    "permissions": {
+      "manageJobs": true,
+      "viewAllJobs": true,
+      "viewActivity": true,
+      "createAttempts": true,
+      "deleteAttempts": true,
+      "manageInvoices": true,
+      "manageAffidavits": true,
+      "manageEmployees": true,
+      "manageServerPay": false
+    },
+    "address": {
+      "address": "789 Pine St",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "78703",
+      "county": "Travis"
+    },
+    "serverPayables": [],
+    "driversLicense": {
+      "state": "TX",
+      "dlNumber": "TX-11223344",
+      "expirationDate": "2026-10-31T00:00:00.000Z"
+    },
+    "backgroundCheck": {
+      "stateProvidedCheck": true,
+      "dateConducted": "2024-10-01T00:00:00.000Z"
+    },
     "createdDate": "2025-01-01T00:00:00.000Z",
     "createdBy": "emp_1735999800000_admin001",
-    "permissions": ["view_jobs", "edit_jobs", "manage_clients"],
-    "credentials": ["Licensed Process Server", "Paralegal Certificate"],
-    "driversLicense": "TX-11223344",
-    "backgroundCheck": "completed",
-    "backgroundCheckDate": "2024-10-01T00:00:00.000Z",
-    "licenseExpiration": "2026-10-31T00:00:00.000Z",
     "updatedAt": "2025-01-01T00:00:00.000Z",
     "workspaceId": "demo-workspace"
   },
