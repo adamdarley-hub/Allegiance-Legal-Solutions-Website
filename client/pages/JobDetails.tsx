@@ -405,6 +405,26 @@ const JobDetails = memo(() => {
     }
   }, [jobId, jobs]);
 
+  // Load serve attempts for the job
+  const loadServeAttempts = async (jobId: string) => {
+    setLoadingAttempts(true);
+    try {
+      const response = await fetch(`/api/jobs/${jobId}/attempts`);
+      if (response.ok) {
+        const data = await response.json();
+        setServeAttempts(data.attempts || []);
+      } else {
+        console.warn('Failed to load serve attempts');
+        setServeAttempts([]);
+      }
+    } catch (error) {
+      console.error('Error loading serve attempts:', error);
+      setServeAttempts([]);
+    } finally {
+      setLoadingAttempts(false);
+    }
+  };
+
   const loadLocalJob = async (id: string) => {
     console.log('🔄 Loading local job', { id });
     try {
