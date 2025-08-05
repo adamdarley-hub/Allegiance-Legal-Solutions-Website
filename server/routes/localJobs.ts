@@ -116,7 +116,7 @@ export const createLocalJob: RequestHandler = async (req, res) => {
     const jobs = await readJobs();
 
     // Extract workspaceId from request (query param or body)
-    const workspaceId = req.query.workspaceId || jobData.workspaceId || localStorage?.getItem?.('workspaceId');
+    const workspaceId = req.query.workspaceId || jobData.workspaceId;Id;eId;rkspaceId;
 
     // Create new job with generated ID and defaults
     // Support both admin form data and simple client form data
