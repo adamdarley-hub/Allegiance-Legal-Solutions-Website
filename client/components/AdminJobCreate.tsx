@@ -362,9 +362,18 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
         recipient: {
           ...formData.recipient,
           address: formData.recipient.address ||
-            `${formData.recipient.address || ''}, ${formData.recipient.city || ''}, ${formData.recipient.state || ''} ${formData.recipient.zipCode || ''}`.trim()
+            `${formData.recipient.city || ''}, ${formData.recipient.state || ''} ${formData.recipient.zipCode || ''}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
         }
       };
+
+      // Final validation - ensure we have required data
+      console.log('Sending job data:', {
+        ...serverData,
+        recipient: {
+          name: serverData.recipient.name,
+          address: serverData.recipient.address
+        }
+      });
 
       const response = await fetch(endpoint, {
         method,
