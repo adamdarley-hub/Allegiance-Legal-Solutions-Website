@@ -250,6 +250,19 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     }
   }, []);
 
+  // Close client dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('.client-search-container')) {
+        setShowClientDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   useEffect(() => {
     if (autoSave && hasUnsavedChanges && mode === 'edit') {
       const timer = setTimeout(handleAutoSave, 2000);
