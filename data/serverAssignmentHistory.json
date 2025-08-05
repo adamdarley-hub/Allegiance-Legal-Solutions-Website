@@ -22,6 +22,7 @@
     "reason": "caz",
     "notes": "",
     "timestamp": "2025-08-05T06:17:52.547Z",
-    "notificationSent": false
+    "notificationSent": true,
+    "notificationSentAt": "2025-08-05T06:17:52.677Z"
   }
 ]
