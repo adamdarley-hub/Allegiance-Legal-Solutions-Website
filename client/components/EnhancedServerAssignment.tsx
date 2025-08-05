@@ -192,10 +192,7 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
 
   const loadAssignmentHistory = async () => {
     // Skip if FullStory is detected
-    if (typeof window !== 'undefined' &&
-        (window.location.href.includes('fullstory.com') ||
-         document.querySelector('script[src*="fullstory"]') ||
-         window.FS)) {
+    if (isFullStoryDetected) {
       setAssignmentHistory([]);
       return;
     }
