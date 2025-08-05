@@ -696,52 +696,45 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="jobNumber">Job Number</Label>
-                  <div className="flex space-x-2">
-                    <Input
-                      id="jobNumber"
-                      value={formData.jobNumber}
-                      onChange={(e) => updateFormData('jobNumber', e.target.value)}
-                      placeholder="Auto-generated"
-                    />
-                    {mode === 'create' && (
-                      <Button variant="outline" size="sm" onClick={generateJobNumber}>
-                        <RefreshCw className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
+                  <Input
+                    id="jobNumber"
+                    value={formData.jobNumber}
+                    readOnly
+                    placeholder="Auto-generated"
+                    className="bg-gray-50"
+                  />
                 </div>
                 
                 <div>
                   <Label htmlFor="serviceType">Service Type *</Label>
-                  <Select 
-                    value={formData.serviceType} 
+                  <Select
+                    value={formData.serviceType}
                     onValueChange={(value) => updateFormData('serviceType', value)}
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="process_service">Process Service</SelectItem>
-                      <SelectItem value="court_filing">Court Filing</SelectItem>
-                      <SelectItem value="document_retrieval">Document Retrieval</SelectItem>
-                      <SelectItem value="skip_trace">Skip Trace</SelectItem>
+                      {serviceTypes.map(type => (
+                        <SelectItem key={type} value={type}>{type}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
                 
                 <div>
-                  <Label htmlFor="priority">Priority</Label>
-                  <Select 
-                    value={formData.priority} 
+                  <Label htmlFor="priority">Priority *</Label>
+                  <Select
+                    value={formData.priority}
                     onValueChange={(value) => updateFormData('priority', value)}
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="standard">Standard</SelectItem>
-                      <SelectItem value="rush">Rush</SelectItem>
-                      <SelectItem value="urgent">Urgent</SelectItem>
+                      {priorities.map(priority => (
+                        <SelectItem key={priority} value={priority}>{priority}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -766,12 +759,13 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                 </div>
                 
                 <div>
-                  <Label htmlFor="deadline">Deadline</Label>
+                  <Label htmlFor="deadline">Deadline *</Label>
                   <Input
                     id="deadline"
                     type="date"
                     value={formData.deadline}
                     onChange={(e) => updateFormData('deadline', e.target.value)}
+                    required
                   />
                 </div>
               </div>
