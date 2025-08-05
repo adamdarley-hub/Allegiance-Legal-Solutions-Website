@@ -132,6 +132,10 @@ const JobDetails = memo(() => {
   });
   const [submittingAttempt, setSubmittingAttempt] = useState(false);
 
+  // Serve attempts state
+  const [serveAttempts, setServeAttempts] = useState<any[]>([]);
+  const [loadingAttempts, setLoadingAttempts] = useState(false);
+
   // Edit states
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState<any>({});
