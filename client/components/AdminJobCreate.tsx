@@ -403,7 +403,9 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
         // Ensure recipient has a properly formatted address
         recipient: {
           ...formData.recipient,
-          address: formData.recipient.address || 
+          // Legacy field mapping for server compatibility
+          name: formData.recipient.fullName,
+          address: formData.recipient.address ||
             `${formData.recipient.city || ''}, ${formData.recipient.state || ''} ${formData.recipient.zipCode || ''}`.replace(/^,\s*/, '').replace(/,\s*,/g, ',').trim()
         }
       };
