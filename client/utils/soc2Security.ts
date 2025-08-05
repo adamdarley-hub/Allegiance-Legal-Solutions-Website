@@ -283,7 +283,17 @@ export const secureSubmit = async (
   });
   
   try {
-    const response = await fetch(endpoint, {
+    // Check for FullStory interference
+    if (typeof window !== 'undefined' &&
+        (window.FS ||
+         document.querySelector('script[src*="fullstory"]') ||
+         window.location.href.includes('fullstory.com') ||
+         window.location.href.includes('edge.fullstory.com'))) {
+      throw new Error('FullStory detected - cannot perform secure submission');
+    }
+
+    // Use Promise.race with timeout to handle FullStory interference
+    const fetchPromise = fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -293,7 +303,13 @@ export const secureSubmit = async (
       },
       body: JSON.stringify(sanitizedData)
     });
-    
+
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Secure submission timeout')), 10000);
+    });
+
+    const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
