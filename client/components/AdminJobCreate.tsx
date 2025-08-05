@@ -39,7 +39,8 @@ import {
   Plus,
   Building2,
   UserCog,
-  Paperclip
+  Paperclip,
+  Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
 import SmartCourtInput from './SmartCourtInput';
