@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "id": "assignment_1754373523462_n4y3ff2y2",
+    "jobId": "job_1754373380435",
+    "newServerId": "server_1754371482148",
+    "newServerName": "Adam Darley",
+    "assignedBy": "client-ownerprocessservicescom",
+    "assignedByName": "Owner",
+    "reason": "test",
+    "notes": "",
+    "timestamp": "2025-08-05T05:58:43.462Z",
+    "notificationSent": true,
+    "notificationSentAt": "2025-08-05T05:58:43.599Z"
+  }
+]
