@@ -23,7 +23,7 @@ import {
   Scale,
   FolderOpen,
   Package,
-
+  Shield,
   Mail,
   Zap
 } from "lucide-react";
