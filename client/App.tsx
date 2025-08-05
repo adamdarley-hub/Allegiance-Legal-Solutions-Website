@@ -108,6 +108,9 @@ const AppRoutes = () => {
                 <Route path="jobs/new" element={<JobCreate />} />
                 <Route path="jobs/:jobId" element={<JobDetails />} />
                 <Route path="clients" element={<WorkspaceClients />} />
+                <Route path="employees" element={<WorkspaceEmployees />} />
+                <Route path="employees/new" element={<WorkspaceEmployeeForm />} />
+                <Route path="employees/:employeeId" element={<WorkspaceEmployeeForm />} />
                 <Route path="servers" element={<WorkspaceServers />} />
                 <Route path="courts" element={<WorkspaceCourtsContainer />} />
                 <Route path="cases" element={<WorkspaceCourtsContainer />} />
