@@ -454,10 +454,8 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
                   return; // Don't close suggestions
                 }
 
-                // Only close after a small delay to allow click events to process
-                setTimeout(() => {
-                  setShowSuggestions(false);
-                }, 200);
+                // Close suggestions immediately when appropriate
+                setShowSuggestions(false);
               }}
               onKeyDown={handleKeyDown}
               className={cn(
