@@ -334,6 +334,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         setServers(data.servers || []);
+      } else {
+        console.error('Failed to load servers:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to load servers:', error);
