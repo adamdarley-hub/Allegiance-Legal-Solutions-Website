@@ -7,15 +7,68 @@
     "email": "adam@example.com",
     "phone": "(555) 123-4567",
     "title": "Case Manager",
+    "dateOfBirth": "1990-01-01",
+    "timezone": "America/Chicago",
+    "isDefaultServer": false,
     "active": true,
+    "role": "Owner",
+    "permissions": {
+      "manageJobs": true,
+      "viewAllJobs": true,
+      "viewActivity": true,
+      "createAttempts": true,
+      "deleteAttempts": true,
+      "manageInvoices": true,
+      "manageAffidavits": true,
+      "manageEmployees": true,
+      "manageServerPay": true
+    },
+    "address": {
+      "address": "123 Main St",
+      "apartment": "Suite 100",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "78701",
+      "county": "Travis"
+    },
+    "serverPayables": [],
+    "processServerLicense": {
+      "type": "Professional",
+      "state": "TX",
+      "county": "Travis",
+      "licenseNumber": "PSL-123456",
+      "expirationDate": "2026-12-31T00:00:00.000Z",
+      "address": "123 Main St, Austin, TX 78701",
+      "phone": "(555) 123-4567",
+      "email": "adam@example.com"
+    },
+    "driversLicense": {
+      "state": "TX",
+      "dlNumber": "TX-12345678",
+      "expirationDate": "2026-01-01T00:00:00.000Z"
+    },
+    "vehicleInsurance": {
+      "provider": "State Farm",
+      "policyNumber": "SF-123456789",
+      "expirationDate": "2025-12-31T00:00:00.000Z"
+    },
+    "backgroundCheck": {
+      "stateProvidedCheck": true,
+      "dateConducted": "2024-12-01T00:00:00.000Z"
+    },
+    "w9Form": {
+      "dateOfBirth": "1990-01-01",
+      "address": {
+        "address": "123 Main St",
+        "apartment": "Suite 100",
+        "city": "Austin",
+        "state": "TX",
+        "zipCode": "78701",
+        "county": "Travis"
+      }
+    },
     "createdDate": "2025-01-01T00:00:00.000Z",
     "createdBy": "system",
-    "permissions": ["admin", "view_jobs", "edit_jobs", "manage_employees"],
-    "credentials": ["Licensed Process Server", "Notary Public"],
-    "driversLicense": "TX-12345678",
-    "backgroundCheck": "completed",
-    "backgroundCheckDate": "2024-12-01T00:00:00.000Z",
-    "licenseExpiration": "2026-12-31T00:00:00.000Z",
     "updatedAt": "2025-01-01T00:00:00.000Z",
     "workspaceId": "demo-workspace"
   },
