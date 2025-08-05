@@ -585,8 +585,14 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
           throw new Error(data.error || 'Failed to create client');
         }
       } else {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create client');
+        let errorMessage = 'Failed to create client';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          errorMessage = `Server error: ${response.status} ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
       }
     } catch (error) {
       console.error('Failed to create client:', error);
