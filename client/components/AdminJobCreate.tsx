@@ -1256,31 +1256,14 @@ EHpDCkRk
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="assignedTo">Assigned To</Label>
-                  <Select 
-                    value={formData.assignedTo} 
-                    onValueChange={(value) => updateFormData('assignedTo', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select assignee" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {servers.map(server => (
-                        <SelectItem key={server.id} value={server.id}>
-                          {server.firstName} {server.lastName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                
-                <div className="flex items-center space-x-2 mt-8">
-                  <Checkbox 
-                    id="reviewRequired"
-                    checked={formData.reviewRequired}
-                    onCheckedChange={(checked) => updateFormData('reviewRequired', !!checked)}
+                  <Label htmlFor="caseManager">Case Manager</Label>
+                  <Input
+                    id="caseManager"
+                    value={user?.name || user?.email || 'Current User'}
+                    readOnly
+                    className="bg-gray-50"
                   />
-                  <Label htmlFor="reviewRequired">Requires Review</Label>
+                  <input type="hidden" value={formData.caseManager} />
                 </div>
               </div>
               
