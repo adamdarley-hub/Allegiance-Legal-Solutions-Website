@@ -1,5 +1,72 @@
 // Employee data structure for case managers and process servers
 
+export interface EmployeePermissions {
+  manageJobs: boolean;
+  viewAllJobs: boolean;
+  viewActivity: boolean;
+  createAttempts: boolean;
+  deleteAttempts: boolean;
+  manageInvoices: boolean;
+  manageAffidavits: boolean;
+  manageEmployees: boolean;
+  manageServerPay: boolean;
+  [key: string]: boolean;
+}
+
+export interface EmployeeAddress {
+  address: string;
+  apartment?: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  county?: string;
+}
+
+export interface ServerPayable {
+  id: string;
+  rate: number;
+  label: string;
+  isDefault: boolean;
+}
+
+export interface ProcessServerLicense {
+  type?: string;
+  state?: string;
+  county?: string;
+  licenseNumber?: string;
+  expirationDate?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  documentPath?: string; // Path to uploaded license photo
+}
+
+export interface DriversLicense {
+  state?: string;
+  dlNumber?: string;
+  expirationDate?: string;
+  documentPath?: string; // Path to uploaded license image
+}
+
+export interface VehicleInsurance {
+  provider?: string;
+  policyNumber?: string;
+  expirationDate?: string;
+  documentPath?: string; // Path to uploaded document
+}
+
+export interface BackgroundCheck {
+  stateProvidedCheck: boolean;
+  dateConducted?: string;
+  documentPath?: string; // Path to uploaded document
+}
+
+export interface W9Form {
+  dateOfBirth?: string;
+  address?: EmployeeAddress;
+  documentPath?: string; // Path to uploaded W-9
+}
+
 export interface Employee {
   id: string;
   firstName: string;
@@ -8,16 +75,23 @@ export interface Employee {
   email: string; // Must be unique
   phone?: string;
   title?: string; // e.g., "Case Manager", "Process Server"
+  dateOfBirth?: string;
+  licenseNumber?: string;
+  licenseExpiration?: string;
+  timezone?: string;
+  isDefaultServer?: boolean; // Set as default server on new jobs
   active: boolean; // Only active employees should be selectable
+  role: 'Owner' | 'Admin' | 'Limited' | 'Contact' | 'Custom';
+  permissions: EmployeePermissions;
+  address?: EmployeeAddress;
+  serverPayables: ServerPayable[];
+  processServerLicense?: ProcessServerLicense;
+  driversLicense?: DriversLicense;
+  vehicleInsurance?: VehicleInsurance;
+  backgroundCheck?: BackgroundCheck;
+  w9Form?: W9Form;
   createdDate: string; // ISO date string
   createdBy: string; // Reference to user ID who created this employee
-  permissions?: string[]; // Optional system permissions
-  credentials?: string[]; // e.g., "Certified Texas Process Server", "Notary Public"
-  driversLicense?: string; // License number or description
-  insurance?: string; // File path or reference to insurance document
-  backgroundCheck?: string; // File path or reference to background check document
-  backgroundCheckDate?: string; // ISO date string of last background screening
-  licenseExpiration?: string; // ISO date string for license expiration
   updatedAt?: string; // ISO date string of last update
   workspaceId: string; // Reference to workspace this employee belongs to
 }
