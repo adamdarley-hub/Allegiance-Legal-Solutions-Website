@@ -107,13 +107,15 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
     }
 
     // Debug logging for API key issues
-    console.log('Radar API call debug:', {
+    console.log('🔍 Radar API call debug:', {
       endpoint: 'autocomplete',
       hasApiKey: !!apiKey,
       keyPrefix: apiKey ? `${apiKey.substring(0, 15)}...` : 'none',
+      keyLength: apiKey ? apiKey.length : 0,
       envSecretKey: process.env.RADAR_SECRET_KEY ? `${process.env.RADAR_SECRET_KEY.substring(0, 15)}...` : 'none',
       envPublishableKey: process.env.RADAR_PUBLISHABLE_KEY ? `${process.env.RADAR_PUBLISHABLE_KEY.substring(0, 15)}...` : 'none',
-      query: query
+      query: query,
+      fullKey: apiKey ? `${apiKey.substring(0, 25)}...` : 'none'
     });
 
     const params = new URLSearchParams({
