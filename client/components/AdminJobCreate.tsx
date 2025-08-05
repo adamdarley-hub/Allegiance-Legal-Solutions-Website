@@ -448,8 +448,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
           console.error('Server error details:', errorData);
         } catch (parseError) {
           console.error('Could not parse error response:', parseError);
-          const text = await response.text();
-          console.error('Raw error response:', text);
+          // Don't try to read response.text() since the stream is already consumed
+          errorMessage = `Server error: ${response.status} ${response.statusText}`;
         }
         throw new Error(errorMessage);
       }
