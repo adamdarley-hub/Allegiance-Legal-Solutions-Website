@@ -128,7 +128,7 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
       {
         method: 'GET',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
       }
