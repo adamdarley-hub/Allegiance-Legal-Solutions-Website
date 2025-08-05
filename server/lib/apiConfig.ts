@@ -1,5 +1,8 @@
 // Shared API configuration storage
-// In production, this should be replaced with encrypted database storage
+// Now supports persistent file storage with environment variable fallback
+
+import * as fs from 'fs';
+import * as path from 'path';
 
 interface ApiConfig {
   serveManagerApiKey: string;
@@ -8,17 +11,65 @@ interface ApiConfig {
   stripePublishableKey: string;
   radarSecretKey: string;
   radarPublishableKey: string;
+  lastUpdated?: string;
 }
 
-// In-memory storage for API keys (in production, use encrypted database)
-const apiConfig: ApiConfig = {
-  serveManagerApiKey: "",
-  serveManagerBaseUrl: "https://www.servemanager.com/api",
-  stripeSecretKey: "",
-  stripePublishableKey: "",
-  radarSecretKey: "",
-  radarPublishableKey: "",
+// Path to persistent API keys file
+const API_KEYS_FILE = path.join(process.cwd(), 'data', 'apiKeys.json');
+
+// Load API keys from persistent storage
+const loadApiConfig = (): ApiConfig => {
+  try {
+    if (fs.existsSync(API_KEYS_FILE)) {
+      const fileContent = fs.readFileSync(API_KEYS_FILE, 'utf8');
+      const savedConfig = JSON.parse(fileContent);
+      console.log('📁 Loaded API keys from persistent storage');
+      return {
+        serveManagerApiKey: savedConfig.serveManagerApiKey || "",
+        serveManagerBaseUrl: savedConfig.serveManagerBaseUrl || "https://www.servemanager.com/api",
+        stripeSecretKey: savedConfig.stripeSecretKey || "",
+        stripePublishableKey: savedConfig.stripePublishableKey || "",
+        radarSecretKey: savedConfig.radarSecretKey || "",
+        radarPublishableKey: savedConfig.radarPublishableKey || "",
+        lastUpdated: savedConfig.lastUpdated
+      };
+    }
+  } catch (error) {
+    console.warn('⚠️ Failed to load API keys from file, using defaults:', error);
+  }
+
+  return {
+    serveManagerApiKey: "",
+    serveManagerBaseUrl: "https://www.servemanager.com/api",
+    stripeSecretKey: "",
+    stripePublishableKey: "",
+    radarSecretKey: "",
+    radarPublishableKey: "",
+  };
 };
+
+// Save API keys to persistent storage
+const saveApiConfig = (config: ApiConfig): void => {
+  try {
+    const dataDir = path.dirname(API_KEYS_FILE);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
+    const configToSave = {
+      ...config,
+      lastUpdated: new Date().toISOString()
+    };
+
+    fs.writeFileSync(API_KEYS_FILE, JSON.stringify(configToSave, null, 2));
+    console.log('💾 API keys saved to persistent storage');
+  } catch (error) {
+    console.error('❌ Failed to save API keys to file:', error);
+  }
+};
+
+// Load initial configuration from file
+const apiConfig: ApiConfig = loadApiConfig();
 
 // Getter functions
 export const getApiConfig = (): ApiConfig => apiConfig;
