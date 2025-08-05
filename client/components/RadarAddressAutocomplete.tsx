@@ -95,7 +95,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
 
   // Debounced search function
   const debouncedSearch = async (query: string) => {
-    if (!query.trim() || query.length < 2) {
+    if (!query.trim() || query.length < 1) {
       setSuggestions([]);
       setShowSuggestions(false);
       setIsLoading(false);
