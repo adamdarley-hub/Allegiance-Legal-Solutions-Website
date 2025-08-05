@@ -766,43 +766,83 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
+              <div className="relative">
                 <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="clientId">Client *</Label>
+                  <Label htmlFor="clientSearch">Client *</Label>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={openClientModal}
+                    onClick={() => openClientModal()}
                     className="text-xs bg-blue-50 hover:bg-blue-100 border-blue-200"
                   >
                     <Plus className="h-3 w-3 mr-1" />
                     Add New Client
                   </Button>
                 </div>
-                <Select 
-                  value={formData.clientId} 
-                  onValueChange={(value) => updateFormData('clientId', value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select client or create new one" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map(client => (
-                      <SelectItem key={client.id} value={client.id}>
-                        {client.firstName} {client.lastName} - {client.email}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {!formData.clientId && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    No client selected? <button 
-                      onClick={openClientModal}
-                      className="text-blue-600 hover:text-blue-800 underline"
-                    >
-                      Create a new client
-                    </button> for this job.
-                  </p>
+
+                <Input
+                  id="clientSearch"
+                  value={clientSearch}
+                  onChange={(e) => handleClientSearchChange(e.target.value)}
+                  onFocus={() => setShowClientDropdown(true)}
+                  placeholder="Search clients or type new client name..."
+                  className="w-full"
+                />
+
+                {showClientDropdown && (
+                  <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {filteredClients.length > 0 ? (
+                      filteredClients.map(client => (
+                        <button
+                          key={client.id}
+                          onClick={() => selectClient(client)}
+                          className="w-full px-3 py-2 text-left hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
+                        >
+                          <div className="font-medium">{client.name}</div>
+                          <div className="text-sm text-gray-500">{client.email}</div>
+                        </button>
+                      ))
+                    ) : clientSearch.length > 0 ? (
+                      <div className="px-3 py-2">
+                        <p className="text-sm text-gray-500 mb-2">No clients found for "{clientSearch}"</p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openClientModal(clientSearch)}
+                          className="text-xs bg-green-50 hover:bg-green-100 border-green-200"
+                        >
+                          <Plus className="h-3 w-3 mr-1" />
+                          Create "{clientSearch}" as new client
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="px-3 py-2 text-sm text-gray-500">
+                        Start typing to search clients...
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {formData.clientId && (
+                  <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded">
+                    <div className="flex items-center justify-between">
+                      <div className="text-sm">
+                        <span className="font-medium text-green-800">Selected: </span>
+                        <span className="text-green-700">
+                          {clients.find(c => c.id === formData.clientId)?.name}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setFormData(prev => ({ ...prev, clientId: '' }));
+                          setClientSearch('');
+                        }}
+                        className="text-green-600 hover:text-green-800 text-xs"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
               
