@@ -1031,7 +1031,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
 
 
 
-                {formData.serviceType === 'court_filing\' && (\' && ( ( && (filing\' && (ng' && (
+                {formData.serviceType === 'court_filing' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="hearingDate">Hearing Date</Label>
