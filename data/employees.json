@@ -4,10 +4,10 @@
     "firstName": "Adam",
     "lastName": "Darley",
     "fullName": "Adam Darley",
-    "email": "adam@example.com",
-    "phone": "(555) 123-4567",
-    "title": "Case Manager",
-    "dateOfBirth": "1990-01-01",
+    "email": "adamdarley@gmail.com",
+    "phone": "(512) 659-0421",
+    "title": "Process Server",
+    "dateOfBirth": "1984-05-01",
     "timezone": "America/Chicago",
     "isDefaultServer": false,
     "active": true,
@@ -25,13 +25,20 @@
     },
     "address": {
       "address": "123 Main St",
-      "apartment": "Suite 100",
-      "city": "Austin",
+      "apartment": "",
+      "city": "Liberty Hill",
       "state": "TX",
-      "zipCode": "78701",
-      "county": "Travis"
+      "zipCode": "78642",
+      "county": "Williamson"
     },
-    "serverPayables": [],
+    "serverPayables": [
+      {
+        "id": "pay_1754415605700",
+        "rate": 0,
+        "label": "",
+        "isDefault": true
+      }
+    ],
     "processServerLicense": {
       "type": "Professional",
       "state": "TX",
@@ -44,7 +51,7 @@
     },
     "driversLicense": {
       "state": "TX",
-      "dlNumber": "TX-12345678",
+      "dlNumber": "18667150",
       "expirationDate": "2026-01-01T00:00:00.000Z"
     },
     "vehicleInsurance": {
@@ -69,7 +76,7 @@
     },
     "createdDate": "2025-01-01T00:00:00.000Z",
     "createdBy": "system",
-    "updatedAt": "2025-01-01T00:00:00.000Z",
+    "updatedAt": "2025-08-05T17:44:49.535Z",
     "workspaceId": "demo-workspace"
   },
   {
@@ -105,13 +112,13 @@
     "serverPayables": [
       {
         "id": "pay_001",
-        "rate": 75.00,
+        "rate": 75,
         "label": "Standard Service",
         "isDefault": true
       },
       {
         "id": "pay_002",
-        "rate": 125.00,
+        "rate": 125,
         "label": "Rush Service",
         "isDefault": false
       }
