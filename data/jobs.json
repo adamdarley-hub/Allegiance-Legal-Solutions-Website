@@ -254,7 +254,21 @@
       "currentJobs": 1,
       "lastActiveAt": "2025-08-05T05:58:43.462Z"
     },
-    "documents": [],
+    "documents": [
+      {
+        "id": "doc_1754374835521",
+        "name": "ANTONIO RIBERA DECLARATION.pdf",
+        "title": "ANTONIO RIBERA DECLARATION.pdf",
+        "external_url": "/uploads/1754374835479_ANTONIO_RIBERA_DECLARATION.pdf",
+        "size": 81312,
+        "received_at": "2025-08-05T06:20:35.522Z",
+        "upload": {
+          "links": {
+            "download_url": "/uploads/1754374835479_ANTONIO_RIBERA_DECLARATION.pdf"
+          }
+        }
+      }
+    ],
     "attempts": [],
     "invoices": [],
     "courtCase": {
@@ -280,7 +294,7 @@
       }
     ],
     "createdAt": "2025-08-05T06:15:29.893Z",
-    "updatedAt": "2025-08-05T06:17:52.547Z",
+    "updatedAt": "2025-08-05T06:20:36.199Z",
     "dueDate": "2025-08-12T06:15:29.893Z",
     "instructions": "",
     "amount": 95,
@@ -295,13 +309,13 @@
       },
       "createdAt": "2025-08-05T06:15:29.893Z",
       "updatedBy": {
-        "id": "system",
+        "id": "workspace-ownerprocessservicescom",
         "name": "Unknown User",
-        "email": "unknown@system.local",
-        "role": "client"
+        "email": "owner@processservices.com",
+        "role": "workspace_owner"
       },
-      "updatedAt": "2025-08-05T06:15:29.893Z",
-      "version": 1,
+      "updatedAt": "2025-08-05T06:20:35.656Z",
+      "version": 2,
       "auditTrailId": "audit_1754374529893_77t4u59fc"
     },
     "lastAttemptAt": "2025-08-05T06:16:23.405Z",
