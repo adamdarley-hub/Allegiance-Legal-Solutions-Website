@@ -359,7 +359,9 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
 
   const loadServiceTypes = async () => {
     try {
-      const response = await fetch('/api/job-types');
+      const workspaceId = localStorage.getItem('workspaceId');
+      const url = workspaceId ? `/api/job-types?workspaceId=${workspaceId}` : '/api/job-types';
+      const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();
         // Extract unique service types from job types
