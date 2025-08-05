@@ -1,1 +1,73 @@
-[]
+[
+  {
+    "id": "job_1754373179308",
+    "clientJobNumber": "1234",
+    "status": "draft",
+    "priority": "standard",
+    "serviceType": "process_service",
+    "recipient": {
+      "name": "Adam Darley",
+      "address": "Liberty Hill, TX 78642",
+      "phone": "",
+      "email": "",
+      "description": ""
+    },
+    "client": {
+      "id": "client_1754350278983",
+      "name": "Unknown Client",
+      "email": "",
+      "contactName": "Unknown Contact"
+    },
+    "server": null,
+    "documents": [],
+    "attempts": [],
+    "invoices": [],
+    "courtCase": {
+      "caseNumber": "1234",
+      "plaintiff": "",
+      "defendant": "",
+      "dateFiled": "",
+      "courtDate": ""
+    },
+    "courtLocation": {
+      "courtName": "",
+      "address": "",
+      "cityStateZip": "",
+      "county": ""
+    },
+    "serviceAddresses": [
+      {
+        "locationLabel": "",
+        "address": "Liberty Hill, TX 78642",
+        "cityStateZip": "",
+        "county": "",
+        "isPrimary": true
+      }
+    ],
+    "createdAt": "2025-08-05T05:52:59.308Z",
+    "updatedAt": "2025-08-05T05:52:59.308Z",
+    "dueDate": "2025-08-12T05:52:59.308Z",
+    "instructions": "",
+    "amount": 95,
+    "attemptCount": 0,
+    "isArchived": false,
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2025-08-05T05:52:59.308Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2025-08-05T05:52:59.308Z",
+      "version": 1,
+      "auditTrailId": "audit_1754373179309_h42t25zf5"
+    }
+  }
+]
