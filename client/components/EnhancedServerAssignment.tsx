@@ -107,9 +107,22 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
   });
 
   useEffect(() => {
-    loadServers();
-    if (job?.id) {
-      loadAssignmentHistory();
+    try {
+      loadServers().catch(() => {
+        // Silently handle any remaining errors
+        setServers([]);
+        setLoading(false);
+      });
+
+      if (job?.id) {
+        loadAssignmentHistory().catch(() => {
+          // Silently handle history loading errors
+        });
+      }
+    } catch (error) {
+      // Additional safety net
+      setServers([]);
+      setLoading(false);
     }
   }, [job?.id]);
 
