@@ -138,12 +138,8 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
   const loadServers = async () => {
     setLoading(true);
 
-    // Skip server loading entirely if we detect FullStory interference patterns
-    if (typeof window !== 'undefined' &&
-        (window.location.href.includes('fullstory.com') ||
-         document.querySelector('script[src*="fullstory"]') ||
-         window.FS)) {
-      console.info('FullStory detected - skipping server fetch to prevent interference');
+    // Skip server loading entirely if FullStory is detected
+    if (isFullStoryDetected) {
       setServers([]);
       setLoading(false);
       return;
