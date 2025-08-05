@@ -414,6 +414,79 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     }
   };
 
+  const handleDocumentUpload = async (files: FileList) => {
+    if (!files.length) return;
+
+    setUploading(true);
+    try {
+      const uploadedDocs: Document[] = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          uploadedDocs.push({
+            id: `doc_${Date.now()}_${i}`,
+            title: file.name,
+            file: file,
+            receivedDate: new Date().toISOString().split('T')[0],
+            receivedTime: new Date().toLocaleTimeString('en-US', { hour12: false })
+          });
+        }
+      }
+
+      setFormData(prev => ({
+        ...prev,
+        documents: [...prev.documents, ...uploadedDocs]
+      }));
+
+      toast.success(`${uploadedDocs.length} document(s) uploaded successfully`);
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error('Failed to upload documents');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const addNewDocument = () => {
+    const newDoc: Document = {
+      id: `doc_${Date.now()}`,
+      title: '',
+      receivedDate: new Date().toISOString().split('T')[0],
+      receivedTime: new Date().toLocaleTimeString('en-US', { hour12: false })
+    };
+
+    setFormData(prev => ({
+      ...prev,
+      documents: [...prev.documents, newDoc]
+    }));
+  };
+
+  const updateDocument = (index: number, field: keyof Document, value: any) => {
+    setFormData(prev => ({
+      ...prev,
+      documents: prev.documents.map((doc, i) =>
+        i === index ? { ...doc, [field]: value } : doc
+      )
+    }));
+  };
+
+  const removeDocument = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      documents: prev.documents.filter((_, i) => i !== index)
+    }));
+  };
+
   const handleSave = async (isAutoSave = false) => {
     if (mode === 'create' && !validateForm()) {
       return;
