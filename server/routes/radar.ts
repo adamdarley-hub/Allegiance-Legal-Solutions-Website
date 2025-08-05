@@ -512,7 +512,7 @@ export const radarTrack: RequestHandler = async (req, res) => {
       {
         method: 'POST',
         headers: {
-          'Authorization': apiKey,
+          'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
           'X-Radar-User-Id': userId,
         },
