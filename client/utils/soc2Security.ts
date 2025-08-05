@@ -309,10 +309,30 @@ export const secureSubmit = async (
 
 // Utility functions
 const getClientIP = async (): Promise<string> => {
+  // Skip IP lookup if FullStory is detected to prevent fetch interference
+  if (typeof window !== 'undefined' &&
+      (window.FS ||
+       document.querySelector('script[src*="fullstory"]') ||
+       window.location.href.includes('fullstory.com') ||
+       window.location.href.includes('edge.fullstory.com'))) {
+    return 'fullstory-detected';
+  }
+
   try {
-    const response = await fetch('/api/client-ip');
-    const data = await response.json();
-    return data.ip || 'unknown';
+    // Use Promise.race with timeout to handle FullStory interference
+    const fetchPromise = fetch('/api/client-ip');
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Timeout')), 3000);
+    });
+
+    const response = await Promise.race([fetchPromise, timeoutPromise]) as Response;
+
+    if (response.ok) {
+      const data = await response.json();
+      return data.ip || 'unknown';
+    } else {
+      return 'unknown';
+    }
   } catch {
     return 'unknown';
   }
