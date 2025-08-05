@@ -312,10 +312,14 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
 
       if (response.ok) {
         const data = await response.json();
-        setClients(data.clients || []);
+        const clientList = data.clients || [];
+        setClients(clientList);
+        console.log(`Loaded ${clientList.length} clients for workspace ${workspaceId}`);
+        return clientList; // Return the list for immediate use
       } else {
         console.warn('Failed to load clients:', response.status, response.statusText);
         setClients([]);
+        return [];
       }
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') {
@@ -324,6 +328,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
         console.warn('Failed to load clients (continuing with empty list):', error);
       }
       setClients([]);
+      return [];
     }
   };
 
