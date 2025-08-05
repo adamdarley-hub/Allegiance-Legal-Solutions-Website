@@ -379,16 +379,24 @@ const EnhancedJobCreate: React.FC = () => {
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/jobs/create", {
+      // Get workspaceId and include it in the form data
+      const workspaceId = localStorage.getItem('workspaceId');
+      const jobData = {
+        ...formData,
+        workspaceId
+      };
+
+      const response = await fetch(`/api/jobs?workspaceId=${workspaceId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(jobData),
       });
 
       if (response.ok) {
         const data = await response.json();
         toast.success("Job created successfully!");
-        navigate(`/workspace/jobs/${data.job.id}`);
+        // Redirect to jobs list instead of job details
+        navigate("/workspace/jobs");
       } else {
         throw new Error("Failed to create job");
       }
