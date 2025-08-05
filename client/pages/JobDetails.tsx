@@ -1003,11 +1003,15 @@ const JobDetails = memo(() => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Job
               </Button>
-              <EnhancedServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} mode="full" />
             </>
           )}
         </div>
       </div>
+
+      {/* Server Assignment */}
+      {!isEditing && (
+        <EnhancedServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} mode="full" />
+      )}
 
       {/* Comprehensive Job Information Card with Tabs */}
       <Card>
