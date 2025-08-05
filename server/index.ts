@@ -62,6 +62,15 @@ import {
   getLocalClient,
 } from "./routes/localClients";
 import {
+  getEmployees,
+  getEmployeeById,
+  createNewEmployee,
+  updateEmployee,
+  deleteEmployee,
+  deactivateEmployee,
+  reactivateEmployee,
+} from "./routes/employees";
+import {
   getLocalJobs,
   createLocalJob,
   updateLocalJob,
