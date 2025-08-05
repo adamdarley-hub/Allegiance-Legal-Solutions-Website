@@ -132,9 +132,11 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     });
   };
 
-  // Handle input change
+  // Handle input change - completely non-blocking
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
+
+    // Update input value immediately - never block this
     setInputValue(value);
     setValidationStatus('none');
     setSelectedAddress(null);
@@ -144,11 +146,16 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
       clearTimeout(debounceRef.current);
     }
 
-    // Only search if not in manual mode and API is available
-    if (!isManualMode && apiAvailable) {
+    // Schedule background API call without blocking input
+    if (!isManualMode && apiAvailable && value.length >= 2) {
       debounceRef.current = setTimeout(() => {
         debouncedSearch(value);
-      }, 300); // Responsive for slow typers while preventing excessive API calls
+      }, 500); // Longer debounce to reduce API calls while maintaining responsiveness
+    } else if (value.length < 2) {
+      // Clear suggestions for short queries immediately
+      setSuggestions([]);
+      setShowSuggestions(false);
+      setIsLoading(false);
     }
   };
 
