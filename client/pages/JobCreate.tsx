@@ -48,6 +48,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import RadarAddressAutocomplete from "../components/RadarAddressAutocomplete";
+// Note: Enhanced server assignment available for post-creation assignment
+// import EnhancedServerAssignment from "../components/EnhancedServerAssignment";
 import { getNextJobNumber } from "../utils/jobNumbering";
 import AdminJobCreate from "../components/AdminJobCreate";
 
