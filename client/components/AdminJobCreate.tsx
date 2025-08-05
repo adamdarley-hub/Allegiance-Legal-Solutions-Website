@@ -1302,15 +1302,78 @@ EHpDCkRk
 
 
 
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                <Upload className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-                <p className="text-sm text-gray-600">
-                  Drag and drop files here, or click to browse
-                </p>
-                <p className="text-xs text-gray-400 mt-1">
-                  PDF, DOC, DOCX, JPG, PNG up to 10MB each
-                </p>
-              </div>
+              {/* Document List */}
+              {formData.documents.map((doc, index) => (
+                <div key={doc.id} className="border border-gray-200 rounded-lg p-4 space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor={`doc-title-${index}`}>Document Title</Label>
+                      <Input
+                        id={`doc-title-${index}`}
+                        value={doc.title}
+                        onChange={(e) => updateDocument(index, 'title', e.target.value)}
+                        placeholder="Enter document title"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor={`doc-date-${index}`}>Received Date</Label>
+                      <Input
+                        id={`doc-date-${index}`}
+                        type="date"
+                        value={doc.receivedDate}
+                        onChange={(e) => updateDocument(index, 'receivedDate', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor={`doc-time-${index}`}>Received Time</Label>
+                      <Input
+                        id={`doc-time-${index}`}
+                        type="time"
+                        value={doc.receivedTime}
+                        onChange={(e) => updateDocument(index, 'receivedTime', e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor={`doc-file-${index}`}>Upload File</Label>
+                      <Input
+                        id={`doc-file-${index}`}
+                        type="file"
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            updateDocument(index, 'file', e.target.files[0]);
+                          }
+                        }}
+                        className="mt-1"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => removeDocument(index)}
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              ))}
+
+              {/* Add Document Button */}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={addNewDocument}
+                className="w-full border-dashed border-2 h-12"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add Another Document
+              </Button>
             </CardContent>
           </Card>
 
