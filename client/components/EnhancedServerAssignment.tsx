@@ -117,12 +117,22 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
     setLoading(true);
     try {
       const workspaceId = localStorage.getItem('workspaceId');
-      const response = await fetch(`/api/servers?workspaceId=${workspaceId}`);
+      console.log('Loading servers for workspaceId:', workspaceId);
+
+      const url = `/api/servers?workspaceId=${workspaceId}`;
+      console.log('Fetching from URL:', url);
+
+      const response = await fetch(url);
+      console.log('Response status:', response.status, response.statusText);
+
       if (response.ok) {
         const data = await response.json();
+        console.log('Servers data received:', data);
         setServers(data.servers || []);
       } else {
-        throw new Error('Failed to load servers');
+        const errorText = await response.text();
+        console.error('Server response error:', response.status, errorText);
+        throw new Error(`Failed to load servers: ${response.status} ${response.statusText}`);
       }
     } catch (error) {
       console.error('Failed to load servers:', error);
