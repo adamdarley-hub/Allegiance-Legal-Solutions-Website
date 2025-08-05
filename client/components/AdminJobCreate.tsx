@@ -1466,7 +1466,7 @@ EHpDCkRk
               <div>
                 <p className="font-medium">Recipient</p>
                 <p className="text-muted-foreground">
-                  {formData.recipient.fullName || 'Not specified'}
+                  {formData.recipient.partyToServe || 'Not specified'}
                   {formData.recipient.businessName && (
                     <span className="block text-xs">at {formData.recipient.businessName}</span>
                   )}
