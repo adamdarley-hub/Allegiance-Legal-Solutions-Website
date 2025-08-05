@@ -961,199 +961,189 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                 Person to be served (one recipient per job)
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
+              {/* Core Recipient Information */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="recipientName">Full Name *</Label>
+                  <Label htmlFor="recipientFullName">Full Name *</Label>
                   <Input
-                    id="recipientName"
-                    value={formData.recipient.name}
-                    onChange={(e) => updateRecipient('name', e.target.value)}
-                    placeholder="Individual or business name"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="recipientContactNumber">Contact Number</Label>
-                  <Input
-                    id="recipientContactNumber"
-                    value={formData.recipient.contactNumber || ''}
-                    onChange={(e) => updateRecipient('contactNumber', e.target.value)}
-                    placeholder="(555) 123-4567"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label>Address *</Label>
-                <RadarAddressAutocomplete
-                  placeholder="Start typing street address..."
-                  onAddressSelect={handleRecipientAddressSelect}
-                  defaultValue={formData.recipient.address || ''}
-                  required
-                  allowManualEntry={true}
-                />
-              </div>
-
-              <div className="grid grid-cols-4 gap-4">
-                <div>
-                  <Label htmlFor="recipientCity">City *</Label>
-                  <Input
-                    id="recipientCity"
-                    value={formData.recipient.city}
-                    onChange={(e) => updateRecipient('city', e.target.value)}
-                    placeholder="City"
+                    id="recipientFullName"
+                    value={formData.recipient.fullName}
+                    onChange={(e) => updateRecipient('fullName', e.target.value)}
+                    placeholder="Full legal name of person to be served"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="recipientState">State *</Label>
+                  <Label htmlFor="recipientBusinessName">Business Name</Label>
                   <Input
-                    id="recipientState"
-                    value={formData.recipient.state}
-                    onChange={(e) => updateRecipient('state', e.target.value)}
-                    placeholder="State"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="recipientZip">ZIP Code</Label>
-                  <Input
-                    id="recipientZip"
-                    value={formData.recipient.zipCode}
-                    onChange={(e) => updateRecipient('zipCode', e.target.value)}
-                    placeholder="ZIP"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="businessResidential">Type</Label>
-                  <Select
-                    value={formData.recipient.businessOrResidential}
-                    onValueChange={(value) => updateRecipient('businessOrResidential', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="residential">Residential</SelectItem>
-                      <SelectItem value="business">Business</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="recipientApartment">Apartment / Suite</Label>
-                  <Input
-                    id="recipientApartment"
-                    value={formData.recipient.apartment || ''}
-                    onChange={(e) => updateRecipient('apartment', e.target.value)}
-                    placeholder="Apt, Suite, Unit"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="recipientGateCode">Gate Code / Access Notes</Label>
-                  <Input
-                    id="recipientGateCode"
-                    value={formData.recipient.gateCode || ''}
-                    onChange={(e) => updateRecipient('gateCode', e.target.value)}
-                    placeholder="Gate codes, door instructions"
+                    id="recipientBusinessName"
+                    value={formData.recipient.businessName || ''}
+                    onChange={(e) => updateRecipient('businessName', e.target.value)}
+                    placeholder="If serving at a business"
                   />
                 </div>
               </div>
 
-              {/* Optional Demographics */}
-              <div className="grid grid-cols-3 gap-4">
+              <Separator />
+
+              {/* Address Information */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Address Information</h4>
+
                 <div>
-                  <Label htmlFor="recipientGender">Gender (Optional)</Label>
-                  <Select
-                    value={formData.recipient.gender || ''}
-                    onValueChange={(value) => updateRecipient('gender', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">Not specified</SelectItem>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label>Street Address *</Label>
+                  <RadarAddressAutocomplete
+                    placeholder="Start typing street address..."
+                    onAddressSelect={handleRecipientAddressSelect}
+                    defaultValue={formData.recipient.address || ''}
+                    required
+                    allowManualEntry={true}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="recipientCity">City *</Label>
+                    <Input
+                      id="recipientCity"
+                      value={formData.recipient.city}
+                      onChange={(e) => updateRecipient('city', e.target.value)}
+                      placeholder="City"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="recipientState">State *</Label>
+                    <Input
+                      id="recipientState"
+                      value={formData.recipient.state}
+                      onChange={(e) => updateRecipient('state', e.target.value)}
+                      placeholder="State"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="recipientZip">ZIP Code</Label>
+                    <Input
+                      id="recipientZip"
+                      value={formData.recipient.zipCode}
+                      onChange={(e) => updateRecipient('zipCode', e.target.value)}
+                      placeholder="ZIP"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="recipientApartment">Apartment / Suite</Label>
+                    <Input
+                      id="recipientApartment"
+                      value={formData.recipient.apartment || ''}
+                      onChange={(e) => updateRecipient('apartment', e.target.value)}
+                      placeholder="Apt, Suite, Unit"
+                    />
+                  </div>
+
+                  <div className="flex items-center space-x-2 mt-6">
+                    <Checkbox
+                      id="isBusinessAddress"
+                      checked={formData.recipient.isBusinessAddress}
+                      onCheckedChange={(checked) => updateRecipient('isBusinessAddress', !!checked)}
+                    />
+                    <Label htmlFor="isBusinessAddress">Is this a business address?</Label>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Service Details */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Service Details</h4>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="recipientContactNumber">Contact Number</Label>
+                    <Input
+                      id="recipientContactNumber"
+                      value={formData.recipient.contactNumber || ''}
+                      onChange={(e) => updateRecipient('contactNumber', e.target.value)}
+                      placeholder="(555) 123-4567"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="recipientGateCode">Gate Code / Access Info</Label>
+                    <Input
+                      id="recipientGateCode"
+                      value={formData.recipient.gateCode || ''}
+                      onChange={(e) => updateRecipient('gateCode', e.target.value)}
+                      placeholder="Gate codes, door instructions"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="recipientDOB">Date of Birth (Optional)</Label>
-                  <Input
-                    id="recipientDOB"
-                    type="date"
-                    value={formData.recipient.dateOfBirth || ''}
-                    onChange={(e) => updateRecipient('dateOfBirth', e.target.value)}
+                  <Label htmlFor="serviceInstructions">Service Instructions</Label>
+                  <Textarea
+                    id="serviceInstructions"
+                    value={formData.recipient.serviceInstructions || ''}
+                    onChange={(e) => updateRecipient('serviceInstructions', e.target.value)}
+                    placeholder="Special instructions, best times to serve, preferred approach..."
+                    rows={3}
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="recipientRace">Race (Optional)</Label>
-                  <Input
-                    id="recipientRace"
-                    value={formData.recipient.race || ''}
-                    onChange={(e) => updateRecipient('race', e.target.value)}
-                    placeholder="Optional demographic info"
+                  <Label htmlFor="specialNeedsAccessNotes">Special Needs / Access Notes</Label>
+                  <Textarea
+                    id="specialNeedsAccessNotes"
+                    value={formData.recipient.specialNeedsAccessNotes || ''}
+                    onChange={(e) => updateRecipient('specialNeedsAccessNotes', e.target.value)}
+                    placeholder="Any special accommodations, accessibility requirements, or important notes..."
+                    rows={2}
                   />
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="riskLevel">Risk Level</Label>
-                  <Select
-                    value={formData.recipient.riskLevel}
-                    onValueChange={(value) => updateRecipient('riskLevel', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="standard">Standard</SelectItem>
-                      <SelectItem value="caution">Caution</SelectItem>
-                      <SelectItem value="avoid">Avoid</SelectItem>
-                      <SelectItem value="high_security">High Security</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="riskLevel">Risk Level</Label>
+                    <Select
+                      value={formData.recipient.riskLevel}
+                      onValueChange={(value) => updateRecipient('riskLevel', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="standard">Standard</SelectItem>
+                        <SelectItem value="caution">Caution</SelectItem>
+                        <SelectItem value="avoid">Avoid</SelectItem>
+                        <SelectItem value="high_security">High Security</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="serviceMethod">Service Method Requested</Label>
+                    <Select
+                      value={formData.recipient.serviceMethod}
+                      onValueChange={(value) => updateRecipient('serviceMethod', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="personal">Personal Service</SelectItem>
+                        <SelectItem value="substitute">Substitute Service</SelectItem>
+                        <SelectItem value="posted">Posted Service</SelectItem>
+                        <SelectItem value="certified_mail">Certified Mail</SelectItem>
+                        <SelectItem value="publication">Publication</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-
-                <div>
-                  <Label htmlFor="serviceMethod">Service Method Requested</Label>
-                  <Select
-                    value={formData.recipient.serviceMethod}
-                    onValueChange={(value) => updateRecipient('serviceMethod', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="personal">Personal Service</SelectItem>
-                      <SelectItem value="substitute">Substitute Service</SelectItem>
-                      <SelectItem value="posted">Posted Service</SelectItem>
-                      <SelectItem value="certified_mail">Certified Mail</SelectItem>
-                      <SelectItem value="publication">Publication</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="serviceInstructions">Service Instructions</Label>
-                <Textarea
-                  id="serviceInstructions"
-                  value={formData.recipient.serviceInstructions || ''}
-                  onChange={(e) => updateRecipient('serviceInstructions', e.target.value)}
-                  placeholder="Special instructions, best times to serve, location-specific notes"
-                  rows={3}
-                />
               </div>
             </CardContent>
           </Card>
