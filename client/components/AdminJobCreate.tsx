@@ -924,7 +924,17 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                   </div>
                 </div>
 
-                {formData.serviceType === 'court_filing' && (
+                <div>
+                  <Label htmlFor="judge">Judge</Label>
+                  <Input
+                    id="judge"
+                    value={formData.judge}
+                    onChange={(e) => updateFormData('judge', e.target.value)}
+                    placeholder="Presiding judge"
+                  />
+                </div>
+
+                {formData.serviceType === 'court_filing\' && (\' && ( ( && (filing\' && (ng' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="hearingDate">Hearing Date</Label>
