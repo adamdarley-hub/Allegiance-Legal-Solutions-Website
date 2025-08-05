@@ -117,26 +117,38 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
     setLoading(true);
     try {
       const workspaceId = localStorage.getItem('workspaceId');
-      console.log('Loading servers for workspaceId:', workspaceId);
 
-      const url = `/api/servers?workspaceId=${workspaceId}`;
-      console.log('Fetching from URL:', url);
+      // Construct URL with proper workspace filtering
+      const url = workspaceId && workspaceId !== 'null' ?
+        `/api/servers?workspaceId=${encodeURIComponent(workspaceId)}` :
+        '/api/servers';
 
-      const response = await fetch(url);
-      console.log('Response status:', response.status, response.statusText);
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
 
       if (response.ok) {
         const data = await response.json();
-        console.log('Servers data received:', data);
         setServers(data.servers || []);
       } else {
-        const errorText = await response.text();
-        console.error('Server response error:', response.status, errorText);
-        throw new Error(`Failed to load servers: ${response.status} ${response.statusText}`);
+        // Handle HTTP errors
+        let errorMessage = 'Failed to load servers';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          errorMessage = `Server error: ${response.status} ${response.statusText}`;
+        }
+        console.error('Server response error:', errorMessage);
+        setServers([]); // Set empty array on error
       }
     } catch (error) {
       console.error('Failed to load servers:', error);
-      toast.error('Failed to load process servers');
+      // Don't show toast error for fetch failures, just log and continue
+      setServers([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
