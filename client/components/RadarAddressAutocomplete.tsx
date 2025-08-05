@@ -425,6 +425,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
               placeholder={placeholder}
               value={inputValue}
               onChange={handleInputChange}
+              onFocus={handleInputFocus}
               onKeyDown={handleKeyDown}
               className={cn(
                 "pl-10 pr-10",
@@ -432,6 +433,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
                 validationStatus === 'invalid' && "border-yellow-500"
               )}
               disabled={isLoading}
+              autoComplete="off"
             />
             
             <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
