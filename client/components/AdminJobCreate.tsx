@@ -257,6 +257,21 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     }
   }, [formData, autoSave, hasUnsavedChanges]);
 
+  // Filter clients based on search
+  useEffect(() => {
+    if (!clientSearch) {
+      setFilteredClients(clients);
+      return;
+    }
+
+    const filtered = clients.filter(client =>
+      client.name?.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      client.contactName?.toLowerCase().includes(clientSearch.toLowerCase()) ||
+      client.email?.toLowerCase().includes(clientSearch.toLowerCase())
+    );
+    setFilteredClients(filtered);
+  }, [clientSearch, clients]);
+
   const loadFormData = async () => {
     try {
       await Promise.all([
