@@ -1284,8 +1284,11 @@ const JobDetails = memo(() => {
             jobId={job?.id || jobId || ''}
             jobNumber={job?.jobNumber}
             serviceAddress={job?.recipient?.address || job?.serviceAddress}
-            attempts={job?.serveAttempts || []}
-            onRefresh={() => loadLocalJob(jobId!)}
+            attempts={serveAttempts}
+            onRefresh={() => {
+              loadLocalJob(jobId!);
+              loadServeAttempts(jobId!);
+            }}
             showAddButton={true}
             mode={window.innerWidth < 768 ? 'mobile' : 'desktop'}
           />
