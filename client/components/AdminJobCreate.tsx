@@ -348,6 +348,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         setJobTypes(data.jobTypes?.map((jt: any) => jt.name) || []);
+      } else {
+        console.error('Failed to load job types:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to load job types:', error);
