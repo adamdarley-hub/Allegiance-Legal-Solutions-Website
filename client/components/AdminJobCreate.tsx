@@ -1159,46 +1159,9 @@ EHpDCkRk
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="serverId">Assigned Server</Label>
-                  <Select 
-                    value={formData.serverId} 
-                    onValueChange={(value) => updateFormData('serverId', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select server" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="auto">Auto-Assign Best Available</SelectItem>
-                      {servers.map(server => (
-                        <SelectItem key={server.id} value={server.id}>
-                          {server.firstName} {server.lastName}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+1UKv7x2jsVkauftUZTZ
+2jsVkauftUZTZ
 
-                <div>
-                  <Label htmlFor="attemptLimits">Attempt Limits</Label>
-                  <Select 
-                    value={formData.attemptLimits.toString()} 
-                    onValueChange={(value) => updateFormData('attemptLimits', parseInt(value))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="1">1 Attempt</SelectItem>
-                      <SelectItem value="2">2 Attempts</SelectItem>
-                      <SelectItem value="3">3 Attempts</SelectItem>
-                      <SelectItem value="5">5 Attempts</SelectItem>
-                      <SelectItem value="10">10 Attempts</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
 
               <div>
                 <Label htmlFor="serviceInstructions">General Service Instructions</Label>
