@@ -495,6 +495,10 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
                       <p className="text-xs text-gray-500 truncate">
                         {suggestion.structured_formatting.secondary_text}
                       </p>
+                      {/* Full address preview */}
+                      <p className="text-xs text-blue-600 mt-1 truncate font-medium">
+                        {suggestion.description}
+                      </p>
                     </div>
                   </div>
                 </div>
