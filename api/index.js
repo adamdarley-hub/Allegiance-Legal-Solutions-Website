@@ -1,5 +1,5 @@
-const { createServer } = require('../dist/server/node-build.mjs');
+import { createServer } from '../server/index.js';
 
 const app = createServer();
 
-module.exports = app;
+export default app;
