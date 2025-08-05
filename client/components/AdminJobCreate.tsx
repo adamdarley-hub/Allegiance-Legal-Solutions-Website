@@ -456,8 +456,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       return false;
     }
     
-    if (!formData.recipient.name) {
-      toast.error('Recipient name is required');
+    if (!formData.recipient.fullName) {
+      toast.error('Recipient full name is required');
       return false;
     }
     
