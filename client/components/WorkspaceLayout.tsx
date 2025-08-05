@@ -23,8 +23,7 @@ import {
   Scale,
   FolderOpen,
   Package,
-  Key,
-  Webhook,
+
   Mail,
   Zap
 } from "lucide-react";
