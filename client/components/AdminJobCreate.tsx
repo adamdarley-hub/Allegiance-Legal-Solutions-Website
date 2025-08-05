@@ -774,10 +774,10 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
   };
 
   const handleRecipientAddressSelect = (addressData: RadarAddressData) => {
-    console.log('Address selected:', addressData);
+    console.log('🎯 handleRecipientAddressSelect called with:', addressData);
 
     if (!addressData) {
-      console.error('No address data provided');
+      console.error('❌ No address data provided');
       return;
     }
 
@@ -786,6 +786,17 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       `${addressData.streetNumber} ${addressData.streetName}`.trim() :
       addressData.formattedAddress || '';
 
+    console.log('📍 Processing address components:', {
+      streetNumber: addressData.streetNumber,
+      streetName: addressData.streetName,
+      city: addressData.city,
+      state: addressData.state,
+      zipCode: addressData.zipCode,
+      county: addressData.county,
+      formattedAddress: addressData.formattedAddress,
+      calculatedStreetAddress: streetAddress
+    });
+
     // Update all address fields with validation
     updateRecipient('address', streetAddress);
     updateRecipient('city', addressData.city || '');
@@ -793,12 +804,19 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     updateRecipient('zipCode', addressData.zipCode || '');
     updateRecipient('county', addressData.county || '');
 
-    console.log('Updated recipient address fields:', {
+    console.log('✅ Updated recipient address fields:', {
       address: streetAddress,
       city: addressData.city,
       state: addressData.state,
       zipCode: addressData.zipCode,
       county: addressData.county
+    });
+
+    console.log('📝 Current form data after update:', {
+      recipientCity: formData.recipient.city,
+      recipientState: formData.recipient.state,
+      recipientZipCode: formData.recipient.zipCode,
+      recipientCounty: formData.recipient.county
     });
 
     // Force a form update to ensure UI reflects the changes
