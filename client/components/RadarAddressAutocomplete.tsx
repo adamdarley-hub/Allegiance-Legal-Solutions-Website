@@ -431,6 +431,12 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
               value={inputValue}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
+              onBlur={(e) => {
+                // Only allow blur if user is clicking outside the component
+                if (!suggestionsRef.current?.contains(e.relatedTarget as Node)) {
+                  setShowSuggestions(false);
+                }
+              }}
               onKeyDown={handleKeyDown}
               className={cn(
                 "pl-10 pr-10",
