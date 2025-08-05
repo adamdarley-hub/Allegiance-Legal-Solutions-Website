@@ -231,7 +231,10 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
 
       if (results.length > 0) {
         const place = results[0].place;
+        console.log('🔍 Raw Radar place data:', place);
+        console.log('🔍 Address components:', place.address_components);
         const parsed = radarService.parseAddressComponents(place);
+        console.log('🔍 Parsed address data:', parsed);
 
         // Enhance with county lookup if missing
         let county = parsed.county;
