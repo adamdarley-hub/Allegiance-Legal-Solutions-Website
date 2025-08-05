@@ -1,8 +1,9 @@
 {
-  "radarSecretKey": "prj_live_sk_15a8e2a3dc94439b8cf8f8e55def4e34",
-  "radarPublishableKey": "prj_live_pk_3acc47c23f3347a992c74b1b11c80002", 
   "serveManagerApiKey": "",
+  "serveManagerBaseUrl": "https://www.servemanager.com/api",
   "stripeSecretKey": "",
   "stripePublishableKey": "",
-  "lastUpdated": "2025-08-05T08:40:00.000Z"
+  "radarSecretKey": "prj_live_sk_15af1593966a8b38a06d5e49975964a300f42e8a",
+  "radarPublishableKey": "prj_live_pk_3ac72266a1eec1b021210080efb1f829a9c3a30b",
+  "lastUpdated": "2025-08-05T08:43:15.377Z"
 }
