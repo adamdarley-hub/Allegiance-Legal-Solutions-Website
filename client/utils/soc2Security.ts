@@ -116,8 +116,21 @@ export const logAuditEvent = async (event: Omit<AuditEvent, 'timestamp'>): Promi
   };
   
   try {
-    // Send to secure audit endpoint
-    await fetch('/api/audit/log', {
+    // Skip audit logging if FullStory is detected to prevent fetch interference
+    if (typeof window !== 'undefined' &&
+        (window.FS ||
+         document.querySelector('script[src*="fullstory"]') ||
+         window.location.href.includes('fullstory.com') ||
+         window.location.href.includes('edge.fullstory.com'))) {
+      // Store in local storage as fallback when FullStory is detected
+      const failedLogs = JSON.parse(localStorage.getItem('soc2_failed_audits') || '[]');
+      failedLogs.push(sanitizedEvent);
+      localStorage.setItem('soc2_failed_audits', JSON.stringify(failedLogs));
+      return;
+    }
+
+    // Send to secure audit endpoint with timeout protection
+    const fetchPromise = fetch('/api/audit/log', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -125,8 +138,14 @@ export const logAuditEvent = async (event: Omit<AuditEvent, 'timestamp'>): Promi
       },
       body: JSON.stringify(sanitizedEvent)
     });
+
+    const timeoutPromise = new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Audit logging timeout')), 5000);
+    });
+
+    await Promise.race([fetchPromise, timeoutPromise]);
   } catch (error) {
-    console.error('Audit logging failed:', error);
+    // Silently handle errors to prevent blocking UI
     // Fallback: store in secure local storage for retry
     const failedLogs = JSON.parse(localStorage.getItem('soc2_failed_audits') || '[]');
     failedLogs.push(sanitizedEvent);
