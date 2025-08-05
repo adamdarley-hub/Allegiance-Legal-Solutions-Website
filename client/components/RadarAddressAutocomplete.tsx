@@ -391,26 +391,24 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     }
   };
 
-  // Click outside to close suggestions - much less aggressive
+  // Minimal click outside handling - only close suggestions, never lose input focus
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Element;
 
-      // Only close if clicking on something that's definitely outside the component
-      // and not on form elements or other inputs
+      // Only close suggestions if clicking far outside - never affect input focus
       if (
         suggestionsRef.current &&
         !suggestionsRef.current.contains(target) &&
         !inputRef.current?.contains(target) &&
-        !target.closest('input') &&
-        !target.closest('button') &&
-        !target.closest('.client-search-container') // Don't interfere with other form elements
+        target.tagName !== 'INPUT' &&
+        target.tagName !== 'BUTTON'
       ) {
         setShowSuggestions(false);
+        // Never call blur or affect focus - just close suggestions
       }
     };
 
-    // Use a much less aggressive event listener
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
