@@ -127,7 +127,7 @@ export const createLocalJob: RequestHandler = async (req, res) => {
       status: jobData.status || "pending",
       priority: jobData.priority || "routine",
       serviceType: jobData.serviceType || jobData.type || "Service",
-      workspaceId: workspaceId,kspaceId,workspaceId,paceId,kspaceId,
+      workspaceId: workspaceId,d: workspaceId,aceId,
       recipient: {
         name: recipientName,
         address: recipientAddress,
