@@ -349,6 +349,7 @@ export function createServer() {
 
   // Local job management routes
   app.get("/api/jobs", getLocalJobs);
+  app.post("/api/jobs", createLocalJob);
   app.post("/api/jobs/create", createLocalJob);
   app.get("/api/jobs/:jobId", getLocalJob);
   app.put("/api/jobs/:jobId", updateLocalJob);
