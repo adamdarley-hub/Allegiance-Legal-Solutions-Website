@@ -776,12 +776,17 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
   const handleRecipientAddressSelect = (addressData: RadarAddressData) => {
     console.log('Address selected:', addressData);
 
+    if (!addressData) {
+      console.error('No address data provided');
+      return;
+    }
+
     // Extract street address - prefer structured format, fallback to formatted
     const streetAddress = addressData.streetNumber && addressData.streetName ?
       `${addressData.streetNumber} ${addressData.streetName}`.trim() :
-      addressData.formattedAddress;
+      addressData.formattedAddress || '';
 
-    // Update all address fields
+    // Update all address fields with validation
     updateRecipient('address', streetAddress);
     updateRecipient('city', addressData.city || '');
     updateRecipient('state', addressData.state || '');
@@ -795,6 +800,9 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       zipCode: addressData.zipCode,
       county: addressData.county
     });
+
+    // Force a form update to ensure UI reflects the changes
+    setHasUnsavedChanges(true);
   };
 
   return (
