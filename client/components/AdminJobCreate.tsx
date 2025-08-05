@@ -233,6 +233,10 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     loadFormData();
     if (mode === 'create') {
       generateJobNumber();
+      // Set default deadline based on user settings
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + userSettings.defaultServiceDays);
+      updateFormData('deadline', defaultDate.toISOString().split('T')[0]);
     }
   }, []);
 
