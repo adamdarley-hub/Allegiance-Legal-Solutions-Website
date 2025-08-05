@@ -112,10 +112,12 @@ export const setStripePublishableKey = (key: string): void => {
 
 export const setRadarSecretKey = (key: string): void => {
   apiConfig.radarSecretKey = key;
+  saveApiConfig(apiConfig);
 };
 
 export const setRadarPublishableKey = (key: string): void => {
   apiConfig.radarPublishableKey = key;
+  saveApiConfig(apiConfig);
 };
 
 // Helper functions for API availability checks
