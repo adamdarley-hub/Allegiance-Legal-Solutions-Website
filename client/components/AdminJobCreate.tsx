@@ -280,6 +280,30 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     setFilteredClients(filtered);
   }, [clientSearch, clients]);
 
+  // Load employees and set default case manager
+  const loadEmployees = async () => {
+    try {
+      const workspaceId = user?.workspaceId || 'demo-workspace';
+      const activeEmployees = await employeeService.getActiveEmployees(workspaceId);
+      setEmployees(activeEmployees);
+
+      // Find current user's employee record
+      if (user?.email) {
+        const currentEmp = await employeeService.getEmployeeByEmail(user.email, workspaceId);
+        if (currentEmp) {
+          setCurrentEmployee(currentEmp);
+          // Set as default case manager if no case manager is already set
+          if (!formData.caseManager) {
+            setFormData(prev => ({ ...prev, caseManager: currentEmp }));
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error loading employees:', error);
+      toast.error('Failed to load case managers');
+    }
+  };
+
   const loadFormData = async () => {
     try {
       await Promise.all([
