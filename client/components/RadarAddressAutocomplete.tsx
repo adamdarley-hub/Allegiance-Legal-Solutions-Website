@@ -416,7 +416,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
   };
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("space-y-2 radar-address-container", className)}>
       {label && (
         <Label htmlFor="address-input" className="text-sm font-medium">
           {label}
