@@ -508,7 +508,7 @@ const AttemptLogger: React.FC<AttemptLoggerProps> = ({
         <div className="flex items-start space-x-3">
           <div className="flex-shrink-0">
             {locationState.requesting ? (
-              <GPS className="h-5 w-5 text-blue-500 animate-spin" />
+              <Navigation className="h-5 w-5 text-blue-500 animate-spin" />
             ) : locationState.granted ? (
               <CheckCircle className="h-5 w-5 text-green-600" />
             ) : (
