@@ -437,10 +437,25 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
               onChange={handleInputChange}
               onFocus={handleInputFocus}
               onBlur={(e) => {
-                // Only allow blur if user is clicking outside the component
-                if (!suggestionsRef.current?.contains(e.relatedTarget as Node)) {
-                  setShowSuggestions(false);
+                // Be much more careful about when to blur
+                const relatedTarget = e.relatedTarget as Element;
+
+                // Don't blur if:
+                // 1. User is clicking on suggestions
+                // 2. User is clicking on other form elements in the same component
+                // 3. The related target is null (often happens during programmatic focus changes)
+                if (
+                  !relatedTarget ||
+                  suggestionsRef.current?.contains(relatedTarget) ||
+                  relatedTarget.closest('.radar-address-container')
+                ) {
+                  return; // Don't close suggestions
                 }
+
+                // Only close after a small delay to allow click events to process
+                setTimeout(() => {
+                  setShowSuggestions(false);
+                }, 200);
               }}
               onKeyDown={handleKeyDown}
               className={cn(
