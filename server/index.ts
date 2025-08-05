@@ -235,6 +235,7 @@ import {
   getJobAttempts,
 } from "./routes/localAttempts";
 import serverAssignmentRoutes from "./routes/serverAssignment";
+import attemptsRoutes from "./routes/attempts";
 
 export function createServer() {
   const app = express();
