@@ -288,7 +288,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
         loadServers(),
         loadJobTypes(),
         loadServiceTypes(),
-        loadPriorities()
+        loadPriorities(),
+        loadEmployees()
       ]);
     } catch (error) {
       console.error('Failed to load form data:', error);
