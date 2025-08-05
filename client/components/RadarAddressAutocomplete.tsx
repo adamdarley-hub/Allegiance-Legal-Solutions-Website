@@ -93,39 +93,43 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     }
   };
 
-  // Debounced search function
-  const debouncedSearch = async (query: string) => {
-    if (!query.trim() || query.length < 1) {
+  // Non-blocking search function that runs completely in background
+  const debouncedSearch = (query: string) => {
+    if (!query.trim() || query.length < 2) {
       setSuggestions([]);
       setShowSuggestions(false);
       setIsLoading(false);
       return;
     }
 
+    // Start loading indicator but don't block input
     setIsLoading(true);
-    try {
-      const results = await radarService.autocomplete(query, {
-        country: 'US',
-        layers: ['address'],
-        limit: 5,
-      });
 
-      // Immediately show results without delay
-      setSuggestions(results);
-      setShowSuggestions(results.length > 0);
-      setSelectedIndex(-1);
+    // Run API call completely asynchronously without blocking anything
+    radarService.autocomplete(query, {
+      country: 'US',
+      layers: ['address'],
+      limit: 5,
+    }).then(results => {
+      // Only update state if this is still the current search
+      if (inputValue.includes(query) || query.includes(inputValue)) {
+        setSuggestions(results);
+        setShowSuggestions(results.length > 0);
+        setSelectedIndex(-1);
+      }
       setIsLoading(false);
-    } catch (error) {
-      console.error('Autocomplete failed:', error);
+    }).catch(error => {
+      console.warn('Autocomplete failed (continuing silently):', error);
+      // Don't block UI for API failures - just continue without suggestions
+      setIsLoading(false);
       setSuggestions([]);
       setShowSuggestions(false);
-      setIsLoading(false);
 
-      // Fallback to manual mode if API fails
+      // Fallback to manual mode if API consistently fails
       if (allowManualEntry && !isManualMode) {
         setIsManualMode(true);
       }
-    }
+    });
   };
 
   // Handle input change
