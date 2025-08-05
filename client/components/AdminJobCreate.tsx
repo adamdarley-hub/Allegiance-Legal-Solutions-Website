@@ -395,12 +395,15 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
 
     setIsSaving(true);
     try {
-      const endpoint = mode === 'create' ? '/api/jobs/create' : `/api/jobs/${jobId}`;
+      // Get workspaceId for job creation
+      const workspaceId = localStorage.getItem('workspaceId');
+      const endpoint = mode === 'create' ? `/api/jobs/create?workspaceId=${workspaceId}` : `/api/jobs/${jobId}`;
       const method = mode === 'create' ? 'POST' : 'PUT';
-      
+
       // Format data for server compatibility
       const serverData = {
         ...formData,
+        workspaceId,
         // Ensure recipient has a properly formatted address
         recipient: {
           ...formData.recipient,
