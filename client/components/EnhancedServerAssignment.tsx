@@ -123,12 +123,19 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
         `/api/servers?workspaceId=${encodeURIComponent(workspaceId)}` :
         '/api/servers';
 
+      // Use AbortController to handle potential fetch issues
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
       const response = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: controller.signal,
       });
+
+      clearTimeout(timeoutId);
 
       if (response.ok) {
         const data = await response.json();
@@ -142,13 +149,18 @@ const EnhancedServerAssignment: React.FC<ServerAssignmentProps> = ({
         } catch {
           errorMessage = `Server error: ${response.status} ${response.statusText}`;
         }
-        console.error('Server response error:', errorMessage);
+        console.warn('Server response error:', errorMessage);
         setServers([]); // Set empty array on error
       }
     } catch (error) {
-      console.error('Failed to load servers:', error);
-      // Don't show toast error for fetch failures, just log and continue
-      setServers([]); // Set empty array on error
+      // Check if error is from AbortController
+      if (error instanceof Error && error.name === 'AbortError') {
+        console.warn('Server request timed out, using empty server list');
+      } else {
+        console.warn('Failed to load servers (continuing with empty list):', error.message || error);
+      }
+      // Always set empty array and continue - don't block the UI
+      setServers([]);
     } finally {
       setLoading(false);
     }
