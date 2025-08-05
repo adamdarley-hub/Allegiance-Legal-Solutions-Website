@@ -226,12 +226,13 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
     setValidationStatus('validating');
 
     try {
-      // Get detailed place information
-      const place = await radarService.getPlaceDetails(suggestion.place_id);
-      
-      if (place) {
+      // Use geocoding API to get detailed address information
+      const results = await radarService.geocode(suggestion.description);
+
+      if (results.length > 0) {
+        const place = results[0].place;
         const parsed = radarService.parseAddressComponents(place);
-        
+
         // Enhance with county lookup if missing
         let county = parsed.county;
         if (!county && parsed.zipCode) {
@@ -261,14 +262,15 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
           },
         };
 
+        console.log('Address data from Radar geocoding:', addressData);
         setSelectedAddress(addressData);
         setValidationStatus('valid');
         onAddressSelect(addressData);
       } else {
-        setValidationStatus('invalid');
+        throw new Error('No geocoding results found');
       }
     } catch (error) {
-      console.warn('Radar API failed, using smart parsing fallback:', error);
+      console.warn('Radar geocoding failed, using smart parsing fallback:', error);
 
       // Use smart address parsing as fallback
       const parsedAddress = parseAddressString(suggestion.description);
@@ -285,10 +287,9 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
         }
       }
 
+      console.log('Using fallback parsed address data:', parsedAddress);
       setSelectedAddress(parsedAddress);
       setValidationStatus('valid');
-
-      console.log('Using parsed address data:', parsedAddress);
       onAddressSelect(parsedAddress);
     } finally {
       setIsLoading(false);
