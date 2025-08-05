@@ -1206,33 +1206,8 @@ EHpDCkRk
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="requiresAffidavit"
-                  checked={formData.requiresAffidavit}
-                  onCheckedChange={(checked) => updateFormData('requiresAffidavit', !!checked)}
-                />
-                <Label htmlFor="requiresAffidavit">Requires Affidavit of Service</Label>
-              </div>
+1KvtHYNv8nMf
 
-              {formData.requiresAffidavit && (
-                <div>
-                  <Label htmlFor="affidavitType">Affidavit Type</Label>
-                  <Select 
-                    value={formData.affidavitType || ''} 
-                    onValueChange={(value) => updateFormData('affidavitType', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select affidavit type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="standard">Standard Affidavit</SelectItem>
-                      <SelectItem value="certified">Certified Affidavit</SelectItem>
-                      <SelectItem value="notarized">Notarized Affidavit</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
 
               <div className="flex items-center space-x-2">
                 <Checkbox 
