@@ -37,7 +37,8 @@ import {
   MessageSquare,
   FileText,
   Target,
-  Users
+  Users,
+  Monitor
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format, isToday, isYesterday, parseISO } from 'date-fns';
