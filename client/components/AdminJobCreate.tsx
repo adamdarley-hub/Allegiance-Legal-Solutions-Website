@@ -296,16 +296,34 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
   const loadClients = async () => {
     try {
       const workspaceId = localStorage.getItem('workspaceId');
-      const url = workspaceId ? `/api/clients?workspaceId=${workspaceId}` : '/api/clients';
-      const response = await fetch(url);
+      const url = workspaceId && workspaceId !== 'null' ?
+        `/api/clients?workspaceId=${encodeURIComponent(workspaceId)}` :
+        '/api/clients';
+
+      // Use AbortController to handle potential fetch issues
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      const response = await fetch(url, {
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
       if (response.ok) {
         const data = await response.json();
         setClients(data.clients || []);
       } else {
-        console.error('Failed to load clients:', response.status, response.statusText);
+        console.warn('Failed to load clients:', response.status, response.statusText);
+        setClients([]);
       }
     } catch (error) {
-      console.error('Failed to load clients:', error);
+      if (error instanceof Error && error.name === 'AbortError') {
+        console.warn('Client request timed out, using empty client list');
+      } else {
+        console.warn('Failed to load clients (continuing with empty list):', error);
+      }
+      setClients([]);
     }
   };
 
