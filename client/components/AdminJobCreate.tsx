@@ -974,26 +974,40 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Core Recipient Information */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="recipientFullName">Full Name *</Label>
-                  <Input
-                    id="recipientFullName"
-                    value={formData.recipient.fullName}
-                    onChange={(e) => updateRecipient('fullName', e.target.value)}
-                    placeholder="Full legal name of person to be served"
-                  />
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="partyToServe">Party to Serve *</Label>
+                    <Input
+                      id="partyToServe"
+                      value={formData.recipient.partyToServe}
+                      onChange={(e) => updateRecipient('partyToServe', e.target.value)}
+                      placeholder="Full legal name of person to be served"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="recipientBusinessName">Business Name</Label>
+                    <Input
+                      id="recipientBusinessName"
+                      value={formData.recipient.businessName || ''}
+                      onChange={(e) => updateRecipient('businessName', e.target.value)}
+                      placeholder="If serving at a business"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="recipientBusinessName">Business Name</Label>
-                  <Input
-                    id="recipientBusinessName"
-                    value={formData.recipient.businessName || ''}
-                    onChange={(e) => updateRecipient('businessName', e.target.value)}
-                    placeholder="If serving at a business"
-                  />
-                </div>
+                {formData.recipient.isBusinessAddress && (
+                  <div>
+                    <Label htmlFor="agentForService">Agent for Service</Label>
+                    <Input
+                      id="agentForService"
+                      value={formData.recipient.agentForService || ''}
+                      onChange={(e) => updateRecipient('agentForService', e.target.value)}
+                      placeholder="Authorized agent for service"
+                    />
+                  </div>
+                )}
               </div>
 
               <Separator />
@@ -1013,7 +1027,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-4 gap-4">
                   <div>
                     <Label htmlFor="recipientCity">City *</Label>
                     <Input
@@ -1041,6 +1055,16 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                       value={formData.recipient.zipCode}
                       onChange={(e) => updateRecipient('zipCode', e.target.value)}
                       placeholder="ZIP"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="recipientCounty">County</Label>
+                    <Input
+                      id="recipientCounty"
+                      value={formData.recipient.county || ''}
+                      onChange={(e) => updateRecipient('county', e.target.value)}
+                      placeholder="County"
                     />
                   </div>
                 </div>
