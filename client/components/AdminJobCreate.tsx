@@ -714,12 +714,15 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          // Add new client to local state
-          setClients(prev => [...prev, data.client]);
+          // First refresh the clients list to get the latest data
+          await loadClients();
 
           // Set the new client as selected in the form
           setFormData(prev => ({ ...prev, clientId: data.client.id }));
           setClientSearch(data.client.name);
+
+          // Hide the dropdown to show the selected client clearly
+          setShowClientDropdown(false);
 
           // Close modal and reset form
           setShowClientModal(false);
@@ -735,10 +738,7 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             zipCode: ''
           });
 
-          // Refresh clients list to ensure consistency
-          loadClients();
-
-          toast.success(`New client "${data.client.name}" created successfully!`);
+          toast.success(`New client "${data.client.name}" created and selected successfully!`);
         } else {
           throw new Error(data.error || 'Failed to create client');
         }
