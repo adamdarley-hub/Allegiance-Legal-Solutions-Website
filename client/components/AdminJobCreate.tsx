@@ -306,6 +306,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         setClients(data.clients || []);
+      } else {
+        console.error('Failed to load clients:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to load clients:', error);
@@ -318,6 +320,8 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
       if (response.ok) {
         const data = await response.json();
         setCourts(data.courts || []);
+      } else {
+        console.error('Failed to load courts:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to load courts:', error);
