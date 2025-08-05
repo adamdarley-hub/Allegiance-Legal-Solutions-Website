@@ -258,11 +258,30 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
         setValidationStatus('invalid');
       }
     } catch (error) {
-      console.error('Failed to get place details:', error);
-      setValidationStatus('invalid');
+      console.warn('Radar API failed, using smart parsing fallback:', error);
+
+      // Use smart address parsing as fallback
+      const parsedAddress = parseAddressString(suggestion.description);
+
+      // Try to enhance with county lookup if we have a zip
+      if (parsedAddress.zipCode) {
+        try {
+          const zipInfo = await zipCodeService.getZipCodeInfo(parsedAddress.zipCode);
+          if (zipInfo) {
+            parsedAddress.county = zipInfo.county;
+          }
+        } catch (error) {
+          console.warn('County lookup failed:', error);
+        }
+      }
+
+      setSelectedAddress(parsedAddress);
+      setValidationStatus('valid');
+
+      console.log('Using parsed address data:', parsedAddress);
+      onAddressSelect(parsedAddress);
     } finally {
       setIsLoading(false);
-      // Don't force focus after selection - let user continue naturally
     }
   };
 
