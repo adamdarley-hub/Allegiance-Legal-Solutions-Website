@@ -327,7 +327,9 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
 
   const loadServers = async () => {
     try {
-      const response = await fetch('/api/servers');
+      const workspaceId = localStorage.getItem('workspaceId');
+      const url = workspaceId ? `/api/servers?workspaceId=${workspaceId}` : '/api/servers';
+      const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();
         setServers(data.servers || []);
