@@ -42,7 +42,7 @@ const navigation = [
   { name: "Jobs", href: "/workspace/jobs", icon: Briefcase },
   { name: "Create Job", href: "/workspace/jobs/new", icon: PlusCircle },
   { name: "Clients", href: "/workspace/clients", icon: Users },
-  { name: "Employees", href: "/workspace/employees", icon: UserCog },
+  { name: "Employees", href: "/workspace/employees", icon: Shield },
   { name: "Process Servers", href: "/workspace/servers", icon: UserCog },
   { name: "Courts", href: "/workspace/courts", icon: Building2 },
   { name: "Products", href: "/workspace/products", icon: Package },
