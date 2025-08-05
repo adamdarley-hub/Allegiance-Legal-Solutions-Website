@@ -1245,66 +1245,12 @@ EHpDCkRk
             </CardContent>
           </Card>
 
-          {/* Financial Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <DollarSign className="h-5 w-5 mr-2" />
-                Financial Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <Label htmlFor="estimatedCost">Estimated Cost</Label>
-                  <Input
-                    id="estimatedCost"
-                    type="number"
-                    step="0.01"
-                    value={formData.estimatedCost}
-                    onChange={(e) => updateFormData('estimatedCost', parseFloat(e.target.value) || 0)}
-                    placeholder="0.00"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="rushFee">Rush Fee</Label>
-                  <Input
-                    id="rushFee"
-                    type="number"
-                    step="0.01"
-                    value={formData.rushFee}
-                    onChange={(e) => updateFormData('rushFee', parseFloat(e.target.value) || 0)}
-                    placeholder="0.00"
-                  />
-                </div>
-
-                <div className="flex items-end">
-                  <div className="text-lg font-semibold">
-                    Total: ${(formData.estimatedCost + formData.rushFee).toFixed(2)}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="billingNotes">Billing Notes</Label>
-                <Textarea
-                  id="billingNotes"
-                  value={formData.billingNotes}
-                  onChange={(e) => updateFormData('billingNotes', e.target.value)}
-                  placeholder="Special billing instructions or notes"
-                  rows={2}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Administrative */}
+          {/* Case Manager */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Shield className="h-5 w-5 mr-2" />
-                Administrative
+                Case Manager
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
