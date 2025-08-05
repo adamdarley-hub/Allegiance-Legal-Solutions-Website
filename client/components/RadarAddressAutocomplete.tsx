@@ -207,12 +207,7 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
       setValidationStatus('invalid');
     } finally {
       setIsLoading(false);
-      // Keep focus on the input to allow continuous typing
-      setTimeout(() => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-        }
-      }, 100);
+      // Don't force focus after selection - let user continue naturally
     }
   };
 
