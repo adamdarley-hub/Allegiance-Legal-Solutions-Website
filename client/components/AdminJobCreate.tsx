@@ -1531,6 +1531,25 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
             </Card>
           )}
 
+          {/* Process Server Assignment */}
+          <EnhancedServerAssignment
+            job={{
+              ...formData,
+              id: jobId || `temp_${Date.now()}`,
+              recipient: formData.recipient,
+              assignedServer: formData.serverId ?
+                servers.find(s => s.id === formData.serverId) : null
+            }}
+            onUpdate={() => {
+              // Refresh servers list and update form data
+              loadServers();
+              if (mode === 'edit') {
+                handleAutoSave();
+              }
+            }}
+            mode="sidebar"
+          />
+
           {/* Quick Actions */}
           <Card>
             <CardHeader>
@@ -1544,12 +1563,12 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
                 <Eye className="h-4 w-4 mr-2" />
                 Preview Job
               </Button>
-              
+
               <Button variant="outline" size="sm" className="w-full justify-start">
                 <Edit className="h-4 w-4 mr-2" />
                 Duplicate Job
               </Button>
-              
+
               <Button variant="outline" size="sm" className="w-full justify-start">
                 <FileText className="h-4 w-4 mr-2" />
                 Generate Quote
