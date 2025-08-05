@@ -80,15 +80,68 @@
     "email": "john.smith@example.com",
     "phone": "(555) 987-6543",
     "title": "Process Server",
+    "timezone": "America/Chicago",
+    "isDefaultServer": true,
     "active": true,
+    "role": "Limited",
+    "permissions": {
+      "manageJobs": false,
+      "viewAllJobs": true,
+      "viewActivity": true,
+      "createAttempts": true,
+      "deleteAttempts": false,
+      "manageInvoices": false,
+      "manageAffidavits": true,
+      "manageEmployees": false,
+      "manageServerPay": false
+    },
+    "address": {
+      "address": "456 Oak Ave",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "78702",
+      "county": "Travis"
+    },
+    "serverPayables": [
+      {
+        "id": "pay_001",
+        "rate": 75.00,
+        "label": "Standard Service",
+        "isDefault": true
+      },
+      {
+        "id": "pay_002",
+        "rate": 125.00,
+        "label": "Rush Service",
+        "isDefault": false
+      }
+    ],
+    "processServerLicense": {
+      "type": "Certified",
+      "state": "TX",
+      "county": "Travis",
+      "licenseNumber": "CPS-987654",
+      "expirationDate": "2025-11-30T00:00:00.000Z",
+      "address": "456 Oak Ave, Austin, TX 78702",
+      "phone": "(555) 987-6543",
+      "email": "john.smith@example.com"
+    },
+    "driversLicense": {
+      "state": "TX",
+      "dlNumber": "TX-87654321",
+      "expirationDate": "2025-06-15T00:00:00.000Z"
+    },
+    "vehicleInsurance": {
+      "provider": "Allstate",
+      "policyNumber": "AS-987654321",
+      "expirationDate": "2025-08-31T00:00:00.000Z"
+    },
+    "backgroundCheck": {
+      "stateProvidedCheck": true,
+      "dateConducted": "2024-11-15T00:00:00.000Z"
+    },
     "createdDate": "2025-01-01T00:00:00.000Z",
     "createdBy": "emp_1735999800000_admin001",
-    "permissions": ["view_jobs", "edit_affidavits"],
-    "credentials": ["Certified Texas Process Server"],
-    "driversLicense": "TX-87654321",
-    "backgroundCheck": "completed",
-    "backgroundCheckDate": "2024-11-15T00:00:00.000Z",
-    "licenseExpiration": "2025-11-30T00:00:00.000Z",
     "updatedAt": "2025-01-01T00:00:00.000Z",
     "workspaceId": "demo-workspace"
   },
