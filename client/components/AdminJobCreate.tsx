@@ -354,11 +354,22 @@ const AdminJobCreate: React.FC<AdminJobCreateProps> = ({
     try {
       const endpoint = mode === 'create' ? '/api/jobs/create' : `/api/jobs/${jobId}`;
       const method = mode === 'create' ? 'POST' : 'PUT';
-      
+
+      // Format data for server compatibility
+      const serverData = {
+        ...formData,
+        // Ensure recipient has a properly formatted address
+        recipient: {
+          ...formData.recipient,
+          address: formData.recipient.address ||
+            `${formData.recipient.address || ''}, ${formData.recipient.city || ''}, ${formData.recipient.state || ''} ${formData.recipient.zipCode || ''}`.trim()
+        }
+      };
+
       const response = await fetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(serverData)
       });
 
       if (response.ok) {
