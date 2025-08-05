@@ -98,7 +98,7 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
       });
     }
 
-    const apiKey = getApiKey(true); // Use secret key for autocomplete
+    const apiKey = getApiKey(false); // Use publishable key for autocomplete
     if (!apiKey) {
       return res.status(503).json({
         success: false,
@@ -107,15 +107,13 @@ export const radarAutocomplete: RequestHandler = async (req, res) => {
     }
 
     // Debug logging for API key issues
-    console.log('🔍 Radar API call debug:', {
+    console.log('Radar API call debug:', {
       endpoint: 'autocomplete',
       hasApiKey: !!apiKey,
       keyPrefix: apiKey ? `${apiKey.substring(0, 15)}...` : 'none',
-      keyLength: apiKey ? apiKey.length : 0,
       envSecretKey: process.env.RADAR_SECRET_KEY ? `${process.env.RADAR_SECRET_KEY.substring(0, 15)}...` : 'none',
       envPublishableKey: process.env.RADAR_PUBLISHABLE_KEY ? `${process.env.RADAR_PUBLISHABLE_KEY.substring(0, 15)}...` : 'none',
-      query: query,
-      fullKey: apiKey ? `${apiKey.substring(0, 25)}...` : 'none'
+      query: query
     });
 
     const params = new URLSearchParams({
@@ -226,11 +224,10 @@ export const radarGeocode: RequestHandler = async (req, res) => {
     const data = await response.json();
 
     // Debug logging to understand Radar's geocoding response format
-    console.log('🔍 Radar geocoding response:', {
+    console.log('Radar geocoding response:', {
       status: response.status,
-      query: query,
-      fullFirstAddress: data.addresses?.[0], // Log complete structure of first address
-      addressesCount: data.addresses?.length || 0
+      addresses: data.addresses?.slice(0, 1), // Log only first address to avoid spam
+      query: query
     });
 
     if (!response.ok) {

@@ -231,22 +231,15 @@ const RadarAddressAutocomplete: React.FC<RadarAddressAutocompleteProps> = ({
 
       if (results.length > 0) {
         const place = results[0].place;
-        console.log('🔍 Raw Radar place data:', place);
-        console.log('🔍 Address components:', place.address_components);
         const parsed = radarService.parseAddressComponents(place);
-        console.log('🔍 Parsed address data:', parsed);
 
         // Enhance with county lookup if missing
         let county = parsed.county;
-        console.log('🏛️ Initial county from Radar:', county);
-
         if (!county && parsed.zipCode) {
-          console.log('🔍 No county from Radar, trying ZIP lookup for:', parsed.zipCode);
           try {
             const zipInfo = await zipCodeService.getZipCodeInfo(parsed.zipCode);
             if (zipInfo) {
               county = zipInfo.county;
-              console.log('✅ Found county from ZIP lookup:', county);
             }
           } catch (error) {
             console.warn('County lookup failed:', error);
