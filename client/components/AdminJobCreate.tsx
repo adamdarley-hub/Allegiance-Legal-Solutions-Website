@@ -1177,8 +1177,6 @@ EHpDCkRk
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-1UKv7x2jsVkauftUZTZ
-2jsVkauftUZTZ
 
 
               <div>
@@ -1224,7 +1222,6 @@ EHpDCkRk
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-1KvtHYNv8nMf
 
 
               <div className="flex items-center space-x-2">
