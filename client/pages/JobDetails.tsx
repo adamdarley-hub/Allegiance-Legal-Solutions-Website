@@ -974,7 +974,7 @@ const JobDetails = memo(() => {
                 <Edit className="h-4 w-4 mr-2" />
                 Edit Job
               </Button>
-              <SmartServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} />
+              <EnhancedServerAssignment job={job} onUpdate={() => loadLocalJob(jobId!)} mode="full" />
             </>
           )}
         </div>
