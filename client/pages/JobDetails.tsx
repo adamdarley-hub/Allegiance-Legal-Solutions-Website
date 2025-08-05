@@ -670,6 +670,22 @@ const JobDetails = memo(() => {
       const response = await fetch(`/api/servemanager/jobs/${id}`);
       console.log('📡 ServeManager response status:', response.status);
 
+      // Check if response is ok before trying to parse JSON
+      if (!response.ok) {
+        let errorMessage = "Failed to load job details";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.error || errorMessage;
+        } catch {
+          // If JSON parsing fails, use default error message
+          errorMessage = `Server error: ${response.status} ${response.statusText}`;
+        }
+        console.log('❌ ServeManager fetch error:', errorMessage);
+        toast.error(errorMessage);
+        return;
+      }
+
+      // Parse JSON only once and handle errors
       let data;
       try {
         data = await response.json();
@@ -679,21 +695,17 @@ const JobDetails = memo(() => {
         return;
       }
 
-      if (response.ok) {
-        console.log('📦 ServeManager job details:', {
-          success: data.success,
-          hasJob: !!data.job,
-          documentsCount: data.job?.documents?.length || 0
-        });
+      console.log('📦 ServeManager job details:', {
+        success: data.success,
+        hasJob: !!data.job,
+        documentsCount: data.job?.documents?.length || 0
+      });
 
-        if (data.success) {
-          setJobDetails(data.job);
-          console.log("✅ ServeManager job details loaded:", data.job);
-        } else {
-          console.log('❌ ServeManager job details failed:', data);
-        }
+      if (data.success) {
+        setJobDetails(data.job);
+        console.log("✅ ServeManager job details loaded:", data.job);
       } else {
-        console.log('❌ ServeManager fetch error:', data);
+        console.log('❌ ServeManager job details failed:', data);
         toast.error(data.error || "Failed to load job details");
       }
     } catch (error) {
