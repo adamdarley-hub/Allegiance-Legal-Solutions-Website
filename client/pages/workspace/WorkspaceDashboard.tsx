@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
+import { Progress } from '../../components/ui/progress';
 import {
   Table,
   TableBody,
@@ -13,16 +14,17 @@ import {
 import {
   Briefcase,
   Users,
-  DollarSign,
+  UserCog,
   Activity,
-  TrendingUp,
+  Target,
   Calendar,
   AlertTriangle,
   CheckCircle,
   Clock,
   Plus,
   FileText,
-  Database
+  MapPin,
+  TrendingUp
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
@@ -35,6 +37,7 @@ interface Job {
   amount: number;
   dueDate: string;
   createdAt: string;
+  recipient?: { address?: string; zipCode?: string; county?: string };
 }
 
 interface Client {
@@ -42,12 +45,35 @@ interface Client {
   name: string;
   email: string;
   status: string;
+  createdAt: string;
+}
+
+interface Server {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
+interface Attempt {
+  id: string;
+  jobId: string;
+  outcome: string;
+  isSuccessful: boolean;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  location?: {
+    zipCode?: string;
+    county?: string;
+  };
 }
 
 const WorkspaceDashboard = () => {
   const [workspaceInfo, setWorkspaceInfo] = useState<any>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
+  const [servers, setServers] = useState<Server[]>([]);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -86,8 +112,26 @@ const WorkspaceDashboard = () => {
         }
       }
 
-      // New workspaces start empty - no auto-initialization with demo data
-      console.log(`Workspace ${workspaceId} loaded with ${jobs.length} jobs and ${clients.length} clients`);
+      // Load servers
+      const serversResponse = await fetch('/api/servers');
+      if (serversResponse.ok) {
+        const serversResult = await serversResponse.json();
+        if (serversResult.success) {
+          setServers(serversResult.servers || []);
+        }
+      }
+
+      // Load all attempts
+      const attemptsResponse = await fetch('/api/attempts/stats');
+      if (attemptsResponse.ok) {
+        const attemptsResult = await attemptsResponse.json();
+        // Load individual attempts for detailed analysis
+        const allAttemptsResponse = await fetch('/api/attempts');
+        if (allAttemptsResponse.ok) {
+          const allAttemptsResult = await allAttemptsResponse.json();
+          setAttempts(allAttemptsResult.attempts || []);
+        }
+      }
 
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
@@ -99,37 +143,90 @@ const WorkspaceDashboard = () => {
 
   // Calculate metrics
   const metrics = useMemo(() => {
-    const totalJobs = jobs.length;
-    const activeJobs = jobs.filter(job => ['pending', 'in_progress', 'assigned'].includes(job.status)).length;
-    const completedJobs = jobs.filter(job => ['completed', 'served'].includes(job.status)).length;
-    const totalRevenue = jobs.reduce((sum, job) => sum + (job.amount || 0), 0);
+    const now = new Date();
+    const thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     
-    const thisMonth = new Date();
-    const thisMonthJobs = jobs.filter(job => {
+    // Total Jobs Created (this month)
+    const totalJobsThisMonth = jobs.filter(job => {
       const jobDate = new Date(job.createdAt);
-      return jobDate.getMonth() === thisMonth.getMonth() && 
-             jobDate.getFullYear() === thisMonth.getFullYear();
+      return jobDate >= thisMonth;
+    }).length;
+
+    // Attempt Success Rate
+    const totalAttempts = attempts.length;
+    const successfulAttempts = attempts.filter(attempt => attempt.isSuccessful).length;
+    const attemptSuccessRate = totalAttempts > 0 ? Math.round((successfulAttempts / totalAttempts) * 100) : 0;
+
+    // Active Clients (those who created jobs this month)
+    const activeClientIds = new Set(
+      jobs
+        .filter(job => new Date(job.createdAt) >= thisMonth)
+        .map(job => job.client?.name)
+        .filter(Boolean)
+    );
+    const activeClients = activeClientIds.size;
+
+    // Active Process Servers (who logged attempts this month)
+    const activeServerIds = new Set(
+      attempts
+        .filter(attempt => new Date(attempt.createdAt) >= thisMonth)
+        .map(attempt => attempt.createdBy)
+        .filter(Boolean)
+    );
+    const activeProcessServers = activeServerIds.size;
+
+    // Upcoming Deadlines (jobs due in next 7 days, not yet served)
+    const upcomingDeadlines = jobs.filter(job => {
+      if (!job.dueDate || ['completed', 'served'].includes(job.status)) return false;
+      const dueDate = new Date(job.dueDate);
+      return dueDate >= now && dueDate <= nextWeek;
+    }).length;
+
+    // Most Active ZIP Codes/Counties by attempt volume
+    const locationStats: { [key: string]: number } = {};
+    attempts.forEach(attempt => {
+      const location = attempt.location?.zipCode || attempt.location?.county || 'Unknown';
+      locationStats[location] = (locationStats[location] || 0) + 1;
     });
     
-    const storageGB = workspaceInfo ? (workspaceInfo.storageUsedBytes || 0) / (1024 * 1024 * 1024) : 0;
-    const storageQuotaGB = workspaceInfo ? (workspaceInfo.storageQuotaBytes || 0) / (1024 * 1024 * 1024) : 5;
-    
+    // Get top locations
+    const topLocations = Object.entries(locationStats)
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 5)
+      .map(([location, count]) => ({ location, count }));
+
     return {
-      totalJobs,
-      activeJobs,
-      completedJobs,
-      totalRevenue,
-      thisMonthJobs: thisMonthJobs.length,
-      storageGB,
-      storageQuotaGB,
-      storageUsagePercent: Math.round((storageGB / storageQuotaGB) * 100)
+      totalJobsThisMonth,
+      attemptSuccessRate,
+      activeClients,
+      activeProcessServers,
+      upcomingDeadlines,
+      topLocations,
+      totalAttempts,
+      successfulAttempts
     };
-  }, [jobs, workspaceInfo]);
+  }, [jobs, clients, servers, attempts]);
 
   // Recent jobs for dashboard
   const recentJobs = useMemo(() => {
     return jobs
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5);
+  }, [jobs]);
+
+  // Upcoming deadlines list
+  const upcomingDeadlineJobs = useMemo(() => {
+    const now = new Date();
+    const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    
+    return jobs
+      .filter(job => {
+        if (!job.dueDate || ['completed', 'served'].includes(job.status)) return false;
+        const dueDate = new Date(job.dueDate);
+        return dueDate >= now && dueDate <= nextWeek;
+      })
+      .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
       .slice(0, 5);
   }, [jobs]);
 
@@ -148,31 +245,39 @@ const WorkspaceDashboard = () => {
     }
   };
 
+  const getDaysUntilDue = (dueDate: string) => {
+    const due = new Date(dueDate);
+    const now = new Date();
+    const diffTime = due.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
         <Activity className="h-6 w-6 animate-spin mr-2" />
-        <span>Loading workspace dashboard...</span>
+        <span>Loading dashboard...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Welcome Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">
-            Welcome back!
+          <h1 className="text-4xl font-bold text-slate-900">
+            Dashboard
           </h1>
-          <p className="text-slate-600">
-            Here's what's happening with {workspaceInfo?.firmName || 'your workspace'} today.
+          <p className="text-lg text-slate-600 mt-2">
+            Welcome back to {workspaceInfo?.firmName || 'your workspace'}
           </p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button asChild>
+          <Button asChild size="lg">
             <Link to="/workspace/jobs/new">
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className="h-5 w-5 mr-2" />
               Create Job
             </Link>
           </Button>
@@ -181,13 +286,13 @@ const WorkspaceDashboard = () => {
 
       {/* Subscription Alert */}
       {workspaceInfo?.subscriptionStatus === 'trial' && (
-        <Card className="border-blue-200 bg-blue-50">
+        <Card className="border-amber-200 bg-amber-50">
           <CardContent className="p-4">
             <div className="flex items-center">
-              <Clock className="h-5 w-5 text-blue-600 mr-3" />
+              <Clock className="h-5 w-5 text-amber-600 mr-3" />
               <div className="flex-1">
-                <h3 className="font-medium text-blue-900">Free Trial Active</h3>
-                <p className="text-sm text-blue-700">
+                <h3 className="font-medium text-amber-900">Free Trial Active</h3>
+                <p className="text-sm text-amber-700">
                   Your trial expires on {new Date(workspaceInfo.subscriptionEndDate).toLocaleDateString()}. 
                   <Link to="/workspace/billing" className="ml-1 font-medium underline">
                     Upgrade now
@@ -199,65 +304,114 @@ const WorkspaceDashboard = () => {
         </Card>
       )}
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
+      {/* Key Metrics Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+        {/* Total Jobs Created (this month) */}
+        <Card className="col-span-1">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-600">Active Jobs</p>
-                <p className="text-3xl font-bold text-blue-600">{metrics.activeJobs}</p>
-                <p className="text-sm text-slate-600 mt-1">
-                  {metrics.completedJobs} completed
-                </p>
+                <p className="text-sm font-medium text-slate-600">Jobs This Month</p>
+                <p className="text-3xl font-bold text-blue-600">{metrics.totalJobsThisMonth}</p>
+                <p className="text-sm text-slate-500 mt-1">Total created</p>
               </div>
-              <Briefcase className="h-12 w-12 text-blue-400" />
+              <Briefcase className="h-10 w-10 text-blue-400" />
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Attempt Success Rate */}
+        <Card className="col-span-1">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-600">This Month</p>
-                <p className="text-3xl font-bold text-green-600">{metrics.thisMonthJobs}</p>
-                <p className="text-sm text-slate-600 mt-1">
-                  jobs created
+                <p className="text-sm font-medium text-slate-600">Success Rate</p>
+                <p className="text-3xl font-bold text-green-600">{metrics.attemptSuccessRate}%</p>
+                <p className="text-sm text-slate-500 mt-1">
+                  {metrics.successfulAttempts} of {metrics.totalAttempts} served
                 </p>
               </div>
-              <Calendar className="h-12 w-12 text-green-400" />
+              <Target className="h-10 w-10 text-green-400" />
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Active Clients */}
+        <Card className="col-span-1">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-600">Total Revenue</p>
-                <p className="text-3xl font-bold text-purple-600">${metrics.totalRevenue.toLocaleString()}</p>
-                <p className="text-sm text-slate-600 mt-1">
-                  all time
-                </p>
+                <p className="text-sm font-medium text-slate-600">Active Clients</p>
+                <p className="text-3xl font-bold text-purple-600">{metrics.activeClients}</p>
+                <p className="text-sm text-slate-500 mt-1">This month</p>
               </div>
-              <DollarSign className="h-12 w-12 text-purple-400" />
+              <Users className="h-10 w-10 text-purple-400" />
             </div>
           </CardContent>
         </Card>
 
+        {/* Active Process Servers */}
+        <Card className="col-span-1">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-600">Active Servers</p>
+                <p className="text-3xl font-bold text-indigo-600">{metrics.activeProcessServers}</p>
+                <p className="text-sm text-slate-500 mt-1">This month</p>
+              </div>
+              <UserCog className="h-10 w-10 text-indigo-400" />
+            </div>
+          </CardContent>
+        </Card>
 
+        {/* Upcoming Deadlines */}
+        <Card className="col-span-1">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-600">Upcoming Deadlines</p>
+                <p className="text-3xl font-bold text-orange-600">{metrics.upcomingDeadlines}</p>
+                <p className="text-sm text-slate-500 mt-1">Next 7 days</p>
+              </div>
+              <Calendar className="h-10 w-10 text-orange-400" />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Most Active Location */}
+        <Card className="col-span-1">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-600">Top Location</p>
+                <p className="text-2xl font-bold text-pink-600">
+                  {metrics.topLocations[0]?.location || 'None'}
+                </p>
+                <p className="text-sm text-slate-500 mt-1">
+                  {metrics.topLocations[0]?.count || 0} attempts
+                </p>
+              </div>
+              <MapPin className="h-10 w-10 text-pink-400" />
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* Recent Activity & Quick Actions */}
+      {/* Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Jobs */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Recent Jobs</CardTitle>
+              <div>
+                <CardTitle className="text-xl">Recent Jobs</CardTitle>
+                <CardDescription>Latest jobs created in your workspace</CardDescription>
+              </div>
               <Button variant="outline" size="sm" asChild>
-                <Link to="/workspace/jobs">View All</Link>
+                <Link to="/workspace/jobs">
+                  <FileText className="h-4 w-4 mr-2" />
+                  View All
+                </Link>
               </Button>
             </div>
           </CardHeader>
@@ -314,44 +468,115 @@ const WorkspaceDashboard = () => {
           </CardContent>
         </Card>
 
-        {/* Quick Actions */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button className="w-full justify-start" asChild>
-              <Link to="/workspace/jobs/new">
-                <Plus className="h-4 w-4 mr-2" />
-                Create New Job
-              </Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start" asChild>
-              <Link to="/workspace/clients">
-                <Users className="h-4 w-4 mr-2" />
-                Manage Clients
-              </Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start" asChild>
-              <Link to="/workspace/servers">
-                <Activity className="h-4 w-4 mr-2" />
-                Process Servers
-              </Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start" asChild>
-              <Link to="/workspace/analytics">
-                <TrendingUp className="h-4 w-4 mr-2" />
-                View Analytics
-              </Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start" asChild>
-              <Link to="/workspace/invoices">
-                <FileText className="h-4 w-4 mr-2" />
-                Invoices & Billing
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        {/* Right Sidebar */}
+        <div className="space-y-6">
+          {/* Upcoming Deadlines */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center">
+                <AlertTriangle className="h-5 w-5 mr-2 text-orange-500" />
+                Upcoming Deadlines
+              </CardTitle>
+              <CardDescription>Jobs due in the next 7 days</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {upcomingDeadlineJobs.length > 0 ? (
+                <div className="space-y-3">
+                  {upcomingDeadlineJobs.map((job) => {
+                    const daysUntil = getDaysUntilDue(job.dueDate);
+                    return (
+                      <div key={job.id} className="flex items-center justify-between p-3 bg-orange-50 rounded-lg border border-orange-200">
+                        <div className="flex-1">
+                          <p className="font-medium text-sm">{job.title || `Job #${job.id.slice(-6)}`}</p>
+                          <p className="text-xs text-slate-600">{job.client?.name}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-medium text-orange-600">
+                            {daysUntil === 0 ? 'Today' : daysUntil === 1 ? 'Tomorrow' : `${daysUntil} days`}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {new Date(job.dueDate).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <CheckCircle className="h-8 w-8 text-green-400 mx-auto mb-2" />
+                  <p className="text-sm text-slate-600">No upcoming deadlines</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Top Locations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2 text-blue-500" />
+                Most Active Areas
+              </CardTitle>
+              <CardDescription>Locations by attempt volume</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {metrics.topLocations.length > 0 ? (
+                <div className="space-y-3">
+                  {metrics.topLocations.map((location, index) => (
+                    <div key={location.location} className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-medium flex items-center justify-center mr-3">
+                          {index + 1}
+                        </div>
+                        <span className="text-sm font-medium">{location.location}</span>
+                      </div>
+                      <span className="text-sm text-slate-600">{location.count} attempts</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <MapPin className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                  <p className="text-sm text-slate-600">No location data yet</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button className="w-full justify-start" asChild>
+                <Link to="/workspace/jobs/new">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create New Job
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-start" asChild>
+                <Link to="/workspace/clients">
+                  <Users className="h-4 w-4 mr-2" />
+                  Manage Clients
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-start" asChild>
+                <Link to="/workspace/servers">
+                  <UserCog className="h-4 w-4 mr-2" />
+                  Process Servers
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-start" asChild>
+                <Link to="/workspace/analytics">
+                  <TrendingUp className="h-4 w-4 mr-2" />
+                  View Analytics
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
