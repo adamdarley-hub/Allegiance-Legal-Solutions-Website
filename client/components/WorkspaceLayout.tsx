@@ -324,9 +324,9 @@ const WorkspaceLayout = memo(() => {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to="/workspace/billing" className="flex items-center">
+                  <Link to="/workspace/invoices" className="flex items-center">
                     <DollarSign className="mr-2 h-4 w-4" />
-                    Billing
+                    Invoices
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
