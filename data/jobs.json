@@ -355,5 +355,143 @@
     "assignmentStatus": "pending",
     "serverAccepted": null,
     "lastModifiedBy": "client-ownerprocessservicescom"
+  },
+  {
+    "id": "job_1775323045661",
+    "clientJobNumber": "JOB-1775323045661",
+    "status": "attempted",
+    "priority": "Rush",
+    "serviceType": "routine",
+    "workspaceId": "demo-workspace",
+    "recipient": {
+      "name": "Adam",
+      "address": "Liberty Hill, TX 78642",
+      "phone": "",
+      "email": "",
+      "description": ""
+    },
+    "client": {
+      "id": "client_1754377048654",
+      "name": "Unknown Client",
+      "email": "",
+      "contactName": "Unknown Contact"
+    },
+    "server": {
+      "id": "server_1754371482148",
+      "workspaceId": "demo-workspace",
+      "name": "Adam Darley",
+      "firstName": "Adam",
+      "lastName": "Darley",
+      "companyName": "Action Civil Process",
+      "email": "adam@actioncivilprocess.com",
+      "phone": "5126590421",
+      "address": "119 Ravello Street",
+      "city": "Liberty Hill",
+      "state": "TX",
+      "zipCode": "78642",
+      "hourlyRate": 0,
+      "zipServiceAreas": [],
+      "defaultRoutinePrice": 50,
+      "defaultRushPrice": 75,
+      "serviceAreas": "",
+      "serviceAreasText": "",
+      "specializations": "",
+      "certifications": "",
+      "status": "active",
+      "rating": 0,
+      "completedJobs": 0,
+      "totalEarnings": 0,
+      "createdAt": "2025-08-05T05:24:42.148Z",
+      "updatedAt": "2025-08-05T05:24:42.148Z",
+      "currentJobs": 2,
+      "lastActiveAt": "2025-08-05T06:17:52.548Z"
+    },
+    "documents": [],
+    "attempts": [],
+    "invoices": [],
+    "courtCase": {
+      "caseNumber": "",
+      "plaintiff": "",
+      "defendant": "",
+      "dateFiled": "",
+      "courtDate": ""
+    },
+    "courtLocation": {
+      "courtName": "",
+      "address": "",
+      "cityStateZip": "",
+      "county": ""
+    },
+    "serviceAddresses": [
+      {
+        "locationLabel": "",
+        "address": "Liberty Hill, TX 78642",
+        "cityStateZip": "",
+        "county": "",
+        "isPrimary": true
+      }
+    ],
+    "createdAt": "2026-04-04T17:17:25.661Z",
+    "updatedAt": "2026-04-04T17:44:38.017Z",
+    "dueDate": "2026-04-11T17:17:25.661Z",
+    "instructions": "",
+    "amount": 95,
+    "attemptCount": 1,
+    "isArchived": false,
+    "audit": {
+      "createdBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "createdAt": "2026-04-04T17:17:25.662Z",
+      "updatedBy": {
+        "id": "system",
+        "name": "Unknown User",
+        "email": "unknown@system.local",
+        "role": "client"
+      },
+      "updatedAt": "2026-04-04T17:17:25.662Z",
+      "version": 1,
+      "auditTrailId": "audit_1775323045662_sdck6unqp"
+    },
+    "serverId": "server_1754371482148",
+    "assignedServer": {
+      "id": "server_1754371482148",
+      "workspaceId": "demo-workspace",
+      "name": "Adam Darley",
+      "firstName": "Adam",
+      "lastName": "Darley",
+      "companyName": "Action Civil Process",
+      "email": "adam@actioncivilprocess.com",
+      "phone": "5126590421",
+      "address": "119 Ravello Street",
+      "city": "Liberty Hill",
+      "state": "TX",
+      "zipCode": "78642",
+      "hourlyRate": 0,
+      "zipServiceAreas": [],
+      "defaultRoutinePrice": 50,
+      "defaultRushPrice": 75,
+      "serviceAreas": "",
+      "serviceAreasText": "",
+      "specializations": "",
+      "certifications": "",
+      "status": "active",
+      "rating": 0,
+      "completedJobs": 0,
+      "totalEarnings": 0,
+      "createdAt": "2025-08-05T05:24:42.148Z",
+      "updatedAt": "2025-08-05T05:24:42.148Z",
+      "currentJobs": 2,
+      "lastActiveAt": "2025-08-05T06:17:52.548Z"
+    },
+    "serverInstructions": "",
+    "estimatedCost": 50,
+    "assignmentStatus": "pending",
+    "serverAccepted": null,
+    "lastModifiedBy": "client-clientlawfirmcom",
+    "lastAttemptAt": "2026-04-04T17:44:38.016Z"
   }
 ]

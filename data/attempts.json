@@ -68,5 +68,34 @@
     "updatedAt": "2025-08-05T06:19:26.374Z",
     "createdBy": "unknown",
     "createdByName": "Unknown User"
+  },
+  {
+    "id": "404c4b42-381f-4122-971b-64055646e1e7",
+    "attemptNumber": 1,
+    "jobId": "job_1775323045661",
+    "outcome": "no_answer",
+    "attemptType": "personal",
+    "notes": "",
+    "photos": [],
+    "location": {
+      "latitude": 30.658548081997303,
+      "longitude": -97.845909729925,
+      "accuracy": 94,
+      "capturedAt": "2026-04-04T17:44:30.151Z",
+      "method": "gps"
+    },
+    "isSuccessful": false,
+    "requiresFollowUp": true,
+    "deviceInfo": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+      "platform": "Win32",
+      "isMobile": false,
+      "location": "Desktop Computer"
+    },
+    "attemptedAt": "2026-04-04T17:44:38.016Z",
+    "createdAt": "2026-04-04T17:44:38.016Z",
+    "updatedAt": "2026-04-04T17:44:38.016Z",
+    "createdBy": "unknown",
+    "createdByName": "Unknown User"
   }
 ]

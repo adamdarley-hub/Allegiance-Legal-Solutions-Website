@@ -1131,6 +1131,10 @@ const VisualFormBuilder = () => {
   };
 
   const getFieldPreview = (field: FormField) => {
+    if (!field || !field.type) {
+      console.error('getFieldPreview called with invalid field:', field);
+      return null;
+    }
     const display = field.styling?.display || 'block';
     const isInline = display === 'inline';
     const isInlineBlock = display === 'inline-block';
@@ -1887,14 +1891,18 @@ const VisualFormBuilder = () => {
               >
                 <div>
                   {/* All fields are editable - no hardcoded content */}
-                  {editingTemplate.fields.length > 0 ? (
+                  {editingTemplate?.fields && editingTemplate.fields.length > 0 ? (
                     <div className="min-h-96 relative" style={{ minHeight: '11in' }}>
                       {(() => {
-                        const sortedFields = editingTemplate.fields.sort((a, b) => a.order - b.order);
+                        const sortedFields = (editingTemplate?.fields || []).filter(f => f).sort((a, b) => (a?.order || 0) - (b?.order || 0));
                         const result: JSX.Element[] = [];
                         let currentFloatGroup: any[] = [];
 
                         sortedFields.forEach((field, index) => {
+                          if (!field || !field.id || !field.type) {
+                            console.warn('Invalid field encountered:', field);
+                            return;
+                          }
                           // Handle absolutely positioned fields separately
                           if (field.position?.absolute) {
                             // Flush any pending float group
