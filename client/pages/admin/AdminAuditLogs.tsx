@@ -79,12 +79,14 @@ export default function AdminAuditLogs() {
         throw new Error('Failed to load audit logs');
       }
 
-      const logs = await response.json();
-      
+      const data = await response.json();
+      // Extract logs array from response (could be array or object with logs property)
+      const logs = Array.isArray(data) ? data : (data.logs || []);
+
       // Also load any failed logs from localStorage
       const failedLogs = JSON.parse(localStorage.getItem('soc2_failed_audits') || '[]');
       const allLogs = [...logs, ...failedLogs.map((log: AuditEvent) => ({ ...log, status: 'failed_to_log' }))];
-      
+
       setAuditLogs(allLogs);
       calculateStats(allLogs);
       

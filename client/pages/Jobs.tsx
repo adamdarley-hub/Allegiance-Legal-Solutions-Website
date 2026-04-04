@@ -424,7 +424,7 @@ const Jobs = () => {
     const date = parseISO(dateString);
     if (isToday(date)) return 'Today';
     if (isTomorrow(date)) return 'Tomorrow';
-    if (isPast(date)) return format(date, 'MMM dd (overdue)');
+    if (isPast(date)) return format(date, "MMM dd '(overdue)'");
     return format(date, 'MMM dd');
   };
 
