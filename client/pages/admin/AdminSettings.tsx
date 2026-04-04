@@ -146,17 +146,14 @@ const AdminSettings = () => {
     const loadingToastId = toast.loading("Testing Stripe connection...");
 
     try {
-      // Test Stripe API by listing customers (limited to 1 for testing)
-      const response = await fetch(
-        "https://api.stripe.com/v1/customers?limit=1",
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${stripeSecretKey}`,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
+      // Test Stripe API through backend endpoint
+      const response = await fetch("/api/stripe/test-connection", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ apiKey: stripeSecretKey }),
+      });
 
       toast.dismiss(loadingToastId);
 
@@ -164,17 +161,8 @@ const AdminSettings = () => {
         toast.success("Stripe connection successful!");
         setConnectionStatus((prev) => ({ ...prev, stripe: "connected" }));
       } else {
-        // Try to get error details from Stripe
-        let errorMessage = `Stripe API returned ${response.status}`;
-        try {
-          const errorData = await response.json();
-          if (errorData.error && errorData.error.message) {
-            errorMessage = errorData.error.message;
-          }
-        } catch (jsonError) {
-          // If we can't parse the error, use the default message
-        }
-        throw new Error(errorMessage);
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Stripe connection failed");
       }
     } catch (error) {
       toast.dismiss(loadingToastId);

@@ -134,11 +134,6 @@ const JobCreate = () => {
     isWorkspace,
   });
 
-  // If user is workspace owner/admin, show expanded admin interface
-  if (isWorkspaceOwnerOrAdmin && isWorkspace) {
-    return <AdminJobCreate mode="create" />;
-  }
-
   // Otherwise, show step-by-step wizard for clients
   const [currentSection, setCurrentSection] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -1594,6 +1589,11 @@ const JobCreate = () => {
         return null;
     }
   };
+
+  // If user is workspace owner/admin, show expanded admin interface
+  if (isWorkspaceOwnerOrAdmin && isWorkspace) {
+    return <AdminJobCreate mode="create" />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 py-8">

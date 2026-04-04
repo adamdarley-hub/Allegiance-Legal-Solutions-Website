@@ -10,19 +10,10 @@ const ClientPortal = () => {
   useEffect(() => {
     // Auto-login as test client if in test mode
     if (isTestMode) {
-      // Simulate client login - set mock client user in auth
-      const mockClientUser = {
-        id: 'client-test',
-        email: 'client@test.com',
-        name: 'Test Client',
-        role: 'client',
-        company: 'Test Law Firm',
-        permissions: ['view_jobs', 'create_job', 'view_invoices']
-      };
-
-      // Store client user data
-      localStorage.setItem('user', JSON.stringify(mockClientUser));
+      // Store auth credentials in the format AuthContext expects
       localStorage.setItem('authToken', 'test-client-token');
+      localStorage.setItem('userRole', 'client');
+      localStorage.setItem('clientEmail', 'client@lawfirm.com');
 
       // Redirect to the original client dashboard
       navigate('/dashboard');
