@@ -135,7 +135,7 @@
     "status": "active",
     "isVerified": true,
     "createdAt": "2025-08-04T00:00:00.000Z",
-    "updatedAt": "2026-04-04T17:49:26.844Z",
+    "updatedAt": "2026-04-04T17:55:37.135Z",
     "lastActiveAt": "2025-08-04T00:00:00.000Z",
     "registrationSource": "demo",
     "bucketConfig": {
@@ -155,7 +155,7 @@
     "jobNumberFormat": "prefix-number",
     "jobNumberSeparator": "-",
     "clientLogoUrl": "",
-    "sidebarColor": "#919eba",
+    "sidebarColor": "#837777",
     "fontFamily": "Inter",
     "jobUpdates": true,
     "hiveAlerts": true,
